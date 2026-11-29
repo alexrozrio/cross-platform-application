@@ -177,3 +177,46 @@ export function getMemoryOrderAchievementProgress(games: MemoryOrderAchievementG
     memory_order_daily_100: countAchievementProgress(dailyDates.size, MEMORY_ORDER_ACHIEVEMENT_TARGETS.dailyMaster),
   };
 }
+
+export const MAHJONG_ACHIEVEMENT_TARGETS = {
+  dedicated: 10,
+  halfCentury: 50,
+  century: 100,
+  cleanGames: 5,
+  dailyDevotion: 7,
+  dailyCraft: 30,
+  dailyMaster: 100,
+} as const;
+
+export interface MahjongAchievementGame {
+  level: string;
+  elapsedSeconds: number;
+  hintsUsed: number;
+  undos: number;
+  dailyDate: string | null;
+}
+
+export function getMahjongAchievementProgress(games: MahjongAchievementGame[]) {
+  const wins = games;
+  const levelCount = new Set(wins.map((game) => game.level)).size;
+  const cleanCount = wins.filter((game) => game.hintsUsed === 0 && game.undos === 0).length;
+  const dailyDates = new Set(wins.flatMap((game) => game.dailyDate ? [game.dailyDate] : []));
+  const hasFastWin = (level: string, maxSeconds: number) => wins.some((game) => game.level === level && game.elapsedSeconds < maxSeconds);
+
+  return {
+    mahjong_first: countAchievementProgress(wins.length, 1),
+    mahjong_dedicated: countAchievementProgress(wins.length, MAHJONG_ACHIEVEMENT_TARGETS.dedicated),
+    mahjong_half_century: countAchievementProgress(wins.length, MAHJONG_ACHIEVEMENT_TARGETS.halfCentury),
+    mahjong_century: countAchievementProgress(wins.length, MAHJONG_ACHIEVEMENT_TARGETS.century),
+    mahjong_all_levels: countAchievementProgress(levelCount, 4),
+    mahjong_clean_sweep: countAchievementProgress(wins.some((game) => game.hintsUsed === 0 && game.undos === 0) ? 1 : 0, 1),
+    mahjong_clean_5: countAchievementProgress(cleanCount, MAHJONG_ACHIEVEMENT_TARGETS.cleanGames),
+    mahjong_speed_easy: countAchievementProgress(hasFastWin("easy", 150) ? 1 : 0, 1),
+    mahjong_speed_medium: countAchievementProgress(hasFastWin("medium", 300) ? 1 : 0, 1),
+    mahjong_speed_hard: countAchievementProgress(hasFastWin("hard", 450) ? 1 : 0, 1),
+    mahjong_speed_expert: countAchievementProgress(hasFastWin("expert", 750) ? 1 : 0, 1),
+    mahjong_daily_7: countAchievementProgress(dailyDates.size, MAHJONG_ACHIEVEMENT_TARGETS.dailyDevotion),
+    mahjong_daily_30: countAchievementProgress(dailyDates.size, MAHJONG_ACHIEVEMENT_TARGETS.dailyCraft),
+    mahjong_daily_100: countAchievementProgress(dailyDates.size, MAHJONG_ACHIEVEMENT_TARGETS.dailyMaster),
+  };
+}

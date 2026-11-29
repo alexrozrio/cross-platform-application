@@ -80,6 +80,80 @@ function MemoryOrderStimulus({ themeId, value, seed, size }: { themeId: string; 
   return <ThemeIcon themeId={themeId} value={value} size={size} />;
 }
 
+const DISPLAY_MODE_OPTIONS: { id: MemoryOrderDisplayMode; label: string; title: string }[] = [
+  { id: "images", label: "🖼️", title: "Images" },
+  { id: "colors", label: "🎨", title: "Colors" },
+  { id: "numbers", label: "123", title: "Numbers" },
+  { id: "letters", label: "ABC", title: "Letters" },
+];
+
+function MemoryOrderDisplayPicker({ mode, imageThemeId, onModeChange }: { mode: MemoryOrderDisplayMode; imageThemeId: string; onModeChange: (mode: MemoryOrderDisplayMode) => void }) {
+  const previewThemeId = themeForDisplayMode(mode, imageThemeId);
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((value) => (
+          <MemoryOrderStimulus key={value} themeId={previewThemeId} value={value} seed={1} size={22} />
+        ))}
+      </div>
+      <div className="ml-auto flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+        {DISPLAY_MODE_OPTIONS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            title={option.title}
+            aria-label={option.title}
+            onClick={() => onModeChange(option.id)}
+            className={`rounded-full px-2.5 py-1 text-xs font-bold transition-all ${mode === option.id ? "bg-violet-500 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MemoryOrderModePills({ mode, onModeChange }: { mode: MemoryOrderDisplayMode; onModeChange: (mode: MemoryOrderDisplayMode) => void }) {
+  return (
+    <div className="flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+      {DISPLAY_MODE_OPTIONS.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          title={option.title}
+          aria-label={option.title}
+          onClick={() => onModeChange(option.id)}
+          className={`rounded-full px-2.5 py-1 text-xs font-bold transition-all ${mode === option.id ? "bg-violet-500 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function MemoryOrderThemeChips({ value, onChange }: { value: string; onChange: (themeId: string) => void }) {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {IMAGE_THEMES.map((theme) => {
+        const active = theme.id === value;
+        return (
+          <button
+            key={theme.id}
+            type="button"
+            onClick={() => onChange(theme.id)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition ${active ? "border-violet-500 bg-violet-100 text-violet-800 dark:bg-violet-950/50 dark:text-violet-200" : "border-violet-200/70 bg-white/70 text-muted-foreground hover:border-violet-300 hover:text-foreground dark:border-violet-800/60 dark:bg-slate-950/30"}`}
+          >
+            <ThemeIcon themeId={theme.id} value={1} size={18} />
+            {theme.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 type SavedGame = {
   level: MemoryOrderLevel;
   themeId: string;
@@ -590,15 +664,17 @@ export default function MemoryOrderPage() {
             </button>;
           })}
         </div>
-        <label className="block space-y-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Display style</span>
-        <select value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-violet-200 bg-background px-3 py-2.5 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-          <option value={MEMORY_ORDER_COLOR_THEME}>Random colors</option>
-          <option value={MEMORY_ORDER_NUMBER_THEME}>Random numbers</option>
-          <option value={MEMORY_ORDER_LETTER_THEME}>Random letters</option>
-          {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
-        </select>
-        </label>
+        <div className="space-y-2 rounded-xl border border-border bg-background/60 p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Display style · starts a new game</p>
+          <MemoryOrderDisplayPicker
+            mode={displayModeForTheme(game.themeId)}
+            imageThemeId={displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId}
+            onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
+          />
+          {displayModeForTheme(game.themeId) === "images" && (
+            <MemoryOrderThemeChips value={game.themeId} onChange={(themeId) => startGame(game.level, themeId)} />
+          )}
+        </div>
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/memory-order-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
@@ -658,21 +734,10 @@ export default function MemoryOrderPage() {
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to remember the order?</h2><p className="text-xs leading-relaxed text-muted-foreground">Watch {displayItemName(displayMode)} appear in sequence, then tap them back in the same order.</p></div>
               <div className="hidden grid-cols-5 gap-1 rounded-lg border border-violet-200/70 bg-white/70 p-1 sm:grid dark:border-violet-800/50 dark:bg-slate-950/30">{[1, 2, 3, 4, 5].map((value) => <span key={value} className="grid h-5 w-5 place-items-center rounded bg-violet-500/10"><MemoryOrderStimulus themeId={themeForDisplayMode(displayMode, imageThemeId)} value={value} seed={1} size={14} /></span>)}</div>
             </div>
-            <div className="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2 dark:border-violet-800/50 dark:bg-slate-950/20">
-              <div><p className="text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">Display style</p><p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">Choose images, colors, numbers, or letters</p></div>
-              <select value={displayMode} onChange={(event) => selectDisplayMode(event.target.value as MemoryOrderDisplayMode)} aria-label="Choose display style" className="rounded-lg border border-violet-200 bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:text-sm">
-                <option value="images">Images</option>
-                <option value="colors">Random colors</option>
-                <option value="numbers">Random numbers</option>
-                <option value="letters">Random letters</option>
-              </select>
+            <div className="relative z-10 mb-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
+              <MemoryOrderDisplayPicker mode={displayMode} imageThemeId={imageThemeId} onModeChange={selectDisplayMode} />
+              {displayMode === "images" && <MemoryOrderThemeChips value={imageThemeId} onChange={(themeId) => setThemeId(themeId as ThemeId)} />}
             </div>
-            {displayMode === "images" && <div className="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2 dark:border-violet-800/50 dark:bg-slate-950/20">
-              <div><p className="text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">Image set</p><p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">Applied to your next Memory Order game</p></div>
-              <select value={imageThemeId} onChange={(event) => setThemeId(event.target.value as ThemeId)} aria-label="Choose image set" className="rounded-lg border border-violet-200 bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:text-sm">
-                {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
-              </select>
-            </div>}
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 sm:block">Choose Level</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {levels.map((level) => {
@@ -833,7 +898,7 @@ export default function MemoryOrderPage() {
             </DialogContent>
           </Dialog>
         </> : playing ? <>
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+          <div className="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs sm:gap-2 sm:px-3">
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Timer className="h-3.5 w-3.5 text-violet-600" />{fmt(elapsed)}</span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Check className="h-3.5 w-3.5 text-emerald-600" />{game.correct}/{game.questions.length}</span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><MousePointerClick className="h-3.5 w-3.5 text-sky-600" />{game.index + 1}/{game.questions.length}</span>
@@ -848,12 +913,17 @@ export default function MemoryOrderPage() {
                 <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
                   {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
                 </select>
-                <select aria-label="Memory Order display style" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:flex-none sm:px-2">
-                  <option value={MEMORY_ORDER_COLOR_THEME}>Random colors</option>
-                  <option value={MEMORY_ORDER_NUMBER_THEME}>Random numbers</option>
-                  <option value={MEMORY_ORDER_LETTER_THEME}>Random letters</option>
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
-                </select>
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                  <MemoryOrderModePills
+                    mode={displayModeForTheme(game.themeId)}
+                    onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
+                  />
+                  {displayModeForTheme(game.themeId) === "images" && (
+                    <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-7 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                      {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
+                    </select>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -951,15 +1021,18 @@ export default function MemoryOrderPage() {
                   </button>;
                 })}
               </div>
-              <label className="mt-3 block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Display style</span>
-                <select value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-violet-200 bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-                  <option value={MEMORY_ORDER_COLOR_THEME}>Random colors</option>
-                  <option value={MEMORY_ORDER_NUMBER_THEME}>Random numbers</option>
-                  <option value={MEMORY_ORDER_LETTER_THEME}>Random letters</option>
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
-                </select>
-              </label>
+              <div className="mt-3 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Display style</p>
+                <MemoryOrderModePills
+                  mode={displayModeForTheme(game.themeId)}
+                  onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
+                />
+                {displayModeForTheme(game.themeId) === "images" && (
+                  <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-violet-200 bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                    {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
+                  </select>
+                )}
+              </div>
             </div>
           )}
           {game.dailyDate && <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/30 dark:text-orange-300"><CalendarDays className="h-4 w-4" /> Daily puzzle · {game.dailyDate}</div>}

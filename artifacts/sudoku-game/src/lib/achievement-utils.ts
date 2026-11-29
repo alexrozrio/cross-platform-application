@@ -4,7 +4,7 @@ export interface AchievementMeta {
   title: string;
   description: string;
   group: string;
-  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'odd-images' | 'memory-order' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
+  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
 }
 
 const QUIZ_SUBJECT_ACHIEVEMENTS = [
@@ -227,6 +227,22 @@ export const ACHIEVEMENT_META: AchievementMeta[] = [
   { id: 'memory_order_daily_7', game: 'memory-order', emoji: '📅', title: 'Daily Recall', description: 'Complete 7 daily Memory Order challenges', group: 'Memory Order Daily' },
   { id: 'memory_order_daily_30', game: 'memory-order', emoji: '🗓️', title: 'Daily Thinker', description: 'Complete 30 daily Memory Order challenges', group: 'Memory Order Daily' },
   { id: 'memory_order_daily_100', game: 'memory-order', emoji: '🏅', title: 'Daily Memory Master', description: 'Complete 100 daily Memory Order challenges', group: 'Memory Order Daily' },
+
+  // ── Mahjong ───────────────────────────────────────────────────────────────
+  { id: 'mahjong_first', game: 'mahjong', emoji: '🀄', title: 'First Clear', description: 'Clear your first Mahjong board', group: 'Mahjong Milestones' },
+  { id: 'mahjong_dedicated', game: 'mahjong', emoji: '🧱', title: 'Tile Regular', description: 'Clear 10 Mahjong boards', group: 'Mahjong Milestones' },
+  { id: 'mahjong_half_century', game: 'mahjong', emoji: '🏆', title: 'Stack Master', description: 'Clear 50 Mahjong boards', group: 'Mahjong Milestones' },
+  { id: 'mahjong_century', game: 'mahjong', emoji: '🌟', title: 'Mahjong Legend', description: 'Clear 100 Mahjong boards', group: 'Mahjong Milestones' },
+  { id: 'mahjong_all_levels', game: 'mahjong', emoji: '🌈', title: 'Layout Explorer', description: 'Clear a board at all four Mahjong levels', group: 'Mahjong Skills' },
+  { id: 'mahjong_clean_sweep', game: 'mahjong', emoji: '🧹', title: 'Clean Sweep', description: 'Clear a board with no hints and no undos', group: 'Mahjong Skills' },
+  { id: 'mahjong_clean_5', game: 'mahjong', emoji: '💯', title: 'Flawless Five', description: 'Clear 5 boards with no hints and no undos', group: 'Mahjong Skills' },
+  { id: 'mahjong_speed_easy', game: 'mahjong', emoji: '🐇', title: 'Quick Clear', description: 'Clear an Easy board in under 2.5 minutes', group: 'Mahjong Skills' },
+  { id: 'mahjong_speed_medium', game: 'mahjong', emoji: '⚡', title: 'Fast Stack', description: 'Clear a Medium board in under 5 minutes', group: 'Mahjong Skills' },
+  { id: 'mahjong_speed_hard', game: 'mahjong', emoji: '🚀', title: 'Sharp Eye', description: 'Clear a Hard board in under 7.5 minutes', group: 'Mahjong Skills' },
+  { id: 'mahjong_speed_expert', game: 'mahjong', emoji: '💨', title: 'Pyramid Sprint', description: 'Clear an Expert board in under 12.5 minutes', group: 'Mahjong Skills' },
+  { id: 'mahjong_daily_7', game: 'mahjong', emoji: '📅', title: 'Daily Clear', description: 'Complete 7 daily Mahjong challenges', group: 'Mahjong Daily' },
+  { id: 'mahjong_daily_30', game: 'mahjong', emoji: '🗓️', title: 'Daily Player', description: 'Complete 30 daily Mahjong challenges', group: 'Mahjong Daily' },
+  { id: 'mahjong_daily_100', game: 'mahjong', emoji: '🏅', title: 'Daily Mahjong Master', description: 'Complete 100 daily Mahjong challenges', group: 'Mahjong Daily' },
 
   // ── Quiz games: Science / Maths / GK each have their own set ─────────────
   ...QUIZ_SUBJECT_ACHIEVEMENTS.flatMap(({ subject, game, label }) => [

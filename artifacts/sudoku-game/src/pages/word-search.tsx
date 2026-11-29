@@ -104,6 +104,7 @@ export default function WordSearchPage() {
   const userSelectedThemeRef = React.useRef(false);
   const directStartHandledRef = React.useRef(false);
   const dragCellRef = React.useRef<number | null>(null);
+  const lastDragCellRef = React.useRef<number | null>(null);
   const finishSelectionRef = React.useRef<(end: number) => void>(() => {});
   const gridSizeRef = React.useRef(10);
 
@@ -301,28 +302,46 @@ export default function WordSearchPage() {
       const start = dragCellRef.current;
       if (start === null) return;
       const cell = cellUnder(clientX, clientY);
-      if (cell) setSelected(getLineCells(start, Number(cell.dataset.cell), gridSizeRef.current));
+      if (cell) {
+        const index = Number(cell.dataset.cell);
+        lastDragCellRef.current = index;
+        setSelected(getLineCells(start, index, gridSizeRef.current));
+      }
     };
     const endDrag = (clientX: number, clientY: number) => {
       const start = dragCellRef.current;
       if (start === null) return;
       dragCellRef.current = null;
       const cell = cellUnder(clientX, clientY);
-      if (cell) finishSelectionRef.current(Number(cell.dataset.cell));
+      // Be lenient at the edges: if the finger lifts just past the grid (common
+      // when a word ends on the last row/column), finish on the last cell the
+      // drag actually crossed instead of discarding the selection.
+      const endIndex = cell ? Number(cell.dataset.cell) : lastDragCellRef.current;
+      lastDragCellRef.current = null;
+      if (endIndex !== null) finishSelectionRef.current(endIndex);
       else setSelected([]);
       setDragStart(null);
     };
-    const cancelDrag = () => { dragCellRef.current = null; setDragStart(null); setSelected([]); };
+    const cancelDrag = () => { dragCellRef.current = null; lastDragCellRef.current = null; setDragStart(null); setSelected([]); };
     const onPointerMove = (event: PointerEvent) => { if (event.pointerType !== "touch") updateDrag(event.clientX, event.clientY); };
     const onPointerUp = (event: PointerEvent) => { if (event.pointerType !== "touch") endDrag(event.clientX, event.clientY); };
     const onPointerCancel = (event: PointerEvent) => { if (event.pointerType !== "touch") cancelDrag(); };
-    const onTouchMove = (event: TouchEvent) => { const touch = event.touches[0]; if (touch) updateDrag(touch.clientX, touch.clientY); };
+    const onTouchMove = (event: TouchEvent) => {
+      if (dragCellRef.current === null) return;
+      // A vertical drag is also the page's scroll gesture — cancel scrolling
+      // while a word selection is in progress so it can't mix with the drag.
+      event.preventDefault();
+      const touch = event.touches[0];
+      if (touch) updateDrag(touch.clientX, touch.clientY);
+    };
     const onTouchEnd = (event: TouchEvent) => { const touch = event.changedTouches[0]; if (touch) endDrag(touch.clientX, touch.clientY); };
     const onTouchCancel = () => cancelDrag();
+    const onWheel = (event: WheelEvent) => { if (dragCellRef.current !== null) event.preventDefault(); };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchend", onTouchEnd);
     window.addEventListener("touchcancel", onTouchCancel);
     return () => {
@@ -332,6 +351,7 @@ export default function WordSearchPage() {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchCancel);
+      window.removeEventListener("wheel", onWheel);
     };
   }, []);
 
@@ -345,6 +365,7 @@ export default function WordSearchPage() {
     if (dragCellRef.current !== null) return;
     setHintWord(null);
     dragCellRef.current = index;
+    lastDragCellRef.current = index;
     setDragStart(index);
     setSelected([index]);
     sounds.click();
@@ -797,7 +818,7 @@ export default function WordSearchPage() {
                     ? "bg-amber-300 text-amber-950 ring-2 ring-inset ring-amber-600 dark:bg-amber-400/80 dark:text-amber-950 dark:ring-amber-200"
                     : "bg-blue-500 text-white ring-2 ring-inset ring-blue-800 shadow-inner dark:bg-blue-400 dark:text-blue-950 dark:ring-blue-100"
                   : "bg-violet-50 text-slate-800 hover:bg-violet-100 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800");
-                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${letter}${foundWord ? `, part of ${foundWord}` : ""}`} onPointerDown={(e) => { if (e.pointerType === "touch") return; e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 border-[0.5px] border-violet-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-violet-800/60 sm:text-lg ${baseClass}`}>{letter}</button>;
+                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${letter}${foundWord ? `, part of ${foundWord}` : ""}`} onPointerDown={(e) => { if (e.pointerType === "touch") return; e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-violet-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-violet-800/60 sm:text-lg ${baseClass}`}>{letter}</button>;
               }))}
             </div>
           </div>

@@ -16,19 +16,22 @@ const HAS_SIGNED_IN_KEY = "sudoku-has-signed-in";
 const PROMPT_DISMISSED_KEY = "sudoku-sign-in-prompt-dismissed";
 
 export function SignInPromptModal() {
-  const { isReady, isSignedIn } = useAuth();
+  const { isReady, isAuthLoaded, isSignedIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
-    if (!isReady || isSignedIn) return;
+    // isReady can be true from a cached profile id before /api/auth/user has
+    // resolved — wait for the auth check, and close if sign-in lands meanwhile.
+    if (isSignedIn) { setOpen(false); return; }
+    if (!isReady || !isAuthLoaded) return;
     const hasSignedInBefore = localStorage.getItem(HAS_SIGNED_IN_KEY) === "true";
     const dismissed = sessionStorage.getItem(PROMPT_DISMISSED_KEY) === "true";
     if (hasSignedInBefore && !dismissed) {
       sessionStorage.setItem(PROMPT_DISMISSED_KEY, "true");
       setOpen(true);
     }
-  }, [isReady, isSignedIn]);
+  }, [isReady, isAuthLoaded, isSignedIn]);
 
   const handleContinueWithout = () => setOpen(false);
 

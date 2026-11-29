@@ -8,7 +8,8 @@
     "./jigsaw-scoring": "./src/jigsaw-scoring.ts",
     "./memory-order": "./src/memory-order.ts",
     "./odd-images": "./src/odd-images.ts",
-    "./quiz": "./src/quiz/index.ts"
+    "./quiz": "./src/quiz/index.ts",
+    "./mahjong": "./src/mahjong.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

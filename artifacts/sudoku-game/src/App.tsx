@@ -115,6 +115,8 @@ const OddImagesPage = lazy(() => import("@/pages/odd-images"));
 const OddImagesDailyChallengePage = lazy(() => import("@/pages/odd-images-challenge"));
 const MemoryOrderPage = lazy(() => import("@/pages/memory-order"));
 const MemoryOrderDailyChallengePage = lazy(() => import("@/pages/memory-order-challenge"));
+const MahjongPage = lazy(() => import("@/pages/mahjong"));
+const MahjongDailyChallengePage = lazy(() => import("@/pages/mahjong-challenge"));
 function JigsawInviteRoute({ params }: { params: { token: string } }) {
   return <JigsawInvitePage token={params.token} />;
 }
@@ -355,6 +357,11 @@ function Router() {
               </Route>
               <Route path="/memory-order" component={MemoryOrderPage} />
               <Route path="/memory-order-challenge" component={MemoryOrderDailyChallengePage} />
+              <Route path="/leaderboard/mahjong">
+                {() => <Leaderboard gamePage="mahjong" />}
+              </Route>
+              <Route path="/mahjong" component={MahjongPage} />
+              <Route path="/mahjong-challenge" component={MahjongDailyChallengePage} />
               <Route path="/jigsaw" component={JigsawPage} />
               <Route path="/jigsaw-challenge" component={JigsawDailyChallengePage} />
               <Route path="/jigsaw-challenges" component={JigsawChallengesPage} />

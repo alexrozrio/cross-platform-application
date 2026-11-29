@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
+  getMahjongAchievementProgress,
   getMemoryOrderAchievementProgress,
   getOddImageAchievementProgress,
   SUDOKU_ACHIEVEMENT_TARGETS,
@@ -276,6 +277,17 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
     eq(memoryOrderGamesTable.profileId, profileId), eq(memoryOrderGamesTable.status, "completed"),
   ));
 
+  // ── Mahjong data ───────────────────────────────────────────────────────────
+  const completedMahjong = await db.select({
+    level: mahjongGamesTable.level,
+    elapsedSeconds: mahjongGamesTable.elapsedSeconds,
+    hintsUsed: mahjongGamesTable.hintsUsed,
+    undos: mahjongGamesTable.undos,
+    dailyDate: mahjongGamesTable.dailyDate,
+  }).from(mahjongGamesTable).where(and(
+    eq(mahjongGamesTable.profileId, profileId), eq(mahjongGamesTable.status, "completed"),
+  ));
+
   // ── Quiz data (each subject has its own achievement set) ─────────────────
   const completedQuiz = await db.select({
     subject: quizGamesTable.subject,
@@ -501,6 +513,9 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
     // ── Memory Order ────────────────────────────────────────────────────────
     ...getMemoryOrderAchievementProgress(completedMemoryOrder),
+
+    // ── Mahjong ─────────────────────────────────────────────────────────────
+    ...getMahjongAchievementProgress(completedMahjong),
 
     // ── Quiz games: Science / Maths / GK each have their own set ────────────
     ...quizAchievements,

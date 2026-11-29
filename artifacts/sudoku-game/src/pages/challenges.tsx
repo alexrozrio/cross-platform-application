@@ -23,12 +23,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Swords, Trophy, Clock, Search, Gem, CircleCheck as CheckCircle2, Circle as XCircle, Loader as Loader2, ChevronRight, Crown, Minus, Brain, Grid3x3, Puzzle, RotateCcw, Share2, Copy, Check, ExternalLink, Link as LinkIcon, Bomb, Box, Images, LayoutGrid, ListOrdered } from "lucide-react";
+import { Swords, Trophy, Clock, Search, Gem, CircleCheck as CheckCircle2, Circle as XCircle, Loader as Loader2, ChevronRight, Crown, Minus, Brain, Grid3x3, Puzzle, RotateCcw, Share2, Copy, Check, ExternalLink, Link as LinkIcon, Bomb, Box, Images, LayoutGrid, ListOrdered, Layers } from "lucide-react";
 import { toast } from "sonner";
 import { showEventModal } from "@/hooks/use-event-modal";
 import { LevelBadge } from "@/components/level-badge";
 import { usePageMeta } from "@/components/page-meta";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameCombobox } from "@/components/game-combobox";
 import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ShareCardPreview } from "@/components/share-card-preview";
 import { challengeInviteUrl } from "@/lib/app-links";
@@ -40,6 +41,7 @@ import { JUMBLE_LEVELS, type JumbleDifficulty } from "@/lib/jumble-words";
 import { SNAKE_LEVELS, type SnakeDifficulty } from "@/lib/snake";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
+import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
 import { RUBIKS_LEVELS, RUBIKS_VISIBLE, isRubiksPuzzle, levelForPuzzle, type RubiksPuzzle } from "@/lib/rubiks";
 import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubjectForGameId, isQuizSubject, type QuizGameId, type QuizLevel, type QuizSubject } from "@/lib/quiz";
 import { IMAGE_THEMES } from "@/lib/themes";
@@ -53,7 +55,7 @@ type MemoryGridSize = 2 | 4 | 6 | 8;
 type JigsawGridSize = 2 | 3 | 4 | 5;
 type JigsawLevel = 1 | 2 | 3;
 type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "rubiks" | QuizGameId;
+type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 type ChallengeTab = "recent" | GameType;
 
 interface ChallengeDetail {
@@ -178,6 +180,16 @@ interface SnakeChallengeDetail {
   challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
   challengerScore: number | null; challengedScore: number | null;
   challengerFoodEaten: number | null; challengedFoodEaten: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+interface MahjongChallengeDetail {
+  id: number; challengerId: number; challengedId: number; level: MahjongLevel; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerPairs: number | null; challengedPairs: number | null;
   challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
   createdAt: string; expiresAt?: string; gameId?: number;
 }
@@ -1228,6 +1240,31 @@ function SnakeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPla
   </div></CardContent></Card>;
 }
 
+function MahjongChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: MahjongChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: MahjongChallengeDetail) => void; onRematch?: (challenge: MahjongChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myPairs = isChallenger ? challenge.challengerPairs : challenge.challengedPairs;
+  const otherPairs = isChallenger ? challenge.challengedPairs : challenge.challengerPairs;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = MAHJONG_LEVELS[challenge.level];
+  return <Card className="hover:shadow-md transition-shadow border-emerald-200/70 dark:border-emerald-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-emerald-200 bg-emerald-100 text-emerald-700">Mahjong</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.detail} · {level.hints} hints</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myPairs != null ? ` (${myPairs} pairs)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherPairs != null ? ` (${otherPairs} pairs)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
 function OddImageChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
   challenge: OddImageChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
   onPlay: (challenge: OddImageChallengeDetail) => void; onRematch?: (challenge: OddImageChallengeDetail) => void; isResponding: boolean;
@@ -1357,6 +1394,7 @@ interface RematchData {
   oddImageTheme?: string;
   memoryOrderLevel?: MemoryOrderLevel;
   memoryOrderTheme?: string;
+  mahjongLevel?: MahjongLevel;
   quizSubject?: QuizSubject;
   quizLevel?: QuizLevel;
   rubiksPuzzle?: RubiksPuzzle;
@@ -1460,6 +1498,7 @@ function NewChallengeDialog({
   const snakeLevels = (Object.keys(SNAKE_LEVELS) as SnakeDifficulty[]).filter((level) => gameMode === "children" ? SNAKE_LEVELS[level].mode === "baby" : gameMode === "adult" ? SNAKE_LEVELS[level].mode === "adult" : true);
   const oddImageLevels = ODD_IMAGE_LEVEL_ORDER.filter((level) => gameMode === "children" ? ODD_IMAGE_LEVELS[level].mode === "baby" : gameMode === "adult" ? ODD_IMAGE_LEVELS[level].mode === "adult" : true);
   const memoryOrderLevels = MEMORY_ORDER_LEVEL_ORDER.filter((level) => gameMode === "children" ? MEMORY_ORDER_LEVELS[level].mode === "baby" : gameMode === "adult" ? MEMORY_ORDER_LEVELS[level].mode === "adult" : true);
+  const mahjongLevels = MAHJONG_LEVEL_ORDER.filter((level) => gameMode === "children" ? MAHJONG_LEVELS[level].mode === "baby" : gameMode === "adult" ? MAHJONG_LEVELS[level].mode === "adult" : true);
   const quizGameSubject = quizSubjectForGameId(gameType);
   const quizSubject: QuizSubject = quizGameSubject ?? "science";
   const quizLevels = QUIZ_LEVELS.filter((level) => gameMode === "children" ? QUIZ_SUBJECTS[quizSubject].levels[level].mode === "baby" : gameMode === "adult" ? QUIZ_SUBJECTS[quizSubject].levels[level].mode === "adult" : true);
@@ -1477,6 +1516,7 @@ function NewChallengeDialog({
   const defaultSnakeDifficulty: SnakeDifficulty = snakeLevels[0] ?? "classic";
   const defaultOddImageLevel: OddImageLevel = oddImageLevels[0] ?? "easy";
   const defaultMemoryOrderLevel: MemoryOrderLevel = memoryOrderLevels[0] ?? "easy";
+  const defaultMahjongLevel: MahjongLevel = mahjongLevels[0] ?? "easy";
   const defaultQuizLevel: QuizLevel = "easy";
   const [difficulty, setDifficulty] = useState<Difficulty>(defaultDiff);
   const [sudokuGridSize, setSudokuGridSize] = useState<SudokuGridSize>(defaultSudokuSize);
@@ -1497,6 +1537,7 @@ function NewChallengeDialog({
   const [oddImageTheme, setOddImageTheme] = useState<string>("shapes");
   const [memoryOrderLevel, setMemoryOrderLevel] = useState<MemoryOrderLevel>(defaultMemoryOrderLevel);
   const [memoryOrderTheme, setMemoryOrderTheme] = useState<string>("shapes");
+  const [mahjongLevel, setMahjongLevel] = useState<MahjongLevel>(defaultMahjongLevel);
   const [quizLevel, setQuizLevel] = useState<QuizLevel>(defaultQuizLevel);
   const [rubiksPuzzle, setRubiksPuzzle] = useState<RubiksPuzzle>("3x3");
 
@@ -1547,6 +1588,7 @@ function NewChallengeDialog({
       if (initialData.oddImageTheme) setOddImageTheme(initialData.oddImageTheme);
       if (initialData.memoryOrderLevel && memoryOrderLevels.includes(initialData.memoryOrderLevel)) setMemoryOrderLevel(initialData.memoryOrderLevel);
       if (initialData.memoryOrderTheme) setMemoryOrderTheme(initialData.memoryOrderTheme);
+      if (initialData.mahjongLevel && mahjongLevels.includes(initialData.mahjongLevel)) setMahjongLevel(initialData.mahjongLevel);
       if (initialData.quizSubject) setGameType(quizGameId(initialData.quizSubject));
       if (initialData.quizLevel) setQuizLevel(initialData.quizLevel);
       if (initialData.rubiksPuzzle && isRubiksPuzzle(initialData.rubiksPuzzle)) setRubiksPuzzle(initialData.rubiksPuzzle);
@@ -1718,6 +1760,20 @@ function NewChallengeDialog({
     onError: () => toast.error("Failed to send Snake challenge"),
   });
 
+  const createMahjongMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; level: MahjongLevel }) =>
+      customFetch<MahjongChallengeDetail>("/api/mahjong-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["mahjong-challenges"] });
+      toast.success(`Mahjong challenge sent to ${selected?.username}!`, { description: "Clear the same tile layout while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/mahjong?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&level=${challenge.level}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Mahjong challenge"),
+  });
+
   const createOddImageMutation = useMutation({
     mutationFn: (data: { challengerId: number; challengedId: number; level: OddImageLevel; theme: string }) =>
       customFetch<OddImageChallengeDetail>("/api/odd-image-challenges", { method: "POST", data }),
@@ -1874,6 +1930,9 @@ function NewChallengeDialog({
     } else if (gameType === "snake") {
       const validDifficulty = snakeLevels.includes(snakeDifficulty) ? snakeDifficulty : (snakeLevels[0] ?? "classic");
       createSnakeMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "mahjong") {
+      const validLevel = mahjongLevels.includes(mahjongLevel) ? mahjongLevel : (mahjongLevels[0] ?? "easy");
+      createMahjongMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel });
     } else if (gameType === "odd-images") {
       const validLevel = oddImageLevels.includes(oddImageLevel) ? oddImageLevel : (oddImageLevels[0] ?? "easy");
       createOddImageMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: oddImageTheme });
@@ -1908,7 +1967,7 @@ function NewChallengeDialog({
   };
 
   const isPending =
-    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
+    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
   const isLinkPending =
     openSudokuMutation.isPending || openMemoryMutation.isPending || openJigsawMutation.isPending;
 
@@ -2098,10 +2157,12 @@ function NewChallengeDialog({
               {/* Game type selector */}
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">Game</label>
-                <Select value={gameType} onValueChange={(value) => setGameType(value as GameType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {([
+                <GameCombobox
+                  value={gameType}
+                  onChange={(value) => setGameType(value as GameType)}
+                  ariaLabel="Challenge game"
+                  options={[
+                    ...([
                       ["sudoku", "Sudoku"],
                       ["memory", "Memory Match"],
                       ["jigsaw", "Jigsaw"],
@@ -2113,19 +2174,20 @@ function NewChallengeDialog({
                       ["snake", "Snake"],
                       ["odd-images", "Odd Images"],
                       ["memory-order", "Memory Order"],
+                      ["mahjong", "Mahjong Solitaire"],
                       ["rubiks", "Rubik's Cube"],
                     ] as const).filter((entry) => RUBIKS_VISIBLE || entry[0] !== "rubiks").map(([id, label]) => {
                       const Icon = GAME_ICONS[id];
-                      return <SelectItem key={id} value={id}><span className="flex items-center gap-2"><Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} />{label}</span></SelectItem>;
-                    })}
-                    {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
+                      return { value: id, label, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} /> };
+                    }),
+                    ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
                       const gameId = quizGameId(id);
                       const Icon = GAME_ICONS[gameId];
                       const subject = QUIZ_SUBJECTS[id];
-                      return <SelectItem key={gameId} value={gameId}><span className="flex items-center gap-2"><Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} />{subject.name}</span></SelectItem>;
-                    })}
-                  </SelectContent>
-                </Select>
+                      return { value: gameId, label: subject.name, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} /> };
+                    }),
+                  ]}
+                />
               </div>
 
               {/* Sudoku options */}
@@ -2295,6 +2357,16 @@ function NewChallengeDialog({
                 </div>
               )}
 
+              {gameType === "mahjong" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={mahjongLevel} onValueChange={(value) => setMahjongLevel(value as MahjongLevel)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{mahjongLevels.map((level) => <SelectItem key={level} value={level}>{MAHJONG_LEVELS[level].label} · {MAHJONG_LEVELS[level].detail} · {MAHJONG_LEVELS[level].hints} hints · {MAHJONG_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
               {gameType === "odd-images" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
@@ -2402,7 +2474,7 @@ export default function Challenges() {
   usePageMeta({
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the fourteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any of the fifteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
     path: "/challenges",
   });
   const queryClient = useQueryClient();
@@ -2418,7 +2490,7 @@ export default function Challenges() {
     }
     const quizTabSubject = quizSubjectForGameId(tab);
     if (quizTabSubject) return quizGameId(quizTabSubject);
-    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "odd-images" || tab === "memory-order" || tab === "rubiks" ? tab : "recent";
+    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
   });
   const [shareSheetData, setShareSheetData] = useState<{ token: string; label: string } | null>(null);
   const [rematchData, setRematchData] = useState<RematchData | null>(null);
@@ -2539,6 +2611,13 @@ export default function Challenges() {
   const { data: snakeChallenges, isLoading: snakeLoading } = useQuery<SnakeChallengeDetail[]>({
     queryKey: ["snake-challenges", profileId],
     queryFn: () => customFetch<SnakeChallengeDetail[]>(`/api/snake-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: mahjongChallenges, isLoading: mahjongLoading } = useQuery<MahjongChallengeDetail[]>({
+    queryKey: ["mahjong-challenges", profileId],
+    queryFn: () => customFetch<MahjongChallengeDetail[]>(`/api/mahjong-challenges/for/${profileId}`),
     enabled: !!profileId,
     refetchInterval: 10000,
   });
@@ -2700,6 +2779,18 @@ export default function Challenges() {
       setRespondingId(null);
       if (vars.action === "accept" && result.gameId) {
         setLocation(`/snake?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondMahjongMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<MahjongChallengeDetail & { gameId?: number }>(`/api/mahjong-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["mahjong-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/mahjong?play=1&challengeId=${result.id}&gameId=${result.gameId}&level=${result.level}&seed=${result.seed}`);
       } else if (vars.action === "decline") toast("Challenge declined.");
     },
     onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
@@ -2979,6 +3070,33 @@ export default function Challenges() {
       },
       gameType: "snake",
       snakeDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleMahjongAccept = useCallback((id: number) => { setRespondingId(id); respondMahjongMutation.mutate({ id, action: "accept" }); }, [respondMahjongMutation]);
+  const handleMahjongDecline = useCallback((id: number) => { setRespondingId(id); respondMahjongMutation.mutate({ id, action: "decline" }); }, [respondMahjongMutation]);
+  const handleMahjongPlay = useCallback((challenge: MahjongChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/mahjong?play=1&challengeId=${challenge.id}&gameId=${gameId}&level=${challenge.level}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleMahjongRematch = useCallback((challenge: MahjongChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "mahjong",
+      mahjongLevel: challenge.level,
     });
     setShowNew(true);
   }, [profileId]);
@@ -3278,6 +3396,10 @@ export default function Challenges() {
   const snakeActive = snakeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const snakeOutgoing = snakeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
   const snakeFinished = snakeChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const mahjongPending = mahjongChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const mahjongActive = mahjongChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const mahjongOutgoing = mahjongChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const mahjongFinished = mahjongChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
   const oddImagePending = oddImageChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
   const oddImageActive = oddImageChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const oddImageOutgoing = oddImageChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
@@ -3325,6 +3447,7 @@ export default function Challenges() {
   const game2048Alert = game2048Pending.length + game2048Active.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const jumbleAlert = jumblePending.length + jumbleActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const snakeAlert = snakePending.length + snakeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const mahjongAlert = mahjongPending.length + mahjongActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const oddImageAlert = oddImagePending.length + oddImageActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const memoryOrderAlert = memoryOrderPending.length + memoryOrderActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const rubiksAlert = RUBIKS_VISIBLE ? rubiksPending.length + rubiksActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length : 0;
@@ -3332,7 +3455,7 @@ export default function Challenges() {
     quizPending.filter((c) => c.subject === subject).length +
     quizActive.filter((c) => c.subject === subject && (c.challengerId === profileId ? c.challengerPoints : c.challengedPoints) == null).length;
   const quizAlert = (Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).reduce((sum, s) => sum + quizAlertFor(s), 0);
-  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
+  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
 
   // Merged cross-game feed for the "Recent" view, newest first.
   const recentItems = [
@@ -3345,6 +3468,7 @@ export default function Challenges() {
     ...(game2048Challenges ?? []).map((challenge) => ({ game: "game-2048" as const, createdAt: challenge.createdAt, challenge })),
     ...(jumbleChallenges ?? []).map((challenge) => ({ game: "jumble" as const, createdAt: challenge.createdAt, challenge })),
     ...(snakeChallenges ?? []).map((challenge) => ({ game: "snake" as const, createdAt: challenge.createdAt, challenge })),
+    ...(mahjongChallenges ?? []).map((challenge) => ({ game: "mahjong" as const, createdAt: challenge.createdAt, challenge })),
     ...(oddImageChallenges ?? []).map((challenge) => ({ game: "odd-images" as const, createdAt: challenge.createdAt, challenge })),
     ...(memoryOrderChallenges ?? []).map((challenge) => ({ game: "memory-order" as const, createdAt: challenge.createdAt, challenge })),
     ...(RUBIKS_VISIBLE ? rubiksChallenges ?? [] : []).map((challenge) => ({ game: "rubiks" as const, createdAt: challenge.createdAt, challenge })),
@@ -3375,6 +3499,8 @@ export default function Challenges() {
         return <JumbleChallengeCard key={`jumble-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleJumbleAccept} onDecline={handleJumbleDecline} onPlay={handleJumblePlay} onRematch={handleJumbleRematch} isResponding={responding} />;
       case "snake":
         return <SnakeChallengeCard key={`snake-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={responding} />;
+      case "mahjong":
+        return <MahjongChallengeCard key={`mahjong-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={responding} />;
       case "odd-images":
         return <OddImageChallengeCard key={`odd-images-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleOddImageAccept} onDecline={handleOddImageDecline} onPlay={handleOddImagePlay} onRematch={handleOddImageRematch} isResponding={responding} />;
       case "memory-order":
@@ -3394,10 +3520,10 @@ export default function Challenges() {
   const recentHasData =
     challenges != null || duels != null || jigsawChallenges != null ||
     wordSearchChallenges != null || minesweeperChallenges != null ||
-    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
+    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
   const isLoading = activeTab === "recent"
-    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
-    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
+    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
+    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
 
   const activeQuizSubject = quizSubjectForGameId(activeTab);
   const quizTabChallenges = activeQuizSubject ? (quizChallenges ?? []).filter((c) => c.subject === activeQuizSubject) : [];
@@ -3431,13 +3557,14 @@ export default function Challenges() {
         <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Swords className="h-3.5 w-3.5" /> Challenges
         </span>
-        <Select value={activeTab} onValueChange={(value) => setActiveTab(value as ChallengeTab)}>
-          <SelectTrigger className="h-9 flex-1 bg-background" aria-label="Challenge game">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="recent"><span className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-muted-foreground" />Recent{totalAlert > 0 ? ` (${totalAlert})` : ""}</span></SelectItem>
-            {([
+        <GameCombobox
+          value={activeTab}
+          onChange={(value) => setActiveTab(value as ChallengeTab)}
+          ariaLabel="Challenge game"
+          triggerClassName="h-9 flex-1 bg-background"
+          options={[
+            { value: "recent", label: "Recent", hint: totalAlert > 0 ? `(${totalAlert})` : undefined, icon: <Clock className="h-4 w-4 shrink-0 text-muted-foreground" /> },
+            ...([
               ["sudoku", "Sudoku", sudokuAlert],
               ["memory", "Memory Match", memoryAlert],
               ["jigsaw", "Jigsaw", jigsawAlert],
@@ -3447,22 +3574,23 @@ export default function Challenges() {
               ["game-2048", "2048", game2048Alert],
               ["jumble", "Jumble Words", jumbleAlert],
               ["snake", "Snake", snakeAlert],
+              ["mahjong", "Mahjong Solitaire", mahjongAlert],
               ["odd-images", "Odd Images", oddImageAlert],
               ["memory-order", "Memory Order", memoryOrderAlert],
               ["rubiks", "Rubik's Cube", rubiksAlert],
             ] as const).filter((entry) => RUBIKS_VISIBLE || entry[0] !== "rubiks").map(([id, label, alert]) => {
               const Icon = GAME_ICONS[id];
-              return <SelectItem key={id} value={id}><span className="flex items-center gap-2"><Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} />{label}{alert > 0 ? ` (${alert})` : ""}</span></SelectItem>;
-            })}
-            {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
+              return { value: id, label, hint: alert > 0 ? `(${alert})` : undefined, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} /> };
+            }),
+            ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
               const gameId = quizGameId(id);
               const Icon = GAME_ICONS[gameId];
               const subject = QUIZ_SUBJECTS[id];
               const alert = quizAlertFor(id);
-              return <SelectItem key={gameId} value={gameId}><span className="flex items-center gap-2"><Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} />{subject.shortName}{alert > 0 ? ` (${alert})` : ""}</span></SelectItem>;
-            })}
-          </SelectContent>
-        </Select>
+              return { value: gameId, label: subject.shortName, hint: alert > 0 ? `(${alert})` : undefined, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} /> };
+            }),
+          ]}
+        />
       </div>
 
       {isLoading ? (
@@ -3486,7 +3614,7 @@ export default function Challenges() {
                 <Swords className="w-12 h-12 text-muted-foreground/30" />
                 <p className="font-semibold text-lg">No challenges yet</p>
                 <p className="text-sm text-muted-foreground max-w-xs">
-                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, or the Science, Maths & GK quizzes. Winner takes 10 gems!
+                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, or the Science, Maths & GK quizzes. Winner takes 10 gems!
                 </p>
                 <Button className="mt-2 gap-2" onClick={openNewChallenge}>
                   <Swords className="w-4 h-4" /> Send your first challenge
@@ -3645,6 +3773,14 @@ export default function Challenges() {
           {snakeOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({snakeOutgoing.length})</h2>{snakeOutgoing.map((challenge) => <SnakeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
           {snakeFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{snakeFinished.map((challenge) => <SnakeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={false}/>)}</section>}
           {(!snakeChallenges || snakeChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Snake challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to eat the same food and compare points.</p><Button className="mt-2 gap-2 bg-green-600 hover:bg-green-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Snake challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "mahjong" ? (
+        <div className="space-y-6">
+          {mahjongPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({mahjongPending.length})</h2>{mahjongPending.map((challenge) => <MahjongChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mahjongActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({mahjongActive.length})</h2>{mahjongActive.map((challenge) => <MahjongChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mahjongOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({mahjongOutgoing.length})</h2>{mahjongOutgoing.map((challenge) => <MahjongChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mahjongFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{mahjongFinished.map((challenge) => <MahjongChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={false}/>)}</section>}
+          {(!mahjongChallenges || mahjongChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><Layers className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Mahjong challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same tile layout and compare points.</p><Button className="mt-2 gap-2 bg-emerald-600 hover:bg-emerald-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Mahjong challenge</Button></CardContent></Card>}
         </div>
       ) : activeTab === "odd-images" ? (
         <div className="space-y-6">
@@ -3906,7 +4042,7 @@ export default function Challenges() {
         </h2>
         <p className="mt-2">
           No account is needed to start a challenge. Choose the Challenge button,
-            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, or a quiz — to challenge another player on the same puzzle or questions.
+            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, or a quiz — to challenge another player on the same puzzle or questions.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>

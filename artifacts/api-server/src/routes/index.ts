@@ -30,6 +30,7 @@ import rubiksGamesRouter from "./rubiks-games";
 import quizGamesRouter from "./quiz-games";
 import oddImageGamesRouter from "./odd-image-games";
 import memoryOrderGamesRouter from "./memory-order-games";
+import mahjongGamesRouter from "./mahjong-games";
 import snakeGamesRouter from "./snake-games";
 
 const router: IRouter = Router();
@@ -62,6 +63,7 @@ router.use(rubiksGamesRouter);
 router.use(quizGamesRouter);
 router.use(oddImageGamesRouter);
 router.use(memoryOrderGamesRouter);
+router.use(mahjongGamesRouter);
 router.use(snakeGamesRouter);
 router.use(testEmailRouter);
 router.use(inviteRouter);

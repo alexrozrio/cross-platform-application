@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { quizBank, pickQuestions, type QuizSubject, type QuizQuestion } from "@workspace/api-zod/quiz";
 import { oddImageRound, type OddImageQuestion } from "@/lib/odd-images";
 import { memoryOrderRound, type MemoryOrderQuestion } from "@/lib/memory-order";
+import { applyMahjongMatch, isMahjongCleared, isMahjongTileFree, mahjongLayout, mahjongRemainingCount, type MahjongTile } from "@/lib/mahjong";
 
 const BANNER =
   "bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 rounded-xl px-4 py-3 text-center";
@@ -794,6 +795,106 @@ function OfflineQuizFallback({ subject }: { subject: QuizSubject }) {
   );
 }
 
+/* ---------------- Mahjong: match free pairs to clear the board ---------------- */
+
+const OFFLINE_TILE_COLORS = [
+  "bg-emerald-100 border-emerald-400 text-emerald-900",
+  "bg-rose-100 border-rose-400 text-rose-900",
+  "bg-sky-100 border-sky-400 text-sky-900",
+  "bg-amber-100 border-amber-400 text-amber-900",
+  "bg-violet-100 border-violet-400 text-violet-900",
+  "bg-cyan-100 border-cyan-400 text-cyan-900",
+  "bg-orange-100 border-orange-400 text-orange-900",
+  "bg-lime-100 border-lime-400 text-lime-900",
+];
+
+export function OfflineMahjongFallback() {
+  const [tiles, setTiles] = React.useState<MahjongTile[]>(() => mahjongLayout("easy", Math.floor(Math.random() * 1_000_000_000)));
+  const [selected, setSelected] = React.useState<number | null>(null);
+  const [done, setDone] = React.useState(false);
+  const [seed, setSeed] = React.useState(0);
+
+  const remaining = mahjongRemainingCount(tiles);
+  const freeIds = new Set(tiles.filter((tile) => isMahjongTileFree(tile, tiles)).map((tile) => tile.id));
+
+  const pick = (id: number) => {
+    const tile = tiles.find((item) => item.id === id);
+    if (!tile || tile.removed || !freeIds.has(id)) return;
+    if (selected === id) { setSelected(null); return; }
+    if (selected === null) { setSelected(id); return; }
+    const first = tiles.find((item) => item.id === selected);
+    if (first && first.face === tile.face) {
+      const next = applyMahjongMatch(tiles, selected, id);
+      if (next) {
+        setTiles(next);
+        setSelected(null);
+        if (isMahjongCleared(next)) setDone(true);
+      }
+      return;
+    }
+    setSelected(id);
+  };
+
+  const restart = () => {
+    setSeed((value) => value + 1);
+    setTiles(mahjongLayout("easy", (seed + 1) * 7919 + 13));
+    setSelected(null);
+    setDone(false);
+  };
+
+  if (done) {
+    return (
+      <div className="min-h-[70vh] w-full max-w-md mx-auto px-4 py-8 space-y-5">
+        <OfflineBanner title="Offline Mahjong">
+          Board cleared! Local game — no rewards saved.
+        </OfflineBanner>
+        <Button className="w-full" onClick={restart}>Play again</Button>
+      </div>
+    );
+  }
+
+  const zCount = Math.max(...tiles.map((tile) => tile.z)) + 1;
+  const maxW = Math.max(...tiles.map((tile) => tile.x)) + 1;
+  const maxH = Math.max(...tiles.map((tile) => tile.y)) + 1;
+  const W = maxW + zCount * 0.16;
+  const H = maxH + (zCount - 1) * 0.3 + 0.1;
+  const boxW = 0.94;
+  const boxH = 0.46;
+  const sorted = [...tiles.filter((tile) => !tile.removed)].sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+
+  return (
+    <div className="min-h-[70vh] w-full max-w-md mx-auto px-4 py-6 space-y-4">
+      <OfflineBanner title="Offline Mahjong">
+        {remaining} tiles left — match two free tiles with the same face.
+      </OfflineBanner>
+      <div className="relative mx-auto w-full rounded-2xl bg-emerald-900 p-2 shadow-inner" style={{ aspectRatio: `${W} / ${H}` }}>
+        {sorted.map((tile) => {
+          const isFree = freeIds.has(tile.id);
+          const isSelected = selected === tile.id;
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              onClick={() => pick(tile.id)}
+              disabled={!isFree}
+              className={`absolute rounded-[12%] border-2 text-[10px] font-bold shadow ${OFFLINE_TILE_COLORS[(tile.face - 1) % OFFLINE_TILE_COLORS.length]} ${isSelected ? "z-20 ring-2 ring-amber-300" : "z-10"} ${!isFree ? "opacity-70" : ""}`}
+              style={{
+                left: `${((tile.x + tile.z * 0.12) / W) * 100}%`,
+                top: `${((tile.y + (zCount - 1 - tile.z) * 0.3) / H) * 100}%`,
+                width: `${(boxW / W) * 100}%`,
+                height: `${(boxH / H) * 100}%`,
+              }}
+            >
+              {tile.face}
+            </button>
+          );
+        })}
+      </div>
+      <Button variant="outline" className="w-full" onClick={restart}>New board</Button>
+    </div>
+  );
+}
+
 /* ---------------- Dispatcher ---------------- */
 
 export function OfflineGameFallback({ game }: { game: string }) {
@@ -810,6 +911,8 @@ export function OfflineGameFallback({ game }: { game: string }) {
       return <OfflineOddImagesFallback />;
     case "memory-order":
       return <OfflineMemoryOrderFallback />;
+    case "mahjong":
+      return <OfflineMahjongFallback />;
     case "science-quiz":
     case "maths-quiz":
     case "gk-quiz":
@@ -826,6 +929,7 @@ export const OFFLINE_GAME_IDS = [
   "slide-puzzle",
   "odd-images",
   "memory-order",
+  "mahjong",
   "science-quiz",
   "maths-quiz",
   "gk-quiz",

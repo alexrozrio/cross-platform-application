@@ -15,23 +15,35 @@ export interface BadgeRow {
 // and is intentionally NOT read here, so recent wins that were silently
 // swallowed still surface correctly on the next app open.
 const modalKey = (profileId: number) => `modal_shown_badge_ids_v2_${profileId}`;
+// Device-level fallback: badge ids are globally unique DB ids, so a badge shown
+// under one profile must not re-appear if the active profileId changes
+// (guest ↔ signed-in sync, re-login, etc.).
+const GLOBAL_MODAL_KEY = "modal_shown_badge_ids_v2_global";
 
 // Only surface badges awarded within this window — avoids re-notifying
 // about wins from many months ago for users upgrading from the old code.
 const MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
-function loadShownIds(profileId: number): Set<number> {
+function loadIds(key: string): Set<number> {
   try {
-    const raw = localStorage.getItem(modalKey(profileId));
+    const raw = localStorage.getItem(key);
     return raw ? new Set(JSON.parse(raw) as number[]) : new Set();
   } catch {
     return new Set();
   }
 }
 
+function loadShownIds(profileId: number): Set<number> {
+  const ids = loadIds(modalKey(profileId));
+  for (const id of loadIds(GLOBAL_MODAL_KEY)) ids.add(id);
+  return ids;
+}
+
 function saveShownIds(profileId: number, ids: Set<number>) {
   try {
-    localStorage.setItem(modalKey(profileId), JSON.stringify([...ids]));
+    const all = [...ids];
+    localStorage.setItem(modalKey(profileId), JSON.stringify(all));
+    localStorage.setItem(GLOBAL_MODAL_KEY, JSON.stringify(all));
   } catch { /* ignore */ }
 }
 

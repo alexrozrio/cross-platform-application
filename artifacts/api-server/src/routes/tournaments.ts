@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lt, inArray } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, badgesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, badgesTable } from "@workspace/db";
 import {
   getWeekPeriod,
   getMonthPeriod,
@@ -171,6 +171,13 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
         .where(range ? and(eq(memoryOrderGamesTable.status, "completed"), gte(memoryOrderGamesTable.completedAt, range.start), lt(memoryOrderGamesTable.completedAt, range.end)) : eq(memoryOrderGamesTable.status, "completed"))
     : [];
 
+  const mahjongRows = gridSize === undefined
+    ? await db.select({ profileId: mahjongGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: mahjongGamesTable.points })
+        .from(mahjongGamesTable).innerJoin(profilesTable, eq(mahjongGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(mahjongGamesTable.status, "completed"), gte(mahjongGamesTable.completedAt, range.start), lt(mahjongGamesTable.completedAt, range.end)) : eq(mahjongGamesTable.status, "completed"))
+    : [];
+
   // ── Filter Sudoku by gridSize if requested ────────────────────────────────
   const filteredSudoku = gridSize !== undefined
     ? sudokuRows.filter((r) => r.gridSizeVal === gridSize)
@@ -196,6 +203,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
       snakeGamesPlayed: number;
       oddImageGamesPlayed: number;
       memoryOrderGamesPlayed: number;
+      mahjongGamesPlayed: number;
       scienceQuizGamesPlayed: number;
       mathsQuizGamesPlayed: number;
       gkQuizGamesPlayed: number;
@@ -204,7 +212,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
 
   const ensureEntry = (profileId: number, username: string, avatar: string | null, xp: number) => {
     if (!grouped.has(profileId)) {
-      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
+      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, mahjongGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
     }
     return grouped.get(profileId)!;
   };
@@ -297,6 +305,14 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     entry.memoryOrderGamesPlayed += 1;
   }
 
+  for (const row of mahjongRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.mahjongGamesPlayed += 1;
+  }
+
   for (const row of quizRows) {
     if (!row.profileId) continue;
     const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
@@ -361,6 +377,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     snakeGamesPlayed: data.snakeGamesPlayed,
     oddImageGamesPlayed: data.oddImageGamesPlayed,
     memoryOrderGamesPlayed: data.memoryOrderGamesPlayed,
+    mahjongGamesPlayed: data.mahjongGamesPlayed,
     streak: streakMap.get(profileId) ?? 0,
   }));
 
@@ -580,6 +597,17 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
     memoryOrderByLevel.set(row.level, current);
   }
 
+  const mahjongRows2 = await db.select({ level: mahjongGamesTable.level, points: mahjongGamesTable.points })
+    .from(mahjongGamesTable).where(range ? and(eq(mahjongGamesTable.status, "completed"), eq(mahjongGamesTable.profileId, profileId), gte(mahjongGamesTable.completedAt, range.start), lt(mahjongGamesTable.completedAt, range.end)) : and(eq(mahjongGamesTable.status, "completed"), eq(mahjongGamesTable.profileId, profileId)));
+
+  const mahjongByLevel = new Map<string, { points: number; games: number }>();
+  for (const row of mahjongRows2) {
+    const current = mahjongByLevel.get(row.level) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    mahjongByLevel.set(row.level, current);
+  }
+
   const quizRows = await db.select({ subject: quizGamesTable.subject, level: quizGamesTable.level, points: quizGamesTable.points })
     .from(quizGamesTable).where(range ? and(eq(quizGamesTable.status, "completed"), eq(quizGamesTable.profileId, profileId), gte(quizGamesTable.completedAt, range.start), lt(quizGamesTable.completedAt, range.end)) : and(eq(quizGamesTable.status, "completed"), eq(quizGamesTable.profileId, profileId)));
 
@@ -649,6 +677,11 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
       level,
       points: memoryOrderByLevel.get(level)?.points ?? 0,
       games: memoryOrderByLevel.get(level)?.games ?? 0,
+    })),
+    mahjong: (["easy", "medium", "hard", "expert"] as const).map((level) => ({
+      level,
+      points: mahjongByLevel.get(level)?.points ?? 0,
+      games: mahjongByLevel.get(level)?.games ?? 0,
     })),
     quiz: (["science", "maths", "gk"] as const).flatMap((subject) =>
       (["easy", "medium", "hard", "expert"] as const).map((level) => ({

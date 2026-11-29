@@ -10,6 +10,7 @@ import {
   Images,
   Grid3x3,
   LayoutGrid,
+  Layers,
   ListOrdered,
   Puzzle,
   WholeWord,
@@ -38,6 +39,7 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   "gk-quiz": Globe,
   "odd-images": Images,
   "memory-order": ListOrdered,
+  mahjong: Layers,
 };
 
 export function gameIcon(id: string | null | undefined): LucideIcon {
@@ -61,6 +63,7 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   "gk-quiz": "text-amber-600",
   "odd-images": "text-teal-600",
   "memory-order": "text-fuchsia-600",
+  mahjong: "text-emerald-600",
 };
 
 export function gameIconColor(id: string | null | undefined): string {

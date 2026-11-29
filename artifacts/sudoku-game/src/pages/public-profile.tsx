@@ -77,6 +77,7 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
     { game: "slide-puzzle", label: "Slide Puzzle" },
     { game: "odd-images", label: "Odd Images" },
     { game: "memory-order", label: "Memory Order" },
+    { game: "mahjong", label: "Mahjong Solitaire" },
     { game: "science-quiz", label: "Science Quiz" },
     { game: "maths-quiz", label: "Maths Quiz" },
     { game: "gk-quiz", label: "GK Quiz" },

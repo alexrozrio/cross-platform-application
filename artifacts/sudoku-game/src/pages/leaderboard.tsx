@@ -53,6 +53,7 @@ import { JUMBLE_LEVELS } from "@/lib/jumble-words";
 import { SNAKE_LEVELS } from "@/lib/snake";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
+import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
 import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
@@ -296,6 +297,18 @@ function XpGuide() {
             <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Memory Order XP is awarded for each completed sequence set and increases with the selected level.</p>
           </div>
           <div className="border-t border-border pt-3">
+            <p className="mb-2 text-xs font-semibold text-foreground">Mahjong XP by level</p>
+            <div className="grid grid-cols-4 gap-2 text-center">
+              {MAHJONG_LEVEL_ORDER.map((level) => (
+                <div key={level} className="rounded-lg border border-border bg-background px-2 py-2">
+                  <p className="text-[10px] font-semibold text-muted-foreground">{MAHJONG_LEVELS[level].label}</p>
+                  <p className="text-xs font-bold text-emerald-600">{MAHJONG_LEVELS[level].xp} XP</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Mahjong XP is awarded for each cleared tile board and increases with the selected layout.</p>
+          </div>
+          <div className="border-t border-border pt-3">
             <p className="mb-2 text-xs font-semibold text-foreground">Quiz XP by level (Science, Maths & GK)</p>
             <div className="grid grid-cols-4 gap-2 text-center">
               {[{ level: "Easy", xp: 1 }, { level: "Medium", xp: 1 }, { level: "Hard", xp: 2 }, { level: "Expert", xp: 3 }].map((item) => (
@@ -353,6 +366,36 @@ function PointsGuide() {
       kids: "Easy · Medium",
       adult: "Hard · Expert",
       all: "All four sizes",
+    },
+    {
+      game: "2048",
+      kids: "3×3 · 4×4",
+      adult: "5×5 · 6×6",
+      all: "All four boards",
+    },
+    {
+      game: "Jumble Words",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Snake",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Memory Order",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Mahjong Solitaire",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four layouts",
     },
     {
       game: "Odd Images",
@@ -820,6 +863,37 @@ function PointsGuide() {
             </p>
           </div>
 
+          {/* Mahjong base points table */}
+          <div>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              🀄 Mahjong Solitaire — base points × level
+            </p>
+            <div className="rounded-xl border overflow-hidden text-xs">
+              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
+                <span>Level</span>
+                <span className="text-center">Mode</span>
+                <span className="text-center">Tiles</span>
+                <span className="text-center">Base pts</span>
+                <span className="text-center">XP · Gems</span>
+              </div>
+              {MAHJONG_LEVEL_ORDER.map((level, i) => {
+                const item = MAHJONG_LEVELS[level];
+                return (
+                  <div key={level} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
+                    <span className={`font-semibold ${level === "easy" ? "text-green-700" : level === "medium" ? "text-blue-700" : level === "hard" ? "text-yellow-700" : "text-orange-700"}`}>{item.label}</span>
+                    <span className="text-center font-mono">{item.mode === "baby" ? "Kids" : "Adult"}</span>
+                    <span className="text-center font-mono">{item.tileCount}</span>
+                    <span className="text-center font-mono">{item.basePoints.toLocaleString()}</span>
+                    <span className="text-center font-mono">{item.xp} XP · {item.gems}💎</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">
+              score = base × (1 + speed bonus up to +50%) × efficiency &nbsp;·&nbsp; speed bonus for clearing under par, efficiency = 1 − 0.04×hints − 0.01×undos (floor 0.6×), min 10 pts. Only a fully cleared board scores.
+            </p>
+          </div>
+
           {/* Quiz base points table (Science, Maths & GK share the same scoring) */}
           <div>
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
@@ -1000,6 +1074,7 @@ interface BreakdownData {
   snake: { difficulty: string; points: number; games: number }[];
   oddImages: { level: OddImageLevel; points: number; games: number }[];
   memoryOrder: { level: MemoryOrderLevel; points: number; games: number }[];
+  mahjong: { level: MahjongLevel; points: number; games: number }[];
   quiz?: { subject: string; level: string; points: number; games: number }[];
 }
 
@@ -1028,7 +1103,7 @@ const SLIDE_PUZZLE_DIFFICULTY_NAMES: Record<string, string> = {
   "4x4": "15 tiles",
   "5x5": "24 tiles",
 };
-type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "rubiks" | QuizGameId;
+type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 
 function BreakdownPanel({
   profileId,
@@ -1110,6 +1185,9 @@ function BreakdownPanel({
           </button>
           <button onClick={() => setBdTab("memory-order")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "memory-order" ? "bg-fuchsia-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
             🧠 Memory Order
+          </button>
+          <button onClick={() => setBdTab("mahjong")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "mahjong" ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
+            🀄 Mahjong
           </button>
           {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
             const subject = QUIZ_SUBJECTS[id];
@@ -1280,6 +1358,18 @@ function BreakdownPanel({
           ))}
         </div>
       )}
+      {bdTab === "mahjong" && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {(data?.mahjong ?? MAHJONG_LEVEL_ORDER.map((level) => ({ level, points: 0, games: 0 }))).map((item) => (
+            <div key={item.level} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-emerald-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
+              <p className="text-xs font-bold text-foreground">{MAHJONG_LEVELS[item.level]?.label ?? item.level}</p>
+              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-emerald-700 dark:text-emerald-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
+              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{MAHJONG_LEVELS[item.level] ? `${MAHJONG_LEVELS[item.level].tileCount} tiles · ${MAHJONG_LEVELS[item.level].mode === "baby" ? "Kids" : "Adult"}` : ""}</p>
+            </div>
+          ))}
+        </div>
+      )}
       {(() => {
         const subjectId = quizSubjectForGameId(bdTab);
         if (!subjectId) return null;
@@ -1355,6 +1445,7 @@ function GameSummaryPanel({
     { id: "snake", label: "Snake", icon: GAME_ICONS.snake, ...sum(data?.snake) },
     { id: "odd-images", label: "Odd Images", icon: GAME_ICONS["odd-images"], ...sum(data?.oddImages) },
     { id: "memory-order", label: "Memory Order", icon: GAME_ICONS["memory-order"], ...sum(data?.memoryOrder) },
+    { id: "mahjong", label: "Mahjong Solitaire", icon: GAME_ICONS.mahjong, ...sum(data?.mahjong) },
     { id: "science-quiz", label: `${QUIZ_SUBJECTS.science.shortName} Quiz`, icon: GAME_ICONS["science-quiz"], ...quizFor("science") },
     { id: "maths-quiz", label: `${QUIZ_SUBJECTS.maths.shortName} Quiz`, icon: GAME_ICONS["maths-quiz"], ...quizFor("maths") },
     { id: "gk-quiz", label: `${QUIZ_SUBJECTS.gk.shortName} Quiz`, icon: GAME_ICONS["gk-quiz"], ...quizFor("gk") },
@@ -2559,6 +2650,86 @@ function MemoryOrderBoard({ myProfileId }: { myProfileId?: number }) {
 }
 
 
+function MahjongScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Mahjong points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Layout size, clear speed, and hint/undo efficiency all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {MAHJONG_LEVEL_ORDER.map((level) => {
+              const config = MAHJONG_LEVELS[level];
+              const par = `${Math.floor(config.parSeconds / 60)}:${String(config.parSeconds % 60).padStart(2, "0")}`;
+              return (
+                <div key={level} className="rounded-xl border border-border bg-background p-3">
+                  <p className="font-bold">{config.label} · {config.mode === "baby" ? "Kids" : "Adult"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
+                  <p className="text-xs text-muted-foreground">{config.tileCount} tiles · {config.pairCount} pairs</p>
+                  <p className="text-xs text-muted-foreground">Par {par} · {config.hints} hints · {config.gems} 💎</p>
+                </div>
+              );
+            })}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP by difficulty</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Difficulty</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Tiles</span></div>
+              {MAHJONG_LEVEL_ORDER.map((level, index) => {
+                const config = MAHJONG_LEVELS[level];
+                return <div key={level} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}><span className="font-semibold">{config.label}</span><span className="text-center font-semibold text-amber-600">{config.xp} XP</span><span className="text-center font-mono">{config.gems} 💎</span><span className="text-center font-mono">{config.tileCount}</span></div>;
+              })}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × (1 + speed bonus) × efficiency</p>
+            <p className="mt-1 leading-relaxed">Clearing under par time adds up to +50%. Efficiency starts at 1.0 and drops 4% per hint and 1% per undo, floored at 0.6×. Only a fully cleared board scores — minimum 10 points.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type MahjongLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function MahjongBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/mahjong-games/leaderboard"],
+    queryFn: () => customFetch<MahjongLeaderboardEntry[]>("/api/mahjong-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-emerald-200/60 dark:border-emerald-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS.mahjong; return <Icon className="h-5 w-5 text-emerald-600" />; })()} Mahjong Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Mahjong leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><Trophy className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No cleared Mahjong boards yet.</p><p className="mt-1 text-sm">Match free tile pairs to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-emerald-50/70 dark:bg-emerald-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankBadge rank={entry.rank} />
+                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <MahjongScoringGuide />
+  </div>;
+}
+
+
 function RubiksBoard({ myProfileId }: { myProfileId?: number }) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/rubiks-games/leaderboard"],
@@ -2829,7 +3000,7 @@ function SnakeBoard({ myProfileId }: { myProfileId?: number }) {
 function LeaderboardScopeLinks({
   active,
 }: {
-  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 }) {
   const [, setLocation] = useLocation();
   const links = ([
@@ -2845,6 +3016,7 @@ function LeaderboardScopeLinks({
     { id: "snake", href: "/leaderboard/snake/", label: "Snake", icon: GAME_ICONS.snake },
     { id: "odd-images", href: "/leaderboard/odd-images/", label: "Odd Images", icon: GAME_ICONS["odd-images"] },
     { id: "memory-order", href: "/leaderboard/memory-order/", label: "Memory Order", icon: GAME_ICONS["memory-order"] },
+    { id: "mahjong", href: "/leaderboard/mahjong/", label: "Mahjong Solitaire", icon: GAME_ICONS.mahjong },
     { id: "rubiks", href: "/leaderboard/rubiks/", label: "Rubik's Cube", icon: GAME_ICONS.rubiks },
     { id: "science-quiz", href: "/leaderboard/science-quiz/", label: "Science Quiz", icon: GAME_ICONS["science-quiz"] },
     { id: "maths-quiz", href: "/leaderboard/maths-quiz/", label: "Maths Quiz", icon: GAME_ICONS["maths-quiz"] },
@@ -2886,7 +3058,7 @@ function LeaderboardScopeLinks({
 }
 
 const PLAY_LINKS: Record<
-  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
+  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
   { href: string; label: string; ariaLabel: string; icon: typeof Zap; borderClass: string; iconClass: string }
 > = {
   sudoku: { href: "/sudoku", label: "Play Sudoku", ariaLabel: "Play Sudoku", icon: GAME_ICONS.sudoku, borderClass: "border-border", iconClass: "text-primary" },
@@ -2900,6 +3072,7 @@ const PLAY_LINKS: Record<
   snake: { href: "/snake", label: "Snake", ariaLabel: "Play Snake", icon: GAME_ICONS.snake, borderClass: "border-green-200 dark:border-green-800", iconClass: "text-green-600" },
   "odd-images": { href: "/odd-images", label: "Odd Images", ariaLabel: "Play Odd Images", icon: GAME_ICONS["odd-images"], borderClass: "border-teal-200 dark:border-teal-800", iconClass: "text-teal-600" },
   "memory-order": { href: "/memory-order", label: "Memory Order", ariaLabel: "Play Memory Order", icon: GAME_ICONS["memory-order"], borderClass: "border-fuchsia-200 dark:border-fuchsia-800", iconClass: "text-fuchsia-600" },
+  mahjong: { href: "/mahjong", label: "Mahjong", ariaLabel: "Play Mahjong Solitaire", icon: GAME_ICONS.mahjong, borderClass: "border-emerald-200 dark:border-emerald-800", iconClass: "text-emerald-600" },
   rubiks: { href: "/rubiks", label: "Rubik's Cube", ariaLabel: "Play Rubik's Cube", icon: GAME_ICONS.rubiks, borderClass: "border-rose-200 dark:border-rose-800", iconClass: "text-rose-600" },
   "science-quiz": { href: "/quiz/science", label: "Science Quiz", ariaLabel: "Play Science Quiz", icon: GAME_ICONS["science-quiz"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
   "maths-quiz": { href: "/quiz/maths", label: "Maths Quiz", ariaLabel: "Play Maths Quiz", icon: GAME_ICONS["maths-quiz"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
@@ -2909,13 +3082,13 @@ const PLAY_LINKS: Record<
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
-  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 } = {}) {
   const search = useSearch();
   const requestedTab = new URLSearchParams(search).get("tab");
   const gamePage =
     routeGamePage ??
-    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
+    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
   const initialTab: MainTab =
     requestedTab === "monthly" || requestedTab === "alltime"
       ? requestedTab
@@ -2944,6 +3117,8 @@ export default function Leaderboard({
                   ? "Odd Images Leaderboard | Play Brain Games . Online"
                 : gamePage === "memory-order"
                   ? "Memory Order Leaderboard | Play Brain Games . Online"
+                : gamePage === "mahjong"
+                  ? "Mahjong Leaderboard | Play Brain Games . Online"
                 : gamePage === "rubiks"
                   ? "Rubik's Cube Leaderboard | Play Brain Games . Online"
                 : gamePage === "science-quiz"
@@ -2976,6 +3151,8 @@ export default function Leaderboard({
                   ? "Compare all-time Odd Images points across every level on Play Brain Games . Online."
                 : gamePage === "memory-order"
                   ? "Compare all-time Memory Order points across every level on Play Brain Games . Online."
+                : gamePage === "mahjong"
+                  ? "Compare all-time Mahjong Solitaire points across every level on Play Brain Games . Online."
                 : gamePage === "rubiks"
                   ? "Compare all-time Rubik's Cube points across every puzzle on Play Brain Games . Online."
                 : gamePage === "science-quiz"
@@ -3013,6 +3190,8 @@ export default function Leaderboard({
                 ? "Odd Images Leaderboard"
               : gamePage === "memory-order"
                 ? "Memory Order Leaderboard"
+              : gamePage === "mahjong"
+                ? "Mahjong Solitaire Leaderboard"
               : gamePage === "rubiks"
                 ? "Rubik's Cube Leaderboard"
               : gamePage === "science-quiz"
@@ -3045,6 +3224,8 @@ export default function Leaderboard({
                 ? "All-time points across every Odd Images level."
               : gamePage === "memory-order"
                 ? "All-time points across every Memory Order level."
+              : gamePage === "mahjong"
+                ? "All-time points across every Mahjong level."
               : gamePage === "rubiks"
                 ? "All-time points across every Rubik's Cube puzzle."
               : gamePage === "science-quiz"
@@ -3110,6 +3291,8 @@ export default function Leaderboard({
         <OddImagesBoard myProfileId={myProfileId} />
       ) : gamePage === "memory-order" ? (
         <MemoryOrderBoard myProfileId={myProfileId} />
+      ) : gamePage === "mahjong" ? (
+        <MahjongBoard myProfileId={myProfileId} />
       ) : gamePage === "rubiks" ? (
         <RubiksBoard myProfileId={myProfileId} />
       ) : gamePage === "science-quiz" ? (

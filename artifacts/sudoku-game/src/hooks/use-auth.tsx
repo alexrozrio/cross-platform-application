@@ -23,6 +23,7 @@ interface ReplitUser {
 interface AuthContextType {
   profileId: number | null;
   isReady: boolean;
+  isAuthLoaded: boolean;
   replitUser: ReplitUser | null;
   isSignedIn: boolean;
   setProfileId: (id: number | null) => void;
@@ -32,6 +33,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   profileId: null,
   isReady: false,
+  isAuthLoaded: false,
   replitUser: null,
   isSignedIn: false,
   setProfileId: () => {},
@@ -185,7 +187,7 @@ export function AuthProvider({
   }, [isLoaded, replitUser]);
 
   return (
-    <AuthContext.Provider value={{ profileId, isReady, replitUser, isSignedIn: !!replitUser, setProfileId, restoreGuestProfile }}>
+    <AuthContext.Provider value={{ profileId, isReady, isAuthLoaded: isLoaded, replitUser, isSignedIn: !!replitUser, setProfileId, restoreGuestProfile }}>
       {children}
     </AuthContext.Provider>
   );

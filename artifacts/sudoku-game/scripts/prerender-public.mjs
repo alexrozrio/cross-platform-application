@@ -107,10 +107,10 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Sudoku, Memory, Word Search & More",
     description:
-      "Play fourteen free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play fourteen free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
-      "Fourteen games, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
+      "Fifteen games, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
     sections: [
       ["Sudoku for logic", "Baby 3×3 through Pro 16×16 grids in easy, medium, hard, and expert. Each symbol must fit its row, column, and marked box — use candidate notes and a repeatable solving loop."],
       ["Memory Match for recall", "2×4 to 8×8 boards with number, letter, or image cards. Turn over two cards at a time and build a location map as you play."],
@@ -139,6 +139,7 @@ const publicPages = [
       ["/snake", "Play Snake online"],
       ["/odd-images", "Play Odd Images online"],
       ["/memory-order", "Play Memory Order online"],
+      ["/mahjong", "Play Mahjong Solitaire online"],
       ["/quiz/science", "Play the Science Quiz"],
       ["/quiz/maths", "Play the Maths Quiz"],
       ["/quiz/gk", "Play the GK Quiz"],
@@ -312,6 +313,8 @@ const publicPages = [
       ["/odd-images-challenge", "Try the Odd Images daily challenge"],
       ["/memory-order", "Play Memory Order"],
       ["/memory-order-challenge", "Try the Memory Order daily challenge"],
+      ["/mahjong", "Play Mahjong Solitaire"],
+      ["/mahjong-challenge", "Try the Mahjong daily challenge"],
       ["/quiz/science", "Play the quizzes"],
       ["/daily-challenge", "Try the daily challenge"],
     ],
@@ -414,7 +417,7 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across all fourteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across all fourteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
@@ -435,6 +438,7 @@ const publicPages = [
       ["/leaderboard/snake/", "View all-time Snake scores"],
       ["/leaderboard/odd-images/", "View all-time Odd Images scores"],
       ["/leaderboard/memory-order/", "View all-time Memory Order scores"],
+      ["/leaderboard/mahjong/", "View all-time Mahjong Solitaire scores"],
       ["/leaderboard/science-quiz/", "View Science Quiz scores"],
       ["/leaderboard/maths-quiz/", "View Maths Quiz scores"],
       ["/leaderboard/gk-quiz/", "View GK Quiz scores"],
@@ -505,17 +509,17 @@ const publicPages = [
   },
   {
     route: "/about",
-    title: "About Play Brain Games . Online | Fourteen Free Games",
+    title: "About Play Brain Games . Online | Fifteen Free Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together fourteen puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
     sections: [
-      ["Fourteen games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Odd Images tests visual scanning; Memory Order tests visual sequence memory; and the Science, Maths & GK quizzes test knowledge against the clock."],
+      ["Fifteen games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Odd Images tests visual scanning; Memory Order tests visual sequence memory; Mahjong Solitaire tests planning tile-matching pairs under stacking pressure; and the Science, Maths & GK quizzes test knowledge against the clock."],
       ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and each quiz has Easy through Expert levels."],
       ["Progress is optional", "Start as a guest without signing in. Google sign-in connects profile statistics, achievements, and streaks so progress can sync across devices. The games remain available without a profile."],
-      ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover all fourteen games across weekly, monthly, and all-time boards."],
+      ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover all fifteen games across weekly, monthly, and all-time boards."],
       ["Privacy and account control", "The Privacy Policy describes how account and game-progress information is used. The account deletion page explains how to request removal of an account and associated server data."],
     ],
     links: [
@@ -530,6 +534,7 @@ const publicPages = [
       ["/snake", "Play Snake"],
       ["/odd-images", "Play Odd Images"],
       ["/memory-order", "Play Memory Order"],
+      ["/mahjong", "Play Mahjong Solitaire"],
       ["/quiz/science", "Play the quizzes"],
       ["/guides", "Read the puzzle guides"],
       ["/account-deletion", "Account deletion"],
@@ -1003,6 +1008,49 @@ const publicPages = [
     schemaType: "WebApplication",
   },
   {
+    route: "/mahjong",
+    title: "Mahjong Solitaire Online Free | Match the Tiles",
+    description:
+      "Play free Mahjong Solitaire online. Clear stacked tile layouts by matching identical free pairs across Easy, Medium, Hard, and Expert levels — with daily challenges, duels, and leaderboards.",
+    heading: "Mahjong Solitaire Online Free",
+    intro:
+      "A pyramid of face tiles is stacked in layers. A tile can be picked only when nothing sits on top of it and neither side neighbour is still in play — match two identical free tiles to remove them and clear the board.",
+    sections: [
+      ["Four layouts that scale", "Easy deals a 48-tile two-layer board (Kids), Medium and Hard add a third layer, and Expert stacks five layers of 180 tiles (Adult). Hints are limited per level."],
+      ["How scoring works", "Points start from a level base and adjust for completion and speed — faster clears earn more, while hints and undos reduce efficiency. XP and gems scale with the level."],
+      ["Daily and friend challenges", "The daily Mahjong challenge deals the same seeded layout to every player each day. You can also challenge a friend head-to-head on the same board."],
+      ["Play as a guest or save progress", "Start a round without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+    ],
+    links: [
+      ["/leaderboard/mahjong/", "View the Mahjong leaderboard"],
+      ["/mahjong-challenge", "Play today's Mahjong challenge"],
+      ["/guides", "Read the Mahjong guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/mahjong-challenge",
+    title: "Daily Mahjong Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Mahjong Solitaire layout — the same seeded tile arrangement for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Mahjong Solitaire Challenge",
+    intro:
+      "Everyone clears the same seeded tile layout each day, refreshed at 00:00 UTC. Clear it faster and cleaner to post your score.",
+    sections: [
+      ["One shared layout each day", "The daily Mahjong challenge uses the same level and seed for every player on that date."],
+      ["Score by speed and efficiency", "Points reward fast clears, and using fewer hints and undos keeps your efficiency bonus high."],
+      ["Compare with other players", "The daily leaderboard shows completion times and points, and you can return tomorrow to build a streak."],
+    ],
+    links: [
+      ["/mahjong", "Play Mahjong Solitaire"],
+      ["/leaderboard/mahjong/", "View the Mahjong leaderboard"],
+      ["/guides", "Read the Mahjong guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
     route: "/quiz/science",
     title: "Science Quiz Online Free | Timed Trivia Questions",
     description:
@@ -1229,6 +1277,25 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/memory-order", "Play Memory Order"],
       ["/memory-order-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/leaderboard/mahjong",
+    title: "Mahjong Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Mahjong Solitaire scores across Easy, Medium, Hard, and Expert layouts.",
+    heading: "Mahjong Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Mahjong Solitaire games of every level.",
+    sections: [
+      ["Scores across every layout", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/mahjong", "Play Mahjong Solitaire"],
+      ["/mahjong-challenge", "Try today's challenge"],
     ],
     schemaType: "CollectionPage",
   },

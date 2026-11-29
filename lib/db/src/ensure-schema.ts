@@ -500,6 +500,44 @@ export async function ensureDatabaseSchema(): Promise<void> {
     )`,
     `CREATE INDEX IF NOT EXISTS memory_order_challenges_challenger_id_idx ON memory_order_challenges(challenger_id)`,
     `CREATE INDEX IF NOT EXISTS memory_order_challenges_challenged_id_idx ON memory_order_challenges(challenged_id)`,
+    `CREATE TABLE IF NOT EXISTS mahjong_games (
+      id serial PRIMARY KEY,
+      profile_id integer REFERENCES profiles(id),
+      level text NOT NULL,
+      seed integer,
+      status text NOT NULL DEFAULT 'active',
+      elapsed_seconds integer NOT NULL DEFAULT 0,
+      pairs integer NOT NULL DEFAULT 0,
+      hints_used integer NOT NULL DEFAULT 0,
+      undos integer NOT NULL DEFAULT 0,
+      points integer,
+      xp_earned integer,
+      gems_earned integer,
+      completed_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+    `CREATE INDEX IF NOT EXISTS mahjong_games_profile_id_idx ON mahjong_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS mahjong_games_status_completed_at_idx ON mahjong_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS mahjong_games_level_idx ON mahjong_games(level)`,
+    `ALTER TABLE mahjong_games ADD COLUMN IF NOT EXISTS daily_date text`,
+    `ALTER TABLE mahjong_games ADD COLUMN IF NOT EXISTS challenge_id integer`,
+    `CREATE INDEX IF NOT EXISTS mahjong_games_daily_date_idx ON mahjong_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS mahjong_games_challenge_id_idx ON mahjong_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS mahjong_challenges (
+      id serial PRIMARY KEY,
+      challenger_id integer NOT NULL REFERENCES profiles(id),
+      challenged_id integer NOT NULL REFERENCES profiles(id),
+      level text NOT NULL,
+      seed integer NOT NULL,
+      status text NOT NULL DEFAULT 'pending',
+      challenger_game_id integer REFERENCES mahjong_games(id),
+      challenged_game_id integer REFERENCES mahjong_games(id),
+      winner_id integer REFERENCES profiles(id),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS mahjong_challenges_challenger_id_idx ON mahjong_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS mahjong_challenges_challenged_id_idx ON mahjong_challenges(challenged_id)`,
     `CREATE TABLE IF NOT EXISTS jigsaw_challenges (
       id serial PRIMARY KEY,
       challenger_id integer NOT NULL REFERENCES profiles(id),
@@ -561,6 +599,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `ALTER TABLE IF EXISTS odd_image_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS memory_order_games ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS memory_order_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS mahjong_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS mahjong_challenges ENABLE ROW LEVEL SECURITY`,
   ];
 
   for (const statement of statements) {
