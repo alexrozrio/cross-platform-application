@@ -244,7 +244,7 @@ export default function Portal() {
     applicationCategory: "GameApplication",
     operatingSystem: "Web",
     description:
-      "Play fifteen free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
+      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
     url: new URL("/", window.location.origin).toString(),
   };
   usePageMeta({
@@ -1885,7 +1885,7 @@ export default function Portal() {
                   Play Brain Games . Online
                 </span>
                 <span className="text-[11px] leading-tight text-muted-foreground">
-                  Fifteen puzzle &amp; quiz games, endlessly replayable
+                  Puzzle &amp; quiz games, endlessly replayable
                 </span>
               </span>
               <ChevronDown
@@ -1949,7 +1949,7 @@ export default function Portal() {
             Choose a puzzle, then adjust the challenge
           </h2>
           <p className="mt-2">
-            Play Brain Games . Online brings together fifteen games that reward
+            Play Brain Games . Online brings together games that reward
             different kinds of attention. Sudoku asks you to compare rows,
             columns, and boxes before placing a symbol. Memory Match asks you to
             remember where cards appeared. Jigsaw asks you to rebuild a picture
@@ -1963,7 +1963,7 @@ export default function Portal() {
             the one picture that does not belong in each grid. Memory Order asks you to
             watch images flash by and tap them back in the same order. Mahjong Solitaire asks you to match identical free tiles and clear the stacked board. The Science,
             Maths, and GK quizzes ask you to answer timed multiple-choice
-            questions before the clock runs out. All fifteen can be started
+            questions before the clock runs out. Every game can be started
             in a browser without creating an account.
           </p>
         </div>

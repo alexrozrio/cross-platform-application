@@ -26,6 +26,7 @@ import {
   PUBLIC_SITE_ORIGIN,
   PLAY_STORE_URL,
 } from "@/lib/app-links";
+import { maybeRequestStoreReview } from "@/lib/review-prompt";
 import {
   cancelNativeGoogleSignIn,
   completeNativeGoogleSignIn,
@@ -404,6 +405,11 @@ function Router() {
 export default function App() {
   React.useLayoutEffect(() => {
     document.documentElement.classList.remove("capacitor-native-startup");
+  }, []);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => void maybeRequestStoreReview(), 4000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (

@@ -2474,7 +2474,7 @@ export default function Challenges() {
   usePageMeta({
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the fifteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
     path: "/challenges",
   });
   const queryClient = useQueryClient();

@@ -1571,7 +1571,7 @@ export default function Profile() {
   usePageMeta({
     title: "Your Game Profile & Stats | Play Brain Games . Online",
     description:
-      "Review your progress, personal bests, achievements, and game preferences across all fourteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and the quizzes.",
+      "Review your progress, personal bests, achievements, and game preferences across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and the quizzes.",
     path: "/profile",
   });
   const search = useSearch();

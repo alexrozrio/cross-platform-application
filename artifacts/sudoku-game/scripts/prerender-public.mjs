@@ -105,18 +105,18 @@ const quizDailyChallengePages = QUIZ_DAILY_CHALLENGE_SUBJECTS.map((subject) => (
 const publicPages = [
   {
     route: "/",
-    title: "Free Puzzle & Quiz Games Online | Sudoku, Memory, Word Search & More",
+    title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play fourteen free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
-      "Fifteen games, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
+      "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
     sections: [
       ["Sudoku for logic", "Baby 3×3 through Pro 16×16 grids in easy, medium, hard, and expert. Each symbol must fit its row, column, and marked box — use candidate notes and a repeatable solving loop."],
       ["Memory Match for recall", "2×4 to 8×8 boards with number, letter, or image cards. Turn over two cards at a time and build a location map as you play."],
       ["Jigsaw for pictures", "Rebuild themed pictures on 2×2 to 5×5 boards across Kids, Adult, and All modes, with three levels and points based on size, level, time, moves, and tips."],
-      ["Word Search for words", "Themed word lists hide in letter grids — Beginner and Easy go across and down, Medium adds diagonals, and Hard includes backwards words."],
-      ["Minesweeper for nerves of steel", "Clear the minefield on 6×6 to 14×14 boards from Beginner to Hard. Numbers show adjacent mines; you get up to three mistakes and two hints."],
+      ["Word Search for words", "Themed word lists hide in letter grids — Easy and Medium go across and down, Hard adds diagonals, and Expert includes backwards words."],
+      ["Minesweeper for nerves of steel", "Clear the minefield on 6×6 to 14×14 boards from Easy to Expert. Numbers show adjacent mines; you get up to three mistakes and two hints."],
       ["Slide Puzzle for tile sliding", "Arrange numbered, alphabet, or picture tiles in order on 2×2 to 5×5 boards. Points reward fast, efficient solves with few hints."],
       ["2048 for tile merging", "Slide and merge numbered tiles on 3×3 to 6×6 boards. Points reward a high max tile, fast finishes, and efficient moves."],
       ["Jumble Words for anagrams", "Unscramble jumbled English letters into real words across four levels. Points reward accuracy, speed, and few wrong attempts — skipped words can be retried."],
@@ -146,6 +146,24 @@ const publicPages = [
       ["/themes", "Browse game themes"],
       ["/guides", "Read the puzzle guides"],
       ["/about", "Learn how the games work"],
+    ],
+    faq: [
+      [
+        "What games can I play on Play Brain Games . Online?",
+        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Mahjong Solitaire — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
+      ],
+      [
+        "Is Play Brain Games . Online free?",
+        "Yes. Every game is completely free with no account or download needed. Optional advertising supports the site, and an Android app is also available on Google Play.",
+      ],
+      [
+        "Do I need to create an account?",
+        "No. You can play every game instantly as a guest — progress is saved on your device automatically. Signing in with Google is optional and syncs your stats, achievements, and streaks across devices.",
+      ],
+      [
+        "Does Play Brain Games . Online work on mobile?",
+        "Yes. The site is fully responsive and works in any mobile browser. There is also a free Android app on Google Play with the same games.",
+      ],
     ],
     schemaType: "WebApplication",
   },
@@ -224,9 +242,9 @@ const publicPages = [
   },
   {
     route: "/guides",
-    title: "Game Guides: All Ten Games | Play Brain Games . Online",
+    title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, Odd Images, Memory Order, and the quizzes with practical strategies, board-size guidance, and tips for daily puzzles and friend challenges.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, Rubik's Cube, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -354,7 +372,7 @@ const publicPages = [
       "All cards start face-down. Reveal two on each move and remember their positions; a matching pair stays visible, while a mismatch turns back over after a short pause.",
     sections: [
       ["Build a location map", "Scan in a consistent order, such as left to right across each row. When two cards do not match, remember both locations. If you see one of those symbols again, use the earlier position to complete the pair instead of making a random guess."],
-      ["Select a board for the time you have", "The 2×4 Beginner board contains 4 pairs, 4×4 Easy has 8, 8×4 Medium has 16, and 8×8 Hard has 32. Begin with fewer pairs while learning the routine, then expand the board when you want to track more positions."],
+      ["Select a board for the time you have", "The 2×4 Easy board contains 4 pairs, 4×4 Medium has 8, 8×4 Hard has 16, and 8×8 Expert has 32. Begin with fewer pairs while learning the routine, then expand the board when you want to track more positions."],
       ["Use the card style that is easiest to scan", "Choose numbers, letters, or themed image symbols. The display can change between sessions, but a match is always two cards with the same symbol."],
       ["Understand flips, time, and results", "The game records how long the round takes and how many flips you make. Faster completion and fewer flips contribute to a higher score. You can replay a board to practise remembering positions more efficiently."],
       ["Play as a guest or sync your results", "You can start a round without signing in. Optional Google sign-in connects your results and profile statistics across devices. Daily and weekly challenges provide another way to practise the same kind of recall."],
@@ -417,7 +435,7 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across all fourteen games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
@@ -471,12 +489,12 @@ const publicPages = [
     route: "/leaderboard/memory",
     title: "Memory Match Leaderboard | Play Brain Games . Online",
     description:
-      "Compare all-time Memory Match scores across Beginner, Easy, Medium, and Hard levels.",
+      "Compare all-time Memory Match scores across Easy, Medium, Hard, and Expert levels.",
     heading: "Memory Match Leaderboard",
     intro:
       "See the players with the highest combined points across completed Memory Match games of every level.",
     sections: [
-      ["Scores across every level", "Points from completed Beginner, Easy, Medium, and Hard games count toward this all-time board."],
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
       ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
     ],
     links: [
@@ -509,17 +527,17 @@ const publicPages = [
   },
   {
     route: "/about",
-    title: "About Play Brain Games . Online | Fifteen Free Games",
+    title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
       "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
-      "Play Brain Games . Online brings together fourteen puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
+      "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
     sections: [
-      ["Fifteen games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Odd Images tests visual scanning; Memory Order tests visual sequence memory; Mahjong Solitaire tests planning tile-matching pairs under stacking pressure; and the Science, Maths & GK quizzes test knowledge against the clock."],
+      ["Many games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Odd Images tests visual scanning; Memory Order tests visual sequence memory; Mahjong Solitaire tests planning tile-matching pairs under stacking pressure; and the Science, Maths & GK quizzes test knowledge against the clock."],
       ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and each quiz has Easy through Expert levels."],
       ["Progress is optional", "Start as a guest without signing in. Google sign-in connects profile statistics, achievements, and streaks so progress can sync across devices. The games remain available without a profile."],
-      ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover all fifteen games across weekly, monthly, and all-time boards."],
+      ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover every game across weekly, monthly, and all-time boards."],
       ["Privacy and account control", "The Privacy Policy describes how account and game-progress information is used. The account deletion page explains how to request removal of an account and associated server data."],
     ],
     links: [
@@ -539,6 +557,20 @@ const publicPages = [
       ["/guides", "Read the puzzle guides"],
       ["/account-deletion", "Account deletion"],
       ["/privacy", "Read the privacy policy"],
+    ],
+    faq: [
+      [
+        "What is Play Brain Games . Online?",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+      ],
+      [
+        "Is Play Brain Games . Online safe for children?",
+        "Yes. The site is family-friendly with optional child-friendly game modes that offer smaller, simpler boards. Guest play works without any account.",
+      ],
+      [
+        "How do daily challenges work?",
+        "Every game has a daily challenge that refreshes each day with a shared puzzle. Compare your score and time with other players on the daily and all-time leaderboards, and challenge friends head-to-head.",
+      ],
     ],
     schemaType: "AboutPage",
   },
@@ -610,7 +642,7 @@ const publicPages = [
     intro:
       "Words hide in straight lines inside a letter grid — across, down, and on harder levels diagonally and backwards. Pick a theme and difficulty, then drag from a word's first letter to its last.",
     sections: [
-      ["Four difficulty levels", "Beginner (6×6, 6 words) and Easy (8×8, 8 words) hide words only left-to-right and top-to-bottom. Medium (12×12, 10 words) adds diagonals, and Hard (14×14, 12 words) also includes backwards words."],
+      ["Four difficulty levels", "Easy (6×6, 6 words) and Medium (8×8, 8 words) hide words only left-to-right and top-to-bottom. Hard (12×12, 10 words) adds diagonals, and Expert (14×14, 12 words) also includes backwards words."],
       ["Themed word lists", "Animals, food, space, ocean, and icon-set themes each have their own word list, so every puzzle feels different even at the same difficulty."],
       ["How scoring works", "Points reflect the difficulty, your completion time, how many tries it took, and hints used. You get up to two hints per game, and finishing awards XP and gems."],
       ["Daily and friend challenges", "The daily Word Search challenge gives everyone the same shared puzzle each day. You can also challenge a friend to compare scores on the same words."],
@@ -688,12 +720,12 @@ const publicPages = [
     route: "/leaderboard/word-search",
     title: "Word Search Leaderboard | Play Brain Games . Online",
     description:
-      "Compare all-time Word Search scores across Beginner, Easy, Medium, and Hard difficulties and every theme.",
+      "Compare all-time Word Search scores across Easy, Medium, Hard, and Expert difficulties and every theme.",
     heading: "Word Search Leaderboard",
     intro:
       "See the players with the highest combined points across completed Word Search games of every difficulty.",
     sections: [
-      ["Scores across every difficulty", "Points from completed Beginner, Easy, Medium, and Hard Word Search games count toward this all-time board."],
+      ["Scores across every difficulty", "Points from completed Easy, Medium, Hard, and Expert Word Search games count toward this all-time board."],
       ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
     ],
     links: [
@@ -707,12 +739,12 @@ const publicPages = [
     route: "/minesweeper",
     title: "Minesweeper Online Free | Clear the Minefield",
     description:
-      "Play free Minesweeper online with Beginner, Easy, Medium, and Hard boards. Read the numbers, flag the mines, and clear the field before three mistakes.",
+      "Play free Minesweeper online with Easy, Medium, Hard, and Expert boards. Read the numbers, flag the mines, and clear the field before three mistakes.",
     heading: "Minesweeper Online Free",
     intro:
       "A mine hides under every covered cell. Reveal safe squares and use the numbers — each shows how many mines touch that cell — to work out where the mines are before you hit one.",
     sections: [
-      ["Four board sizes", "Beginner is a gentle 6×6 board with 5 mines, Easy is 8×8 with 12, Medium is 12×12 with 24, and Hard is 14×14 with 34 mines for experienced players."],
+      ["Four board sizes", "Easy is a gentle 6×6 board with 5 mines, Medium is 8×8 with 12, Hard is 12×12 with 24, and Expert is 14×14 with 34 mines for experienced players."],
       ["How the numbers work", "Each revealed number counts the mines in the eight surrounding cells. A 1 means exactly one neighbour is a mine; a 0 means the whole neighbourhood is safe and reveals automatically."],
       ["Flag suspicious mines", "Switch to flag mode to mark cells you believe contain mines. Flags help you keep track, but the real skill is reading the number patterns."],
       ["Mistakes and hints", "You can afford up to three wrong reveals per game, and two hints that highlight a safe cell. Finishing with fewer mistakes and hints scores higher."],
@@ -1151,12 +1183,12 @@ const publicPages = [
     route: "/leaderboard/minesweeper",
     title: "Minesweeper Leaderboard | Play Brain Games . Online",
     description:
-      "Compare all-time Minesweeper scores across Beginner, Easy, Medium, and Hard boards.",
+      "Compare all-time Minesweeper scores across Easy, Medium, Hard, and Expert boards.",
     heading: "Minesweeper Leaderboard",
     intro:
       "See the players with the highest combined points across completed Minesweeper games of every board size.",
     sections: [
-      ["Scores across every board", "Points from completed Beginner, Easy, Medium, and Hard games count toward this all-time board."],
+      ["Scores across every board", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
       ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
     ],
     links: [
@@ -1436,7 +1468,7 @@ function replaceMeta(source, attribute, key, content) {
 }
 
 function buildStructuredData(page, url) {
-  return JSON.stringify({
+  const main = {
     "@context": "https://schema.org",
     "@type": page.schemaType,
     name: page.heading,
@@ -1454,7 +1486,20 @@ function buildStructuredData(page, url) {
     ...(page.schemaType === "Article"
       ? { author: { "@type": "Organization", name: siteName } }
       : {}),
-  });
+  };
+  if (!page.faq?.length) return JSON.stringify(main);
+  return JSON.stringify([
+    main,
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: page.faq.map(([question, answer]) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ]);
 }
 
 function buildStaticContent(page) {
@@ -1475,6 +1520,23 @@ function buildStaticContent(page) {
       },
     )
     .join('<span aria-hidden="true" class="text-muted-foreground">·</span>');
+  const faq = page.faq?.length
+    ? `
+      <section class="rounded-2xl border border-border bg-card px-5 py-5 sm:px-7" aria-label="Frequently asked questions">
+        <h2 class="text-lg font-semibold text-foreground">Frequently asked questions</h2>
+        <div class="mt-4 space-y-4">
+          ${page.faq
+            .map(
+              ([question, answer]) => `
+            <div>
+              <h3 class="text-sm font-semibold text-foreground">${escapeHtml(question)}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">${escapeHtml(answer)}</p>
+            </div>`,
+            )
+            .join("")}
+        </div>
+      </section>`
+    : "";
   const cta = page.cta
     ? `
       <section class="rounded-2xl border border-primary/25 bg-primary/5 px-5 py-5 text-center">
@@ -1492,6 +1554,7 @@ function buildStaticContent(page) {
         <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">${escapeHtml(page.intro)}</p>
       </header>
       <div class="grid gap-4 sm:grid-cols-2">${sections}</div>
+      ${faq}
       ${cta}
       <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm" aria-label="Related pages">
         ${links}

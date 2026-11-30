@@ -421,6 +421,9 @@ importers:
 
   artifacts/sudoku-game:
     dependencies:
+      '@capacitor-community/in-app-review':
+        specifier: 7.1.0
+        version: 7.1.0(@capacitor/core@7.6.9)
       '@capacitor/android':
         specifier: ^7.6.9
         version: 7.6.9(@capacitor/core@7.6.9)
@@ -800,6 +803,11 @@ packages:
   '@babel/types@7.29.8':
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
+
+  '@capacitor-community/in-app-review@7.1.0':
+    resolution: {integrity: sha512-qB0Q+qvPxF03UWoryZubyMkOCRqJF5xEILjt+VC4768yyilyss4k6qDjT6x9x7T4T8o8kmGgbPBJgwf1fsLa1A==}
+    peerDependencies:
+      '@capacitor/core': '>=7.0.0'
 
   '@capacitor/android@7.6.9':
     resolution: {integrity: sha512-jvfU42aOuj92/KJqRscfDm+5612WzJainFL09xjJgD9oI3OMXN4PBfccn8Ig9i8x7bkVqZv/XNwFshiIRqmggg==}
@@ -4660,6 +4668,10 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
+
+  '@capacitor-community/in-app-review@7.1.0(@capacitor/core@7.6.9)':
+    dependencies:
+      '@capacitor/core': 7.6.9
 
   '@capacitor/android@7.6.9(@capacitor/core@7.6.9)':
     dependencies:
