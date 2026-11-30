@@ -140,6 +140,7 @@ const THEMES: Record<string, GuideTheme> = {
 
 type GuideLink = { href: string; label: string; primary?: boolean };
 type GuideCard = { title: string; detail: string };
+type GuideArticle = { heading: string; paragraphs: string[] };
 
 function GuideSection({
   id,
@@ -150,6 +151,7 @@ function GuideSection({
   cards,
   details,
   tips,
+  article,
   links,
 }: {
   id: string;
@@ -160,6 +162,7 @@ function GuideSection({
   cards: GuideCard[];
   details: string;
   tips: string;
+  article?: GuideArticle[];
   links: GuideLink[];
 }) {
   const theme = THEMES[themeKey];
@@ -189,6 +192,14 @@ function GuideSection({
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">{details}</p>
       <p className="text-sm leading-relaxed text-muted-foreground">{tips}</p>
+      {article?.map((section) => (
+        <div key={section.heading} className="space-y-2 pt-2">
+          <h3 className="text-base font-semibold text-foreground">{section.heading}</h3>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i} className="text-sm leading-relaxed text-muted-foreground">{paragraph}</p>
+          ))}
+        </div>
+      ))}
       <div className="flex flex-wrap gap-3">
         {links.map(({ href, label, primary }) => (
           <Link
@@ -219,9 +230,9 @@ const QUIZ_SCORING =
 
 export default function Guides() {
   usePageMeta({
-    title: "Game Guides: All Ten Games | Play Brain Games . Online",
+    title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Science, Maths & GK quizzes — with practical strategies and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, Rubik's Cube, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -359,6 +370,22 @@ export default function Guides() {
         ]}
         details="Points start from a base set by grid size and difficulty, then adjust for your finish time — faster solves earn a bonus — while mistakes and hints each reduce the score. Completing a puzzle awards XP by difficulty and gems."
         tips="Scan each row, column, and box for cells where only one symbol fits (a 'naked single'), and look for symbols with only one possible position inside a box (a 'hidden single'). Use candidate notes on harder boards and re-check the constraints before committing — a contradiction usually means a note was missed, not that you should guess. Try the daily challenge to solve the same puzzle as other players."
+        article={[
+          {
+            heading: "A short history of Sudoku",
+            paragraphs: [
+              "Sudoku's ancestor is a 19th-century puzzle called 'Number Place', invented by a retired US army engineer named Howard Garns and published anonymously in newspapers in the 1970s. The modern name comes from Japanese — 'suu' meaning number and 'doku' meaning single — and the puzzle exploded worldwide in 2005 when New Zealand newspaper The Times ran a feature on it, soon followed by every major puzzle publication.",
+              "What makes Sudoku enduring is its elegant constraint: it needs no luck, only logic. Every valid puzzle has exactly one solution reachable by pure deduction, which is why it became a staple of cognitive training research and a daily ritual for millions of players.",
+            ],
+          },
+          {
+            heading: "Common mistakes — and how to fix them",
+            paragraphs: [
+              "The most frequent error is guessing when a contradiction appears. In a well-formed puzzle a contradiction always means an earlier placement was wrong — work backwards through your notes rather than trying another guess. Keeping candidate lists (pencil marks) makes this much easier.",
+              "The second mistake is solving too fast on bigger grids. On 9×9 and 16×16 boards, use 'locked candidates' and 'pointing pairs' techniques: if a number in a box can only sit in one row or column, eliminate it from the rest of that row or column. These eliminations unlock cascades of naked and hidden singles.",
+            ],
+          },
+        ]}
         links={[
           { href: "/sudoku", label: "Play Sudoku", primary: true },
           { href: "/daily-challenge", label: "Daily challenge" },
@@ -382,6 +409,22 @@ export default function Guides() {
         ]}
         details="The score considers board size, completion time, and number of flips — larger boards provide a bigger challenge, while accurate and efficient play improves your result. Completing a board awards XP and gems."
         tips="Build a mental map: when a card is revealed, note its position before flipping the next. Work through the board in a consistent order, and when you remember both locations of a pair, play them together before exploring further. Balance speed with accuracy — extra flips cost more than a moment of thought. Try the daily challenge to match the same shuffled deck as other players."
+        article={[
+          {
+            heading: "Why concentration games train real skills",
+            paragraphs: [
+              "Memory Match is one of the oldest cognitive exercises in existence — versions appear in Victorian parlour game books as 'Memory' or 'Pairs'. Neuroscience research on the game shows it exercises both visual-spatial memory (where was that card?) and working memory (what did it look like?), the same systems weakened by normal aging and strengthened by practice.",
+              "Unlike passive brain-training apps, Memory Match has a built-in difficulty curve: bigger boards force you to hold more positions simultaneously, which is exactly how memory capacity is trained. Even short sessions of deliberate play — naming positions aloud or mentally 'tagging' cards — measurably improve recall over weeks.",
+            ],
+          },
+          {
+            heading: "Choosing your board size",
+            paragraphs: [
+              "Board size matters more than difficulty labels suggest. A 4×4 board (8 pairs) is genuinely challenging for beginners because every flip is a fresh memory decision with little redundancy. If you find yourself guessing rather than remembering, step down a size — success builds the confidence that makes bigger boards possible.",
+              "Once you can clear Expert boards consistently, the real skill becomes speed: experts don't remember more cards, they scan faster and eliminate candidates sooner. Track your flips-per-pair ratio on the results screen — a good player finishes near 1.0 flips per pair.",
+            ],
+          },
+        ]}
         links={[
           { href: "/memory", label: "Play Memory Match", primary: true },
           { href: "/memory-challenge", label: "Daily challenge" },
@@ -404,6 +447,22 @@ export default function Guides() {
         ]}
         details="Board size and level set the base points; finishing under the target time adds a bonus, while extra moves also lower points. Tips and previews count as assists and reduce the final score. Completing a puzzle awards XP based on level and gems based on board size."
         tips="Place obvious corner and edge pieces first, then use colours and image details to group pieces that belong together. Try the daily challenge to solve the same picture as other players, or create a friend challenge to compare results on a shared puzzle."
+        article={[
+          {
+            heading: "What jigsaw puzzles do for your brain",
+            paragraphs: [
+              "Jigsaw puzzles are one of the most studied leisure activities in cognitive science. Research published in the journal Frontiers in Aging Neuroscience found that frequent puzzlers scored significantly higher on tests of visuospatial cognition — the ability to mentally rotate and assemble shapes — compared to non-puzzlers of the same age.",
+              "The mechanism is pattern assembly: your brain constantly compares each piece's edges and colours against the emerging picture, building a mental model of what the completed image looks like. That 'edge matching plus mental preview' loop is precisely the skill that degrades with age and improves with practice.",
+            ],
+          },
+          {
+            heading: "A systematic approach to bigger boards",
+            paragraphs: [
+              "On the larger boards (Hard and Expert), random piece-hunting wastes moves and points. Instead, sort mentally by image region: sky pieces together, foreground together, and within each group look for distinctive features — a face, a sign, a horizon line — that anchors a cluster.",
+              "Use the empty spaces as staging areas. Build partial sections near their final position rather than assembling everything in the centre — when a cluster is nearly complete, slide it into place before starting the next. On Challenging mode where the reference is hidden, rely on the piece thumbnails and the few seconds of preview to lock in the overall composition early.",
+            ],
+          },
+        ]}
         links={[
           { href: "/jigsaw", label: "Play Jigsaw", primary: true },
           { href: "/jigsaw-challenge", label: "Daily challenge" },
@@ -426,6 +485,22 @@ export default function Guides() {
         ]}
         details="Points are based on the difficulty, your completion time, tries, and hints used — you get up to two hints per game. Finishing awards XP by difficulty and gems for every puzzle completed."
         tips="The side panel lists every word you need to find — cross them off as you reveal them. Scan for uncommon letter pairs and long words first, then work outward from words you have already found. Try the daily challenge to solve the same word puzzle as other players, or create a friend challenge to compare results."
+        article={[
+          {
+            heading: "Where word search came from",
+            paragraphs: [
+              "Word search puzzles were invented in 1968 by Norman E. Gibat for a puzzle book, and they became a newspaper staple within a few years because they are cheap to produce and endlessly replayable. The format crossed into classrooms as a teaching tool for spelling, vocabulary, and pattern recognition.",
+              "The puzzle's hidden depth comes from generation: placing words in a grid without overlap is a constraint-satisfaction problem, and difficulty is tuned by grid size, word count, direction set, and how much 'noise' letters surround the answers.",
+            ],
+          },
+          {
+            heading: "Scan techniques that find words faster",
+            paragraphs: [
+              "Skilled solvers don't scan letter-by-letter — they scan for letter patterns. Look for rare letters (Q, X, Z, J) and uncommon pairs (TH, SH, CH) that anchor a word's middle, then trace outward in both directions. Long words are easier to spot than short ones because they produce more distinctive shapes.",
+              "Work systematically: pick a starting row or column and sweep it fully before moving on, so you never re-scan the same cells. On Expert levels where backwards words exist, remember that a word ending on the last row or column can run upward or leftward — check edges carefully.",
+            ],
+          },
+        ]}
         links={[
           { href: "/word-search", label: "Play Word Search", primary: true },
           { href: "/word-search-challenge", label: "Daily challenge" },
@@ -448,6 +523,22 @@ export default function Guides() {
         ]}
         details="Points are based on the board difficulty and your completion time, with penalties for hints and wrong reveals — you can afford up to three mistakes per game. Clearing a minefield awards XP by difficulty and gems; only wins score."
         tips="Two rules solve most positions: when a number equals the count of covered neighbours, every covered neighbour is a mine — flag them all; when the flags already satisfy the count, every other neighbour is safe. Switch to flag mode to mark suspects, click a satisfied number to reveal its neighbours in one go, and look for 1-2-1 patterns along walls. Try the daily challenge to clear the same minefield as other players."
+        article={[
+          {
+            heading: "The numbers behind Minesweeper",
+            paragraphs: [
+              "Minesweeper was created in 1990 by Robert Donner and released with Windows 3.1 — it became one of the most-played computer games ever made and remains a benchmark in game AI research because its perfect-information deduction structure is easy for humans and hard for algorithms alike.",
+              "Every number on the board is a constraint equation: 'exactly N of these cells are mines.' Solving the board means combining overlapping constraints until every cell is forced — the same logic used in everything from scheduling to cryptography.",
+            ],
+          },
+          {
+            heading: "Endgame and probability",
+            paragraphs: [
+              "Late in a game, the remaining covered cells usually form small clusters. When no deduction is available, choose the cluster with the lowest mine density — count flags against remaining mines to estimate risk. Chording (clicking a satisfied number) is safe only when you're certain all its neighbours are resolved.",
+              "On the bigger boards, flag aggressively early. Unflagged mines make the endgame a guessing game; a board with every mine marked lets you chord through satisfied numbers and clear large safe areas instantly.",
+            ],
+          },
+        ]}
         links={[
           { href: "/minesweeper", label: "Play Minesweeper", primary: true },
           { href: "/minesweeper-challenge", label: "Daily challenge" },
@@ -470,6 +561,22 @@ export default function Guides() {
         ]}
         details="Points reward finishing under the board's par time with few moves, so a planned solve beats frantic sliding; hints reduce the score. Solving a board awards XP by size and gems. Only wins score."
         tips="Build the solution row by row from the top-left: place tile 1, complete the first row, then move to the next. Keep the gap beside the tiles you are working on, and bring a finished row back only when you must — up to three hints are available per game. Try the daily challenge to race the same scramble as other players."
+        article={[
+          {
+            heading: "Why the 15-puzzle fascinated mathematicians",
+            paragraphs: [
+              "The sliding puzzle was invented by Noyes Palmer Chapman in 1874 and became a worldwide craze in 1880 when Sam Loyd offered a cash prize for solving an 'impossible' configuration — one that mathematicians later proved could never be solved, because every move preserves the parity of the permutation.",
+              "That parity insight matters for players too: roughly half of all random scrambles are mathematically unsolvable. Puzzle generators avoid this by only producing solvable boards — which is why every scramble here can always be completed.",
+            ],
+          },
+          {
+            heading: "A row-by-row solving strategy",
+            paragraphs: [
+              "The most reliable method solves the board like reading a book: place the first row completely, then the second, and so on. To place a tile, bring it to its target row first (using the empty column as a buffer), then shuffle it horizontally into position. The empty space is your only tool — keep it adjacent to whatever you're working on.",
+              "The classic mistake is disturbing finished rows. Once a row is complete, avoid sliding through it unless the target tile lives there — plan the approach so the tile enters from the row below or above instead. On the 5×5 Expert board, patience beats speed: every rushed move creates two problems.",
+            ],
+          },
+        ]}
         links={[
           { href: "/slide-puzzle", label: "Play Slide Puzzle", primary: true },
           { href: "/slide-puzzle-challenge", label: "Daily challenge" },
@@ -492,6 +599,22 @@ export default function Guides() {
         ]}
         details="Points reward your highest tile combined with speed and move efficiency — big merges and fast finishes earn more. Completing a game awards XP and gems scaled by the board size. Daily challenges give every player the same starting board each day, and friend challenges compare points head-to-head."
         tips="Keep your largest tiles locked in one corner and build a snake pattern along the edges. Never fill your escape lane — always leave at least one row or column open so you can shuffle tiles back into position. On bigger boards, merge small tiles in the middle rows early so they do not crowd your main line. Try the daily challenge to race the same board as other players."
+        article={[
+          {
+            heading: "The story of 2048",
+            paragraphs: [
+              "2048 was created in a single weekend in March 2014 by Italian developer Gabriele Cirulli as a clone of the older game 2048's ancestor 'Threes'. It went viral within days, was downloaded tens of millions of times, and spawned an entire genre of 'one-more-try' merge puzzles — including countless mobile clones that followed.",
+              "The game's deceptive simplicity hides real mathematics: every move is deterministic given the board and spawn sequence, which is why daily challenges and seeded boards produce fair competition — the same start for every player, decided purely by skill.",
+            ],
+          },
+          {
+            heading: "Corner strategy explained",
+            paragraphs: [
+              "The dominant strategy is 'keep your biggest tile in a corner and never let it leave'. Pick a corner — bottom-right is traditional — and treat it as home base for your 2048, 4096, and beyond. All merges should feed tiles toward that corner.",
+              "The 'snake' or 'serpentine' pattern extends this: build descending values along one edge, then the next row in reverse, so merges cascade toward the corner like a zipper. The critical rule is preserving your escape lane — at least one empty row or column — because a board with no open lane is a board where every move is forced.",
+            ],
+          },
+        ]}
         links={[
           { href: "/game-2048", label: "Play 2048", primary: true },
           { href: "/game-2048-challenge", label: "Daily challenge" },
@@ -514,6 +637,22 @@ export default function Guides() {
         ]}
         details="Points scale with the level base, your accuracy, completion speed, and how few wrong attempts you make — fast, clean rounds earn the most. Completing a round awards XP and gems scaled by level. Daily challenges deal the same word set to every player each day, and friend challenges compare points head-to-head."
         tips="Say the letters out loud or look for common prefixes and suffixes — many jumbles resolve once you spot a likely start. Use the Clear button to rebuild instead of deleting one letter at a time, and don't be afraid to skip a word that won't come; you can retry every skipped word before finishing. Try the daily challenge to race the same word set as other players."
+        article={[
+          {
+            heading: "Anagrams through history",
+            paragraphs: [
+              "Anagram puzzles are ancient — Greek and Latin poets played with rearranged letters, and Lewis Carroll (himself a skilled anagrammatist who turned 'Alice Pleasance Liddell' into 'Alice's Adventures in Wonderland') published entire books of them. The jumble format popularised by newspapers in the 1950s turned anagrams into a daily habit for millions.",
+              "What makes anagrams satisfying is the moment of recognition: the scrambled letters suddenly resolve into a familiar word. That 'aha' is the same cognitive reward that makes crosswords and Sudoku addictive — your brain gets a small dopamine hit for cracking the pattern.",
+            ],
+          },
+          {
+            heading: "Spotting word patterns faster",
+            paragraphs: [
+              "The fastest solvers don't rearrange randomly — they hunt for anchors. Look for rare letters first (Q without U, J, X, Z) and common suffixes (-ING, -TION, -NESS). A jumble containing 'Q' almost always has a U nearby; one with 'C' followed by 'K' probably ends in -CK or -ACK.",
+              "Vowel placement is the other key: most English words alternate vowels and consonants, so once you've placed one vowel, the consonant clusters fall into place around it. Say the letters aloud as you tap them — hearing 'C-A-T' is often faster than seeing it.",
+            ],
+          },
+        ]}
         links={[
           { href: "/jumble", label: "Play Jumble Words", primary: true },
           { href: "/jumble-challenge", label: "Daily challenge" },
@@ -536,6 +675,22 @@ export default function Guides() {
         ]}
         details="Points scale with the level base, food eaten, completion speed, and move efficiency — clean, quick runs earn the most. Completing a round awards XP and gems scaled by level. Daily challenges place the same food sequence for every player each day, and friend challenges compare points head-to-head."
         tips="Never turn into your own neck — check the direction behind you before committing. On Expert, hug open space and avoid boxing yourself in; the tail follows your exact path, so a tight corner early becomes a trap later. Plan two moves ahead at high speed. Try the daily challenge to race the same food trail as other players."
+        article={[
+          {
+            heading: "Snake's journey from Nokia to browsers",
+            paragraphs: [
+              "Snake began as a 1976 arcade game called Blockade, was refined by Nokia in 1997 for the 6110 phone, and became the best-selling mobile game of its era — an estimated 400 million phones shipped with it. Its simplicity (four directions, one growing tail) proved that minimal mechanics produce deep mastery.",
+              "The browser version strips away the Nokia nostalgia but keeps the core tension: every apple makes survival harder. That escalating difficulty is why high scores feel earned — you're not just going faster, you're managing a longer and longer tail in the same space.",
+            ],
+          },
+          {
+            heading: "Survival techniques at high speed",
+            paragraphs: [
+              "The golden rule: never let the snake's head enter a region smaller than its tail can escape from. Before every turn, mentally trace where your tail will be in 3-4 moves — if the space ahead is smaller than the tail length, you're already trapped.",
+              "On the bigger Expert boards, prefer wide sweeping arcs over tight corners. A snake moving in large circles preserves options; one hugging walls has nowhere to go when the tail catches up. When the board gets crowded, slow down deliberately — speed kills more runs than walls do.",
+            ],
+          },
+        ]}
         links={[
           { href: "/snake", label: "Play Snake", primary: true },
           { href: "/snake-challenge", label: "Daily challenge" },
@@ -559,6 +714,22 @@ export default function Guides() {
         ]}
         details="Points start from a base set by level and adjust for correct answers and completion time — faster, cleaner runs earn more. Completing a round awards XP and gems that scale with the level. Daily challenges use the same seed for every player, and friend challenges compare points head-to-head."
         tips="Scan row by row or quadrant by quadrant instead of jumping randomly. The odd tile usually differs by color, orientation, or a missing feature — compare suspicious tiles against their neighbours before tapping. Try the daily Odd Images challenge to play the same seed as other players."
+        article={[
+          {
+            heading: "The science of visual attention",
+            paragraphs: [
+              "Odd Images exploits 'change blindness' — the well-documented tendency to miss differences when attention is divided. Cognitive psychologists use similar tasks to study how the brain filters visual noise, and players who train on them often report improved real-world observation skills.",
+              "The difficulty curve mirrors attention research: bigger grids increase the 'set size' your brain must monitor, and subtler changes (rotations, missing details) require focused attention rather than preattentive colour detection. Easy levels can be solved almost without looking; Expert demands deliberate scrutiny.",
+            ],
+          },
+          {
+            heading: "Systematic scanning patterns",
+            paragraphs: [
+              "Random scanning fails on dense grids because your eyes revisit the same areas. Instead, pick a pattern — rows left-to-right, columns top-to-bottom, or a spiral from the centre — and stick to it for every question. Consistency turns a 36-tile search into 6 predictable sweeps.",
+              "When you spot a candidate, don't tap immediately: compare it against 2-3 neighbours to confirm the difference is real. False positives (a tile that looks odd due to compression or angle) are the main score-killer on Expert — a second glance costs nothing, a wrong tap does.",
+            ],
+          },
+        ]}
         links={[
           { href: "/odd-images", label: "Play Odd Images", primary: true },
           { href: "/odd-images-challenge", label: "Daily challenge" },
@@ -581,6 +752,22 @@ export default function Guides() {
         ]}
         details="Points start from a base set by level and adjust for sequences recalled correctly and completion time — faster, cleaner runs earn more. Completing a round awards XP and gems that scale with the level. Daily challenges use the same seed for every player, and friend challenges compare points head-to-head."
         tips="Don't try to memorise positions — focus on the order itself and create a mental story or rhythm ('star, then heart, then leaf'). On Expert, chunk the sequence into pairs as it plays. If you lose the thread, use a free hint to reveal the next correct tile, or watch an ad for another. Try the daily Memory Order challenge to play the same sequence as other players."
+        article={[
+          {
+            heading: "How visual working memory works",
+            paragraphs: [
+              "Memory Order trains 'serial order memory' — the ability to hold a sequence of items in the exact order they appeared. This is distinct from simple recognition (Memory Match) and is the same faculty chess players use to calculate variations and musicians use to remember melodies.",
+              "The challenge scales brutally: each additional item doesn't just add one more thing to remember, it multiplies the possible orderings. Going from 4 items (24 possible orders) to 8 items (40,320 orderings) is why Expert feels exponentially harder, not just a bit harder.",
+            ],
+          },
+          {
+            heading: "Chunking: the memory athlete's trick",
+            paragraphs: [
+              "The single most effective technique is chunking — grouping items into meaningful units. Instead of memorising 'dog, car, star, fish, book, tree', remember 'dog-car' (vehicles), 'star-fish' (sea), 'book-tree' (nature). Each chunk is one memory item, not two.",
+              "Another trick is the 'method of loci' — attach each item to a familiar location in your mind (your bedroom, your route to work). As the sequence plays, mentally 'place' each item in its spot; recalling the order becomes a mental walk through familiar space. Even simple verbal rehearsal ('first the dog, then the car') helps on Medium and Hard.",
+            ],
+          },
+        ]}
         links={[
           { href: "/memory-order", label: "Play Memory Order", primary: true },
           { href: "/memory-order-challenge", label: "Daily challenge" },
@@ -603,6 +790,22 @@ export default function Guides() {
         ]}
         details="Points start from a base set by level and adjust for completion and speed — faster clears earn more, while hints and undos reduce efficiency. Each level awards XP and gems that scale with its size. Daily challenges deal the same seeded layout to every player, and friend challenges compare points head-to-head."
         tips="A tile is free when nothing covers it and at least one side neighbour at the same height is gone or absent — edges and layer steps free tiles too. Before matching, scan for faces that only have one remaining pair left; if you pick wrong you can undo, but plan ahead to avoid dead ends. Use one of your two free hints when stuck — after that, watch an ad for another. If the board deadlocks, the first shuffle is free and later shuffles need an ad. Try the daily Mahjong challenge to race the same layout as other players."
+        article={[
+          {
+            heading: "From Chinese dining tables to solitaire",
+            paragraphs: [
+              "Mahjong tiles date back to 19th-century China, where the game was played by four players with cards or tiles. Mahjong Solitaire — the single-player matching game you play here — emerged in the 1980s as a computer adaptation, stripping the multiplayer game down to its tile-matching core.",
+              "The solitaire version became a Windows 98 bundled game and a staple of 'Shanghai'-style mobile apps. Its enduring appeal is the spatial puzzle: unlike a simple pairs game, you must think in three dimensions, tracking which tiles are buried under layers and which sides are blocked.",
+            ],
+          },
+          {
+            heading: "Reading the free-tile rule",
+            paragraphs: [
+              "A tile is free when two conditions are met: nothing sits on top of it (no tile at a higher layer covering the same position), and at least one side is open — meaning the tile to its left OR right at the same height is absent. Tiles on the outer edges are automatically free on one side.",
+              "This rule creates the strategic depth: removing a tile can free its neighbours, but removing the wrong pair can bury a face you need. Always check how many copies of each face remain — if only two are left, find them before they become unreachable.",
+            ],
+          },
+        ]}
         links={[
           { href: "/mahjong", label: "Play Mahjong Solitaire", primary: true },
           { href: "/mahjong-challenge", label: "Daily challenge" },
@@ -628,6 +831,22 @@ export default function Guides() {
         ]}
         details="Points scale with puzzle size — the 4×4 pays the most — with bonuses for beating par time and penalties for extra moves. XP and gems rise from 2×2 up to 4×4. Only completed solves score."
         tips="Start with the 2×2 to get comfortable with the controls, then move to the 3×3. Rotate the whole cube often so you are never solving blind, and learn one algorithm at a time — the beginner's 'daisy' and 'white cross' steps solve most of a 3×3. Try the daily challenge to race the same scramble as other players, or send a friend a duel from the Challenges page."
+        article={[
+          {
+            heading: "The cube that conquered the world",
+            paragraphs: [
+              "Erno Rubik invented the cube in 1974 as a teaching tool for spatial reasoning — he expected it to sell a few thousand units. Instead, it became the best-selling puzzle toy in history with over 450 million cubes sold, and 'speedcubing' emerged as a competitive sport with world records under 4 seconds for a 3×3.",
+              "The cube's genius is its group theory: exactly 43 quintillion possible states, but only one solved state — and every scramble can be solved in 20 moves or fewer (the 'God's Number' proven by computers in 2010).",
+            ],
+          },
+          {
+            heading: "Your learning path: 2×2 to 4×4",
+            paragraphs: [
+              "The 2×2 Pocket Cube is the perfect warm-up: it has no centres or edges, only corners, and teaches you the fundamental 'trigger' moves that every bigger cube uses. Most people solve it in under a minute within a few sessions.",
+              "The 3×3 is where real learning begins — start with the white cross (getting four edge pieces around the white centre), then corners, then the final layer algorithms. The Pyraminx is a gentler alternative with only 4 colours. The 4×4 Revenge adds edge-pairing first, then plays like a 3×3 with slightly different triggers.",
+            ],
+          },
+        ]}
         links={[
           { href: "/rubiks", label: "Play Rubik's Cube", primary: true },
           { href: "/leaderboard/rubiks", label: "Leaderboard" },
@@ -647,6 +866,22 @@ export default function Guides() {
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
         tips="Eliminate obviously wrong options quickly, and make an educated guess rather than leaving questions blank — there is no penalty for a wrong answer beyond losing the points. Watch the units in questions (km vs miles, °C vs °F) and remember that everyday science questions often have a 'most common' answer. Try the daily Science quiz to compare your score with other players."
+        article={[
+          {
+            heading: "Everyday science facts that win quizzes",
+            paragraphs: [
+              "Quiz questions love 'counterintuitive' facts — the ones that feel wrong but are true. Honey never spoils (edible honey was found in 3,000-year-old Egyptian tombs), a group of flamingos is called a 'flamboyance', and your body contains enough carbon to make thousands of pencils. These are the facts that separate casual players from quiz champions.",
+              "For body and health questions, remember approximate values: body temperature ~37°C, heart rate ~60-100 bpm at rest, blood is slightly alkaline (pH ~7.4). For space, know the order of planets and rough distances — Earth is about 150 million km from the Sun, and light takes ~8 minutes to reach us.",
+            ],
+          },
+          {
+            heading: "How to use the timer strategically",
+            paragraphs: [
+              "The Science Quiz timer rewards speed, but rushing costs accuracy — and accuracy matters more than raw speed in the scoring formula. A good strategy is to answer the questions you know instantly, flag the ones you're unsure about, and return to them with remaining time.",
+              "On Expert (12 questions in 5 minutes), you have ~25 seconds per question — enough for careful thought but not for second-guessing. Trust your first instinct on science questions; research shows first answers are correct more often than changed ones.",
+            ],
+          },
+        ]}
         links={[
           { href: "/quiz/science", label: "Play Science Quiz", primary: true },
           { href: "/quiz-challenge/science", label: "Daily challenge" },
@@ -666,6 +901,22 @@ export default function Guides() {
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
         tips="Estimate before you calculate — many options are close enough that a rough mental check eliminates two answers instantly. Watch for unit conversions and 'which is largest/smallest' wording. On Expert, write the working in your head step by step instead of rushing. Try the daily Maths quiz to compare your score with other players."
+        article={[
+          {
+            heading: "Mental math shortcuts that save seconds",
+            paragraphs: [
+              "Multiplication by 11 is just doubling plus the original: 11×23 = 23×2 + 23 = 69. Squaring numbers ending in 5 is trivial — 25² = (2×3) followed by 25 = 625. For percentages, 15% of 80 = 10% (8) + 5% (4) = 12.",
+              "For division, use factors: instead of 144÷12, compute 144÷4=36 then 36÷3=12. These shortcuts don't just save time — they reduce arithmetic errors, which are the main cause of wrong answers on timed quizzes.",
+            ],
+          },
+          {
+            heading: "Reading maths questions carefully",
+            paragraphs: [
+              "Many wrong answers come from misreading, not miscalculating. Watch for 'not', 'except', 'at least', 'at most' — these flip the meaning entirely. 'What is 20% more than 50?' is 60, but '20% of 50 more than what?' requires solving backwards.",
+              "For geometry, sketch the figure mentally even if it's described in words. A triangle's angles sum to 180°, a circle's circumference is π×diameter (~3.14×d), and area of a rectangle is length×width — these three formulas solve most geometry questions.",
+            ],
+          },
+        ]}
         links={[
           { href: "/quiz/maths", label: "Play Maths Quiz", primary: true },
           { href: "/quiz-challenge/maths", label: "Daily challenge" },
@@ -685,6 +936,22 @@ export default function Guides() {
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
         tips="General knowledge questions reward broad recall: learn capitals with their countries and currencies together, and remember 'firsts' (first person, first country) as a category. Eliminate options that are geographically or historically implausible before guessing. Try the daily GK quiz to compare your score with other players."
+        article={[
+          {
+            heading: "How to build general knowledge systematically",
+            paragraphs: [
+              "GK isn't about memorising facts — it's about building connected knowledge. Learn capitals with their countries ('Ottawa is Canada's capital'), currencies with their symbols ('¥ is yen/juan'), and awards with their categories ('Nobel Prize has 6 categories'). Connected facts are easier to recall than isolated ones.",
+              "Focus on 'firsts' and 'onlys': first person on the Moon (Neil Armstrong), only country crossed by both Equator and Tropic of Capricorn (Brazil), first woman to win an Olympic gold (Charlotte Cooper, 1900). These superlatives appear constantly in quizzes.",
+            ],
+          },
+          {
+            heading: "Quiz-day strategies for GK",
+            paragraphs: [
+              "When unsure, eliminate options that are 'too extreme' — quiz setters often include one obviously wrong answer (a country that doesn't exist, a date centuries off) and three plausible ones. Narrowing to two options doubles your guessing odds.",
+              "For sports and current affairs questions, remember that 'most recent' events are favourite topics. Keep a mental list of major 2024-2026 events — Olympic results, World Cup winners, major elections — as these appear in 'who won X' questions.",
+            ],
+          },
+        ]}
         links={[
           { href: "/quiz/gk", label: "Play GK Quiz", primary: true },
           { href: "/quiz-challenge/gk", label: "Daily challenge" },
