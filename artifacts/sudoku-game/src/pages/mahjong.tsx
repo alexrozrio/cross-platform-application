@@ -22,6 +22,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
 
 const SAVE_KEY = "brain-games-mahjong-session";
+const PENDING_COMPLETION_KEY = "brain-games-mahjong-pending-completion";
+
+type PendingCompletion = {
+  gameId?: number;
+  profileId: number | null;
+  level: MahjongLevel;
+  seed: number;
+  dailyDate?: string;
+  challengeId?: number;
+  elapsedSeconds: number;
+  hintsUsed: number;
+  undos: number;
+};
 
 type SavedGame = {
   level: MahjongLevel;
@@ -189,10 +202,81 @@ export default function MahjongPage() {
     return ids;
   }, [game?.tiles, game?.status, game?.selected, freeIds]);
 
+  const savePendingCompletion = (record: PendingCompletion) => {
+    try { localStorage.setItem(PENDING_COMPLETION_KEY, JSON.stringify(record)); } catch { /* Storage is optional. */ }
+  };
+  const clearPendingCompletion = () => {
+    try { localStorage.removeItem(PENDING_COMPLETION_KEY); } catch { /* Ignore. */ }
+  };
+
+  // Retry a completion that failed to reach the server (cold start, dropped
+  // connection). Runs on mount, every minute, and whenever the browser reports
+  // it's back online, so points are never silently lost.
+  const flushPendingCompletion = React.useCallback(async () => {
+    if (navigator.onLine === false) return;
+    let pending: PendingCompletion | null = null;
+    try { pending = JSON.parse(localStorage.getItem(PENDING_COMPLETION_KEY) ?? "null") as PendingCompletion | null; } catch { /* Ignore. */ }
+    if (!pending || typeof pending !== "object" || !MAHJONG_LEVEL_ORDER.includes(pending.level)) return;
+    try {
+      let gameId = typeof pending.gameId === "number" ? pending.gameId : null;
+      // Challenge games can't be recreated here — their row already exists
+      // server-side, so only auto-create for regular/daily games.
+      if (!gameId && !pending.challengeId && pending.profileId) {
+        const createController = new AbortController();
+        const createTimeout = window.setTimeout(() => createController.abort(), 8000);
+        try {
+          const created = await customFetch<{ id: number }>("/api/mahjong-games", {
+            method: "POST",
+            body: JSON.stringify({ profileId: pending.profileId, level: pending.level, seed: pending.seed, ...(pending.dailyDate ? { dailyDate: pending.dailyDate } : {}) }),
+            signal: createController.signal,
+          });
+          gameId = created.id;
+        } finally {
+          window.clearTimeout(createTimeout);
+        }
+      }
+      if (!gameId) return;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        await customFetch<MahjongReward>(`/api/mahjong-games/${gameId}/complete`, {
+          method: "POST",
+          body: JSON.stringify({ elapsedSeconds: pending.elapsedSeconds, hintsUsed: pending.hintsUsed, undos: pending.undos }),
+          signal: controller.signal,
+        });
+      } finally {
+        window.clearTimeout(timeout);
+      }
+      clearPendingCompletion();
+      const pid = pending.profileId;
+      if (pid) {
+        queryClient.invalidateQueries({ queryKey: [`/api/profiles/${pid}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/stats/${pid}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/achievements/${pid}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/mahjong-games/daily-challenge/status/${pid}`] });
+        queryClient.invalidateQueries({ queryKey: ["mahjong-challenges"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/tournaments/leaderboard"] });
+        window.dispatchEvent(new CustomEvent(ACHIEVEMENT_COMPLETION_EVENT, { detail: { profileId: pid } }));
+      }
+    } catch { /* Keep the record and retry on the next trigger. */ }
+  }, [queryClient]);
+
+  React.useEffect(() => {
+    void flushPendingCompletion();
+    const onOnline = () => void flushPendingCompletion();
+    window.addEventListener("online", onOnline);
+    const timer = window.setInterval(() => void flushPendingCompletion(), 60_000);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.clearInterval(timer);
+    };
+  }, [flushPendingCompletion, profileId]);
+
   const completeGame = async (completed: SavedGame, finalElapsed: number) => {
     setRewardLoading(true);
     setReward(null);
     setRewardError(null);
+    let resolvedGameId: number | undefined;
     try {
       const pending = pendingGameRef.current;
       let gameId = completed.gameId ?? (pending?.savedAt === completed.savedAt ? await pending.promise : null);
@@ -212,6 +296,7 @@ export default function MahjongPage() {
           window.clearTimeout(createTimeout);
         }
       }
+      resolvedGameId = gameId ?? undefined;
       if (!gameId) throw new Error("Game could not be saved");
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 7000);
@@ -225,6 +310,7 @@ export default function MahjongPage() {
       } finally {
         window.clearTimeout(timeout);
       }
+      clearPendingCompletion();
       if (activeGameRef.current?.savedAt === completed.savedAt) setReward(result);
       if (profileId) {
         queryClient.invalidateQueries({ queryKey: [`/api/profiles/${profileId}`] });
@@ -237,6 +323,19 @@ export default function MahjongPage() {
       }
     } catch (error) {
       console.error("[Mahjong] Could not save completion rewards:", error);
+      // Queue the completion so the retry effect can deliver it once the API
+      // is reachable again — points must not be lost to a transient failure.
+      savePendingCompletion({
+        gameId: resolvedGameId,
+        profileId: profileId ?? null,
+        level: completed.level,
+        seed: completed.seed,
+        ...(completed.dailyDate ? { dailyDate: completed.dailyDate } : {}),
+        ...(completed.challengeId ? { challengeId: completed.challengeId } : {}),
+        elapsedSeconds: finalElapsed,
+        hintsUsed: completed.hintsUsed,
+        undos: completed.undos,
+      });
       setRewardError(error instanceof Error ? error.message : "The game server could not save this result.");
       if (activeGameRef.current?.savedAt === completed.savedAt) {
         setReward({ points: 0, xpEarned: 0, gemsEarned: 0, elapsedSeconds: finalElapsed, pairs: completed.history.length, hintsUsed: completed.hintsUsed, undos: completed.undos, offline: true });

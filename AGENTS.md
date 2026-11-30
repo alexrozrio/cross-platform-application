@@ -14,6 +14,10 @@ only wants it at release time.
   (same as `pnpm test` — `vitest run`, all projects) plus build + prerender.
 - **Middle ground**: `pnpm test:changed` runs only tests related to files
   changed vs git HEAD (`vitest related`).
+- **Load / security checks**: `pnpm --filter @workspace/scripts load-test --
+  --url <api> [--concurrency N] [--duration SEC]` (GET-only, safe for prod)
+  and `pnpm --filter @workspace/scripts security-check -- --url <api>`
+  (malformed-input probes; sources in `scripts/src/`).
 
 ## Layout
 

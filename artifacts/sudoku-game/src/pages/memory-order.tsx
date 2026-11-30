@@ -116,7 +116,7 @@ function MemoryOrderDisplayPicker({ mode, imageThemeId, onModeChange }: { mode: 
 
 function MemoryOrderModePills({ mode, onModeChange }: { mode: MemoryOrderDisplayMode; onModeChange: (mode: MemoryOrderDisplayMode) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+    <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-violet-700/50 dark:bg-slate-950/30">
       {DISPLAY_MODE_OPTIONS.map((option) => (
         <button
           key={option.id}
@@ -898,34 +898,32 @@ export default function MemoryOrderPage() {
             </DialogContent>
           </Dialog>
         </> : playing ? <>
-          <div className="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs sm:gap-2 sm:px-3">
+          <div className="mb-2 flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Timer className="h-3.5 w-3.5 text-violet-600" />{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Check className="h-3.5 w-3.5 text-emerald-600" />{game.correct}/{game.questions.length}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><MousePointerClick className="h-3.5 w-3.5 text-sky-600" />{game.index + 1}/{game.questions.length}</span>
             {(game.dailyDate || game.challengeId) && (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-semibold text-muted-foreground">
                 {game.dailyDate ? <CalendarDays className="h-3.5 w-3.5 text-orange-500" /> : <Trophy className="h-3.5 w-3.5 text-violet-600" />}
                 {game.dailyDate ? "Daily" : "Challenge"}
               </span>
             )}
-            {!game.dailyDate && !game.challengeId && (
-              <>
-                <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
-                  {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
-                </select>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              {!game.dailyDate && !game.challengeId && (
+                <>
+                  <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
+                    {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
+                  </select>
                   <MemoryOrderModePills
                     mode={displayModeForTheme(game.themeId)}
                     onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
                   />
                   {displayModeForTheme(game.themeId) === "images" && (
-                    <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-7 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                    <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 w-[7.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto">
                       {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
                     </select>
                   )}
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
 
           <Card className="border-violet-200/70 shadow-sm dark:border-violet-800/50">
@@ -991,6 +989,10 @@ export default function MemoryOrderPage() {
                   <p className="text-center text-xs text-muted-foreground">Green numbers mark items in the right spot. Finish all {question.sequence.length} taps to move on.</p>
                 </div>
               )}
+              <div className="mt-3 flex items-center justify-center gap-3 border-t border-border/60 pt-2 text-[11px] font-semibold text-muted-foreground">
+                <span className="flex items-center gap-1"><MousePointerClick className="h-3 w-3 text-sky-600" />Round {game.index + 1}/{game.questions.length}</span>
+                <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-600" />{game.correct}/{game.questions.length} correct</span>
+              </div>
             </CardContent>
           </Card>
         </> : null}
