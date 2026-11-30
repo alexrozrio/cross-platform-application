@@ -324,9 +324,13 @@ export default function WordSearchPage() {
       setDragStart(null);
     };
     const cancelDrag = () => { dragCellRef.current = null; lastDragCellRef.current = null; setDragStart(null); setSelected([]); };
-    const onPointerMove = (event: PointerEvent) => { if (event.pointerType !== "touch") updateDrag(event.clientX, event.clientY); };
-    const onPointerUp = (event: PointerEvent) => { if (event.pointerType !== "touch") endDrag(event.clientX, event.clientY); };
-    const onPointerCancel = (event: PointerEvent) => { if (event.pointerType !== "touch") cancelDrag(); };
+    // Both Pointer Events and Touch Events drive the same drag. Some Android
+    // WebViews deliver an inconsistent mix (e.g. pointerdown but no touchend),
+    // so whichever stream arrives first wins; every handler is idempotent once
+    // dragCellRef is cleared, making double delivery harmless.
+    const onPointerMove = (event: PointerEvent) => updateDrag(event.clientX, event.clientY);
+    const onPointerUp = (event: PointerEvent) => endDrag(event.clientX, event.clientY);
+    const onPointerCancel = () => cancelDrag();
     const onTouchMove = (event: TouchEvent) => {
       if (dragCellRef.current === null) return;
       // A vertical drag is also the page's scroll gesture — cancel scrolling
@@ -819,7 +823,7 @@ export default function WordSearchPage() {
                     ? "bg-amber-300 text-amber-950 ring-2 ring-inset ring-amber-600 dark:bg-amber-400/80 dark:text-amber-950 dark:ring-amber-200"
                     : "bg-blue-500 text-white ring-2 ring-inset ring-blue-800 shadow-inner dark:bg-blue-400 dark:text-blue-950 dark:ring-blue-100"
                   : "bg-violet-50 text-slate-800 hover:bg-violet-100 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800");
-                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${letter}${foundWord ? `, part of ${foundWord}` : ""}`} onPointerDown={(e) => { if (e.pointerType === "touch") return; e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-violet-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-violet-800/60 sm:text-lg ${baseClass}`}>{letter}</button>;
+                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${letter}${foundWord ? `, part of ${foundWord}` : ""}`} onPointerDown={(e) => { if (e.pointerType !== "touch") e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-violet-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-violet-800/60 sm:text-lg ${baseClass}`}>{letter}</button>;
               }))}
             </div>
           </div>
