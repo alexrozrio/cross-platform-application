@@ -34,6 +34,7 @@ import {
 import { getLevelFromXp } from "@/lib/levels";
 import { useSound } from "@/hooks/use-sound";
 import { toast } from "sonner";
+import { GameCover } from "@/components/game-cover";
 
 type GridSize = 2 | 3 | 4 | 5;
 type Phase = "setup" | "playing" | "complete";
@@ -856,8 +857,13 @@ export default function JigsawPage() {
 
         {/* Desktop layout */}
         <div className="hidden sm:block rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-amber-950/70 dark:via-orange-950/65 dark:to-yellow-950/70 p-6">
-          <h2 className="text-2xl font-serif font-bold mb-2">Choose your puzzle</h2>
-          <p className="text-sm text-muted-foreground mb-6">Select a board size to start playing</p>
+          <div className="mb-2 flex items-center gap-3">
+            <GameCover game="jigsaw" className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+            <div>
+              <h2 className="text-2xl font-serif font-bold">Choose your puzzle</h2>
+              <p className="text-sm text-muted-foreground">Select a board size to start playing</p>
+            </div>
+          </div>
 
           <div className="space-y-6">
             <div className="space-y-2">

@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-memory-order-session";
 const DISPLAY_MODE_KEY = "brain-games-memory-order-display";
@@ -730,7 +731,7 @@ export default function MemoryOrderPage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-purple-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-purple-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-purple-300/25 blur-2xl dark:bg-purple-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-3 dark:border-violet-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-violet-500/15 text-2xl"><Eye className="h-6 w-6 text-violet-600" /></span>
+              <GameCover game="memory-order" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to remember the order?</h2><p className="text-xs leading-relaxed text-muted-foreground">Watch {displayItemName(displayMode)} appear in sequence, then tap them back in the same order.</p></div>
               <div className="hidden grid-cols-5 gap-1 rounded-lg border border-violet-200/70 bg-white/70 p-1 sm:grid dark:border-violet-800/50 dark:bg-slate-950/30">{[1, 2, 3, 4, 5].map((value) => <span key={value} className="grid h-5 w-5 place-items-center rounded bg-violet-500/10"><MemoryOrderStimulus themeId={themeForDisplayMode(displayMode, imageThemeId)} value={value} seed={1} size={14} /></span>)}</div>
             </div>

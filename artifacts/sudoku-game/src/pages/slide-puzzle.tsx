@@ -24,6 +24,7 @@ import {
 import { getTheme, IMAGE_THEMES } from "@/lib/themes";
 import { ThemeIcon, useThemeImageSrc } from "@/components/theme-icons";
 import { Button } from "@/components/ui/button";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-slide-puzzle-session";
 const DIFFICULTIES: { id: SlidePuzzleDifficulty; detail: string }[] = [
@@ -510,7 +511,7 @@ export default function SlidePuzzlePage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-white via-sky-50 to-cyan-50 p-3 shadow-xl shadow-sky-500/10 dark:border-sky-800/50 dark:from-card dark:via-sky-950/35 dark:to-cyan-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-cyan-300/25 blur-2xl dark:bg-cyan-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-3 dark:border-sky-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky-500/15 text-2xl">🧩</span>
+              <GameCover game="slide-puzzle" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to slide?</h2><p className="text-xs leading-relaxed text-muted-foreground">Tap a tile next to the gap to slide it. Restore tiles 1 through {SLIDE_PUZZLE_LEVELS["3x3"].tiles} in order to solve the board.</p></div>
               <div className="hidden grid-cols-3 gap-1 rounded-lg border border-sky-200/70 bg-white/70 p-1 sm:grid dark:border-sky-800/50 dark:bg-slate-950/30">{solvedPreview.map((value, i) => <span key={i} className={`grid h-5 w-5 place-items-center rounded text-[9px] font-black ${value === 0 ? "bg-sky-200/60 text-sky-400" : "bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-200"}`}>{value === 0 ? "·" : value}</span>)}</div>
             </div>

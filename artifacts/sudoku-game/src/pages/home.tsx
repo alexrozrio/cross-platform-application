@@ -34,6 +34,7 @@ import {
   rememberSudokuDifficulty,
 } from '@/lib/sudoku-preferences';
 import gameFeatures from '@/config/game-features.json';
+import { GameCover } from "@/components/game-cover";
 
 interface ActiveGame {
   id: number;
@@ -404,11 +405,14 @@ export default function SudokuHome({
         >
           <ArrowLeft className="w-4 h-4" /> Home
         </button>
-        <div className="text-right">
-          <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Sudoku</h1>
-          {profile && (
-            <p className="text-xs text-muted-foreground hidden sm:block">Welcome back, {profile.username}</p>
-          )}
+        <div className="flex items-center gap-3">
+          <GameCover game="sudoku" className="hidden h-11 w-11 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10 sm:block" />
+          <div className="text-right">
+            <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Sudoku</h1>
+            {profile && (
+              <p className="text-xs text-muted-foreground hidden sm:block">Welcome back, {profile.username}</p>
+            )}
+          </div>
         </div>
       </div>
 

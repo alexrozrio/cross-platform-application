@@ -78,6 +78,85 @@
                     android:scheme="https"
                     android:host="playbraingames.online"
                     android:pathPrefix="/challenges" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/jigsaw" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/word-search" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/minesweeper" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/slide-puzzle" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/game-2048" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/jumble" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/snake" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/odd-images" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/mahjong" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/quiz" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/rubiks" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/themes" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/guides" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/about" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/stats" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/privacy" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/terms" />
+                <data
+                    android:scheme="https"
+                    android:host="playbraingames.online"
+                    android:pathPrefix="/account-deletion" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/custom_url_scheme" />
             </intent-filter>
 
             <intent-filter>

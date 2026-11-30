@@ -6,7 +6,6 @@ import { usePageMeta } from "@/components/page-meta";
 import { ThemeIcon } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
 import {
-  Grid3x2 as Grid3X3,
   Loader as Loader2,
   RotateCcw,
   Flame,
@@ -14,18 +13,12 @@ import {
   ChevronRight,
   Puzzle,
   Search,
-  Bomb,
-  Grid3x3,
   Copy,
   Images,
   List,
-  ListOrdered,
-  Layers,
   LayoutGrid,
   LayoutDashboard,
   X,
-  Box,
-  LetterText,
   type LucideIcon,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
@@ -47,6 +40,9 @@ import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/ma
 import { RUBIKS_LEVELS, RUBIKS_VISIBLE } from "@/lib/rubiks";
 import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, type QuizLevel, type QuizSubject } from "@/lib/quiz";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
+import { GAME_IMAGES } from "@/lib/game-images";
+import { getPortalView, setPortalView } from "@/lib/device-preferences";
+import { GameCover } from "@/components/game-cover";
 import {
   getLastPlayedDifficulty,
   LAST_GRID_SIZE_KEY,
@@ -352,24 +348,20 @@ export default function Portal() {
   const [jigsawSession, setJigsawSession] = useState<SavedJigsawSession | null>(null);
   const [dailyChallengesOpen, setDailyChallengesOpen] = useState(false);
   const [aboutGamesOpen, setAboutGamesOpen] = useState(false);
-  const [gameView, setGameViewState] = useState<PortalGameView>("box");
+  const [gameView, setGameViewState] = useState<PortalGameView>(() => getPortalView(profileId));
   const [gameSearch, setGameSearch] = useState("");
-  const gameViewStorageKey = `brain-games-portal-view-${profileId ?? "guest"}`;
   const gameViewLoaded = React.useRef(false);
 
   // Restore this user's last selected view once auth resolves.
   useEffect(() => {
     if (!isReady || gameViewLoaded.current) return;
     gameViewLoaded.current = true;
-    try {
-      const saved = localStorage.getItem(gameViewStorageKey);
-      if (saved === "list" || saved === "grid" || saved === "box") setGameViewState(saved);
-    } catch { /* ignore */ }
+    setGameViewState(getPortalView(profileId));
   }, [isReady, profileId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setGameView = (view: PortalGameView) => {
     setGameViewState(view);
-    try { localStorage.setItem(gameViewStorageKey, view); } catch { /* ignore */ }
+    setPortalView(profileId, view);
   };
 
   // Search always starts empty each time the home screen is opened.
@@ -552,9 +544,7 @@ export default function Portal() {
           </div>
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
-                <Grid3X3 className="h-6 w-6" />
-              </div>
+              <GameCover game="sudoku" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
               <div>
                 <span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">
                   Sudoku
@@ -667,9 +657,7 @@ export default function Portal() {
           </div>
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-500 text-white shadow-md">
-                <Copy className="h-6 w-6" />
-              </div>
+              <GameCover game="memory" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
               <div>
                 <span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">
                   Memory Match
@@ -769,7 +757,7 @@ export default function Portal() {
           </div>
           <div className="relative z-10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-white shadow-md"><Puzzle className="h-6 w-6" /></div>
+              <GameCover game="jigsaw" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
               <div><span className="block text-xl font-bold leading-tight text-foreground">Jigsaw Puzzle</span><span className="mt-1 inline-flex rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 shadow-sm dark:bg-slate-950/30 dark:text-amber-300">Picture puzzle</span></div>
             </div>
             <button onClick={() => setLocation("/jigsaw")} className="rounded-full bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-amber-700">All options</button>
@@ -791,7 +779,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-fuchsia-300/35 blur-2xl dark:bg-fuchsia-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-violet-400/15 bg-white/15 opacity-60 dark:bg-white/5">{"WORDSEARCH".slice(0, 9).split("").map((letter, index) => <span key={index} className="flex items-center justify-center border border-violet-400/10 text-xs font-black text-violet-700/25 dark:text-violet-200/20">{letter}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-md"><Search className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Word Search</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700 shadow-sm dark:bg-slate-950/30 dark:text-violet-300">Hidden words</span></div></div><button onClick={() => setLocation("/word-search")} className="rounded-full bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-violet-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="word-search" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Word Search</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700 shadow-sm dark:bg-slate-950/30 dark:text-violet-300">Hidden words</span></div></div><button onClick={() => setLocation("/word-search")} className="rounded-full bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-violet-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Find hidden words in the letter grid.</p>
           <IconSetPreview themeId={themeId} className="mt-1" />
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleWordSearchLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
@@ -804,7 +792,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["1", "💣", "1", "", "2", "1", "🚩", "", "3"].map((cell, index) => <span key={index} className="flex items-center justify-center border border-emerald-400/10 text-xs font-black text-emerald-700/25 dark:text-emerald-200/20">{cell}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md"><Bomb className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Minesweeper</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:bg-slate-950/30 dark:text-emerald-300">Clear the field</span></div></div><button onClick={() => setLocation("/minesweeper")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="minesweeper" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Minesweeper</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:bg-slate-950/30 dark:text-emerald-300">Clear the field</span></div></div><button onClick={() => setLocation("/minesweeper")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Reveal every safe cell — dodge the mines.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleMinesweeperLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleMinesweeperLevels.map((level) => <button key={level} onClick={() => launchMinesweeper(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-emerald-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-emerald-700 dark:text-emerald-300">{MINESWEEPER_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{MINESWEEPER_LEVELS[level].mines} mines</span></button>)}
@@ -816,7 +804,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-sky-400/15 bg-white/15 opacity-60 dark:bg-white/5">{[1, 2, 3, 4, 0, 5, 7, 8, 6].map((tile, index) => <span key={index} className="flex items-center justify-center border border-sky-400/10 text-xs font-black text-sky-700/25 dark:text-sky-200/20">{tile === 0 ? "·" : tile}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-md"><Grid3x3 className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Slide Puzzle</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 shadow-sm dark:bg-slate-950/30 dark:text-sky-300">Slide to order</span></div></div><button onClick={() => setLocation("/slide-puzzle")} className="rounded-full bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-sky-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="slide-puzzle" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Slide Puzzle</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 shadow-sm dark:bg-slate-950/30 dark:text-sky-300">Slide to order</span></div></div><button onClick={() => setLocation("/slide-puzzle")} className="rounded-full bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-sky-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Slide the tiles back into order.</p>
           <IconSetPreview themeId={themeId} className="mt-1" />
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleSlidePuzzleLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
@@ -829,7 +817,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border border-orange-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["2", "4", "8", "16", "32", "64", "128", "256", "512"].map((tile, index) => <span key={index} className="flex items-center justify-center border border-orange-400/10 text-[10px] font-black text-orange-700/30 dark:text-orange-200/20">{tile}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white shadow-md"><LayoutGrid className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">2048</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700 shadow-sm dark:bg-slate-950/30 dark:text-orange-300">Merge &amp; reach</span></div></div><button onClick={() => setLocation("/game-2048")} className="rounded-full bg-orange-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-orange-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="game-2048" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">2048</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700 shadow-sm dark:bg-slate-950/30 dark:text-orange-300">Merge &amp; reach</span></div></div><button onClick={() => setLocation("/game-2048")} className="rounded-full bg-orange-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-orange-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Slide tiles to merge matching numbers.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleGame2048Levels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleGame2048Levels.map((level) => <button key={level} onClick={() => launchGame2048(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-orange-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-orange-700 dark:text-orange-300">{GAME_2048_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{GAME_2048_LEVELS[level].size}×{GAME_2048_LEVELS[level].size} · {GAME_2048_LEVELS[level].targetTile}</span></button>)}
@@ -841,7 +829,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-sky-300/35 blur-2xl dark:bg-sky-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-cyan-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["T", "A", "C", "E", "P", "O", "H", "S", "R"].map((letter, index) => <span key={index} className="flex items-center justify-center border border-cyan-400/10 text-[10px] font-black text-cyan-700/30 dark:text-cyan-200/20">{letter}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-md"><LetterText className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Jumble Words</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-700 shadow-sm dark:bg-slate-950/30 dark:text-cyan-300">Unscramble &amp; spell</span></div></div><button onClick={() => setLocation("/jumble")} className="rounded-full bg-cyan-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-cyan-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="jumble" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Jumble Words</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-700 shadow-sm dark:bg-slate-950/30 dark:text-cyan-300">Unscramble &amp; spell</span></div></div><button onClick={() => setLocation("/jumble")} className="rounded-full bg-cyan-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-cyan-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Rebuild the hidden word from jumbled letters.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleJumbleLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleJumbleLevels.map((level) => <button key={level} onClick={() => launchJumble(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-cyan-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-cyan-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-cyan-700 dark:text-cyan-300">{JUMBLE_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{JUMBLE_LEVELS[level].questions} words</span></button>)}
@@ -853,7 +841,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-emerald-300/35 blur-2xl dark:bg-emerald-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-4 overflow-hidden rounded-xl border border-green-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["·", "·", "●", "·", "·", "·", "●", "·", "·", "·", "●", "·", "·", "·", "·", "·"].map((cell, index) => <span key={index} className={`flex items-center justify-center text-[10px] font-black ${cell === "●" ? "text-green-700/40 dark:text-green-200/25" : "text-emerald-700/20 dark:text-emerald-200/15"}`}>{cell}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-600 text-white shadow-md"><Snake className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Snake</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-green-700 shadow-sm dark:bg-slate-950/30 dark:text-green-300">Eat &amp; grow</span></div></div><button onClick={() => setLocation("/snake")} className="rounded-full bg-green-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-green-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="snake" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Snake</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-green-700 shadow-sm dark:bg-slate-950/30 dark:text-green-300">Eat &amp; grow</span></div></div><button onClick={() => setLocation("/snake")} className="rounded-full bg-green-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-green-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Guide the snake to the food before you hit a wall.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleSnakeLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleSnakeLevels.map((level) => <button key={level} onClick={() => launchSnake(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-green-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-green-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-green-700 dark:text-green-300">{SNAKE_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{SNAKE_LEVELS[level].gridSize}×{SNAKE_LEVELS[level].gridSize}</span></button>)}
@@ -865,7 +853,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-teal-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["same", "same", "odd", "same", "odd", "same", "same", "same", "same"].map((cell, index) => <span key={index} className={`flex items-center justify-center border border-teal-400/10 text-[9px] font-black ${cell === "odd" ? "bg-rose-400/25 text-rose-700/35 dark:text-rose-200/25" : "text-teal-700/25 dark:text-teal-200/20"}`}>{cell === "odd" ? "?" : "✓"}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-md"><Images className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Odd Images</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-teal-700 shadow-sm dark:bg-slate-950/30 dark:text-teal-300">Spot the difference</span></div></div><button onClick={() => setLocation("/odd-images")} className="rounded-full bg-teal-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-teal-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="odd-images" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Odd Images</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-teal-700 shadow-sm dark:bg-slate-950/30 dark:text-teal-300">Spot the difference</span></div></div><button onClick={() => setLocation("/odd-images")} className="rounded-full bg-teal-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-teal-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Find the one image that does not belong.</p>
           <IconSetPreview themeId={themeId} className="mt-1" />
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleOddImageLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
@@ -878,7 +866,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-fuchsia-500 via-violet-500 to-purple-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-violet-300/35 blur-2xl dark:bg-violet-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 flex h-20 w-20 rotate-6 items-center justify-center gap-1 overflow-hidden rounded-xl border border-fuchsia-400/15 bg-white/15 p-1.5 opacity-60 dark:bg-white/5">{["1", "2", "3", "4"].map((n, index) => <span key={index} className="flex h-7 w-7 items-center justify-center rounded-md border border-fuchsia-400/10 text-[10px] font-black text-fuchsia-700/35 dark:text-fuchsia-200/25">{n}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-600 text-white shadow-md"><ListOrdered className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Memory Order</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 shadow-sm dark:bg-slate-950/30 dark:text-fuchsia-300">Recall the order</span></div></div><button onClick={() => setLocation("/memory-order")} className="rounded-full bg-fuchsia-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-fuchsia-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="memory-order" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Memory Order</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 shadow-sm dark:bg-slate-950/30 dark:text-fuchsia-300">Recall the order</span></div></div><button onClick={() => setLocation("/memory-order")} className="rounded-full bg-fuchsia-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-fuchsia-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Watch the images, then tap them back in order.</p>
           <IconSetPreview themeId={themeId} className="mt-1" />
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleMemoryOrderLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
@@ -891,7 +879,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-green-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 gap-1 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 p-1.5 opacity-60 dark:bg-white/5">{["一", "二", "三", "四", "五", "六", "七", "八", "九"].map((glyph, index) => <span key={index} className="flex items-center justify-center rounded-md border border-emerald-400/10 text-[10px] font-black text-emerald-700/35 dark:text-emerald-200/25">{glyph}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md"><Layers className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Mahjong Solitaire</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:bg-slate-950/30 dark:text-emerald-300">Match the tiles</span></div></div><button onClick={() => setLocation("/mahjong")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="mahjong" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Mahjong Solitaire</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:bg-slate-950/30 dark:text-emerald-300">Match the tiles</span></div></div><button onClick={() => setLocation("/mahjong")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Match identical free tiles to clear the board.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleMahjongLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleMahjongLevels.map((level) => <button key={level} onClick={() => launchMahjong(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-emerald-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-emerald-700 dark:text-emerald-300">{MAHJONG_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{MAHJONG_LEVELS[level].pairCount} pairs</span></button>)}
@@ -904,7 +892,7 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-red-500 to-orange-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-red-300/35 blur-2xl dark:bg-red-400/15" />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border border-rose-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["⬜", "🟧", "🟩", "🟦", "⬜", "🟥", "🟨", "🟩", "⬜"].map((sticker, index) => <span key={index} className="flex items-center justify-center rounded-sm border border-rose-400/10 text-xs">{sticker}</span>)}</div>
-          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md"><Box className="h-6 w-6" /></div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Rubik's Cube</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700 shadow-sm dark:bg-slate-950/30 dark:text-rose-300">Twist &amp; solve</span></div></div><button onClick={() => setLocation("/rubiks")} className="rounded-full bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-rose-700">All options</button></div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="rubiks" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Rubik's Cube</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700 shadow-sm dark:bg-slate-950/30 dark:text-rose-300">Twist &amp; solve</span></div></div><button onClick={() => setLocation("/rubiks")} className="rounded-full bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-rose-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Twist the layers until every face is one colour.</p>
           <div className="relative z-10 mt-2 grid grid-cols-4 gap-1.5">
             {RUBIKS_LEVELS.map((level) => <button key={level.puzzle} onClick={() => setLocation(`/rubiks?puzzle=${level.puzzle}`)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-rose-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-rose-700 dark:text-rose-300">{level.label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{level.name} · {level.puzzle === "pyraminx" ? "Pyramid" : level.puzzle}</span></button>)}
@@ -921,7 +909,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1" style={{ backgroundColor: subject.theme.hex }} />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full blur-2xl dark:blur-3xl" style={{ backgroundColor: `${subject.theme.hex}59` }} />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border bg-white/15 p-1.5 opacity-60 dark:bg-white/5" style={{ borderColor: `${subject.theme.hex}26` }}>{["A", "B", "C", "D", "E", "F", "G", "H"].map((letter) => <span key={letter} className="flex items-center justify-center rounded-md border text-xs font-black" style={{ borderColor: `${subject.theme.hex}1a`, color: `${subject.theme.hex}40` }}>{letter}</span>)}</div>
-              <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl shadow-md ${subject.theme.soft}`}>{subject.emoji}</div><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">{subject.shortName} Quiz</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] shadow-sm dark:bg-slate-950/30" style={{ color: subject.theme.hex }}>{subject.tagline}</span></div></div><button onClick={() => setLocation(`/quiz/${id}`)} className={`rounded-full px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors ${subject.theme.btn}`}>All options</button></div>
+              <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game={quizGameId(id)} className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">{subject.shortName} Quiz</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] shadow-sm dark:bg-slate-950/30" style={{ color: subject.theme.hex }}>{subject.tagline}</span></div></div><button onClick={() => setLocation(`/quiz/${id}`)} className={`rounded-full px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors ${subject.theme.btn}`}>All options</button></div>
               <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Timed multiple-choice questions across four levels.</p>
               <div className={`relative z-10 mt-2 grid gap-1.5 ${levels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
                 {levels.map((level) => <button key={level} onClick={() => launchQuiz(id, level)} className={`relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55 ${subject.theme.border} ${subject.theme.hover}`}><span className={`font-black text-sm leading-tight ${subject.theme.strong}`}>{subject.levels[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{subject.levels[level].detail.replace("questions", "quiz")}</span></button>)}
@@ -968,7 +956,7 @@ export default function Portal() {
               onClick={() => setLocation("/daily-challenge")}
               className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
             >
-              <span className="shrink-0 text-lg leading-none">🔢</span>
+              <GameCover game="sudoku" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">Sudoku</p>
                 <p className="text-xs text-muted-foreground">
@@ -981,7 +969,7 @@ export default function Portal() {
               onClick={() => setLocation("/memory-challenge/")}
               className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
             >
-              <span className="shrink-0 text-lg leading-none">🃏</span>
+              <GameCover game="memory" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">Memory Match</p>
                 <p className="text-xs text-muted-foreground">
@@ -994,7 +982,7 @@ export default function Portal() {
               onClick={() => setLocation("/jigsaw-challenge")}
               className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
             >
-              <Puzzle className="h-5 w-5 shrink-0 text-amber-600" />
+              <GameCover game="jigsaw" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">Jigsaw Puzzle</p>
                 <p className="text-xs text-muted-foreground">Daily picture challenge</p>
@@ -1002,42 +990,42 @@ export default function Portal() {
               <span className="shrink-0 text-sm text-orange-400">→</span>
             </button>
             <button onClick={() => setLocation("/word-search-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-              <span className="shrink-0 text-lg leading-none">🔎</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
+              <GameCover game="word-search" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
             </button>
             <button onClick={() => setLocation("/minesweeper-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-              <Bomb className="h-5 w-5 shrink-0 text-emerald-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
+              <GameCover game="minesweeper" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
             </button>
             <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-              <Grid3x3 className="h-5 w-5 shrink-0 text-sky-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
+              <GameCover game="slide-puzzle" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
             </button>
             <button onClick={() => setLocation("/game-2048-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-              <LayoutGrid className="h-5 w-5 shrink-0 text-orange-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
+              <GameCover game="game-2048" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
             </button>
             <button onClick={() => setLocation("/jumble-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-              <LetterText className="h-5 w-5 shrink-0 text-cyan-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
+              <GameCover game="jumble" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
             </button>
             <button onClick={() => setLocation("/snake-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-green-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-green-950/20 dark:hover:bg-green-950/40">
-              <Snake className="h-5 w-5 shrink-0 text-green-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
+              <GameCover game="snake" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
             </button>
             <button onClick={() => setLocation("/odd-images-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-              <Images className="h-5 w-5 shrink-0 text-teal-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
+              <GameCover game="odd-images" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
             </button>
             <button onClick={() => setLocation("/memory-order-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-fuchsia-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-fuchsia-950/20 dark:hover:bg-fuchsia-950/40">
-              <ListOrdered className="h-5 w-5 shrink-0 text-fuchsia-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
+              <GameCover game="memory-order" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
             </button>
             <button onClick={() => setLocation("/mahjong-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-              <Layers className="h-5 w-5 shrink-0 text-emerald-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
+              <GameCover game="mahjong" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
             </button>
             {RUBIKS_VISIBLE && (
             <button onClick={() => setLocation("/rubiks?daily=1")} className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-              <Box className="h-5 w-5 shrink-0 text-rose-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
+              <GameCover game="rubiks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
             </button>
             )}
             {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
               const subject = QUIZ_SUBJECTS[id];
               return (
                 <button key={id} onClick={() => setLocation(`/quiz-challenge/${id}`)} className={`flex w-full items-center gap-3 rounded-xl border bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:hover:brightness-110 ${subject.theme.border}`}>
-                  <span className="shrink-0 text-lg leading-none">{subject.emoji}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
+                  <GameCover game={quizGameId(id)} className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
                 </button>
               );
             })}
@@ -1234,9 +1222,7 @@ export default function Portal() {
                 className="relative z-10 w-full text-left p-6 space-y-4 transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center ring-1 ring-primary/20">
-                    <Grid3X3 className="h-8 w-8 text-primary" />
-                  </div>
+                  <GameCover game="sudoku" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                   <div>
                     <h2 className="text-xl font-bold font-serif">Sudoku</h2>
                     <p className="text-xs text-muted-foreground">
@@ -1379,9 +1365,7 @@ export default function Portal() {
                     className="relative z-10 w-full text-left p-6 space-y-4 transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-xl bg-violet-500/10 flex items-center justify-center ring-1 ring-violet-400/20">
-                        <Copy className="h-8 w-8 text-violet-600 dark:text-violet-400" />
-                      </div>
+                      <GameCover game="memory" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                       <div>
                         <h2 className="text-xl font-bold font-serif">
                           Memory Match
@@ -1481,9 +1465,7 @@ export default function Portal() {
                 className="relative z-10 w-full text-left p-6 space-y-4 transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20"
               >
                 <div className="flex items-center gap-3">
-                  <div className="relative flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/10 ring-1 ring-amber-400/20">
-                    <Puzzle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
-                  </div>
+                  <GameCover game="jigsaw" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                   <div>
                     <h2 className="text-xl font-bold font-serif">Jigsaw Puzzle</h2>
                     <p className="text-xs text-muted-foreground">
@@ -1545,7 +1527,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-fuchsia-300/35 blur-2xl dark:bg-fuchsia-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-violet-400/15 bg-white/15 opacity-60 dark:bg-white/5">{"WORDSEARCH".slice(0, 9).split("").map((letter, index) => <span key={index} className="flex items-center justify-center border border-violet-400/10 text-sm font-black text-violet-700/25 dark:text-violet-200/20">{letter}</span>)}</div>
               <button onClick={() => setLocation("/word-search")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 ring-1 ring-violet-400/20 dark:text-violet-300"><Search className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Word Search</h2><p className="text-xs text-muted-foreground">Hidden word puzzle</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="word-search" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Word Search</h2><p className="text-xs text-muted-foreground">Hidden word puzzle</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Find themed words hidden across, down, and diagonally. Pick a level to start.</p>
                 <IconSetPreview themeId={themeId} />
               </button>
@@ -1565,7 +1547,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["1", "💣", "1", "", "2", "1", "🚩", "", "3"].map((cell, index) => <span key={index} className="flex items-center justify-center border border-emerald-400/10 text-sm font-black text-emerald-700/25 dark:text-emerald-200/20">{cell}</span>)}</div>
               <button onClick={() => setLocation("/minesweeper")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-600 ring-1 ring-emerald-400/20 dark:text-emerald-300"><Bomb className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Minesweeper</h2><p className="text-xs text-muted-foreground">Clear the minefield</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="minesweeper" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Minesweeper</h2><p className="text-xs text-muted-foreground">Clear the minefield</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Reveal every safe cell and dodge the mines. Pick a board size and mine count to start.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1584,7 +1566,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-sky-400/15 bg-white/15 opacity-60 dark:bg-white/5">{[1, 2, 3, 4, 0, 5, 7, 8, 6].map((tile, index) => <span key={index} className="flex items-center justify-center border border-sky-400/10 text-sm font-black text-sky-700/25 dark:text-sky-200/20">{tile === 0 ? "·" : tile}</span>)}</div>
               <button onClick={() => setLocation("/slide-puzzle")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sky-600/10 text-sky-600 ring-1 ring-sky-400/20 dark:text-sky-300"><Grid3x3 className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Slide Puzzle</h2><p className="text-xs text-muted-foreground">Slide tiles into order</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="slide-puzzle" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Slide Puzzle</h2><p className="text-xs text-muted-foreground">Slide tiles into order</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Slide every tile back into place across four board sizes, with numbers, letters, or pictures. Pick a size to start.</p>
                 <IconSetPreview themeId={themeId} />
               </button>
@@ -1604,7 +1586,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border border-orange-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["2", "4", "8", "16", "32", "64", "128", "256", "512"].map((tile, index) => <span key={index} className="flex items-center justify-center border border-orange-400/10 text-sm font-black text-orange-700/25 dark:text-orange-200/20">{tile}</span>)}</div>
               <button onClick={() => setLocation("/game-2048")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-orange-600/10 text-orange-600 ring-1 ring-orange-400/20 dark:text-orange-300"><LayoutGrid className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">2048</h2><p className="text-xs text-muted-foreground">Merge tiles, reach the target</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="game-2048" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">2048</h2><p className="text-xs text-muted-foreground">Merge tiles, reach the target</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Slide every tile to merge matching numbers across four board sizes — 3×3 up to 6×6. Reach the target tile before you run out of moves.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1623,7 +1605,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-sky-300/35 blur-2xl dark:bg-sky-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-cyan-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["T", "A", "C", "E", "P", "O", "H", "S", "R"].map((letter, index) => <span key={index} className="flex items-center justify-center border border-cyan-400/10 text-sm font-black text-cyan-700/25 dark:text-cyan-200/20">{letter}</span>)}</div>
               <button onClick={() => setLocation("/jumble")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-cyan-600/10 text-cyan-600 ring-1 ring-cyan-400/20 dark:text-cyan-300"><LetterText className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Jumble Words</h2><p className="text-xs text-muted-foreground">Unscramble jumbled letters into words</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="jumble" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Jumble Words</h2><p className="text-xs text-muted-foreground">Unscramble jumbled letters into words</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Every round hides real English words behind shuffled letters. Rebuild each word letter by letter — four levels with growing word counts and difficulty.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1642,7 +1624,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-emerald-300/35 blur-2xl dark:bg-emerald-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-4 overflow-hidden rounded-xl border border-green-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["·", "·", "●", "·", "·", "·", "●", "·", "·", "·", "●", "·", "·", "·", "·", "·"].map((cell, index) => <span key={index} className={`flex items-center justify-center text-sm font-black ${cell === "●" ? "text-green-700/40 dark:text-green-200/25" : "text-emerald-700/20 dark:text-emerald-200/15"}`}>{cell}</span>)}</div>
               <button onClick={() => setLocation("/snake")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-green-600/10 text-green-600 ring-1 ring-green-400/20 dark:text-green-300"><Snake className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Snake</h2><p className="text-xs text-muted-foreground">Eat food, grow, don&apos;t crash</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="snake" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Snake</h2><p className="text-xs text-muted-foreground">Eat food, grow, don&apos;t crash</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">The classic Nokia arcade game — eat as many apples as you can before you hit a wall or your own tail — the run only ends when you crash. Four levels from a calm 12×12 up to a fast 18×18.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1661,7 +1643,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-teal-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["same", "same", "odd", "same", "odd", "same", "same", "same", "same"].map((cell, index) => <span key={index} className={`flex items-center justify-center border border-teal-400/10 text-sm font-black ${cell === "odd" ? "bg-rose-400/25 text-rose-700/35 dark:text-rose-200/25" : "text-teal-700/25 dark:text-teal-200/20"}`}>{cell === "odd" ? "?" : "✓"}</span>)}</div>
               <button onClick={() => setLocation("/odd-images")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-teal-600/10 text-teal-600 ring-1 ring-teal-400/20 dark:text-teal-300"><Images className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Odd Images</h2><p className="text-xs text-muted-foreground">Find the different image</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="odd-images" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Odd Images</h2><p className="text-xs text-muted-foreground">Find the different image</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">One image in every grid does not belong. Pick the right tile across four levels with growing grids and question counts.</p>
                 <IconSetPreview themeId={themeId} />
               </button>
@@ -1681,7 +1663,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-violet-300/35 blur-2xl dark:bg-violet-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 flex h-24 w-24 rotate-6 items-center justify-center gap-1 overflow-hidden rounded-xl border border-fuchsia-400/15 bg-white/15 p-1.5 opacity-60 dark:bg-white/5">{["1", "2", "3", "4", "5"].map((n, index) => <span key={index} className="flex h-8 w-8 items-center justify-center rounded-md border border-fuchsia-400/10 text-xs font-black text-fuchsia-700/35 dark:text-fuchsia-200/25">{n}</span>)}</div>
               <button onClick={() => setLocation("/memory-order")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-fuchsia-600/10 text-fuchsia-600 ring-1 ring-fuchsia-400/20 dark:text-fuchsia-300"><ListOrdered className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Memory Order</h2><p className="text-xs text-muted-foreground">Watch it, then recall it in order</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="memory-order" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Memory Order</h2><p className="text-xs text-muted-foreground">Watch it, then recall it in order</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Images flash one by one for a few seconds — then you tap them back in the exact order. Longer sequences and shorter view times on higher levels.</p>
                 <IconSetPreview themeId={themeId} />
               </button>
@@ -1701,7 +1683,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 gap-1 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 p-1.5 opacity-60 dark:bg-white/5">{["一", "二", "三", "四", "五", "六", "七", "八", "九"].map((glyph, index) => <span key={index} className="flex items-center justify-center rounded-md border border-emerald-400/10 text-xs font-black text-emerald-700/35 dark:text-emerald-200/25">{glyph}</span>)}</div>
               <button onClick={() => setLocation("/mahjong")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-600 ring-1 ring-emerald-400/20 dark:text-emerald-300"><Layers className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Mahjong Solitaire</h2><p className="text-xs text-muted-foreground">Match free tiles to clear the board</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="mahjong" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Mahjong Solitaire</h2><p className="text-xs text-muted-foreground">Match free tiles to clear the board</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">A stacked layout of face tiles — only tiles with nothing on top and an open side can be picked. Match identical pairs until the board is clear.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1721,7 +1703,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-red-300/35 blur-2xl dark:bg-red-400/15" />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border border-rose-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["⬜", "🟧", "🟩", "🟦", "⬜", "🟥", "🟨", "🟩", "⬜"].map((sticker, index) => <span key={index} className="flex items-center justify-center rounded-sm border border-rose-400/10 text-sm">{sticker}</span>)}</div>
               <button onClick={() => setLocation("/rubiks")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-rose-600/10 text-rose-600 ring-1 ring-rose-400/20 dark:text-rose-300"><Box className="h-8 w-8" /></span><div><h2 className="font-serif text-xl font-bold">Rubik's Cube</h2><p className="text-xs text-muted-foreground">Twist &amp; solve against the clock</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game="rubiks" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Rubik's Cube</h2><p className="text-xs text-muted-foreground">Twist &amp; solve against the clock</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Restore every face to a single colour across four puzzles — 2×2, 3×3, Pyraminx, and 4×4. Pick a puzzle to start.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1745,7 +1727,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full blur-2xl dark:blur-3xl" style={{ backgroundColor: `${subject.theme.hex}59` }} />
               <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border bg-white/15 p-1.5 opacity-60 dark:bg-white/5" style={{ borderColor: `${subject.theme.hex}26` }}>{["A", "B", "C", "D", "E", "F", "G", "H"].map((letter) => <span key={letter} className="flex items-center justify-center rounded-md border text-sm font-black" style={{ borderColor: `${subject.theme.hex}1a`, color: `${subject.theme.hex}40` }}>{letter}</span>)}</div>
               <button onClick={() => setLocation(`/quiz/${id}`)} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
-                <div className="flex items-center gap-3"><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-2xl ${subject.theme.soft}`} style={{ boxShadow: `0 0 0 1px ${subject.theme.hex}33` }}>{subject.emoji}</span><div><h2 className="font-serif text-xl font-bold">{subject.shortName} Quiz</h2><p className="text-xs text-muted-foreground">{subject.tagline}</p></div></div>
+                <div className="flex items-center gap-3"><GameCover game={quizGameId(id)} className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">{subject.shortName} Quiz</h2><p className="text-xs text-muted-foreground">{subject.tagline}</p></div></div>
                 <p className="text-sm leading-relaxed text-muted-foreground">Timed multiple-choice questions across four levels. Pick a level to start.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
@@ -1802,7 +1784,7 @@ export default function Portal() {
                 onClick={() => setLocation("/daily-challenge")}
                 className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
               >
-                <span className="shrink-0 text-2xl leading-none">🔢</span>
+                <GameCover game="sudoku" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">Sudoku</p>
                   <p className="text-xs text-muted-foreground">
@@ -1815,7 +1797,7 @@ export default function Portal() {
                 onClick={() => setLocation("/memory-challenge/")}
                 className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
               >
-                <span className="shrink-0 text-2xl leading-none">🃏</span>
+                <GameCover game="memory" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">Memory Match</p>
                   <p className="text-xs text-muted-foreground">
@@ -1828,7 +1810,7 @@ export default function Portal() {
                 onClick={() => setLocation("/jigsaw-challenge")}
                 className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
               >
-                <Puzzle className="h-6 w-6 shrink-0 text-amber-600" />
+                <GameCover game="jigsaw" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">Jigsaw Puzzle</p>
                   <p className="text-xs text-muted-foreground">Daily picture challenge</p>
@@ -1836,42 +1818,42 @@ export default function Portal() {
                 <span className="shrink-0 text-orange-400">→</span>
               </button>
               <button onClick={() => setLocation("/word-search-challenge")} className="flex items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-                <span className="shrink-0 text-2xl leading-none">🔎</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-violet-500">→</span>
+                <GameCover game="word-search" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-violet-500">→</span>
               </button>
               <button onClick={() => setLocation("/minesweeper-challenge")} className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-                <Bomb className="h-6 w-6 shrink-0 text-emerald-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
+                <GameCover game="minesweeper" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
               </button>
               <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-                <Grid3x3 className="h-6 w-6 shrink-0 text-sky-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
+                <GameCover game="slide-puzzle" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
               </button>
               <button onClick={() => setLocation("/game-2048-challenge")} className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-                <LayoutGrid className="h-6 w-6 shrink-0 text-orange-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
+                <GameCover game="game-2048" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
               </button>
               <button onClick={() => setLocation("/jumble-challenge")} className="flex items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-                <LetterText className="h-6 w-6 shrink-0 text-cyan-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
+                <GameCover game="jumble" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
               </button>
               <button onClick={() => setLocation("/snake-challenge")} className="flex items-center gap-3 rounded-xl border border-green-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-green-950/20 dark:hover:bg-green-950/40">
-                <Snake className="h-6 w-6 shrink-0 text-green-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
+                <GameCover game="snake" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
               </button>
               <button onClick={() => setLocation("/odd-images-challenge")} className="flex items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-                <Images className="h-6 w-6 shrink-0 text-teal-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
+                <GameCover game="odd-images" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
               </button>
               <button onClick={() => setLocation("/memory-order-challenge")} className="flex items-center gap-3 rounded-xl border border-fuchsia-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-fuchsia-950/20 dark:hover:bg-fuchsia-950/40">
-                <ListOrdered className="h-6 w-6 shrink-0 text-fuchsia-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
+                <GameCover game="memory-order" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
               </button>
               <button onClick={() => setLocation("/mahjong-challenge")} className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-                <Layers className="h-6 w-6 shrink-0 text-emerald-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
+                <GameCover game="mahjong" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
               </button>
               {RUBIKS_VISIBLE && (
               <button onClick={() => setLocation("/rubiks?daily=1")} className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-                <Box className="h-6 w-6 shrink-0 text-rose-600" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
+                <GameCover game="rubiks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
               </button>
               )}
               {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
                 const subject = QUIZ_SUBJECTS[id];
                 return (
                   <button key={id} onClick={() => setLocation(`/quiz-challenge/${id}`)} className={`flex items-center gap-3 rounded-xl border bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:hover:brightness-110 ${subject.theme.border}`}>
-                    <span className="shrink-0 text-2xl leading-none">{subject.emoji}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
+                    <GameCover game={quizGameId(id)} className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
                   </button>
                 );
               })}
@@ -2325,7 +2307,6 @@ function PortalGameEntries({
     return (
       <div className="space-y-2">
         {games.map((game) => {
-          const Icon = game.icon;
           return (
             <button
               key={game.id}
@@ -2333,9 +2314,7 @@ function PortalGameEntries({
               onClick={() => onOpen(game.href)}
               className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left transition-all hover:border-primary/40 hover:bg-muted/50 active:scale-[0.99]"
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${game.chip}`}>
-                <Icon className={`h-5 w-5 ${game.color}`} />
-              </span>
+              <GameCover game={game.id} className="h-11 w-11 rounded-xl bg-white/75 shadow-sm ring-1 ring-black/5 dark:bg-slate-950/50 dark:ring-white/10" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-foreground">{game.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">{game.tagline}</span>
@@ -2352,20 +2331,38 @@ function PortalGameEntries({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {games.map((game) => {
         const Icon = game.icon;
+        const image = GAME_IMAGES[game.id];
         return (
           <button
             key={game.id}
             type="button"
             onClick={() => onOpen(game.href)}
-            className={`group relative isolate flex min-h-[120px] flex-col justify-between overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 ${game.gradient}`}
+            aria-label={game.name}
+            className={`group relative isolate aspect-[9/10] overflow-hidden rounded-2xl border border-border/60 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 ${game.gradient}`}
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/75 shadow-sm ring-1 ring-black/5 dark:bg-slate-950/50 dark:ring-white/10">
-              <Icon className={`h-6 w-6 ${game.color}`} />
-            </span>
-            <span className="relative z-10">
-              <span className="block text-sm font-black leading-tight text-slate-900 dark:text-white">{game.name}</span>
-              <span className="mt-0.5 block text-[11px] font-medium text-slate-700/80 dark:text-slate-300/80">{game.tagline}</span>
-            </span>
+            {image ? (
+              <>
+                <img
+                  src={image}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl"
+                />
+                <img
+                  src={image}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              </>
+            ) : (
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 shadow-sm ring-1 ring-black/5 dark:bg-slate-950/50 dark:ring-white/10">
+                  <Icon className={`h-8 w-8 ${game.color}`} />
+                </span>
+                <span className="text-center text-sm font-black leading-tight text-slate-900 dark:text-white">{game.name}</span>
+              </span>
+            )}
           </button>
         );
       })}

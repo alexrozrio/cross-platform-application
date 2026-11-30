@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-quiz-session";
 
@@ -389,7 +390,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full blur-2xl" style={{ backgroundColor: `${subject.theme.hex}33` }} />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border bg-white/15 p-1.5 opacity-60 dark:bg-white/5" style={{ borderColor: `${subject.theme.hex}26` }}>{["A", "B", "C", "D", "E", "F", "G", "H"].map((letter) => <span key={letter} className="flex items-center justify-center rounded-md border text-xs font-black" style={{ borderColor: `${subject.theme.hex}1a`, color: `${subject.theme.hex}40` }}>{letter}</span>)}</div>
           <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border bg-white/65 px-3 py-3 dark:bg-slate-950/30 sm:flex" style={{ borderColor: `${subject.theme.hex}33` }}>
-            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-2xl ${subject.theme.soft}`}>{subject.emoji}</span>
+            <GameCover game={quizGameId(subjectId)} className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
             <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to quiz?</h2><p className="text-xs leading-relaxed text-muted-foreground">Timed multiple-choice questions — answer before the clock runs out. Pick a level to start.</p></div>
           </div>
           <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest sm:block" style={{ color: subject.theme.hex }}>Choose Level</p>

@@ -21,6 +21,7 @@ import {
   useRewardedInterstitialTip,
 } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-minesweeper-session";
 const DIFFICULTIES: { id: MinesweeperDifficulty; detail: string }[] = [
@@ -533,7 +534,7 @@ export default function MinesweeperPage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50 to-teal-50 p-3 shadow-xl shadow-emerald-500/10 dark:border-emerald-800/50 dark:from-card dark:via-emerald-950/35 dark:to-teal-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-teal-300/25 blur-2xl dark:bg-teal-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-emerald-200/70 bg-white/65 px-3 py-3 dark:border-emerald-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-2xl">💣</span>
+              <GameCover game="minesweeper" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to sweep?</h2><p className="text-xs leading-relaxed text-muted-foreground">Reveal every safe cell — your first mine hit is free, then watch an ad to keep going. Numbers show how many mines touch each cell.</p></div>
               <div className="hidden grid-cols-3 gap-1 rounded-lg border border-emerald-200/70 bg-white/70 p-1 sm:grid dark:border-emerald-800/50 dark:bg-slate-950/30">{["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n, i) => <span key={i} className={`grid h-5 w-5 place-items-center rounded text-[9px] font-black ${NUMBER_COLORS[Number(n)]}`}>{n}</span>)}</div>
             </div>

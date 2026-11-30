@@ -31,6 +31,7 @@ import {
   type GridSize, type DisplayMode, type Card,
   shuffle, getPairs, buildDeck, formatTime, ALPHA_LABELS, getCardLabel,
 } from '@/lib/memory-utils';
+import { GameCover } from '@/components/game-cover';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -783,11 +784,14 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           >
             <ArrowLeft className="w-4 h-4" /> Home
           </button>
-          <div className="text-right">
-            <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Memory Match</h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">
-              {profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
-            </p>
+          <div className="flex items-center gap-3">
+            <GameCover game="memory" className="hidden h-11 w-11 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10 sm:block" />
+            <div className="text-right">
+              <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Memory Match</h1>
+              <p className="text-xs text-muted-foreground hidden sm:block">
+                {profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
+              </p>
+            </div>
           </div>
         </div>
 

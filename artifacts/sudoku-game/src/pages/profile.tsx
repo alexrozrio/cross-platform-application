@@ -93,6 +93,11 @@ import {
   Images,
   LetterText,
   ListOrdered,
+  List,
+  LayoutGrid,
+  LayoutDashboard,
+  Type,
+  Accessibility,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -127,6 +132,8 @@ import { JIGSAW_LEVELS, JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { QUIZ_SUBJECTS, QUIZ_LEVELS, quizGameId, quizSubject, quizSubjectForGameId, type QuizGameId, type QuizSubject } from "@/lib/quiz";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { getQuizHistory, summarizeQuizStats, QUIZ_STATS_UPDATED } from "@/lib/quiz-stats";
+import { FONT_SIZE_OPTIONS, useFontSize } from "@/hooks/use-font-size";
+import { getPortalView, getReduceMotion, setPortalView, setReduceMotion, type PortalGameView } from "@/lib/device-preferences";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1642,6 +1649,14 @@ export default function Profile() {
       : undefined,
   });
 
+  const { fontSizeId, setFontSize } = useFontSize();
+  const [deviceView, setDeviceView] = useState<PortalGameView>(() => getPortalView(profileId));
+  const [reduceMotion, setReduceMotionState] = useState<boolean>(() => getReduceMotion());
+
+  useEffect(() => {
+    setDeviceView(getPortalView(profileId));
+  }, [profileId]);
+
   const onSubmit = async (data: ProfileFormValues) => {
     if (!profileId) return;
     try {
@@ -1727,8 +1742,19 @@ export default function Profile() {
   return (
     <div className="max-w-2xl mx-auto w-full space-y-8">
       <div className="space-y-1 bg-card rounded-2xl px-5 py-4 border border-border">
-        <h1 className="text-3xl font-serif font-bold tracking-tight">Account</h1>
-        <p className="text-muted-foreground">Your profile, stats, and game preferences.</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-serif font-bold tracking-tight">Account</h1>
+            <p className="text-muted-foreground">Your profile, stats, and game preferences.</p>
+          </div>
+          {profileId != null && (
+            <Button asChild variant="outline" size="sm" className="shrink-0">
+              <Link href={`/player/${profileId}`}>
+                <ExternalLink className="w-4 h-4" /> Public profile
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* ── Level / XP ───────────────────────────────────────────────────── */}
@@ -1892,6 +1918,89 @@ export default function Profile() {
           </CardContent>
         </Card>
       )}
+
+      {/* ── This device ──────────────────────────────────────────────────── */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Smartphone className="w-4 h-4" /> This device
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Display preferences saved on this device only — they apply immediately.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="rounded-lg border p-4 space-y-3">
+            <div>
+              <p className="text-base font-medium">Games view</p>
+              <p className="text-sm text-muted-foreground">How games are shown on the home screen.</p>
+            </div>
+            <ToggleGroup
+              type="single"
+              value={deviceView}
+              onValueChange={(v) => {
+                if (!v) return;
+                const view = v as PortalGameView;
+                setDeviceView(view);
+                setPortalView(profileId, view);
+              }}
+              className="grid grid-cols-3 gap-2"
+            >
+              <ToggleGroupItem value="box" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <LayoutDashboard className="w-4 h-4" />
+                <span className="text-xs font-semibold">Cards</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="grid" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <LayoutGrid className="w-4 h-4" />
+                <span className="text-xs font-semibold">Grid</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="list" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <List className="w-4 h-4" />
+                <span className="text-xs font-semibold">List</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <Type className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-base font-medium">Text size</p>
+                <p className="text-sm text-muted-foreground">Scales text across the whole app.</p>
+              </div>
+            </div>
+            <Select value={fontSizeId} onValueChange={(v) => setFontSize(v as typeof fontSizeId)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FONT_SIZE_OPTIONS.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.label} — {option.description}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border p-4">
+            <div className="flex items-center gap-3">
+              <Accessibility className="w-4 h-4 text-muted-foreground" />
+              <div>
+                <p className="text-base font-medium">Reduce motion</p>
+                <p className="text-sm text-muted-foreground">Minimize animations and transitions.</p>
+              </div>
+            </div>
+            <Switch
+              checked={reduceMotion}
+              onCheckedChange={(on) => {
+                setReduceMotionState(on);
+                setReduceMotion(on);
+              }}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* ── Identity ─────────────────────────────────────────────────────── */}
       <Card>

@@ -22,6 +22,7 @@ import { recordSnakeCompletion } from "@/lib/snake-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { useRewardedInterstitialTip } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-snake-session";
 
@@ -620,7 +621,7 @@ export default function SnakePage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-green-200/80 bg-gradient-to-br from-white via-green-50 to-emerald-50 p-3 shadow-xl shadow-green-500/10 dark:border-green-800/50 dark:from-card dark:via-green-950/35 dark:to-emerald-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-emerald-300/25 blur-2xl dark:bg-emerald-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-green-200/70 bg-white/65 px-3 py-3 dark:border-green-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-500/15 text-2xl">🐍</span>
+              <GameCover game="snake" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to slither?</h2><p className="text-xs leading-relaxed text-muted-foreground">Guide the snake to every apple — walls and your own tail are deadly. Faster levels demand quicker reflexes.</p></div>
               <div className="hidden grid-cols-3 gap-1 rounded-lg border border-green-200/70 bg-white/70 p-1 sm:grid dark:border-green-800/50 dark:bg-slate-950/30">
                 {[0, 1, 2].map((i) => <span key={i} className="grid h-3 w-3 place-items-center"><span className="h-2.5 w-2.5 rounded-sm bg-green-400" /></span>)}

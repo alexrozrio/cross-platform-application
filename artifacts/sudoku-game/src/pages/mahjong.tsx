@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-mahjong-session";
 const PENDING_COMPLETION_KEY = "brain-games-mahjong-pending-completion";
@@ -689,7 +690,7 @@ export default function MahjongPage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50 to-teal-50 p-3 shadow-xl shadow-emerald-500/10 dark:border-emerald-800/50 dark:from-card dark:via-emerald-950/35 dark:to-teal-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-teal-300/25 blur-2xl dark:bg-teal-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-emerald-200/70 bg-white/65 px-3 py-3 dark:border-emerald-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-2xl">🀄</span>
+              <GameCover game="mahjong" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to clear the tiles?</h2><p className="text-xs leading-relaxed text-muted-foreground">Tap two matching free tiles to remove them — a tile is free when nothing covers it and at least one side is open.</p></div>
               <div className="hidden grid-cols-4 gap-1 rounded-lg border border-emerald-200/70 bg-white/70 p-1 sm:grid dark:border-emerald-800/50 dark:bg-slate-950/30">{["", "", "", ""].map((glyph) => <span key={glyph} className="grid h-5 w-5 place-items-center rounded bg-emerald-500/10 text-[10px] font-bold text-emerald-700">{glyph}</span>)}</div>
             </div>

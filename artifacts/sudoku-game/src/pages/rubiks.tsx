@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { ArrowLeft, Clock, Gem, RotateCcw, Trophy, Zap } from "lucide-react";
+import { GameCover } from "@/components/game-cover";
 
 interface CompleteResult {
   points: number; xpEarned: number; gemsEarned: number;
@@ -179,8 +180,13 @@ export default function RubiksPage() {
   if (status === "select" || status === "loading") {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-8">
-        <h1 className="mb-1 text-3xl font-black tracking-tight">Rubik's Cube</h1>
-        <p className="mb-6 text-muted-foreground">Twist, turn and solve — beat the clock.</p>
+        <div className="mb-1 flex items-center gap-3">
+          <GameCover game="rubiks" className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+          <div>
+            <h1 className="text-3xl font-black tracking-tight">Rubik's Cube</h1>
+            <p className="text-muted-foreground">Twist, turn and solve — beat the clock.</p>
+          </div>
+        </div>
         {activeGame && (
           <button
             onClick={() => setLocation(`/rubiks?resume=1`)}

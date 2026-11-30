@@ -7,10 +7,12 @@
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "load-test": "tsx ./src/load-test.ts",
-    "security-check": "tsx ./src/security-check.ts"
+    "security-check": "tsx ./src/security-check.ts",
+    "images:webp": "tsx ./src/convert-images-webp.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "sharp": "^0.35.6",
     "tsx": "catalog:"
   }
 }

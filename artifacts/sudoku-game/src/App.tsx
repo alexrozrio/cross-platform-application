@@ -24,6 +24,7 @@ import {
   nativeSchemeUrlForPath,
   nativeAuthCallbackFromAppUrl,
   PUBLIC_SITE_ORIGIN,
+  PLAY_STORE_URL,
 } from "@/lib/app-links";
 import {
   cancelNativeGoogleSignIn,
@@ -136,15 +137,24 @@ function OpenAppRoute() {
       return;
     }
 
-    // Universal Links open the native app before this page when iOS association
-    // is configured. This scheme handoff also supports installs without that
-    // association; if the app is absent, the timer keeps the user on the web.
+    // Custom-scheme handoff covers installs where HTTPS App Links / Universal
+    // Links are not verified by the OS yet. When the app opens, this page is
+    // hidden and the fallback timer is skipped; otherwise the user continues
+    // on the web (iOS/desktop) or is sent to the Play Store (Android).
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (isIOS) {
+    const isAndroid = /Android/.test(navigator.userAgent);
+    if (isIOS || isAndroid) {
       window.location.href = nativeSchemeUrlForPath(destination);
     }
 
-    const fallback = window.setTimeout(() => setLocation(destination), isIOS ? 1400 : 0);
+    const fallback = window.setTimeout(() => {
+      if (document.hidden) return;
+      if (isAndroid) {
+        window.location.href = PLAY_STORE_URL;
+      } else {
+        setLocation(destination);
+      }
+    }, isIOS ? 1400 : isAndroid ? 2000 : 0);
     return () => window.clearTimeout(fallback);
   }, [destination, setLocation]);
 
@@ -152,6 +162,9 @@ function OpenAppRoute() {
     <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-4 px-6 text-center">
       <p>Opening your challenge…</p>
       <a className="text-primary underline" href={destination}>Continue to the challenge</a>
+      <a className="text-sm text-muted-foreground underline" href={PLAY_STORE_URL}>
+        Get the Android app
+      </a>
     </main>
   );
 }

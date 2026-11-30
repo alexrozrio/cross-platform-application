@@ -4,19 +4,42 @@ export const PUBLIC_SITE_ORIGIN = "https://playbraingames.online";
 export const NATIVE_APP_SCHEME = "online.playbraingames.app";
 const NATIVE_AUTH_CODE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
+export const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=online.playbraingames.app";
+
 const APP_LINK_PATHS = [
   /^\/$/,
   /^\/open$/,
-  /^\/invite\/[^/]+$/,
+  /^\/guides$/,
+  /^\/about$/,
+  /^\/themes$/,
+  /^\/stats$/,
+  /^\/profile$/,
+  /^\/privacy$/,
+  /^\/terms$/,
+  /^\/account-deletion$/,
   /^\/sudoku(?:\/[^/]+){0,2}$/,
   /^\/memory(?:\/[^/]+)?$/,
   /^\/game\/[^/]+$/,
-  /^\/profile$/,
-  /^\/players?\/[^/]+$/,
-  /^\/badges\/[^/]+$/,
   /^\/daily-challenge$/,
-  /^\/leaderboard(?:\/(?:sudoku|memory|jigsaw))?$/,
+  /^\/memory-challenge$/,
+  /^\/leaderboard(?:\/[a-z0-9-]+)?$/,
   /^\/challenges$/,
+  /^\/badges\/[^/]+$/,
+  /^\/word-search(?:-challenge)?$/,
+  /^\/minesweeper(?:-challenge)?$/,
+  /^\/slide-puzzle(?:-challenge)?$/,
+  /^\/game-2048(?:-challenge)?$/,
+  /^\/jumble(?:-challenge)?$/,
+  /^\/snake(?:-challenge)?$/,
+  /^\/odd-images(?:-challenge)?$/,
+  /^\/memory-order(?:-challenge)?$/,
+  /^\/mahjong(?:-challenge)?$/,
+  /^\/quiz(?:-challenge)?(?:\/[^/]+)?$/,
+  /^\/rubiks$/,
+  /^\/jigsaw(?:-challenge|-challenges|-invite\/[^/]+)?$/,
+  /^\/players?\/[^/]+$/,
+  /^\/invite\/[^/]+$/,
 ];
 
 function isAppLinkPathname(pathname: string): boolean {
@@ -93,9 +116,18 @@ export function appShareUrlForPath(
     throw new Error("App share URLs must use an internal absolute path.");
   }
 
-  const origin = isNative
-    ? PUBLIC_SITE_ORIGIN
-    : webOrigin ?? (typeof window !== "undefined" ? window.location.origin : PUBLIC_SITE_ORIGIN);
+  if (isNative) {
+    // Share the /open interstitial: installed apps deep-link straight to the
+    // destination, everyone else lands on a page that hands off to the
+    // Play Store listing.
+    const safe = sanitizeAppLinkPath(path);
+    if (!safe) {
+      throw new Error("App share URLs must use a supported internal path.");
+    }
+    return `${PUBLIC_SITE_ORIGIN}/open?to=${encodeURIComponent(safe)}`;
+  }
+
+  const origin = webOrigin ?? (typeof window !== "undefined" ? window.location.origin : PUBLIC_SITE_ORIGIN);
   const url = new URL(path, origin);
   if (url.origin !== origin) {
     throw new Error("App share URLs must stay on the selected website origin.");

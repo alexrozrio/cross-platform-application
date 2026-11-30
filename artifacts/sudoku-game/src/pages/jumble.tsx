@@ -21,6 +21,7 @@ import {
 import { recordJumbleCompletion } from "@/lib/jumble-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { Button } from "@/components/ui/button";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-jumble-session";
 
@@ -566,7 +567,7 @@ export default function JumblePage() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-white via-cyan-50 to-sky-50 p-3 shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-card dark:via-cyan-950/35 dark:to-sky-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-cyan-200/70 bg-white/65 px-3 py-3 dark:border-cyan-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cyan-500/15 text-2xl">🔤</span>
+              <GameCover game="jumble" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to unscramble?</h2><p className="text-xs leading-relaxed text-muted-foreground">Each round shows jumbled letters — tap the tiles to build the word, then check your answer. Faster and cleaner rounds score more.</p></div>
               <div className="hidden grid-cols-4 gap-1 rounded-lg border border-cyan-200/70 bg-white/70 p-1 sm:grid dark:border-cyan-800/50 dark:bg-slate-950/30">{["T", "C", "A", "O"].map((v) => <span key={v} className="grid h-5 w-5 place-items-center rounded bg-cyan-100 text-[10px] font-black text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-200">{v}</span>)}</div>
             </div>

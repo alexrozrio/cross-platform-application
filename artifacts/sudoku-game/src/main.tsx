@@ -3,7 +3,10 @@ import { Capacitor } from "@capacitor/core";
 import { setBaseUrl } from "@workspace/api-client-react";
 import App from "./App";
 import { getConfiguredApiBaseUrl } from "./lib/api-base-url";
+import { initDevicePreferences } from "./lib/device-preferences";
 import "./index.css";
+
+initDevicePreferences();
 
 setBaseUrl(getConfiguredApiBaseUrl());
 

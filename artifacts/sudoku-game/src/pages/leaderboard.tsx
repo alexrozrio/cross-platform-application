@@ -57,6 +57,7 @@ import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/ma
 import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
+import { GameCover } from "@/components/game-cover";
 
 type MainTab = "alltime" | "weekly" | "monthly";
 
@@ -2226,7 +2227,7 @@ function WordSearchBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-violet-200/60 dark:border-violet-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS["word-search"]; return <Icon className="h-5 w-5 text-violet-600" />; })()} Word Search — All Difficulties</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="word-search" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Word Search — All Difficulties</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Word Search leaderboard could not be loaded. Please try again.</div>
@@ -2388,11 +2389,11 @@ function QuizBoard({ myProfileId, subjectId }: { myProfileId?: number; subjectId
   });
   return <div className="space-y-5">
     <Card className={`shadow-md ${subject.theme.border}`}>
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS[quizGameId(subjectId)]; return <Icon className={`h-5 w-5 ${subject.theme.text}`} />; })()} {subject.name} — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game={quizGameId(subjectId)} className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> {subject.name} — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Quiz leaderboard could not be loaded. Please try again.</div>
-          : !data?.length ? <div className="p-12 text-center text-muted-foreground">{(() => { const Icon = GAME_ICONS[quizGameId(subjectId)]; return <Icon className="mx-auto mb-3 h-10 w-10 opacity-20" />; })()}<p className="font-medium">No completed quizzes yet.</p><p className="mt-1 text-sm">Answer a few questions to claim the top spot.</p></div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><GameCover game={quizGameId(subjectId)} className="mx-auto mb-3 h-12 w-12 rounded-xl object-cover opacity-60" /><p className="font-medium">No completed quizzes yet.</p><p className="mt-1 text-sm">Answer a few questions to claim the top spot.</p></div>
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             const isExpanded = expandedId === entry.profileId;
@@ -2469,7 +2470,7 @@ function SlidePuzzleBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-sky-200/60 dark:border-sky-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS["slide-puzzle"]; return <Icon className="h-5 w-5 text-sky-600" />; })()} Slide Puzzle — All Board Sizes</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="slide-puzzle" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Slide Puzzle — All Board Sizes</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Slide Puzzle leaderboard could not be loaded. Please try again.</div>
@@ -2549,7 +2550,7 @@ function OddImagesBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-teal-200/60 dark:border-teal-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS["odd-images"]; return <Icon className="h-5 w-5 text-teal-600" />; })()} Odd Images — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="odd-images" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Odd Images — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Odd Images leaderboard could not be loaded. Please try again.</div>
@@ -2628,7 +2629,7 @@ function MemoryOrderBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-fuchsia-200/60 dark:border-fuchsia-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS["memory-order"]; return <Icon className="h-5 w-5 text-fuchsia-600" />; })()} Memory Order — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="memory-order" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Memory Order — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Memory Order leaderboard could not be loaded. Please try again.</div>
@@ -2708,7 +2709,7 @@ function MahjongBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-emerald-200/60 dark:border-emerald-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS.mahjong; return <Icon className="h-5 w-5 text-emerald-600" />; })()} Mahjong Solitaire — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="mahjong" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Mahjong Solitaire — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Mahjong leaderboard could not be loaded. Please try again.</div>
@@ -2738,7 +2739,7 @@ function RubiksBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-rose-200/60 dark:border-rose-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS.rubiks; return <Icon className="h-5 w-5 text-rose-600" />; })()} Rubik's Cube — All Puzzles</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="rubiks" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Rubik's Cube — All Puzzles</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Rubik's Cube leaderboard could not be loaded. Please try again.</div>
@@ -2814,7 +2815,7 @@ function Game2048Board({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-orange-200/60 dark:border-orange-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS["game-2048"]; return <Icon className="h-5 w-5 text-orange-600" />; })()} 2048 — All Board Sizes</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="game-2048" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> 2048 — All Board Sizes</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">2048 leaderboard could not be loaded. Please try again.</div>
@@ -2894,7 +2895,7 @@ function JumbleBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-cyan-200/60 dark:border-cyan-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS.jumble; return <Icon className="h-5 w-5 text-cyan-600" />; })()} Jumble Words — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="jumble" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Jumble Words — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Jumble Words leaderboard could not be loaded. Please try again.</div>
@@ -2974,7 +2975,7 @@ function SnakeBoard({ myProfileId }: { myProfileId?: number }) {
   });
   return <div className="space-y-5">
     <Card className="shadow-md border-green-200/60 dark:border-green-800/40">
-      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg">{(() => { const Icon = GAME_ICONS.snake; return <Icon className="h-5 w-5 text-green-600" />; })()} Snake — All Levels</CardTitle></CardHeader>
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="snake" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Snake — All Levels</CardTitle></CardHeader>
       <CardContent className="p-0">
         {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
           : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Snake leaderboard could not be loaded. Please try again.</div>

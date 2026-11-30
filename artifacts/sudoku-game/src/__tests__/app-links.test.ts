@@ -31,9 +31,19 @@ describe("native app links", () => {
     expect(appPathFromAppUrl("https://example.com/sudoku/9/easy")).toBeNull();
   });
 
-  it("uses the public website origin for native share links", () => {
+  it("wraps native share links in the /open handoff", () => {
     expect(appShareUrlForPath("/memory/easy?start=1", true, "http://localhost"))
-      .toBe(`${PUBLIC_SITE_ORIGIN}/memory/easy?start=1`);
+      .toBe(`${PUBLIC_SITE_ORIGIN}/open?to=${encodeURIComponent("/memory/easy?start=1")}`);
+    expect(appShareUrlForPath("/mahjong", true))
+      .toBe(`${PUBLIC_SITE_ORIGIN}/open?to=${encodeURIComponent("/mahjong")}`);
+  });
+
+  it("routes /open handoff links back to their destination", () => {
+    expect(
+      appPathFromAppUrl(
+        `${PUBLIC_SITE_ORIGIN}/open?to=${encodeURIComponent("/mahjong?level=hard")}`,
+      ),
+    ).toBe("/mahjong?level=hard");
   });
 
   it("preserves the current web origin for browser share links", () => {

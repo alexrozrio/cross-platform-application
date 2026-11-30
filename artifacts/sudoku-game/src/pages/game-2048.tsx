@@ -22,6 +22,7 @@ import { recordGame2048Completion } from "@/lib/game-2048-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { useRewardedInterstitialTip } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
+import { GameCover } from "@/components/game-cover";
 
 const SAVE_KEY = "brain-games-2048-session";
 const UNDO_LIMIT = 50;
@@ -544,7 +545,7 @@ export default function Game2048Page() {
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-orange-200/80 bg-gradient-to-br from-white via-orange-50 to-amber-50 p-3 shadow-xl shadow-orange-500/10 dark:border-orange-800/50 dark:from-card dark:via-orange-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-orange-200/70 bg-white/65 px-3 py-3 dark:border-orange-800/50 dark:bg-slate-950/20 sm:flex">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-2xl">🔢</span>
+              <GameCover game="game-2048" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to merge?</h2><p className="text-xs leading-relaxed text-muted-foreground">Slide the board with arrows, WASD, or a swipe. Matching tiles merge — reach the target tile before you run out of moves.</p></div>
               <div className="hidden grid-cols-4 gap-1 rounded-lg border border-orange-200/70 bg-white/70 p-1 sm:grid dark:border-orange-800/50 dark:bg-slate-950/30">{[2, 4, 8, 16].map((v) => <span key={v} className={`grid h-5 w-5 place-items-center rounded text-[9px] font-black ${tileClass(v)}`}>{v}</span>)}</div>
             </div>
