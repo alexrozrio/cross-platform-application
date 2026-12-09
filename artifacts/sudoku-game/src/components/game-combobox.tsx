@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
 export interface GameComboboxOption {
@@ -11,6 +11,8 @@ export interface GameComboboxOption {
   hint?: string;
   /** Icon element shown before the label. */
   icon?: React.ReactNode;
+  /** Optional group heading — consecutive options sharing a group render under one heading. */
+  group?: string;
 }
 
 interface GameComboboxProps {
@@ -21,10 +23,11 @@ interface GameComboboxProps {
   triggerClassName?: string;
   contentClassName?: string;
   ariaLabel?: string;
+  disabled?: boolean;
 }
 
 /** Searchable game picker — a compact dropdown with type-to-filter, for lists too long for a plain select. */
-export function GameCombobox({ value, onChange, options, placeholder = "Select game", triggerClassName, contentClassName, ariaLabel }: GameComboboxProps) {
+export function GameCombobox({ value, onChange, options, placeholder = "Select game", triggerClassName, contentClassName, ariaLabel, disabled }: GameComboboxProps) {
   const [open, setOpen] = React.useState(false);
   const selected = options.find((option) => option.value === value);
   return (
@@ -33,8 +36,9 @@ export function GameCombobox({ value, onChange, options, placeholder = "Select g
         <button
           type="button"
           aria-label={ariaLabel}
+          disabled={disabled}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring",
+            "flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
             triggerClassName,
           )}
         >
@@ -51,22 +55,39 @@ export function GameCombobox({ value, onChange, options, placeholder = "Select g
           <CommandInput placeholder="Search games…" />
           <CommandList>
             <CommandEmpty>No games found.</CommandEmpty>
-            {options.map((option) => (
-              <CommandItem
-                key={option.value}
-                value={option.label}
-                keywords={[option.value, option.hint ?? ""]}
-                onSelect={() => {
-                  onChange(option.value);
-                  setOpen(false);
-                }}
-              >
-                {option.icon}
-                <span className="flex-1 truncate">{option.label}</span>
-                {option.hint && <span className="shrink-0 text-xs text-muted-foreground">{option.hint}</span>}
-                {option.value === value && <Check className="h-4 w-4 shrink-0" />}
-              </CommandItem>
-            ))}
+            {(() => {
+              const groups: { heading?: string; items: typeof options }[] = [];
+              for (const option of options) {
+                const last = groups[groups.length - 1];
+                if (last && last.heading === option.group) last.items.push(option);
+                else groups.push({ heading: option.group, items: [option] });
+              }
+              const renderItem = (option: (typeof options)[number]) => (
+                <CommandItem
+                  key={option.value}
+                  value={option.label}
+                  keywords={[option.value, option.hint ?? ""]}
+                  onSelect={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  {option.icon}
+                  <span className="flex-1 truncate">{option.label}</span>
+                  {option.hint && <span className="shrink-0 text-xs text-muted-foreground">{option.hint}</span>}
+                  {option.value === value && <Check className="h-4 w-4 shrink-0" />}
+                </CommandItem>
+              );
+              return groups.map((group, index) =>
+                group.heading ? (
+                  <CommandGroup key={`${group.heading}-${index}`} heading={group.heading}>
+                    {group.items.map(renderItem)}
+                  </CommandGroup>
+                ) : (
+                  <React.Fragment key={`ungrouped-${index}`}>{group.items.map(renderItem)}</React.Fragment>
+                ),
+              );
+            })()}
           </CommandList>
         </Command>
       </PopoverContent>

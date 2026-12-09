@@ -31,7 +31,8 @@ export type JumbleGame = typeof jumbleGamesTable.$inferSelect;
 export const jumbleChallengesTable = pgTable("jumble_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   questions: integer("questions").notNull().default(0),
   seed: integer("seed").notNull(),

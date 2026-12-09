@@ -1,16 +1,17 @@
 import { Router, type IRouter } from "express";
-import { randomInt } from "node:crypto";
-import { and, asc, desc, eq, gte, lt, or } from "drizzle-orm";
+import { randomInt, randomBytes } from "node:crypto";
+import { and, asc, count, desc, eq, gte, isNotNull, lt, or, sum } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { db, profilesTable, jumbleGamesTable, jumbleChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const QUESTIONS: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
 
-const BASE_POINTS = { easy: 300, medium: 650, hard: 1300, expert: 2400 } as const;
+const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 180, medium: 300, hard: 420, expert: 600 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
@@ -37,12 +38,12 @@ async function formatJumbleChallenge(id: number) {
   if (!challenge) return null;
   const [challenger, challenged, challengerGame, challengedGame] = await Promise.all([
     db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengerId)).then((rows) => rows[0]),
-    db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]),
+    challenge.challengedId ? db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengerGameId ? db.select({ points: jumbleGamesTable.points, score: jumbleGamesTable.score, correct: jumbleGamesTable.correct, elapsedSeconds: jumbleGamesTable.elapsedSeconds }).from(jumbleGamesTable).where(eq(jumbleGamesTable.id, challenge.challengerGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengedGameId ? db.select({ points: jumbleGamesTable.points, score: jumbleGamesTable.score, correct: jumbleGamesTable.correct, elapsedSeconds: jumbleGamesTable.elapsedSeconds }).from(jumbleGamesTable).where(eq(jumbleGamesTable.id, challenge.challengedGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
   ]);
   return { ...challenge, challengerUsername: challenger?.username ?? "Player", challengerAvatar: challenger?.avatar ?? null, challengerXp: challenger?.xp ?? 0,
-    challengedUsername: challenged?.username ?? "Player", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
+    challengedUsername: challenged?.username ?? "Open Challenge", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
     challengerPoints: challengerGame?.points ?? null, challengedPoints: challengedGame?.points ?? null,
     challengerScore: challengerGame?.score ?? null, challengedScore: challengedGame?.score ?? null,
     challengerCorrect: challengerGame?.correct ?? null, challengedCorrect: challengedGame?.correct ?? null,
@@ -52,19 +53,19 @@ async function formatJumbleChallenge(id: number) {
 router.post("/jumble-challenges", async (req, res): Promise<void> => {
   const body = req.body as { challengerId?: unknown; challengedId?: unknown; difficulty?: unknown };
   const challengerId = Number(body.challengerId);
-  const challengedId = Number(body.challengedId);
+  const challengedId = body.challengedId === undefined || body.challengedId === null ? null : Number(body.challengedId);
   const difficulty = normalizeDifficulty(body.difficulty);
-  if (!Number.isInteger(challengerId) || challengerId <= 0 || !Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId
+  if (!Number.isInteger(challengerId) || challengerId <= 0 || (challengedId !== null && (!Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId))
     || typeof body.difficulty !== "string" || !DIFFICULTIES.includes(body.difficulty as Difficulty)) {
     res.status(400).json({ error: "Choose another player and a valid difficulty." }); return;
   }
   const [challenger] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengerId));
-  const [challenged] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
-  if (!challenger || !challenged) { res.status(404).json({ error: "Player not found." }); return; }
+  const [challenged] = challengedId === null ? [] : await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
+  if (!challenger || (challengedId !== null && !challenged)) { res.status(404).json({ error: "Player not found." }); return; }
   const seed = randomInt(1, 2_147_483_647);
   const expiresAt = new Date(Date.now() + CHALLENGE_INVITATION_TTL_MS);
   const created = await db.transaction(async (tx) => {
-    const [challenge] = await tx.insert(jumbleChallengesTable).values({ challengerId, challengedId, difficulty, questions: QUESTIONS[difficulty], seed, expiresAt }).returning({ id: jumbleChallengesTable.id });
+    const [challenge] = await tx.insert(jumbleChallengesTable).values({ challengerId, challengedId, shareToken: randomBytes(16).toString("hex"), difficulty, questions: QUESTIONS[difficulty], seed, expiresAt }).returning({ id: jumbleChallengesTable.id });
     const [game] = await tx.insert(jumbleGamesTable).values({ profileId: challengerId, difficulty, questions: QUESTIONS[difficulty], seed, challengeId: challenge.id, status: "active" }).returning({ id: jumbleGamesTable.id });
     await tx.update(jumbleChallengesTable).set({ challengerGameId: game.id }).where(eq(jumbleChallengesTable.id, challenge.id));
     return { challengeId: challenge.id, gameId: game.id };
@@ -104,16 +105,17 @@ router.patch("/jumble-challenges/:id/respond", async (req, res): Promise<void> =
   }
   const [challenge] = await db.select().from(jumbleChallengesTable).where(eq(jumbleChallengesTable.id, id));
   if (!challenge) { res.status(404).json({ error: "Challenge not found." }); return; }
-  if (challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
+  if (challenge.challengerId === profileId) { res.status(403).json({ error: "You cannot accept your own challenge." }); return; }
+  if (challenge.challengedId !== null && challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
   if (await expireChallengeIfDue(jumbleChallengesTable, challenge)) { res.status(410).json({ error: "This challenge has expired." }); return; }
   if (challenge.status !== "pending") { res.status(409).json({ error: "This challenge is no longer waiting for a response." }); return; }
   if (body.action === "decline") {
-    await db.update(jumbleChallengesTable).set({ status: "declined" }).where(eq(jumbleChallengesTable.id, id));
+    await db.update(jumbleChallengesTable).set({ status: "declined", challengedId: profileId }).where(eq(jumbleChallengesTable.id, id));
     res.json(await formatJumbleChallenge(id)); return;
   }
   const [game] = await db.transaction(async (tx) => {
     const [created] = await tx.insert(jumbleGamesTable).values({ profileId, difficulty: challenge.difficulty, questions: challenge.questions, seed: challenge.seed, challengeId: challenge.id, status: "active" }).returning();
-    await tx.update(jumbleChallengesTable).set({ status: "accepted", challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(jumbleChallengesTable.id, id));
+    await tx.update(jumbleChallengesTable).set({ status: "accepted", challengedId: profileId, challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(jumbleChallengesTable.id, id));
     return [created];
   });
   res.json({ ...(await formatJumbleChallenge(id)), gameId: game.id });
@@ -139,39 +141,55 @@ async function resolveJumbleChallenge(gameId: number): Promise<void> {
     if (winnerId) await tx.update(profilesTable).set({ gems: sql`gems + 10` }).where(eq(profilesTable.id, winnerId));
     else {
       await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengerId));
-      await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
+      if (challenge.challengedId) await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
     }
   });
 }
 
 router.get("/jumble-games/leaderboard", async (_req, res): Promise<void> => {
-  const rows = await db.select({ profileId: jumbleGamesTable.profileId, username: profilesTable.username,
-    avatar: profilesTable.avatar, xp: profilesTable.xp, points: jumbleGamesTable.points })
-    .from(jumbleGamesTable).innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
-    .where(eq(jumbleGamesTable.status, "completed"));
-  const grouped = new Map<number, { username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number }>();
-  for (const row of rows) {
-    if (!row.profileId) continue;
-    const entry = grouped.get(row.profileId) ?? { username: row.username, avatar: row.avatar ?? null, xp: row.xp ?? 0, totalPoints: 0, gamesPlayed: 0 };
-    entry.totalPoints += row.points ?? 0;
-    entry.gamesPlayed += 1;
-    grouped.set(row.profileId, entry);
-  }
-  res.json(Array.from(grouped.entries()).sort((a, b) => b[1].totalPoints - a[1].totalPoints).slice(0, 100)
-    .map(([profileId, entry], index) => ({ rank: index + 1, profileId, ...entry })));
+  const rows = await db.select({
+    profileId: jumbleGamesTable.profileId,
+    username: profilesTable.username,
+    avatar: profilesTable.avatar,
+    xp: profilesTable.xp,
+    totalPoints: sum(jumbleGamesTable.points),
+    gamesPlayed: count(),
+  })
+    .from(jumbleGamesTable)
+    .innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
+    .where(and(eq(jumbleGamesTable.status, "completed"), isNotNull(jumbleGamesTable.profileId)))
+    .groupBy(jumbleGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+    .orderBy(desc(sum(jumbleGamesTable.points)))
+    .limit(100);
+
+  res.json(rows.map((row, index) => ({
+    rank: index + 1,
+    profileId: row.profileId,
+    username: row.username,
+    avatar: row.avatar ?? null,
+    xp: row.xp ?? 0,
+    totalPoints: Number(row.totalPoints ?? 0),
+    gamesPlayed: Number(row.gamesPlayed ?? 0),
+  })));
 });
 
-router.get("/jumble-daily-challenge", (_req, res): void => {
-  res.json(getDailyConfig(todayUtc()));
+router.get("/jumble-daily-challenge", (req, res): void => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  res.json(getDailyConfig(challengeDate));
 });
 
 router.get("/jumble-daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
   const profileId = Number.parseInt(req.params.profileId, 10);
   if (!Number.isInteger(profileId) || profileId <= 0) { res.status(400).json({ error: "Invalid profile id" }); return; }
   const games = await db.select({ points: jumbleGamesTable.points, score: jumbleGamesTable.score })
-    .from(jumbleGamesTable).where(and(eq(jumbleGamesTable.profileId, profileId), eq(jumbleGamesTable.dailyDate, todayUtc()), eq(jumbleGamesTable.status, "completed")));
+    .from(jumbleGamesTable).where(and(eq(jumbleGamesTable.profileId, profileId), eq(jumbleGamesTable.dailyDate, challengeDate), eq(jumbleGamesTable.status, "completed")));
   const best = games.reduce<typeof games[number] | null>((current, game) => !current || (game.points ?? 0) > (current.points ?? 0) ? game : current, null);
-  res.json({ date: todayUtc(), completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
+  res.json({ date: challengeDate, completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
 });
 
 router.get("/jumble-daily-challenge/history/:profileId", async (req, res): Promise<void> => {
@@ -190,8 +208,11 @@ router.get("/jumble-daily-challenge/history/:profileId", async (req, res): Promi
   res.json({ month, completedDates: [...new Set(rows.map(({ date }) => date).filter((date): date is string => !!date))] });
 });
 
-router.get("/jumble-daily-challenge/leaderboard", async (_req, res): Promise<void> => {
-  const date = todayUtc();
+router.get("/jumble-daily-challenge/leaderboard", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  const date = challengeDate;
   const rows = await db.select({ profileId: jumbleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: jumbleGamesTable.points, score: jumbleGamesTable.score, correct: jumbleGamesTable.correct, elapsedSeconds: jumbleGamesTable.elapsedSeconds })
     .from(jumbleGamesTable).innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
@@ -222,6 +243,9 @@ function calculatePoints(difficulty: Difficulty, questions: number, correct: num
 
 router.post("/jumble-games", async (req, res): Promise<void> => {
   const { profileId, difficulty, seed, dailyDate } = req.body as { profileId?: unknown; difficulty?: unknown; seed?: unknown; dailyDate?: unknown };
+const parsedDailyDate = dailyDate === undefined ? undefined : challengeDateFrom(dailyDate);
+  if (parsedDailyDate === null) { res.status(400).json({ error: "Daily challenge date is invalid or is in the future" }); return; }
+  const challengeDate = parsedDailyDate ?? null;
   const diff = normalizeDifficulty(difficulty);
   if (typeof difficulty !== "string" || !DIFFICULTIES.includes(difficulty as Difficulty)) {
     res.status(400).json({ error: "difficulty must be easy, medium, hard, or expert" });
@@ -233,9 +257,8 @@ router.post("/jumble-games", async (req, res): Promise<void> => {
   }
   const questionCount = QUESTIONS[diff];
   const gameSeed = Number.isInteger(seed) && (seed as number) > 0 ? Math.min(2_147_483_647, seed as number) : randomInt(1, 2_147_483_647);
-  if (dailyDate !== undefined && dailyDate !== todayUtc()) { res.status(400).json({ error: "Daily challenge date is not current" }); return; }
-  if (dailyDate === todayUtc()) {
-    const config = getDailyConfig(todayUtc());
+  if (challengeDate !== null) {
+    const config = getDailyConfig(challengeDate);
     if (diff !== config.difficulty || gameSeed !== config.seed) {
       res.status(400).json({ error: "Daily challenge settings do not match today's puzzle" }); return;
     }
@@ -245,7 +268,7 @@ router.post("/jumble-games", async (req, res): Promise<void> => {
     difficulty: diff,
     questions: questionCount,
     seed: gameSeed,
-    dailyDate: dailyDate === todayUtc() ? todayUtc() : null,
+    dailyDate: challengeDate,
     status: "active",
   }).returning();
   res.status(201).json({ id: game.id, seed: gameSeed, questions: questionCount, createdAt: game.createdAt.toISOString() });
@@ -272,9 +295,8 @@ router.post("/jumble-games/:id/complete", async (req, res): Promise<void> => {
     return;
   }
   const totalQuestions = existing.questions > 0 ? existing.questions : QUESTIONS[normalizeDifficulty(existing.difficulty)];
-  const wonFlag = (correct: number) => correct * 2 >= totalQuestions;
   if (existing.status === "completed") {
-    res.json({ points: existing.points ?? 0, xpEarned: existing.xpEarned ?? 0, gemsEarned: existing.gemsEarned ?? 0, elapsedSeconds: existing.elapsedSeconds, correct: existing.correct, wrongAttempts: existing.wrongAttempts, score: existing.score, won: wonFlag(existing.correct ?? 0) });
+    res.json({ points: existing.points ?? 0, xpEarned: existing.xpEarned ?? 0, gemsEarned: existing.gemsEarned ?? 0, elapsedSeconds: existing.elapsedSeconds, correct: existing.correct, wrongAttempts: existing.wrongAttempts, score: existing.score, won: (existing.xpEarned ?? 0) > 0 });
     return;
   }
 
@@ -285,11 +307,16 @@ router.post("/jumble-games/:id/complete", async (req, res): Promise<void> => {
   const safeCorrect = Math.min(totalQuestions, Math.floor(correct));
   const safeWrong = Math.min(100000, Math.floor(wrongAttempts));
   const safeScore = Math.min(1_000_000_000, Math.floor(score));
-  const points = calculatePoints(difficulty, totalQuestions, safeCorrect, safeElapsed, safeWrong);
+  const progressRaw = (req.body as { progress?: unknown }).progress;
+  const clientProgress = typeof progressRaw === "number" && Number.isFinite(progressRaw) ? Math.min(1, Math.max(0, progressRaw)) : 1;
+  const progressFactor = clientProgress;
+  const finishedRaw = (req.body as { finished?: unknown }).finished;
+  const finished = finishedRaw === true || clientProgress >= 0.999;
+  const points = Math.round(calculatePoints(difficulty, totalQuestions, safeCorrect, safeElapsed, safeWrong) * progressFactor);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeWrong, totalQuestions) * accuracyFactor(totalQuestions, safeCorrect)));
-  const xpEarned = existing.profileId ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor)) : 0;
-  const gemsEarned = existing.profileId ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor)) : 0;
-  const won = wonFlag(safeCorrect);
+  const xpEarned = existing.profileId && finished ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const gemsEarned = existing.profileId && finished ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const won = finished;
 
   let isPersonalBest = false;
   if (existing.profileId) {
@@ -330,7 +357,7 @@ router.post("/jumble-games/:id/complete", async (req, res): Promise<void> => {
   if (!game) {
     const [completed] = await db.select().from(jumbleGamesTable).where(eq(jumbleGamesTable.id, id));
     if (completed?.status === "completed") {
-      res.json({ points: completed.points ?? 0, xpEarned: completed.xpEarned ?? 0, gemsEarned: completed.gemsEarned ?? 0, elapsedSeconds: completed.elapsedSeconds, correct: completed.correct, wrongAttempts: completed.wrongAttempts, score: completed.score, won: wonFlag(completed.correct ?? 0) });
+      res.json({ points: completed.points ?? 0, xpEarned: completed.xpEarned ?? 0, gemsEarned: completed.gemsEarned ?? 0, elapsedSeconds: completed.elapsedSeconds, correct: completed.correct, wrongAttempts: completed.wrongAttempts, score: completed.score, won: (completed.xpEarned ?? 0) > 0 });
       return;
     }
     res.status(404).json({ error: "Game not found or already finished" });
@@ -339,6 +366,26 @@ router.post("/jumble-games/:id/complete", async (req, res): Promise<void> => {
 
   await resolveJumbleChallenge(game.id);
   res.json({ points, xpEarned, gemsEarned, elapsedSeconds: safeElapsed, correct: safeCorrect, wrongAttempts: safeWrong, score: safeScore, won, isPersonalBest, completedAt: game.completedAt?.toISOString() });
+});
+
+
+router.get("/jumble-challenges/invite/:token", async (req, res): Promise<void> => {
+  const token = String(req.params.token ?? "").slice(0, 80);
+  const [challenge] = await db.select({ id: jumbleChallengesTable.id }).from(jumbleChallengesTable)
+    .where(eq(jumbleChallengesTable.shareToken, token));
+  if (!challenge) {
+    res.status(404).json({ error: "This challenge link is no longer available." });
+    return;
+  }
+  const detail = await formatJumbleChallenge(challenge.id);
+  if (detail && await expireChallengeIfDue(jumbleChallengesTable, detail)) {
+    detail.status = "expired";
+  }
+  if (detail && isChallengeRecordHidden(detail)) {
+    res.status(410).json({ error: "This challenge link has expired." });
+    return;
+  }
+  res.json(detail);
 });
 
 export default router;

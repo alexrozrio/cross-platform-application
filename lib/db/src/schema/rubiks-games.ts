@@ -30,7 +30,8 @@ export type RubiksGame = typeof rubiksGamesTable.$inferSelect;
 export const rubiksChallengesTable = pgTable("rubiks_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   puzzle: text("puzzle").notNull(),
   scrambleSeed: integer("scramble_seed").notNull(),
   status: text("status").notNull().default("pending"),

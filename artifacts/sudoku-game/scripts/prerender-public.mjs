@@ -107,10 +107,10 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
-      "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
+      "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, pipe-connecting, power-the-bulbs wire puzzles, missing-operator maths, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
     sections: [
       ["Sudoku for logic", "Baby 3×3 through Pro 16×16 grids in easy, medium, hard, and expert. Each symbol must fit its row, column, and marked box — use candidate notes and a repeatable solving loop."],
       ["Memory Match for recall", "2×4 to 8×8 boards with number, letter, or image cards. Turn over two cards at a time and build a location map as you play."],
@@ -121,6 +121,8 @@ const publicPages = [
       ["2048 for tile merging", "Slide and merge numbered tiles on 3×3 to 6×6 boards. Points reward a high max tile, fast finishes, and efficient moves."],
       ["Jumble Words for anagrams", "Unscramble jumbled English letters into real words across four levels. Points reward accuracy, speed, and few wrong attempts — skipped words can be retried."],
       ["Snake for the classic chase", "Steer the Nokia-style snake to eat apples for as long as you can — four grid sizes from 12×12 to 18×18 with Kids and Adult modes."],
+      ["Pipe Connect for pipe puzzles", "Rotate pipe tiles until water flows from inlet to outlet — the classic Netwalk puzzle on boards from 4×4 to 7×7."],
+      ["Maths Operator for mental math", "Every equation hides its +, −, × or ÷ — pick the operator that makes the answer true across four question levels."],
       ["Odd Images for visual scans", "Each round fills a grid with the same picture theme and hides one odd image. Easy through Expert scales the grid from 3×3 to 6×6 and increases the number of questions."],
       ["Memory Order for visual memory", "Images flash one by one in a fixed order for a few seconds — then you tap them back in the same sequence. Easy through Expert grows the sequence and shortens the view time."],
       ["Science, Maths & GK quizzes", "Timed multiple-choice quizzes with four levels — Easy (5 questions) up to Expert (12 questions). Answer quickly and accurately to maximise points, XP, and gems."],
@@ -137,6 +139,27 @@ const publicPages = [
       ["/game-2048", "Play 2048 online"],
       ["/jumble", "Play Jumble Words online"],
       ["/snake", "Play Snake online"],
+      ["/pipe-connect", "Play Pipe Connect online"],
+      ["/maths-operator", "Play Maths Operator online"],
+      ["/light-connect", "Play Light Connect online"],
+      ["/aptitude", "Play Aptitude online"],
+      ["/box-push", "Play Box Push online"],
+      ["/liquid-tube", "Play Liquid Tube online"],
+      ["/ball-sort", "Play Ball Sort online"],
+      ["/number-sums", "Play Number Sums online"],
+      ["/nonogram", "Play Nonogram online"],
+      ["/find-number", "Play Find the Number online"],
+      ["/solitaire", "Play Solitaire online"],
+      ["/spider", "Play Spider Solitaire online"],
+      ["/freecell", "Play FreeCell Solitaire online"],
+      ["/pyramid", "Play Pyramid Solitaire online"],
+      ["/tripeaks", "Play Tripeaks Solitaire online"],
+      ["/crescent", "Play Crescent Solitaire online"],
+      ["/color-loops", "Play Color Loops online"],
+      ["/ring-sort", "Play Ring Sort online"],
+      ["/bolt-sort", "Play Bolt Sort online"],
+      ["/traffic-jam", "Play Traffic Jam online"],
+      ["/animal-escape", "Play Animal Escape online"],
       ["/odd-images", "Play Odd Images online"],
       ["/memory-order", "Play Memory Order online"],
       ["/mahjong", "Play Mahjong Solitaire online"],
@@ -150,7 +173,7 @@ const publicPages = [
     faq: [
       [
         "What games can I play on Play Brain Games . Online?",
-        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Mahjong Solitaire — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
+        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
       ],
       [
         "Is Play Brain Games . Online free?",
@@ -244,7 +267,7 @@ const publicPages = [
     route: "/guides",
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, Rubik's Cube, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -327,6 +350,48 @@ const publicPages = [
       ["/jumble-challenge", "Try the Jumble Words daily challenge"],
       ["/snake", "Play Snake"],
       ["/snake-challenge", "Try the Snake daily challenge"],
+      ["/pipe-connect", "Play Pipe Connect"],
+      ["/pipe-connect-challenge", "Try the Pipe Connect daily challenge"],
+      ["/maths-operator", "Play Maths Operator"],
+      ["/maths-operator-challenge", "Try the Maths Operator daily challenge"],
+      ["/light-connect", "Play Light Connect"],
+      ["/light-connect-challenge", "Try the Light Connect daily challenge"],
+      ["/aptitude", "Play Aptitude"],
+      ["/aptitude-challenge", "Try the Aptitude daily challenge"],
+      ["/box-push", "Play Box Push"],
+      ["/box-push-challenge", "Try the Box Push daily challenge"],
+      ["/liquid-tube", "Play Liquid Tube"],
+      ["/liquid-tube-challenge", "Try the Liquid Tube daily challenge"],
+      ["/ball-sort", "Play Ball Sort"],
+      ["/ball-sort-challenge", "Try the Ball Sort daily challenge"],
+      ["/number-sums", "Play Number Sums"],
+      ["/number-sums-challenge", "Try the Number Sums daily challenge"],
+      ["/nonogram", "Play Nonogram"],
+      ["/nonogram-challenge", "Try the Nonogram daily challenge"],
+      ["/find-number", "Play Find the Number"],
+      ["/find-number-challenge", "Try the Find the Number daily challenge"],
+      ["/solitaire", "Play Solitaire"],
+      ["/solitaire-challenge", "Try the Solitaire daily challenge"],
+      ["/spider", "Play Spider Solitaire"],
+      ["/spider-challenge", "Try the Spider Solitaire daily challenge"],
+      ["/freecell", "Play FreeCell Solitaire"],
+      ["/freecell-challenge", "Try the FreeCell Solitaire daily challenge"],
+      ["/pyramid", "Play Pyramid Solitaire"],
+      ["/pyramid-challenge", "Try the Pyramid Solitaire daily challenge"],
+      ["/tripeaks", "Play Tripeaks Solitaire"],
+      ["/tripeaks-challenge", "Try the Tripeaks Solitaire daily challenge"],
+      ["/crescent", "Play Crescent Solitaire"],
+      ["/crescent-challenge", "Try the Crescent Solitaire daily challenge"],
+      ["/color-loops", "Play Color Loops"],
+      ["/color-loops-challenge", "Try the Color Loops daily challenge"],
+      ["/ring-sort", "Play Ring Sort"],
+      ["/ring-sort-challenge", "Try the Ring Sort daily challenge"],
+      ["/bolt-sort", "Play Bolt Sort"],
+      ["/bolt-sort-challenge", "Try the Bolt Sort daily challenge"],
+      ["/traffic-jam", "Play Traffic Jam"],
+      ["/traffic-jam-challenge", "Try the Traffic Jam daily challenge"],
+      ["/animal-escape", "Play Animal Escape"],
+      ["/animal-escape-challenge", "Try the Animal Escape daily challenge"],
       ["/odd-images", "Play Odd Images"],
       ["/odd-images-challenge", "Try the Odd Images daily challenge"],
       ["/memory-order", "Play Memory Order"],
@@ -435,13 +500,13 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
     sections: [
       ["Weekly and monthly tournaments", "Follow changing tournament standings and compete for a place near the top."],
-      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and the Science, Maths & GK quizzes — contribute points to the all-games ranking."],
+      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
       ["Game-specific leaderboards", "Open separate all-time boards to compare scores for any individual game."],
     ],
     links: [
@@ -454,6 +519,27 @@ const publicPages = [
       ["/leaderboard/game-2048/", "View all-time 2048 scores"],
       ["/leaderboard/jumble/", "View all-time Jumble Words scores"],
       ["/leaderboard/snake/", "View all-time Snake scores"],
+      ["/leaderboard/pipe-connect/", "View all-time Pipe Connect scores"],
+      ["/leaderboard/maths-operator/", "View all-time Maths Operator scores"],
+      ["/leaderboard/light-connect/", "View all-time Light Connect scores"],
+      ["/leaderboard/aptitude/", "View all-time Aptitude scores"],
+      ["/leaderboard/box-push/", "View all-time Box Push scores"],
+      ["/leaderboard/liquid-tube/", "View all-time Liquid Tube scores"],
+      ["/leaderboard/ball-sort/", "View all-time Ball Sort scores"],
+      ["/leaderboard/number-sums/", "View all-time Number Sums scores"],
+      ["/leaderboard/nonogram/", "View all-time Nonogram scores"],
+      ["/leaderboard/find-number/", "View all-time Find the Number scores"],
+      ["/leaderboard/solitaire/", "View all-time Solitaire scores"],
+      ["/leaderboard/spider/", "View all-time Spider Solitaire scores"],
+      ["/leaderboard/freecell/", "View all-time FreeCell Solitaire scores"],
+      ["/leaderboard/pyramid/", "View all-time Pyramid Solitaire scores"],
+      ["/leaderboard/tripeaks/", "View all-time Tripeaks Solitaire scores"],
+      ["/leaderboard/crescent/", "View all-time Crescent Solitaire scores"],
+      ["/leaderboard/color-loops/", "View all-time Color Loops scores"],
+      ["/leaderboard/ring-sort/", "View all-time Ring Sort scores"],
+      ["/leaderboard/bolt-sort/", "View all-time Bolt Sort scores"],
+      ["/leaderboard/traffic-jam/", "View all-time Traffic Jam scores"],
+      ["/leaderboard/animal-escape/", "View all-time Animal Escape scores"],
       ["/leaderboard/odd-images/", "View all-time Odd Images scores"],
       ["/leaderboard/memory-order/", "View all-time Memory Order scores"],
       ["/leaderboard/mahjong/", "View all-time Mahjong Solitaire scores"],
@@ -508,13 +594,13 @@ const publicPages = [
     route: "/challenges",
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, Odd Images, Memory Order, and the quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
     heading: "Game Challenges & Duels",
     intro:
       "Create a head-to-head challenge in any game. Share an invitation link, complete the same round, and compare results.",
     sections: [
       ["What challenges are", "Challenges let two players compete on the same puzzle, board, or quiz. Each player completes a round, then the higher score wins bonus gems."],
-      ["Every game supported", "Duels are available for Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, Odd Images, Memory Order, and the Science, Maths & GK quizzes."],
+      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
     ],
@@ -529,7 +615,7 @@ const publicPages = [
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
@@ -550,6 +636,27 @@ const publicPages = [
       ["/game-2048", "Play 2048"],
       ["/jumble", "Play Jumble Words"],
       ["/snake", "Play Snake"],
+      ["/pipe-connect", "Play Pipe Connect"],
+      ["/maths-operator", "Play Maths Operator"],
+      ["/light-connect", "Play Light Connect"],
+      ["/aptitude", "Play Aptitude"],
+      ["/box-push", "Play Box Push"],
+      ["/liquid-tube", "Play Liquid Tube"],
+      ["/ball-sort", "Play Ball Sort"],
+      ["/number-sums", "Play Number Sums"],
+      ["/nonogram", "Play Nonogram"],
+      ["/find-number", "Play Find the Number"],
+      ["/solitaire", "Play Solitaire"],
+      ["/spider", "Play Spider Solitaire"],
+      ["/freecell", "Play FreeCell Solitaire"],
+      ["/pyramid", "Play Pyramid Solitaire"],
+      ["/tripeaks", "Play Tripeaks Solitaire"],
+      ["/crescent", "Play Crescent Solitaire"],
+      ["/color-loops", "Play Color Loops"],
+      ["/ring-sort", "Play Ring Sort"],
+      ["/bolt-sort", "Play Bolt Sort"],
+      ["/traffic-jam", "Play Traffic Jam"],
+      ["/animal-escape", "Play Animal Escape"],
       ["/odd-images", "Play Odd Images"],
       ["/memory-order", "Play Memory Order"],
       ["/mahjong", "Play Mahjong Solitaire"],
@@ -561,7 +668,7 @@ const publicPages = [
     faq: [
       [
         "What is Play Brain Games . Online?",
-        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
       ],
       [
         "Is Play Brain Games . Online safe for children?",
@@ -620,7 +727,7 @@ const publicPages = [
       "Read the terms for using Play Brain Games . Online, including guest play, accounts, family-friendly use, acceptable behavior, and game content.",
     heading: "Terms of Service",
     intro:
-      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, Odd Images, Memory Order, and quiz games, accounts, challenges, and virtual rewards.",
+      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
     sections: [
       ["Using the service", "By using the games, you agree to these terms. The service is general-audience and family-friendly, with optional child-friendly modes."],
       ["Fair play", "Do not use bots or automated tools to manipulate scores, disrupt the service, impersonate another user, or violate applicable laws."],
@@ -952,6 +1059,49 @@ const publicPages = [
     schemaType: "WebApplication",
   },
   {
+    route: "/pipe-connect",
+    title: "Play Pipe Connect Online Free | Rotate Pipes to Connect Inlet to Outlet",
+    description:
+      "Play free Pipe Connect online — the classic Netwalk puzzle. Rotate pipe tiles until water flows from the inlet to the outlet across Easy, Medium, Hard, and Expert boards, with daily challenges and duels.",
+    heading: "Play Pipe Connect Online Free",
+    intro:
+      "Every tile hides a section of pipe. Tap to rotate it a quarter-turn at a time until the openings form one continuous line from inlet to outlet.",
+    sections: [
+      ["Four board sizes", "Easy runs a tidy 4×4 board, Medium a 5×5, Hard a 6×6, and Expert a tricky 7×7 — your Game Mode controls which levels appear."],
+      ["Rotate, don't rearrange", "Tiles never move — only their orientation changes. Straights, elbows, and crosses each need the right quarter-turn."],
+      ["How scoring works", "Points scale with the level base, solve speed against par time, and rotation efficiency. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Pipe Connect challenge gives everyone the same pipeline seed each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/pipe-connect-challenge", "Play today's Pipe Connect challenge"],
+      ["/leaderboard/pipe-connect/", "View the Pipe Connect leaderboard"],
+      ["/guides", "Read the Pipe Connect guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/pipe-connect-challenge",
+    title: "Daily Pipe Connect Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Pipe Connect board — the same pipeline for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Pipe Connect Challenge",
+    intro:
+      "Everyone gets the same pipeline seed each day, refreshed at 00:00 UTC. Connect the inlet to the outlet and post your score.",
+    sections: [
+      ["One shared pipeline each day", "The daily Pipe Connect challenge gives every player the same board layout and tile rotations."],
+      ["Score by speed and efficiency", "Points reward fast solves and few wasted rotations, so a clean run ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your pipe skills."],
+    ],
+    links: [
+      ["/pipe-connect", "Play Pipe Connect"],
+      ["/leaderboard/pipe-connect/", "View the Pipe Connect leaderboard"],
+      ["/guides", "Read the Pipe Connect guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
     route: "/odd-images",
     title: "Odd Images Game Online Free | Spot the Different Picture",
     description:
@@ -1271,6 +1421,1265 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/snake", "Play Snake"],
       ["/snake-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/leaderboard/pipe-connect",
+    title: "Pipe Connect Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Pipe Connect scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Pipe Connect Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Pipe Connect boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/pipe-connect", "Play Pipe Connect"],
+      ["/pipe-connect-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/maths-operator",
+    title: "Play Maths Operator Online Free | Find the Missing Operator",
+    description:
+      "Play free Maths Operator online — every equation shows two numbers and the answer but hides the operator. Pick +, −, × or ÷ across Easy, Medium, Hard, and Expert rounds, with daily challenges and duels.",
+    heading: "Play Maths Operator Online Free",
+    intro:
+      "Every question shows an equation like 7 ? 5 = 12 — the operator is missing. Pick +, −, × or ÷ to make it true before moving to the next question.",
+    sections: [
+      ["Four question levels", "Easy runs 10 questions with only + and −, Medium 12 with small multiplication, Hard 15 with all four operators, and Expert 20 with bigger numbers — your Game Mode controls which levels appear."],
+      ["One correct operator", "Every question is built so exactly one operator produces the shown answer, so there is always a unique correct pick."],
+      ["How scoring works", "Points scale with the level base, accuracy, a speed bonus against par time, and a clean-round bonus for few wrong guesses. Rounds award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Maths Operator challenge gives everyone the same seeded equations each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/maths-operator-challenge", "Play today's Maths Operator challenge"],
+      ["/leaderboard/maths-operator/", "View the Maths Operator leaderboard"],
+      ["/guides", "Read the Maths Operator guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/maths-operator-challenge",
+    title: "Daily Maths Operator Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Maths Operator round — the same hidden-operator equations for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Maths Operator Challenge",
+    intro:
+      "Everyone gets the same seeded equations each day, refreshed at 00:00 UTC. Find every missing operator and post your score.",
+    sections: [
+      ["One shared set of equations each day", "The daily Maths Operator challenge gives every player the same questions."],
+      ["Score by accuracy and speed", "Points reward correct answers, fast finishes, and clean rounds with few wrong guesses."],
+      ["Compare with other players", "The daily leaderboard shows scores so you can benchmark your mental math."],
+    ],
+    links: [
+      ["/maths-operator", "Play Maths Operator"],
+      ["/leaderboard/maths-operator/", "View the Maths Operator leaderboard"],
+      ["/guides", "Read the Maths Operator guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/maths-operator",
+    title: "Maths Operator Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Maths Operator scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Maths Operator Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Maths Operator rounds of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert rounds count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/maths-operator", "Play Maths Operator"],
+      ["/maths-operator-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/light-connect",
+    title: "Play Light Connect Online Free | Rotate Wires to Light Every Bulb",
+    description:
+      "Play free Light Connect online — rotate wire tiles around a central power source until every bulb on the board glows. Easy, Medium, Hard, and Expert boards, daily challenges, and duels.",
+    heading: "Play Light Connect Online Free",
+    intro:
+      "A power source sits at the center of the board. Rotate each wire tile a quarter-turn at a time until electricity reaches every bulb.",
+    sections: [
+      ["Four board sizes", "Easy runs a tidy 4×4 board with 2 bulbs, Medium a 5×5 with 3, Hard a 6×6 with 4, and Expert a tricky 7×7 with 5 — your Game Mode controls which levels appear."],
+      ["One power source, many bulbs", "Unlike a single pipe path, every bulb needs its own route back to the center — plan the circuits before you start turning."],
+      ["How scoring works", "Points scale with the level base, solve speed against par time, and rotation efficiency. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Light Connect challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/light-connect-challenge", "Play today's Light Connect challenge"],
+      ["/leaderboard/light-connect/", "View the Light Connect leaderboard"],
+      ["/guides", "Read the Light Connect guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/light-connect-challenge",
+    title: "Daily Light Connect Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Light Connect board — the same wire layout and bulbs for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Light Connect Challenge",
+    intro:
+      "Everyone gets the same seeded board each day, refreshed at 00:00 UTC. Light every bulb and post your score.",
+    sections: [
+      ["One shared board each day", "The daily Light Connect challenge gives every player the same wires and bulb placement."],
+      ["Score by speed and efficiency", "Points reward fast solves and few wasted rotations, so a clean run ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your wiring skills."],
+    ],
+    links: [
+      ["/light-connect", "Play Light Connect"],
+      ["/leaderboard/light-connect/", "View the Light Connect leaderboard"],
+      ["/guides", "Read the Light Connect guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/light-connect",
+    title: "Light Connect Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Light Connect scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Light Connect Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Light Connect boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/light-connect", "Play Light Connect"],
+      ["/light-connect-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/aptitude",
+    title: "Play Aptitude Quiz Online Free | Mental Math, Series & Logic",
+    description:
+      "Play free Aptitude online — a rapid-fire exam-style quiz mixing mental math, word problems, analogies, number series, coding-decoding, and logic. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Aptitude Quiz Online Free",
+    intro:
+      "Each round mixes questions from six classic aptitude topics — the same mental toolkit used in competitive exams and job placements.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy runs 8 questions, Medium 10, Hard 12, and Expert 15 — your Game Mode controls which levels appear."],
+      ["Six question topics", "Mental Math, Word Problems, Analogies, Number Series, Coding-Decoding, and Logic — every question is labeled with its category."],
+      ["How scoring works", "Points scale with the level base, accuracy, and completion speed against par time. Clean rounds award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Aptitude challenge gives everyone the same seeded question set each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/aptitude-challenge", "Play today's Aptitude challenge"],
+      ["/leaderboard/aptitude/", "View the Aptitude leaderboard"],
+      ["/guides", "Read the Aptitude guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/aptitude-challenge",
+    title: "Daily Aptitude Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Aptitude quiz — the same seeded questions for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Aptitude Challenge",
+    intro:
+      "Everyone gets the same seeded question set each day, refreshed at 00:00 UTC. Answer as many as you can and post your score.",
+    sections: [
+      ["One shared quiz each day", "The daily Aptitude challenge gives every player the same questions in the same order."],
+      ["Score by accuracy and speed", "Points reward correct answers and fast completion, so a clean run ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your exam skills."],
+    ],
+    links: [
+      ["/aptitude", "Play Aptitude"],
+      ["/leaderboard/aptitude/", "View the Aptitude leaderboard"],
+      ["/guides", "Read the Aptitude guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/aptitude",
+    title: "Aptitude Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Aptitude scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Aptitude Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Aptitude rounds of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert rounds count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/aptitude", "Play Aptitude"],
+      ["/aptitude-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/box-push",
+    title: "Play Box Push Online Free | Sokoban-Style Warehouse Puzzle",
+    description:
+      "Play free Box Push online — a Sokoban-style warehouse puzzle. Push every crate onto its target marker; you can only push, never pull. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Box Push Online Free",
+    intro:
+      "A warehouse keeper pushes crates onto glowing target markers — plan every push carefully, because crates can only be pushed, never pulled.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy runs an 8×8 floor with 2 boxes, Medium 9×9 with 3, Hard 10×10 with 4, and Expert 11×11 with 5 — your Game Mode controls which levels appear."],
+      ["Push-only mechanics", "You can shove crates forward but never pull them back, so every push has to be planned — corner deadlocks are real."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Box Push challenge gives everyone the same seeded warehouse puzzle each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/box-push-challenge", "Play today's Box Push challenge"],
+      ["/leaderboard/box-push/", "View the Box Push leaderboard"],
+      ["/guides", "Read the Box Push guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/box-push-challenge",
+    title: "Daily Box Push Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Box Push warehouse puzzle — the same seeded layout for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Box Push Challenge",
+    intro:
+      "Everyone gets the same seeded warehouse puzzle each day, refreshed at 00:00 UTC. Push every crate home and post your score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Box Push challenge gives every player the same warehouse layout and crate placement."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your warehouse skills."],
+    ],
+    links: [
+      ["/box-push", "Play Box Push"],
+      ["/leaderboard/box-push/", "View the Box Push leaderboard"],
+      ["/guides", "Read the Box Push guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/box-push",
+    title: "Box Push Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Box Push scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Box Push Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Box Push puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/box-push", "Play Box Push"],
+      ["/box-push-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/liquid-tube",
+    title: "Play Liquid Tube Online Free | Water Sort Puzzle",
+    description:
+      "Play free Liquid Tube online — a water-sort puzzle. Pour colored liquid between test tubes until every tube holds a single color. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Liquid Tube Online Free",
+    intro:
+      "Colored liquid fills a row of test tubes — pour between them until each tube holds a single color. Plan your pours carefully; matching colors and empty tubes are your only tools.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy sorts 3 colors across 5 tubes, Medium 4 across 6, Hard 5 across 7, and Expert 6 across 8 — your Game Mode controls which levels appear."],
+      ["Pour-only mechanics", "You can only pour onto a matching top color or an empty tube, and only the contiguous run on top moves — every pour order matters."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and pour efficiency under the par pour count. Solved puzzles award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Liquid Tube challenge gives everyone the same seeded tube layout each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/liquid-tube-challenge", "Play today's Liquid Tube challenge"],
+      ["/leaderboard/liquid-tube/", "View the Liquid Tube leaderboard"],
+      ["/guides", "Read the Liquid Tube guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/liquid-tube-challenge",
+    title: "Daily Liquid Tube Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Liquid Tube puzzle — the same seeded tubes for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Liquid Tube Challenge",
+    intro:
+      "Everyone gets the same seeded tube layout each day, refreshed at 00:00 UTC. Sort every color into its own tube and post your score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Liquid Tube challenge gives every player the same tube layout and color mix."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low pour count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your sorting skills."],
+    ],
+    links: [
+      ["/liquid-tube", "Play Liquid Tube"],
+      ["/leaderboard/liquid-tube/", "View the Liquid Tube leaderboard"],
+      ["/guides", "Read the Liquid Tube guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/liquid-tube",
+    title: "Liquid Tube Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Liquid Tube scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Liquid Tube Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Liquid Tube puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/liquid-tube", "Play Liquid Tube"],
+      ["/liquid-tube-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/ball-sort",
+    title: "Play Ball Sort Online Free | Ball Sort Puzzle",
+    description:
+      "Play free Ball Sort online — a water-sort puzzle with balls. Move colored balls between test tubes until every tube holds a single color. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Ball Sort Online Free",
+    intro:
+      "Colored balls fill a row of test tubes — move them between tubes until each tube holds a single color. Plan your moves carefully; matching colors and empty tubes are your only tools.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy sorts 3 colors across 5 tubes, Medium 4 across 6, Hard 5 across 7, and Expert 6 across 8 — your Game Mode controls which levels appear."],
+      ["Move-only mechanics", "You can only move onto a matching top color or an empty tube, and only the contiguous run on top moves — every move order matters."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Ball Sort challenge gives everyone the same seeded tube layout each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/ball-sort-challenge", "Play today's Ball Sort challenge"],
+      ["/leaderboard/ball-sort/", "View the Ball Sort leaderboard"],
+      ["/guides", "Read the Ball Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/ball-sort-challenge",
+    title: "Daily Ball Sort Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Ball Sort puzzle — the same seeded tubes for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Ball Sort Challenge",
+    intro:
+      "Everyone gets the same seeded tube layout each day, refreshed at 00:00 UTC. Sort every color into its own tube and post your score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Ball Sort challenge gives every player the same tube layout and color mix."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your sorting skills."],
+    ],
+    links: [
+      ["/ball-sort", "Play Ball Sort"],
+      ["/leaderboard/ball-sort/", "View the Ball Sort leaderboard"],
+      ["/guides", "Read the Ball Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/ball-sort",
+    title: "Ball Sort Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Ball Sort scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Ball Sort Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Ball Sort puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/ball-sort", "Play Ball Sort"],
+      ["/ball-sort-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+
+  {
+    route: "/number-sums",
+    title: "Play Number Sums Online Free | Number Sums Puzzle",
+    description:
+      "Play free Number Sums online — a logic and mental-math puzzle. Mark grid cells green or red so every row and column hits its target sum. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Number Sums Online Free",
+    intro:
+      "A grid of numbers sits between target clues on the left and top. Tap each cell to select it (green, counts toward the sums) or tap again to unselect it — every row and column must hit its sum exactly.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy is a 4×4 grid, Medium 5×5, Hard 6×6, and Expert 7×7 — your Game Mode controls which levels appear."],
+      ["Select and unselect", "Every cell holds a number from 1 to 9 — tap to select it green so it counts toward its row and column sums, tap again to unselect it."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and tap efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Number Sums challenge gives everyone the same seeded grid each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/number-sums-challenge", "Play today's Number Sums challenge"],
+      ["/leaderboard/number-sums/", "View the Number Sums leaderboard"],
+      ["/guides", "Read the Number Sums guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/number-sums-challenge",
+    title: "Daily Number Sums Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Number Sums puzzle — the same seeded grid for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Number Sums Challenge",
+    intro:
+      "Everyone gets the same seeded number grid each day, refreshed at 00:00 UTC. Mark cells so every row and column hits its clue and post your score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Number Sums challenge gives every player the same number grid and clues."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low tap count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your logic skills."],
+    ],
+    links: [
+      ["/number-sums", "Play Number Sums"],
+      ["/leaderboard/number-sums/", "View the Number Sums leaderboard"],
+      ["/guides", "Read the Number Sums guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/number-sums",
+    title: "Number Sums Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Number Sums scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Number Sums Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Number Sums puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/number-sums", "Play Number Sums"],
+      ["/number-sums-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/nonogram",
+    title: "Play Nonogram Online Free | Picross Puzzle",
+    description:
+      "Play free Nonogram online — a classic picross logic puzzle. Fill cells so the run-length clues on each row and column match. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Nonogram Online Free",
+    intro:
+      "Numbers beside each row and column tell you the lengths of the filled runs in order. Tap a cell to fill it or mark it empty until every clue is satisfied.",
+    sections: [
+      ["Four levels, growing grids", "Easy is a 5×5 grid, Medium 10×10, Hard 15×15, and Expert 20×20 — your Game Mode controls which levels appear."],
+      ["Clues, not colors", "Each clue lists the run lengths of filled cells in that row or column, separated by at least one empty cell. Fill cells until the runs match every clue exactly."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and tap efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Nonogram challenge gives everyone the same seeded puzzle each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/nonogram-challenge", "Play today's Nonogram challenge"],
+      ["/leaderboard/nonogram/", "View the Nonogram leaderboard"],
+      ["/guides", "Read the Nonogram guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/nonogram-challenge",
+    title: "Daily Nonogram Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Nonogram puzzle — the same seeded grid for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Nonogram Challenge",
+    intro:
+      "Everyone gets the same seeded Nonogram puzzle each day, refreshed at 00:00 UTC. Fill the cells to match every clue and post your score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Nonogram challenge gives every player the same grid and clues."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low tap count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your logic skills."],
+    ],
+    links: [
+      ["/nonogram", "Play Nonogram"],
+      ["/leaderboard/nonogram/", "View the Nonogram leaderboard"],
+      ["/guides", "Read the Nonogram guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/nonogram",
+    title: "Nonogram Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Nonogram scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Nonogram Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Nonogram puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/nonogram", "Play Nonogram"],
+      ["/nonogram-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/find-number",
+    title: "Play Find the Number Online Free | Number Hunt",
+    description:
+      "Play free Find the Number online — numbers 1 through N are scattered across the board; tap them in ascending order before your attention drifts. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Find the Number Online Free",
+    intro:
+      "Numbers 1 through N are scattered at random across the grid. Tap 1 first, then 2, then 3 — keep going until every number is found. The banner above the board always shows your next target.",
+    sections: [
+      ["Four levels, more numbers", "Easy is a 6×6 board with 20 numbers, Medium 7×7 with 30, Hard 9×9 with 50, and Expert 10×10 with 100 — your Game Mode controls which levels appear."],
+      ["Reshuffle on Hard and Expert", "On the harder levels the remaining numbers move to new cells after every correct pick, so you must re-scan the board each step — there is no memorizing positions."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and a clean-tap factor — every wrong tap trims the score. Finished boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Find the Number challenge deals the same seeded board (and reshuffle sequence) to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/find-number-challenge", "Play today's Find the Number challenge"],
+      ["/leaderboard/find-number/", "View the Find the Number leaderboard"],
+      ["/guides", "Read the Find the Number guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/find-number-challenge",
+    title: "Daily Find the Number Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Find the Number board — the same seeded layout and reshuffle sequence for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Find the Number Challenge",
+    intro:
+      "Everyone gets the same seeded number board each day, refreshed at 00:00 UTC. Find every number in order and post your score.",
+    sections: [
+      ["One shared board each day", "The daily Find the Number challenge deals every player the same numbers in the same cells."],
+      ["Score by speed and accuracy", "Points reward fast completion and few mistakes — a clean sweep ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your number-hunt skills."],
+    ],
+    links: [
+      ["/find-number", "Play Find the Number"],
+      ["/leaderboard/find-number/", "View the Find the Number leaderboard"],
+      ["/guides", "Read the Find the Number guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/find-number",
+    title: "Find the Number Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Find the Number scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Find the Number Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Find the Number boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/find-number", "Play Find the Number"],
+      ["/find-number-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/solitaire",
+    title: "Play Solitaire Online Free | Classic Klondike",
+    description:
+      "Play free Solitaire online — the classic Klondike card game. Draw from the stock, build tableau stacks, and race all four foundations from Ace to King. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Solitaire Online Free",
+    intro:
+      "Tap the stock to draw cards onto the waste, move cards between tableau columns and foundations, and clear all four suits from Ace to King to win.",
+    sections: [
+      ["Four levels of patience", "Easy draws 1 card with unlimited redeals, Medium draws 3 unlimited, Hard draws 3 with 3 redeals, and Expert draws 3 with a single redeal — your Game Mode controls which levels appear."],
+      ["Classic Klondike rules", "Tableau columns build down in alternating colors and only Kings fill empty columns. Foundations each take one suit from Ace to King."],
+      ["How scoring works", "Classic Klondike points — waste to tableau pays 5, to foundation pays 10, tableau moves pay 5–10, and every win adds a +700 bonus. Score clamps at zero."],
+      ["Daily challenge and duels", "The daily Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/solitaire-challenge", "Play today's Solitaire challenge"],
+      ["/leaderboard/solitaire/", "View the Solitaire leaderboard"],
+      ["/guides", "Read the Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/solitaire-challenge",
+    title: "Daily Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Solitaire deal — the same seeded shuffle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded card deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily Solitaire challenge deals every player the same shuffled cards."],
+      ["Score by smart moves", "Classic Klondike points reward efficient play — fewer wasteful moves and more foundation builds mean a higher score."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/solitaire", "Play Solitaire"],
+      ["/leaderboard/solitaire/", "View the Solitaire leaderboard"],
+      ["/guides", "Read the Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/solitaire",
+    title: "Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/solitaire", "Play Solitaire"],
+      ["/solitaire-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/spider",
+    title: "Play Spider Solitaire Online Free | Two-Deck Patience",
+    description:
+      "Play free Spider Solitaire online — the classic two-deck patience game. Build same-suit descending sequences across ten columns and clear eight complete runs. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Spider Solitaire Online Free",
+    intro:
+      "Tap a card or stack to pick it up, play it onto a matching same-suit sequence in another column, and deal fresh cards from the stock to uncover all eight foundations.",
+    sections: [
+      ["Four levels of patience", "Easy deals a single suit, Medium two suits, Hard four suits with five stock deals, and Expert deepens the tableau with only four stock deals — your Game Mode controls which levels appear."],
+      ["Spider rules", "Only same-suit descending sequences move as a unit, any card can fill an empty column, and complete King-to-Ace runs collect automatically once every card is face up."],
+      ["How scoring works", "Every tableau move earns 5 points and each cleared run pays 500, with a +700 win bonus — finish fast for a bigger score."],
+      ["Daily challenge and duels", "The daily Spider Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/spider-challenge", "Play today's Spider challenge"],
+      ["/leaderboard/spider/", "View the Spider Solitaire leaderboard"],
+      ["/guides", "Read the Spider Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/spider-challenge",
+    title: "Daily Spider Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Spider Solitaire deal — the same seeded shuffle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Spider Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded card deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily Spider Solitaire challenge deals every player the same shuffled cards."],
+      ["Score by smart moves", "Every tableau move and cleared run scores points — efficient play and quick finishes climb the board."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/spider", "Play Spider Solitaire"],
+      ["/leaderboard/spider/", "View the Spider Solitaire leaderboard"],
+      ["/guides", "Read the Spider Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/spider",
+    title: "Spider Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Spider Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Spider Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Spider Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/spider", "Play Spider Solitaire"],
+      ["/spider-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/freecell",
+    title: "Play FreeCell Solitaire Online Free | Classic Card Game",
+    description:
+      "Play free FreeCell Solitaire online — the classic patience game where every deal is winnable. Park cards in free cells, build descending alternating-color stacks, and fill all four foundations Ace to King. Four free-cell difficulties, daily challenges, and duels.",
+    heading: "Play FreeCell Solitaire Online Free",
+    intro:
+      "Tap a card to pick it up, then tap a destination — a free cell, a tableau column, or a foundation. Every card is face up, so every game is pure planning.",
+    sections: [
+      ["Four free-cell levels", "Easy parks six cards, Medium five, Hard four, and Expert squeezes you down to three — fewer free cells means shorter moves and tighter puzzles."],
+      ["FreeCell rules", "Tableau piles build down in rank with alternating colors. A stack moves as one unit only when it's a clean run and your free cells plus empty columns give you enough reach."],
+      ["How scoring works", "Every move earns 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, with a +700 win bonus on top."],
+      ["Daily challenge and duels", "The daily FreeCell Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/freecell-challenge", "Play today's FreeCell challenge"],
+      ["/leaderboard/freecell/", "View the FreeCell Solitaire leaderboard"],
+      ["/guides", "Read the FreeCell Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/freecell-challenge",
+    title: "Daily FreeCell Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared FreeCell Solitaire deal — the same seeded shuffle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily FreeCell Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded card deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily FreeCell Solitaire challenge deals every player the same shuffled cards."],
+      ["Score by smart moves", "Every move and foundation card scores points — efficient play and quick finishes climb the board."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/freecell", "Play FreeCell Solitaire"],
+      ["/leaderboard/freecell/", "View the FreeCell Solitaire leaderboard"],
+      ["/guides", "Read the FreeCell Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/freecell",
+    title: "FreeCell Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time FreeCell Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "FreeCell Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed FreeCell Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/freecell", "Play FreeCell Solitaire"],
+      ["/freecell-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/pyramid",
+    title: "Play Pyramid Solitaire Online Free | Classic Card Game",
+    description:
+      "Play free Pyramid Solitaire online — the classic patience game where you pair exposed cards that add to 13 and clear a 28-card pyramid before the stock runs out. Four stock-pass difficulties, daily challenges, and duels.",
+    heading: "Play Pyramid Solitaire Online Free",
+    intro:
+      "Click an exposed pyramid card to pick it up, then click a second exposed card that pairs with it — Ace with Queen, deuce with Jack, and so on. Kings remove themselves alone.",
+    sections: [
+      ["Four stock-pass levels", "Easy flips the stock unlimited times, Medium allows five passes, Hard three, and Expert a single pass — fewer passes means every draw counts."],
+      ["Pyramid rules", "All 28 pyramid cards are face-up in a seven-tier triangle. A card is playable once nothing covers it, and only exposed cards can be removed."],
+      ["How scoring works", "Every pair removed earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
+      ["Daily challenge and duels", "The daily Pyramid Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/pyramid-challenge", "Play today's Pyramid challenge"],
+      ["/leaderboard/pyramid/", "View the Pyramid Solitaire leaderboard"],
+      ["/guides", "Read the Pyramid Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/pyramid-challenge",
+    title: "Daily Pyramid Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Pyramid Solitaire deal — the same seeded pyramid and stock for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Pyramid Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded pyramid deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily Pyramid Solitaire challenge deals every player the same pyramid and stock."],
+      ["Score by smart pairs", "Every removed pair and waste King scores points — efficient planning climbs the board."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/pyramid", "Play Pyramid Solitaire"],
+      ["/leaderboard/pyramid/", "View the Pyramid Solitaire leaderboard"],
+      ["/guides", "Read the Pyramid Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/pyramid",
+    title: "Pyramid Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Pyramid Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Pyramid Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Pyramid Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/pyramid", "Play Pyramid Solitaire"],
+      ["/pyramid-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/tripeaks",
+    title: "Play Tripeaks Solitaire Online Free | Classic Card Game",
+    description:
+      "Play free TriPeaks Solitaire online — the classic patience game where you play exposed cards one rank higher or lower than the waste and clear a 28-card three-peak tableau before the stock runs out. Four stock-pass difficulties, daily challenges, and duels.",
+    heading: "Play Tripeaks Solitaire Online Free",
+    intro:
+      "Click an exposed tableau card one rank higher or lower than the waste top — suits never matter and ranks wrap A to K. The card you play becomes the new waste top, so every move sets up the next.",
+    sections: [
+      ["Four stock-pass levels", "Easy flips the stock unlimited times, Medium allows five passes, Hard three, and Expert a single pass — fewer passes means every draw counts."],
+      ["TriPeaks rules", "All 28 tableau cards start in three peaks — only the bottom row is face-up, and a card flips once both cards covering it are cleared. A card is playable when its rank is exactly one off the waste top."],
+      ["How scoring works", "Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
+      ["Daily challenge and duels", "The daily Tripeaks Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/tripeaks-challenge", "Play today's Tripeaks challenge"],
+      ["/leaderboard/tripeaks/", "View the Tripeaks Solitaire leaderboard"],
+      ["/guides", "Read the Tripeaks Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/tripeaks-challenge",
+    title: "Daily Tripeaks Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Tripeaks Solitaire deal — the same seeded peaks and stock for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Tripeaks Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded Tripeaks deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily Tripeaks Solitaire challenge deals every player the same peaks and stock."],
+      ["Score by smart chains", "Every played card and waste recycle scores points — efficient chaining climbs the board."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/tripeaks", "Play Tripeaks Solitaire"],
+      ["/leaderboard/tripeaks/", "View the Tripeaks Solitaire leaderboard"],
+      ["/guides", "Read the Tripeaks Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/tripeaks",
+    title: "Tripeaks Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Tripeaks Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Tripeaks Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Tripeaks Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/tripeaks", "Play Tripeaks Solitaire"],
+      ["/tripeaks-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/crescent",
+    title: "Play Crescent Solitaire Online Free | Classic Card Game",
+    description:
+      "Play free Crescent Solitaire online — the classic two-deck patience game with sixteen tableau piles in a crescent arc, eight foundations, and limited redeals that rotate every pile. Four difficulty levels, daily challenges, and duels.",
+    heading: "Play Crescent Solitaire Online Free",
+    intro:
+      "Move a single card between sixteen tableau piles and eight foundations — in-suit neighbors exactly one rank apart, with K wrapping to A. Every foundation builds up or down by suit.",
+    sections: [
+      ["Four redeal levels", "Easy shows every card face-up with six redeals, Medium five, Hard four, and Expert the classic three — fewer redeals means every rotation counts."],
+      ["Crescent rules", "Two decks deal 96 cards into sixteen piles of six arranged in a crescent arc, plus eight foundations — one up and one down per suit. Cards move only as single cards onto in-suit neighbors one rank apart, and K wraps to A."],
+      ["How scoring works", "Foundation moves earn the most points, tableau moves score a little, and each redeal costs points — clearing all 96 tableau cards wins the game, with a +700 win bonus on top."],
+      ["Daily challenge and duels", "The daily Crescent Solitaire challenge deals the same seeded crescent to every player each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/crescent-challenge", "Play today's Crescent challenge"],
+      ["/leaderboard/crescent/", "View the Crescent Solitaire leaderboard"],
+      ["/guides", "Read the Crescent Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/crescent-challenge",
+    title: "Daily Crescent Solitaire Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Crescent Solitaire deal — the same seeded piles and foundations for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Crescent Solitaire Challenge",
+    intro:
+      "Everyone gets the same seeded Crescent deal each day, refreshed at 00:00 UTC. Play it out and post your score.",
+    sections: [
+      ["One shared deal each day", "The daily Crescent Solitaire challenge deals every player the same tableau and foundations."],
+      ["Score by smart chains", "Foundation moves and tableau moves both score points while redeals cost points — efficient play climbs the board."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your patience."],
+    ],
+    links: [
+      ["/crescent", "Play Crescent Solitaire"],
+      ["/leaderboard/crescent/", "View the Crescent Solitaire leaderboard"],
+      ["/guides", "Read the Crescent Solitaire guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/crescent",
+    title: "Crescent Solitaire Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Crescent Solitaire scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Crescent Solitaire Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Crescent Solitaire games of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert games count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/crescent", "Play Crescent Solitaire"],
+      ["/crescent-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/color-loops",
+    title: "Play Color Loops Online Free | Flow Connect Puzzle",
+    description:
+      "Play free Color Loops online — a Flow Free style puzzle. Connect each pair of colored dots with a path and fill every cell. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Color Loops Online Free",
+    intro:
+      "Pairs of colored dots sit on a grid — drag a path from each dot to its twin until every pair is connected and every cell is filled. No crossings allowed.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy connects 3 color pairs on a 5×5 board, Medium 4 pairs on 6×6, Hard 5 pairs on 7×7, and Expert 6 pairs on 8×8 — your Game Mode controls which levels appear."],
+      ["Drag-to-connect mechanics", "Draw a path from each colored dot to its twin — paths cannot cross, and every cell on the board must be covered to win."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and stroke efficiency under the par move count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Color Loops challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/color-loops-challenge", "Play today's Color Loops challenge"],
+      ["/leaderboard/color-loops/", "View the Color Loops leaderboard"],
+      ["/guides", "Read the Color Loops guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/color-loops-challenge",
+    title: "Daily Color Loops Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Color Loops board — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Color Loops Challenge",
+    intro:
+      "Everyone gets the same seeded board each day, refreshed at 00:00 UTC. Connect every color pair and fill every cell to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Color Loops challenge gives every player the same dots, grid, and color pairs."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low stroke count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your path planning."],
+    ],
+    links: [
+      ["/color-loops", "Play Color Loops"],
+      ["/leaderboard/color-loops/", "View the Color Loops leaderboard"],
+      ["/guides", "Read the Color Loops guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/color-loops",
+    title: "Color Loops Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Color Loops scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Color Loops Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Color Loops boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/color-loops", "Play Color Loops"],
+      ["/color-loops-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/ring-sort",
+    title: "Play Ring Sort Online Free | Peg Puzzle",
+    description:
+      "Play free Ring Sort online — the classic peg puzzle. Slide the top ring of one peg onto another, matching colors or using empty pegs, until every peg holds a single color. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Ring Sort Online Free",
+    intro:
+      "Colored rings are stacked on vertical pegs — move the top ring of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy sorts 3 colors on 5 pegs, Medium 4 colors on 6 pegs, Hard 5 colors on 7 pegs, and Expert 6 colors on 8 pegs — your Game Mode controls which levels appear."],
+      ["Match-or-empty mechanics", "Only the top ring of a peg can move, and it lands only on a matching color or an empty peg — plan which color surfaces next."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Ring Sort challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/ring-sort-challenge", "Play today's Ring Sort challenge"],
+      ["/leaderboard/ring-sort/", "View the Ring Sort leaderboard"],
+      ["/guides", "Read the Ring Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/ring-sort-challenge",
+    title: "Daily Ring Sort Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Ring Sort board — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Ring Sort Challenge",
+    intro:
+      "Everyone gets the same seeded pegs each day, refreshed at 00:00 UTC. Sort every color onto its own peg to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Ring Sort challenge gives every player the same rings, pegs, and colors."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your sorting plan."],
+    ],
+    links: [
+      ["/ring-sort", "Play Ring Sort"],
+      ["/leaderboard/ring-sort/", "View the Ring Sort leaderboard"],
+      ["/guides", "Read the Ring Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/ring-sort",
+    title: "Ring Sort Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Ring Sort scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Ring Sort Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Ring Sort boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/ring-sort", "Play Ring Sort"],
+      ["/ring-sort-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/bolt-sort",
+    title: "Play Bolt Sort Online Free | Peg Puzzle",
+    description:
+      "Play free Bolt Sort online — the workshop peg puzzle. Stack colored bolts and nuts on pegs, matching colors or using empty pegs, until every peg holds a single color. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Bolt Sort Online Free",
+    intro:
+      "Colored bolts and nuts are stacked on workshop pegs — move the top fastener of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy sorts 3 colors on 5 pegs, Medium 4 colors on 6 pegs, Hard 5 colors on 7 pegs, and Expert 6 colors on 8 pegs — your Game Mode controls which levels appear."],
+      ["Match-or-empty mechanics", "Only the top bolt or nut of a peg can move, and it lands only on a matching color or an empty peg — plan which color surfaces next."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Bolt Sort challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/bolt-sort-challenge", "Play today's Bolt Sort challenge"],
+      ["/leaderboard/bolt-sort/", "View the Bolt Sort leaderboard"],
+      ["/guides", "Read the Bolt Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/bolt-sort-challenge",
+    title: "Daily Bolt Sort Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Bolt Sort board — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Bolt Sort Challenge",
+    intro:
+      "Everyone gets the same seeded pegs each day, refreshed at 00:00 UTC. Sort every color onto its own peg to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Bolt Sort challenge gives every player the same bolts, nuts, pegs, and colors."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your sorting plan."],
+    ],
+    links: [
+      ["/bolt-sort", "Play Bolt Sort"],
+      ["/leaderboard/bolt-sort/", "View the Bolt Sort leaderboard"],
+      ["/guides", "Read the Bolt Sort guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/bolt-sort",
+    title: "Bolt Sort Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Bolt Sort scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Bolt Sort Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Bolt Sort boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/bolt-sort", "Play Bolt Sort"],
+      ["/bolt-sort-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/traffic-jam",
+    title: "Play Traffic Jam Online Free | Rush Hour Puzzle",
+    description:
+      "Play free Traffic Jam online — the Rush Hour-style puzzle. Slide cars along their lanes and drive every vehicle off the board. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Traffic Jam Online Free",
+    intro:
+      "A packed parking lot blocks every exit — slide cars forward or back along their own lane, but only into empty cells, and only the car at the front of a lane can drive off the board. Clear every vehicle to win.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy clears 8 cars on a 6×6 map, Medium 10 cars on 7×7, Hard 13 cars on 8×8, and Expert 16 cars on 10×10 — your Game Mode controls which levels appear."],
+      ["Slide-along-lane mechanics", "Cars move only along their own row or column and only into empty cells — find the right order and the whole lot unjams."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Cleared lots award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Traffic Jam challenge gives everyone the same seeded traffic each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/traffic-jam-challenge", "Play today's Traffic Jam challenge"],
+      ["/leaderboard/traffic-jam/", "View the Traffic Jam leaderboard"],
+      ["/guides", "Read the Traffic Jam guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/traffic-jam-challenge",
+    title: "Daily Traffic Jam Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Traffic Jam board — the same seeded traffic for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Traffic Jam Challenge",
+    intro:
+      "Everyone gets the same seeded parking lot each day, refreshed at 00:00 UTC. Clear every car off the board to post your score.",
+    sections: [
+      ["One shared lot each day", "The daily Traffic Jam challenge gives every player the same grid, cars, and lanes."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean clear ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your route."],
+    ],
+    links: [
+      ["/traffic-jam", "Play Traffic Jam"],
+      ["/leaderboard/traffic-jam/", "View the Traffic Jam leaderboard"],
+      ["/guides", "Read the Traffic Jam guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/traffic-jam",
+    title: "Traffic Jam Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Traffic Jam scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Traffic Jam Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Traffic Jam boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/traffic-jam", "Play Traffic Jam"],
+      ["/traffic-jam-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/animal-escape",
+    title: "Play Animal Escape Online Free | One-Way Puzzle",
+    description:
+      "Play free Animal Escape online — the one-way sliding puzzle. Each animal moves only toward its arrow and escapes the moment its lane is clear. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Animal Escape Online Free",
+    intro:
+      "A pen holds a crowd of one-way animals — each wears an arrow showing the only direction it can slide. Animals only move toward their arrow, and the moment the lane ahead is clear a single tap sends them out. Clear every animal to win.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy frees 8 animals on a 5×5 pen, Medium 13 animals on 6×6, Hard 15 animals on 6×6, and Expert 20 animals on 7×7 — your Game Mode controls which levels appear."],
+      ["One-way movement", "Animals slide only toward their arrow and can never reverse — plan the escape chain before the first move."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Cleared pens award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Animal Escape challenge gives everyone the same seeded animals each day, and you can challenge friends to beat your score head-to-head."],
+    ],
+    links: [
+      ["/animal-escape-challenge", "Play today's Animal Escape challenge"],
+      ["/leaderboard/animal-escape/", "View the Animal Escape leaderboard"],
+      ["/guides", "Read the Animal Escape guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/animal-escape-challenge",
+    title: "Daily Animal Escape Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Animal Escape pen — the same seeded animals for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Animal Escape Challenge",
+    intro:
+      "Everyone gets the same seeded pen each day, refreshed at 00:00 UTC. Free every animal to post your score.",
+    sections: [
+      ["One shared pen each day", "The daily Animal Escape challenge gives every player the same grid, animals, and arrows."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean escape ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your route."],
+    ],
+    links: [
+      ["/animal-escape", "Play Animal Escape"],
+      ["/leaderboard/animal-escape/", "View the Animal Escape leaderboard"],
+      ["/guides", "Read the Animal Escape guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/animal-escape",
+    title: "Animal Escape Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Animal Escape scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Animal Escape Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Animal Escape pens of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert pens count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/animal-escape", "Play Animal Escape"],
+      ["/animal-escape-challenge", "Try today's challenge"],
     ],
     schemaType: "CollectionPage",
   },

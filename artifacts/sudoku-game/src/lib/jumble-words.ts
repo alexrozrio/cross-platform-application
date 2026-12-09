@@ -19,10 +19,10 @@ export interface JumbleLevel {
 }
 
 export const JUMBLE_LEVELS: Record<JumbleDifficulty, JumbleLevel> = {
-  easy: { id: "easy", label: "Easy", questions: 5, wordTier: "beginner", mode: "baby", parSeconds: 180, basePoints: 300, xp: 1, gems: 1 },
-  medium: { id: "medium", label: "Medium", questions: 8, wordTier: "easy", mode: "baby", parSeconds: 300, basePoints: 650, xp: 2, gems: 2 },
-  hard: { id: "hard", label: "Hard", questions: 10, wordTier: "medium", mode: "adult", parSeconds: 420, basePoints: 1300, xp: 3, gems: 3 },
-  expert: { id: "expert", label: "Expert", questions: 12, wordTier: "hard", mode: "adult", parSeconds: 600, basePoints: 2400, xp: 4, gems: 5 },
+  easy: { id: "easy", label: "Easy", questions: 5, wordTier: "beginner", mode: "baby", parSeconds: 180, basePoints: 250, xp: 1, gems: 1 },
+  medium: { id: "medium", label: "Medium", questions: 8, wordTier: "easy", mode: "baby", parSeconds: 300, basePoints: 450, xp: 2, gems: 2 },
+  hard: { id: "hard", label: "Hard", questions: 10, wordTier: "medium", mode: "adult", parSeconds: 420, basePoints: 800, xp: 3, gems: 3 },
+  expert: { id: "expert", label: "Expert", questions: 12, wordTier: "hard", mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5 },
 };
 
 export const JUMBLE_DIFFICULTIES = Object.keys(JUMBLE_LEVELS) as JumbleDifficulty[];

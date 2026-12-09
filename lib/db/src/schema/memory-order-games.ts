@@ -14,6 +14,8 @@ export const memoryOrderGamesTable = pgTable("memory_order_games", {
   elapsedSeconds: integer("elapsed_seconds").notNull().default(0),
   questions: integer("questions").notNull().default(0),
   correct: integer("correct").notNull().default(0),
+  /** 1 when every question was answered; 0 for runs ended early. */
+  won: integer("won").notNull().default(0),
   points: integer("points"),
   xpEarned: integer("xp_earned"),
   gemsEarned: integer("gems_earned"),
@@ -32,7 +34,8 @@ export type MemoryOrderGame = typeof memoryOrderGamesTable.$inferSelect;
 export const memoryOrderChallengesTable = pgTable("memory_order_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   level: text("level").notNull(),
   theme: text("theme").notNull().default("shapes"),
   seed: integer("seed").notNull(),

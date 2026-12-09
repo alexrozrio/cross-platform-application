@@ -43,9 +43,9 @@ export const QUIZ_PAR_SECONDS: Record<QuizLevel, number> = {
 
 export const QUIZ_BASE_POINTS: Record<QuizLevel, number> = {
   easy: 150,
-  medium: 300,
+  medium: 250,
   hard: 600,
-  expert: 1200,
+  expert: 1300,
 };
 
 export const QUIZ_XP_REWARDS: Record<QuizLevel, number> = {

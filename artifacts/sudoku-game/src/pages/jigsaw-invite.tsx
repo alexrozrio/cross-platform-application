@@ -104,7 +104,7 @@ export default function JigsawInvitePage({ token }: { token: string }) {
           <p className="mt-2 text-sm text-muted-foreground">Rebuild the same picture and compare your score.</p>
           <div className="mt-5 grid grid-cols-3 gap-2">
             <div className="rounded-xl border bg-white/70 p-3 dark:bg-background/60"><p className="text-xs text-muted-foreground">Board</p><p className="mt-1 font-bold">{challenge.gridSize}×{challenge.gridSize}</p></div>
-            <div className="rounded-xl border bg-white/70 p-3 dark:bg-background/60"><p className="text-xs text-muted-foreground">Level</p><p className="mt-1 font-bold">{challenge.level}</p></div>
+            <div className="rounded-xl border bg-white/70 p-3 dark:bg-background/60"><p className="text-xs text-muted-foreground">Pieces</p><p className="mt-1 font-bold">{challenge.gridSize * challenge.gridSize}</p></div>
             <div className="rounded-xl border bg-white/70 p-3 dark:bg-background/60"><p className="text-xs text-muted-foreground">Picture</p><p className="mt-1 font-bold">#{challenge.imageKey}</p></div>
           </div>
         </div>

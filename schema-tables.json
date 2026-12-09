@@ -1,0 +1,90 @@
+[
+  {
+    "file": "animal-escape-games.ts",
+    "table": "animal_escape_challenges"
+  },
+  {
+    "file": "aptitude-games.ts",
+    "table": "aptitude_challenges"
+  },
+  {
+    "file": "bolt-sort-games.ts",
+    "table": "bolt_sort_challenges"
+  },
+  {
+    "file": "box-push-games.ts",
+    "table": "box_push_challenges"
+  },
+  {
+    "file": "color-loops-games.ts",
+    "table": "color_loops_challenges"
+  },
+  {
+    "file": "game-2048-games.ts",
+    "table": "game_2048_challenges"
+  },
+  {
+    "file": "jumble-games.ts",
+    "table": "jumble_challenges"
+  },
+  {
+    "file": "light-connect-games.ts",
+    "table": "light_connect_challenges"
+  },
+  {
+    "file": "liquid-tube-games.ts",
+    "table": "liquid_tube_challenges"
+  },
+  {
+    "file": "mahjong-games.ts",
+    "table": "mahjong_challenges"
+  },
+  {
+    "file": "maths-operator-games.ts",
+    "table": "maths_operator_challenges"
+  },
+  {
+    "file": "memory-order-games.ts",
+    "table": "memory_order_challenges"
+  },
+  {
+    "file": "minesweeper-games.ts",
+    "table": "minesweeper_challenges"
+  },
+  {
+    "file": "odd-image-games.ts",
+    "table": "odd_image_challenges"
+  },
+  {
+    "file": "pipe-connect-games.ts",
+    "table": "pipe_connect_challenges"
+  },
+  {
+    "file": "quiz-games.ts",
+    "table": "quiz_challenges"
+  },
+  {
+    "file": "ring-sort-games.ts",
+    "table": "ring_sort_challenges"
+  },
+  {
+    "file": "rubiks-games.ts",
+    "table": "rubiks_challenges"
+  },
+  {
+    "file": "slide-puzzle-games.ts",
+    "table": "slide_puzzle_challenges"
+  },
+  {
+    "file": "snake-games.ts",
+    "table": "snake_challenges"
+  },
+  {
+    "file": "traffic-jam-games.ts",
+    "table": "traffic_jam_challenges"
+  },
+  {
+    "file": "word-search-games.ts",
+    "table": "word_search_challenges"
+  }
+]

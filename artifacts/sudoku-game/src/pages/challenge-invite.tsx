@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
@@ -15,8 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   Swords,
-  Brain,
-  Grid2x2,
   Copy,
   Share2,
   CheckCircle,
@@ -24,56 +22,20 @@ import {
   Clock,
   ExternalLink,
   RotateCcw,
+  Gamepad2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePageMeta } from "@/components/page-meta";
 import { getLevelFromXp } from "@/lib/levels";
 import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ShareCardPreview } from "@/components/share-card-preview";
-import { sudokuSetupPath } from "@/lib/sudoku-routes";
 import { appShareUrlForPath } from "@/lib/app-links";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface InviteInfo {
-  type: "sudoku" | "memory";
-  id: number;
-  status: "pending" | "accepted" | "declined" | "completed" | "expired";
-  shareToken: string | null;
-  challengerId: number;
-  challengedId: number | null;
-  challengerUsername: string;
-  challengerAvatar: string | null;
-  challengerXp: number;
-  challengedUsername: string | null;
-  difficulty?: string;
-  gridSize: number;
-  createdAt: string;
-}
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const DIFF_COLORS: Record<string, string> = {
-  easy: "bg-green-100 text-green-700 border-green-200",
-  medium: "bg-yellow-100 text-yellow-700 border-yellow-200",
-  hard: "bg-orange-100 text-orange-700 border-orange-200",
-  expert: "bg-red-100 text-red-700 border-red-200",
-};
-
-const MEMORY_LABELS: Record<number, string> = {
-  2: "Easy · 2×4 (4 pairs)",
-  4: "Medium · 4×4 (8 pairs)",
-  6: "Hard · 8×4 (16 pairs)",
-  8: "Expert · 8×8 (32 pairs)",
-};
-
-const SUDOKU_LABELS: Record<number, string> = {
-  3: "3×3",
-  4: "4×4",
-  6: "6×6",
-  9: "9×9",
-  16: "16×16",
-};
+import {
+  inviteGameMeta,
+  inviteShareText,
+  reChallengePayload,
+  type InviteRecord,
+} from "@/lib/challenge-invite-meta";
 
 // ─── Share Sheet ──────────────────────────────────────────────────────────────
 
@@ -116,10 +78,10 @@ function ShareSheet({
     try {
       const result = await shareOrDownloadShareCard(shareCard);
       if (result === "downloaded") {
-        toast.success("Challenge image downloaded — attach it to your message!", { duration: 3000 });
+        toast.success("Challenge link copied — paste it into your message!", { duration: 3000 });
       }
     } catch {
-      toast.error("Could not create the challenge image");
+      toast.error("Could not share the challenge");
     }
   };
 
@@ -181,18 +143,6 @@ function ShareSheet({
               </Button>
             )}
             <Button
-              variant="default"
-              className="col-span-2 gap-2"
-              onClick={shareImage}
-            >
-              <Share2 className="w-4 h-4" />
-              Share as image
-            </Button>
-            <p className="col-span-2 text-[11px] text-muted-foreground text-center">
-              Share as image uses the device share sheet when available, or downloads a PNG for attaching manually.
-            </p>
-
-            <Button
               variant="outline"
               className={`${canNativeShare ? "" : "col-span-2"} gap-2`}
               onClick={copy}
@@ -237,17 +187,27 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
   usePageMeta({
     title: "Puzzle Challenge Invitation | Play Brain Games . Online",
     description:
-      "Open a shared Sudoku or Memory Match challenge invitation and compete on Play Brain Games . Online.",
+      "Open a shared game challenge invitation and compete on Play Brain Games . Online.",
     path: `/invite/${token}`,
   });
   const [showShare, setShowShare] = useState(false);
   const [declined, setDeclined] = useState(false);
 
-  const { data: invite, isLoading, error } = useQuery<InviteInfo>({
+  const { data: invite, isLoading, error } = useQuery<InviteRecord>({
     queryKey: ["invite", token],
-    queryFn: () => customFetch<InviteInfo>(`/api/invite/${token}`),
+    queryFn: () => customFetch<InviteRecord>(`/api/invite/${token}`),
     retry: false,
   });
+
+  const meta = inviteGameMeta(invite?.type);
+  const gameName = meta?.name ?? "Game";
+
+  // Jigsaw has its own dedicated invite page — forward there.
+  useEffect(() => {
+    if (invite?.type === "jigsaw") {
+      setLocation(`/jigsaw-invite/${token}`);
+    }
+  }, [invite?.type, token, setLocation]);
 
   const isMyChallenge = invite?.challengerId === profileId;
   const reChallengeTargetId = isMyChallenge
@@ -257,18 +217,41 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
     ? invite?.challengedUsername ?? "your friend"
     : invite?.challengerUsername ?? "your friend";
 
+  // sudoku/memory accept through the unified invite endpoints; every other
+  // game responds via its own challenge endpoint.
+  const usesUnifiedEndpoint = invite?.type === "sudoku" || invite?.type === "memory";
+
+  const respondViaGameEndpoint = (action: "accept" | "decline") => {
+    if (!invite || !meta) throw new Error("Unknown challenge type");
+    return customFetch<{ gameId?: number; challengerGameId?: number | null } & InviteRecord>(
+      `${meta.apiPath}/${invite.id}/respond`,
+      { method: meta.respondMethod, data: { profileId, action } },
+    );
+  };
+
   const acceptMutation = useMutation({
-    mutationFn: () =>
-      customFetch<{ type: string; gameId: number; gridSize?: number }>(`/api/invite/${token}/accept`, {
-        method: "POST",
-        data: { profileId },
-      }),
+    mutationFn: async () => {
+      if (usesUnifiedEndpoint) {
+        return customFetch<{ type: string; gameId: number; gridSize?: number }>(`/api/invite/${token}/accept`, {
+          method: "POST",
+          data: { profileId },
+        });
+      }
+      return respondViaGameEndpoint("accept");
+    },
     onSuccess: (result) => {
       toast.success("Challenge accepted! Good luck! 🎮");
-      if (result.type === "sudoku") {
-        setLocation(`/game/${result.gameId}`);
+      if (!invite) return;
+      if (usesUnifiedEndpoint) {
+        const r = result as { type: string; gameId: number; gridSize?: number };
+        setLocation(r.type === "sudoku" ? `/game/${r.gameId}` : `/memory?duelGameId=${r.gameId}&gridSize=${r.gridSize ?? 4}`);
+        return;
+      }
+      const gameId = (result as { gameId?: number }).gameId;
+      if (gameId && meta) {
+        setLocation(meta.playUrl(invite, gameId));
       } else {
-        setLocation(`/memory?duelGameId=${result.gameId}&gridSize=${result.gridSize ?? 4}`);
+        setLocation("/challenges");
       }
     },
     onError: (err: Error) => {
@@ -278,14 +261,19 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
   });
 
   const declineMutation = useMutation({
-    mutationFn: () =>
-      customFetch(`/api/invite/${token}/decline`, {
-        method: "POST",
-        data: { profileId },
-      }),
+    mutationFn: async () => {
+      if (usesUnifiedEndpoint) {
+        return customFetch(`/api/invite/${token}/decline`, {
+          method: "POST",
+          data: { profileId },
+        });
+      }
+      return respondViaGameEndpoint("decline");
+    },
     onSuccess: () => {
       setDeclined(true);
       toast("Challenge declined.");
+      void queryClient.invalidateQueries({ queryKey: ["invite", token] });
     },
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: ["invite", token] });
@@ -293,89 +281,64 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
     },
   });
 
-  const reChallengeSudokuMutation = useMutation({
+  const reChallengeMutation = useMutation({
     mutationFn: () => {
       if (
         !invite ||
         invite.status !== "expired" ||
         typeof profileId !== "number" ||
-        typeof reChallengeTargetId !== "number"
+        typeof reChallengeTargetId !== "number" ||
+        !invite.type ||
+        !meta
       ) {
         throw new Error("Guest play is still being prepared.");
       }
-      return customFetch<{ challengerGameId: number | null }>("/api/challenges", {
+      const payload = reChallengePayload(invite.type, invite, profileId, reChallengeTargetId);
+      if (!payload) throw new Error("This challenge cannot be re-sent.");
+      return customFetch<{ gameId?: number; challengerGameId?: number | null }>(meta.apiPath, {
         method: "POST",
-        data: {
-          challengerId: profileId,
-          challengedId: reChallengeTargetId,
-          difficulty: invite.difficulty ?? "medium",
-          gridSize: invite.gridSize,
-        },
+        data: payload,
       });
     },
-    onSuccess: ({ challengerGameId }) => {
+    onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["challenges"] });
-      toast.success(`A new Sudoku challenge was sent to ${reChallengeTargetName}.`, {
+      toast.success(`A new ${gameName} challenge was sent to ${reChallengeTargetName}.`, {
         description: "You can play now as a guest while they decide.",
       });
-      setLocation(challengerGameId ? `/game/${challengerGameId}` : "/challenges");
+      const gameId = result.gameId ?? result.challengerGameId ?? null;
+      setLocation(gameId && invite && meta ? meta.playUrl(invite, gameId) : "/challenges");
     },
     onError: (err: Error) => toast.error(err.message || "Could not send the new challenge"),
   });
 
-  const reChallengeMemoryMutation = useMutation({
-    mutationFn: () => {
-      if (
-        !invite ||
-        invite.status !== "expired" ||
-        typeof profileId !== "number" ||
-        typeof reChallengeTargetId !== "number"
-      ) {
-        throw new Error("Guest play is still being prepared.");
-      }
-      return customFetch<{ challengerGameId: number | null; gridSize: number }>(
-        "/api/memory-duels",
-        {
-          method: "POST",
-          data: {
-            challengerId: profileId,
-            challengedId: reChallengeTargetId,
-            gridSize: invite.gridSize,
-          },
-        },
-      );
-    },
-    onSuccess: ({ challengerGameId, gridSize }) => {
-      void queryClient.invalidateQueries({ queryKey: ["memory-duels"] });
-      toast.success(`A new Memory Match challenge was sent to ${reChallengeTargetName}.`, {
-        description: "You can play now as a guest while they decide.",
-      });
-      setLocation(
-        challengerGameId
-          ? `/memory?duelGameId=${challengerGameId}&gridSize=${gridSize}`
-          : "/challenges",
-      );
-    },
-    onError: (err: Error) => toast.error(err.message || "Could not send the new challenge"),
-  });
-
-  const isTargeted = invite?.challengedId !== null && invite?.challengedId !== profileId;
+  const isTargeted = invite?.challengedId !== null && invite?.challengedId !== undefined && invite?.challengedId !== profileId;
   const canReChallenge =
     invite?.status === "expired" &&
     isReady &&
     typeof profileId === "number" &&
     typeof reChallengeTargetId === "number" &&
     reChallengeTargetId !== profileId &&
-    (!isTargeted || isMyChallenge);
-  const isReChallenging =
-    reChallengeSudokuMutation.isPending || reChallengeMemoryMutation.isPending;
+    (!isTargeted || isMyChallenge) &&
+    !!invite.type &&
+    invite.type !== "jigsaw";
+  const isReChallenging = reChallengeMutation.isPending;
   const shareUrl = appShareUrlForPath(`/invite/${encodeURIComponent(token)}`);
 
   const shareText = invite
-    ? invite.type === "sudoku"
-      ? `${invite.challengerUsername} challenges you to a ${invite.difficulty} ${SUDOKU_LABELS[invite.gridSize] ?? invite.gridSize} Sudoku! Beat their score to win gems 💎`
-      : `${invite.challengerUsername} challenges you to a Memory Match (${MEMORY_LABELS[invite.gridSize] ?? invite.gridSize})! Beat their score to win gems 💎`
+    ? inviteShareText(invite.type ?? "", invite, invite.challengerUsername ?? "A friend")
     : "";
+
+  const level = getLevelFromXp(invite?.challengerXp ?? 0);
+  const chips = invite && meta ? meta.chips(invite) : [];
+
+  if (invite?.type === "jigsaw") {
+    return (
+      <div className="max-w-sm mx-auto w-full pt-16 text-center space-y-4">
+        <Skeleton className="h-8 w-48 mx-auto" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -398,8 +361,6 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
       </div>
     );
   }
-
-  const level = getLevelFromXp(invite.challengerXp);
 
   return (
     <div className="max-w-sm mx-auto w-full space-y-6 pt-4 animate-in fade-in duration-500">
@@ -424,16 +385,10 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
       {/* Challenge card */}
       <Card className="overflow-hidden shadow-lg border-2">
         {/* Gradient header */}
-        <div
-          className={`px-6 py-5 flex flex-col items-center gap-3 ${
-            invite.type === "sudoku"
-              ? "bg-gradient-to-br from-primary/10 to-primary/5"
-              : "bg-gradient-to-br from-violet-100 to-violet-50 dark:from-violet-900/30 dark:to-violet-900/10"
-          }`}
-        >
-          <Avatar src={invite.challengerAvatar} name={invite.challengerUsername} size={16} />
+        <div className="px-6 py-5 flex flex-col items-center gap-3 bg-gradient-to-br from-primary/10 to-primary/5">
+          <Avatar src={invite.challengerAvatar ?? null} name={invite.challengerUsername ?? "Player"} size={16} />
           <div className="text-center">
-            <p className="font-bold text-lg leading-tight">{invite.challengerUsername}</p>
+            <p className="font-bold text-lg leading-tight">{invite.challengerUsername ?? "Player"}</p>
             <p
               className="text-xs font-semibold mt-0.5"
               style={{ color: level.color !== "#fff" ? level.color : undefined }}
@@ -444,28 +399,14 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
 
           {/* Game type + settings */}
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            {invite.type === "sudoku" ? (
-              <>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
-                  <Grid2x2 className="w-3.5 h-3.5" /> Sudoku
-                </span>
-                <span className={`text-xs px-2 py-1 rounded-full border font-medium capitalize ${DIFF_COLORS[invite.difficulty ?? "medium"]}`}>
-                  {invite.difficulty}
-                </span>
-                <span className="text-xs px-2 py-1 rounded-full border bg-muted font-medium">
-                  {SUDOKU_LABELS[invite.gridSize] ?? invite.gridSize}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-semibold border border-violet-200">
-                  <Brain className="w-3.5 h-3.5" /> Memory Match
-                </span>
-                <span className="text-xs px-2 py-1 rounded-full border bg-muted font-medium">
-                  {MEMORY_LABELS[invite.gridSize] ?? `${invite.gridSize}×grid`}
-                </span>
-              </>
-            )}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
+              <Gamepad2 className="w-3.5 h-3.5" /> {gameName}
+            </span>
+            {chips.map((chip) => (
+              <span key={chip} className="text-xs px-2 py-1 rounded-full border bg-muted font-medium capitalize">
+                {chip}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -483,38 +424,24 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
               <Clock className="mx-auto h-9 w-9 text-amber-500" />
               <p className="font-semibold">This invitation was not accepted within 7 days.</p>
               <p className="text-sm text-muted-foreground">
-                The original challenge can no longer be accepted. You can still play
-                {invite.type === "sudoku" ? " Sudoku" : " Memory Match"} as a guest, without
-                signing in.
+                The original challenge can no longer be accepted.
               </p>
               <div className="grid gap-2 pt-1">
                 <Button
                   className="w-full gap-2"
                   onClick={() =>
-                    setLocation(
-                      invite.type === "sudoku"
-                        ? sudokuSetupPath(invite.gridSize, invite.difficulty ?? "medium")
-                        : `/memory?size=${invite.gridSize}`,
-                    )
+                    setLocation(invite.type === "odd-image" ? "/odd-images" : `/${invite.type ?? "challenges"}`)
                   }
                 >
-                  {invite.type === "sudoku" ? (
-                    <Grid2x2 className="h-4 w-4" />
-                  ) : (
-                    <Brain className="h-4 w-4" />
-                  )}
-                  Play {invite.type === "sudoku" ? "Sudoku" : "Memory Match"} as a guest
+                  <Gamepad2 className="h-4 w-4" />
+                  Play {gameName} as a guest
                 </Button>
                 {canReChallenge && (
                   <Button
                     variant="outline"
                     className="w-full gap-2"
                     disabled={isReChallenging}
-                    onClick={() =>
-                      invite.type === "sudoku"
-                        ? reChallengeSudokuMutation.mutate()
-                        : reChallengeMemoryMutation.mutate()
-                    }
+                    onClick={() => reChallengeMutation.mutate()}
                   >
                     <RotateCcw className="h-4 w-4" />
                     {isReChallenging
@@ -525,11 +452,6 @@ export default function ChallengeInvitePage({ token }: { token: string }) {
               </div>
               {invite.status === "expired" && !isReady && (
                 <p className="text-xs text-muted-foreground">Preparing guest play…</p>
-              )}
-              {invite.status === "expired" && isReady && typeof profileId !== "number" && (
-                <p className="text-xs text-muted-foreground">
-                  You can start a guest game. A new challenge is unavailable until a guest profile is ready.
-                </p>
               )}
             </div>
           ) : invite.status !== "pending" || declined ? (

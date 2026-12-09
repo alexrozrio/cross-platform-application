@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/hooks/use-auth';
 import { useImageTheme } from '@/hooks/use-image-theme';
 import { usePageMeta } from '@/components/page-meta';
 import { MobileContentDisclosure } from '@/components/mobile-content-disclosure';
+import { GameStatsBar } from '@/components/game-stats-bar';
 import { getTheme } from '@/lib/themes';
 import { useThemeImageSrc } from '@/components/theme-icons';
 import { customFetch, useGetProfile } from '@workspace/api-client-react';
@@ -13,16 +14,22 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowLeft, ArrowRight, CalendarDays, Timer, Repeat2, Trophy, Gem, Star, RotateCcw, Zap, Brain, BarChart2, BookOpen, Keyboard, Scroll, Lightbulb, Volume2, VolumeX, Share2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, Flame, Timer, Repeat2, Trophy, Gem, RotateCcw, Zap, Brain, BarChart2, BookOpen, Keyboard, Scroll, Lightbulb, Share2, Home, LayoutGrid } from 'lucide-react';
 import { useSound } from '@/hooks/use-sound';
 import { Confetti } from '@/components/confetti';
+import { FavoriteButton } from '@/components/favorite-button';
+import { GamePageHeader } from '@/components/game-page-header';
+import { GameCover } from '@/components/game-cover';
+import { GameSoundToggle } from '@/components/game-sound-toggle';
+import { HintButton } from '@/components/hint-button';
 import { pickCompletionMessage, type CompletionMessage } from '@/lib/completion-messages';
 import { getLevelFromXp } from '@/lib/levels';
 import { toast } from 'sonner';
 import { shareOrDownloadShareCard } from '@/lib/share-card';
 import { appShareUrlForPath } from '@/lib/app-links';
 import { ACHIEVEMENT_COMPLETION_EVENT } from '@/lib/achievement-events';
+import { DailyChallengePlayNav } from '@/components/daily-challenge-play-nav';
+import { LevelTierIcon } from '@/components/level-tier-icon';
 import { useInterstitialAfterGame } from '@/lib/interstitial-ads';
 import {
   useRewardedInterstitialTip,
@@ -31,7 +38,8 @@ import {
   type GridSize, type DisplayMode, type Card,
   shuffle, getPairs, buildDeck, formatTime, ALPHA_LABELS, getCardLabel,
 } from '@/lib/memory-utils';
-import { GameCover } from '@/components/game-cover';
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -234,7 +242,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   const [gridSize, setGridSize] = useState<GridSize>(bookmarkedSize ?? 2);
   const [infoModal, setInfoModal] = useState<InfoModal>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('image');
-  const [showNewGame, setShowNewGame] = useState(false);
   const [pendingAction, setPendingAction] = useState<{ type: 'reset' } | { type: 'new'; size: GridSize } | null>(null);
   const [tipsUsed, setTipsUsed] = useState(0);
   const [hintedIds, setHintedIds] = useState<number[]>([]);
@@ -273,6 +280,12 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     const p = new URLSearchParams(search);
     const c = p.get('challenge');
     return c === 'daily' || c === 'weekly' ? c : null;
+  })();
+
+  // Optional ?date=YYYY-MM-DD for replaying a past daily challenge
+  const challengeDate = (() => {
+    const d = new URLSearchParams(search).get('date');
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
   })();
 
   // Read ?duelGameId=X&gridSize=Y from URL (when starting from a challenge duel)
@@ -717,7 +730,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       try {
         const bonus = await customFetch<{ alreadyClaimed: boolean; bonusXp: number; bonusGems: number }>(
           '/api/memory-challenges/complete',
-          { method: 'POST', body: JSON.stringify({ profileId, type: challengeType, elapsedSeconds: currentElapsed, flips: currentFlips, points: pts }) }
+          { method: 'POST', body: JSON.stringify({ profileId, type: challengeType, elapsedSeconds: currentElapsed, flips: currentFlips, points: pts, ...(challengeDate ? { date: challengeDate } : {}) }) }
         );
         setChallengeCompleted(true);
         if (!bonus.alreadyClaimed) {
@@ -725,7 +738,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         }
       } catch { /* non-fatal */ }
     }
-  }, [gameId, elapsed, flips, challengeType, profileId, gridSize, tipsUsed, queryClient]);
+  }, [gameId, elapsed, flips, challengeType, challengeDate, profileId, gridSize, tipsUsed, queryClient]);
 
   // Wrap completeGame in a ref so the card-click closure captures it fresh
   const completeGameRef = useRef(completeGame);
@@ -753,7 +766,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         filename: 'memory-match-result.png',
       });
       if (result === 'downloaded') {
-        toast.success('Result image downloaded — attach it to your message!', { duration: 3000 });
+        toast.success('Result link copied — paste it into your message!', { duration: 3000 });
       }
     } catch {
       try {
@@ -770,30 +783,17 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
 
   // ── Setup screen ─────────────────────────────────────────────────────────────
   if (phase === 'setup') {
-    const sizeEmoji: Record<number, string> = { 2: '🟢', 4: '🔵', 6: '🟠', 8: '🔴' };
-
     return (
       <div className="max-w-lg mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-6 pb-20 sm:pb-8">
 
-        {/* Top bar: back + title */}
-        <div className="relative isolate overflow-hidden flex items-center justify-between gap-3 rounded-2xl border-2 border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 px-4 py-3 shadow-lg shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-amber-300/30 blur-2xl dark:bg-amber-400/15" />
-          <button
-            onClick={() => setLocation('/')}
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" /> Home
-          </button>
-          <div className="flex items-center gap-3">
-            <GameCover game="memory" className="hidden h-11 w-11 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10 sm:block" />
-            <div className="text-right">
-              <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Memory Match</h1>
-              <p className="text-xs text-muted-foreground hidden sm:block">
-                {profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
-              </p>
-            </div>
-          </div>
-        </div>
+        <GamePageHeader
+          title="Memory Match"
+          subtitle={profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
+          backLabel="Home"
+          onBack={() => setLocation('/')}
+          gameId="memory"
+          className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
+        />
 
         {/* Theme preview strip + display mode toggle — one row */}
         <div className="memory-display-options relative isolate overflow-hidden flex items-center gap-2 rounded-2xl border-2 border-violet-200/80 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-amber-50 px-4 py-3 shadow-md shadow-violet-500/10 dark:border-violet-800/50 dark:from-violet-950/50 dark:via-fuchsia-950/40 dark:to-amber-950/40">
@@ -837,74 +837,32 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </div>
         </div>
 
-        {/* ── Grid size cards: 2×2 on mobile, row on desktop ── */}
-        <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-fuchsia-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-fuchsia-950/40">
+        {/* ── Grid size hero card — same pattern as other games ── */}
+        <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-fuchsia-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-fuchsia-950/40 sm:p-5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
-          <p className="relative z-10 text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 mb-2.5">Choose Grid Size</p>
-
-          {/* Mobile: 2×2 grid */}
-          <div className="grid grid-cols-2 gap-2.5 sm:hidden">
-            {renderGridOptions.map(opt => (
-              <button
-                key={opt.size}
-                onClick={() => startGame(opt.size)}
-                className={[
-                  'group relative z-10 flex flex-col items-center justify-center rounded-2xl border-2 bg-gradient-to-br from-violet-100/80 via-fuchsia-50/80 to-amber-100/70 hover:border-violet-400 hover:from-violet-200/90 hover:to-fuchsia-100 active:scale-[0.97] transition-all p-4 gap-1.5 min-h-[110px] shadow-sm dark:from-violet-950/55 dark:via-fuchsia-950/45 dark:to-amber-950/35',
-                  gridSize === opt.size ? 'border-violet-500 ring-2 ring-violet-400/35 shadow-md' : 'border-violet-200/80 dark:border-violet-800/60',
-                ].join(' ')}
-              >
-                <span className="text-xl leading-none">{sizeEmoji[opt.size]}</span>
-                <span className="text-2xl font-black text-primary leading-none tabular-nums">{opt.name}</span>
-                <span className="text-xs font-semibold text-foreground/80">{opt.label} · {opt.pairs} pairs</span>
-                <span className="text-[10px] text-muted-foreground">{MEMORY_COMPLETION_REWARDS[opt.size].gems} 💎</span>
-              </button>
-            ))}
+          <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-3 dark:border-violet-800/50 dark:bg-slate-950/20 sm:flex">
+            <GameCover game="memory" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-serif text-lg font-bold">Ready to match?</h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">Flip two cards at a time and find every pair. Pick a grid size to start.</p>
+            </div>
           </div>
-
-          {/* Desktop: original full-width rows */}
-          <div className="hidden sm:flex flex-col gap-3">
+          <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 sm:block">Choose Grid Size</p>
+          <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
             {renderGridOptions.map(opt => (
               <button
                 key={opt.size}
                 onClick={() => startGame(opt.size)}
-                className={[
-                   'w-full flex items-center justify-between rounded-xl border-2 transition-all p-4 text-left group bg-gradient-to-r from-violet-50 to-fuchsia-50 hover:border-violet-400 hover:from-violet-100 hover:to-fuchsia-100 dark:from-violet-950/45 dark:to-fuchsia-950/40',
-                   gridSize === opt.size ? 'border-violet-500 ring-2 ring-violet-400/35 shadow-sm' : 'border-violet-200/80 dark:border-violet-800/60',
-                ].join(' ')}
+                className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md active:scale-[0.98] dark:border-violet-800/60 dark:from-violet-950/45 dark:to-fuchsia-950/40"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-lg flex items-center justify-center font-black text-lg transition-colors bg-primary/10 text-primary group-hover:bg-primary/20">
-                    {opt.label}
-                  </div>
-                  <div>
-                    <p className="font-semibold">{opt.name} · {opt.desc}</p>
-                    <p className="text-xs text-muted-foreground">
-                      +{MEMORY_COMPLETION_REWARDS[opt.size].xp} XP · {MEMORY_COMPLETION_REWARDS[opt.size].gems} 💎
-                    </p>
-                  </div>
-                </div>
-                <span className="text-primary text-lg">→</span>
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={opt.name} /></span>
+                <span className="text-sm font-bold leading-tight">{opt.name}</span>
+                <span className="text-[10px] leading-tight text-muted-foreground">{opt.desc} · +{MEMORY_COMPLETION_REWARDS[opt.size].xp} XP · {MEMORY_COMPLETION_REWARDS[opt.size].gems} 💎</span>
               </button>
             ))}
           </div>
         </div>
-
-        {/* Challenge banner */}
-        <button
-          onClick={() => setLocation('/memory-challenge/')}
-          className="w-full flex items-center justify-between rounded-xl border-2 border-violet-300/50 bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20 dark:border-violet-800/30 hover:border-violet-400/60 hover:from-violet-100 hover:to-purple-100 dark:hover:from-violet-950/30 dark:hover:to-purple-950/30 transition-all px-4 py-3 text-left"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
-              <Brain className="w-4 h-4 text-violet-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-sm">Daily &amp; Weekly Challenges</p>
-              <p className="text-xs text-muted-foreground">Earn bonus XP and gems</p>
-            </div>
-          </div>
-          <span className="text-violet-500 font-bold shrink-0">→</span>
-        </button>
 
         {/* Quick links — Stats & Leaderboard */}
         <div className="grid grid-cols-2 gap-3">
@@ -930,7 +888,30 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </button>
         </div>
 
+        {/* Challenge banner */}
+        <button
+          onClick={() => setLocation('/memory-challenge/')}
+          className="w-full flex items-center justify-between rounded-xl border-2 border-violet-300/50 bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20 dark:border-violet-800/30 hover:border-violet-400/60 hover:from-violet-100 hover:to-purple-100 dark:hover:from-violet-950/30 dark:hover:to-purple-950/30 transition-all px-4 py-3 text-left"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
+              <Flame className="w-4 h-4 text-violet-600" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm">Daily Memory Match</p>
+              <p className="text-xs text-muted-foreground">One shared deck for everyone each day · weekly challenges too</p>
+            </div>
+          </div>
+          <span className="text-violet-500 font-bold shrink-0">→</span>
+        </button>
+
         {/* Info links */}
+        <ChallengeFriendButton
+          gameType={"memory"}
+          gameMode={gameMode}
+          profileId={profileId}
+          settings={{ memoryGridSize: gridSize }}
+        />
         <div className="home-info-links flex items-center justify-center gap-6 bg-card border border-border rounded-xl px-4 py-2.5">
           <button
             onClick={() => setInfoModal('rules')}
@@ -1125,6 +1106,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500 pt-2 sm:pt-4">
         <Confetti />
+        <div className="flex justify-end"><FavoriteButton gameId={"memory"} /></div>
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">
           <div className="text-3xl sm:text-4xl">{winMessage?.emoji ?? '🎉'}</div>
           <h1 className="text-xl sm:text-2xl leading-tight font-serif font-bold">{winMessage?.headline ?? 'You won!'}</h1>
@@ -1267,6 +1249,13 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
                 </div>
               </div>
             )}
+            {challengeType === 'daily' && (
+              <DailyChallengePlayNav
+                dailyDate={challengeDate ?? new Date().toISOString().slice(0, 10)}
+                endpoint="/api/memory-challenges/info"
+                hrefFor={(c, d) => `/memory?size=${c.daily.gridSize}&challenge=daily&date=${d}`}
+              />
+            )}
             <Button
               variant="outline"
               className="w-full gap-2 border-violet-300/70 bg-background/70 hover:bg-violet-100/70 dark:border-violet-700/60 dark:hover:bg-violet-900/40"
@@ -1302,12 +1291,12 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </div>
         )}
 
-        <button
-          onClick={() => setLocation('/')}
-          className="w-full text-center text-sm text-foreground bg-card border border-border rounded-lg px-4 py-2.5 hover:bg-muted transition-colors"
-        >
-          ← Back to Play Brain Games . Online
-        </button>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/memory')}><LayoutGrid className="w-4 h-4" /> Game home</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/leaderboard/memory')}><Trophy className="w-4 h-4" /> Leaderboard</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/profile?tab=memory')}><BarChart2 className="w-4 h-4" /> My stats</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/')}><Home className="w-4 h-4" /> Home</Button>
+        </div>
       </div>
     );
   }
@@ -1317,133 +1306,74 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
 
   return (
     <div className="max-w-2xl w-full space-y-4 animate-in fade-in duration-300 -mx-2 px-2 sm:mx-auto sm:px-0">
-      {/* Header bar — two rows so nothing overflows on mobile */}
-      <div className="flex flex-col gap-1.5 rounded-xl border-2 border-violet-200/70 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-amber-50 px-3 py-2 shadow-md shadow-violet-500/10 dark:border-violet-800/50 dark:from-violet-950/45 dark:via-fuchsia-950/35 dark:to-amber-950/30">
+      <GamePageHeader
+        title="Memory Match"
+        subtitle={profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
+        backLabel="Back"
+        onBack={() => setShowAbandonConfirm(true)}
+        gameId="memory"
+        className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
+      />
+      {/* Top controls — single line */}
+      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+        <GameSoundToggle sounds={sounds} />
 
-        {/* Row 1: back · stats · progress bar */}
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setShowAbandonConfirm(true)}
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
+        {!hasSpecialGameQuery && filteredGridOptions.length > 1 && (
+          <select
+            aria-label="Grid size"
+            title="Changing grid size starts a new game"
+            value={gridSize}
+            onChange={(e) => startGame(Number(e.target.value) as GridSize)}
+            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2"
           >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-
-          {profile?.showTimer !== false && (
-            <div className="flex items-center gap-1.5 text-sm font-mono tabular-nums shrink-0">
-              <Timer className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="text-foreground font-semibold">{formatTime(elapsed)}</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-1.5 text-sm shrink-0">
-            <Repeat2 className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="font-semibold">{flips}</span>
-            <span className="text-muted-foreground text-xs">flips</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-sm shrink-0">
-            <Trophy className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="font-semibold">{matchedCount}</span>
-            <span className="text-muted-foreground text-xs">/ {totalPairs}</span>
-          </div>
-
-          {/* Progress bar */}
-          <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400"
-              animate={{ width: `${(matchedCount / totalPairs) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
-        </div>
-
-        {/* Row 2: actions */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setPendingAction({ type: 'reset' })}
-            aria-label="Reset game"
-            className="memory-reset-action flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span className="memory-reset-label">Reset</span>
-          </button>
-
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={() => setShowNewGame(v => !v)}
-                  className={[
-                    'flex items-center gap-1 text-xs transition-colors shrink-0 font-medium',
-                    showNewGame ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-                  ].join(' ')}
-                >
-                  <Star className="w-3 h-3" /> New
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>Start new game</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <button
-            onClick={tipsUsed < MAX_TIPS ? () => handleTip() : handleRewardedTip}
-            disabled={
-              isShowingRewardedTip ||
-              lockBoard ||
-              (tipsUsed >= MAX_TIPS && !canEarnExtraTip)
-            }
-            className={[
-              'memory-tip-action flex items-center gap-1 text-xs transition-colors shrink-0 font-medium disabled:cursor-not-allowed',
-              tipsUsed >= MAX_TIPS && !canEarnExtraTip ? 'text-muted-foreground/40' : 'text-amber-500 hover:text-amber-600',
-            ].join(' ')}
-            title={tipsUsed < MAX_TIPS ? 'Tip: briefly reveals a matching pair' : 'Watch an ad to reveal one extra matching pair'}
-          >
-            <Lightbulb className={`w-3 h-3 ${tipsUsed >= MAX_TIPS && !canEarnExtraTip ? 'opacity-40' : ''}`} />
-            <span className={`memory-tip-label ${tipsUsed >= MAX_TIPS && !canEarnExtraTip ? 'text-red-400' : 'text-amber-500'}`}>
-              {tipsUsed < MAX_TIPS ? 'Tip' : canEarnExtraTip ? isShowingRewardedTip ? 'Ad…' : 'Ad +1' : '0'}
-            </span>
-            <span className={`memory-tip-count text-[9px] font-bold leading-none tabular-nums ${tipsUsed >= MAX_TIPS ? 'text-red-400' : 'text-amber-500'}`}>
-              {Math.max(0, MAX_TIPS - tipsUsed)}
-            </span>
-          </button>
-
-          <button
-            onClick={sounds.toggle}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0"
-            title={sounds.enabled ? 'Mute sounds' : 'Enable sounds'}
-          >
-            {sounds.enabled
-              ? <Volume2 className="w-3.5 h-3.5" />
-              : <VolumeX className="w-3.5 h-3.5" />
-            }
-          </button>
-
-          {/* Mode toggle */}
-          <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 shrink-0">
-            {([
-              { id: 'image'  as DisplayMode, title: '🎴' },
-              { id: 'number' as DisplayMode, title: '123' },
-              { id: 'alpha'  as DisplayMode, title: 'ABC' },
-            ] as const).map(m => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setDisplayMode(m.id)}
-                className={[
-                  'px-1.5 py-0.5 rounded-md text-[10px] font-bold transition-all',
-                  displayMode === m.id
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                ].join(' ')}
-                title={m.id === 'image' ? 'Image mode' : m.id === 'number' ? 'Number mode' : 'Alpha mode'}
-              >
-                {m.title}
-              </button>
+            {filteredGridOptions.map(opt => (
+              <option key={opt.size} value={opt.size}>{opt.name}</option>
             ))}
-          </div>
-        </div>
+          </select>
+        )}
 
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => setPendingAction({ type: 'reset' })}
+          aria-label="Reset game"
+          title="Reset game"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </Button>
+
+        <HintButton
+          used={tipsUsed}
+          canRequest={!lockBoard && (tipsUsed < MAX_TIPS || canEarnExtraTip)}
+          isShowingRewardedTip={isShowingRewardedTip}
+          canShowRewardedTip={canEarnExtraTip}
+          onClick={() => tipsUsed < MAX_TIPS ? handleTip() : handleRewardedTip()}
+        />
+
+        {/* Mode toggle — game-specific display option */}
+        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 shrink-0">
+          {([
+            { id: 'image'  as DisplayMode, title: '\u{1F3B4}' },
+            { id: 'number' as DisplayMode, title: '123' },
+            { id: 'alpha'  as DisplayMode, title: 'ABC' },
+          ] as const).map(m => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setDisplayMode(m.id)}
+              className={[
+                'px-1.5 py-0.5 rounded-md text-[10px] font-bold transition-all',
+                displayMode === m.id
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground',
+              ].join(' ')}
+              title={m.id === 'image' ? 'Image mode' : m.id === 'number' ? 'Number mode' : 'Alpha mode'}
+            >
+              {m.title}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Abandon game confirmation */}
@@ -1499,41 +1429,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* New game level picker */}
-      <AnimatePresence>
-        {showNewGame && (
-          <motion.div
-            key="new-game-panel"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="rounded-xl border-2 border-violet-300/60 bg-gradient-to-br from-violet-50 via-fuchsia-50 to-amber-50 p-3 space-y-2 dark:border-violet-700/50 dark:from-violet-950/55 dark:via-fuchsia-950/45 dark:to-amber-950/35">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Start New Game</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {filteredGridOptions.map(opt => (
-                  <button
-                    key={opt.size}
-                    onClick={() => { setShowNewGame(false); startGame(opt.size); }}
-                    className={[
-                      'flex flex-col items-center gap-1 rounded-lg border-2 py-2.5 px-2 text-center transition-all',
-                      opt.size === gridSize
-                        ? 'border-primary bg-primary/10 shadow-sm'
-                        : 'border-border hover:border-primary/40 hover:bg-muted/50',
-                    ].join(' ')}
-                  >
-                    <span className="font-black text-sm text-primary">{opt.label}</span>
-                    <span className="text-[10px] text-muted-foreground leading-tight">{opt.desc}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Card grid */}
       {/* For 8×4: fix grid height to viewport so 8 rows fit without scrolling */}
       <div
@@ -1560,6 +1455,18 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           />
         ))}
       </div>
+
+      <GameStatsBar
+        accent="violet"
+        className="flex-wrap justify-center"
+        progress={(matchedCount / totalPairs) * 100}
+        progressLabel="Pairs matched"
+        stats={[
+          ...(profile?.showTimer !== false ? [{ key: "time", icon: Timer, value: formatTime(elapsed) }] : []),
+          { key: "flips", icon: Repeat2, value: flips, suffix: "flips" },
+          { key: "pairs", icon: Trophy, value: `${matchedCount}/${totalPairs}`, suffix: "matched" },
+        ]}
+      />
 
       <p className="text-center text-xs text-muted-foreground bg-card border border-border rounded-lg px-4 py-2">
         {displayMode === 'image'

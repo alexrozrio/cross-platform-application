@@ -21,10 +21,10 @@ export interface SnakeLevel {
 }
 
 export const SNAKE_LEVELS: Record<SnakeDifficulty, SnakeLevel> = {
-  easy: { id: "easy", label: "Easy", gridSize: 12, speed: 4, foods: 8, mode: "baby", parSeconds: 180, basePoints: 300, xp: 1, gems: 1 },
-  medium: { id: "medium", label: "Medium", gridSize: 14, speed: 6, foods: 12, mode: "baby", parSeconds: 300, basePoints: 650, xp: 2, gems: 2 },
-  hard: { id: "hard", label: "Hard", gridSize: 16, speed: 9, foods: 16, mode: "adult", parSeconds: 420, basePoints: 1300, xp: 3, gems: 3 },
-  expert: { id: "expert", label: "Expert", gridSize: 18, speed: 12, foods: 20, mode: "adult", parSeconds: 600, basePoints: 2400, xp: 4, gems: 5 },
+  easy: { id: "easy", label: "Easy", gridSize: 12, speed: 3.5, foods: 8, mode: "baby", parSeconds: 180, basePoints: 250, xp: 1, gems: 1 },
+  medium: { id: "medium", label: "Medium", gridSize: 14, speed: 5, foods: 12, mode: "baby", parSeconds: 300, basePoints: 450, xp: 2, gems: 2 },
+  hard: { id: "hard", label: "Hard", gridSize: 16, speed: 7.5, foods: 16, mode: "adult", parSeconds: 420, basePoints: 800, xp: 3, gems: 3 },
+  expert: { id: "expert", label: "Expert", gridSize: 18, speed: 10, foods: 20, mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5 },
 };
 
 export const SNAKE_DIFFICULTIES = Object.keys(SNAKE_LEVELS) as SnakeDifficulty[];

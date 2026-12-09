@@ -99,6 +99,48 @@ const JumbleWords = lazy(() => import("@/pages/jumble"));
 const JumbleDailyChallengePage = lazy(() => import("@/pages/jumble-challenge"));
 const SnakeGame = lazy(() => import("@/pages/snake"));
 const SnakeDailyChallengePage = lazy(() => import("@/pages/snake-challenge"));
+const PipeConnectGame = lazy(() => import("@/pages/pipe-connect"));
+const PipeConnectDailyChallengePage = lazy(() => import("@/pages/pipe-connect-challenge"));
+const MathsOperatorGame = lazy(() => import("@/pages/maths-operator"));
+const MathsOperatorDailyChallengePage = lazy(() => import("@/pages/maths-operator-challenge"));
+const AptitudeGame = lazy(() => import("@/pages/aptitude"));
+const AptitudeDailyChallengePage = lazy(() => import("@/pages/aptitude-challenge"));
+const BoxPushGame = lazy(() => import("@/pages/box-push"));
+const BoxPushDailyChallengePage = lazy(() => import("@/pages/box-push-challenge"));
+const LiquidTubeGame = lazy(() => import("@/pages/liquid-tube"));
+const LiquidTubeDailyChallengePage = lazy(() => import("@/pages/liquid-tube-challenge"));
+const BallSortGame = lazy(() => import("@/pages/ball-sort"));
+const BallSortDailyChallengePage = lazy(() => import("@/pages/ball-sort-challenge"));
+const NumberSumsGame = lazy(() => import("@/pages/number-sums"));
+const NumberSumsDailyChallengePage = lazy(() => import("@/pages/number-sums-challenge"));
+const NonogramGame = lazy(() => import("@/pages/nonogram"));
+const NonogramDailyChallengePage = lazy(() => import("@/pages/nonogram-challenge"));
+const FindNumberGame = lazy(() => import("@/pages/find-number"));
+const FindNumberDailyChallengePage = lazy(() => import("@/pages/find-number-challenge"));
+const SolitaireGame = lazy(() => import("@/pages/solitaire"));
+const SolitaireDailyChallengePage = lazy(() => import("@/pages/solitaire-challenge"));
+const SpiderGame = lazy(() => import("@/pages/spider"));
+const SpiderDailyChallengePage = lazy(() => import("@/pages/spider-challenge"));
+const FreecellGame = lazy(() => import("@/pages/freecell"));
+const FreecellDailyChallengePage = lazy(() => import("@/pages/freecell-challenge"));
+const PyramidGame = lazy(() => import("@/pages/pyramid"));
+const PyramidDailyChallengePage = lazy(() => import("@/pages/pyramid-challenge"));
+const TripeaksGame = lazy(() => import("@/pages/tripeaks"));
+const TripeaksDailyChallengePage = lazy(() => import("@/pages/tripeaks-challenge"));
+const CrescentGame = lazy(() => import("@/pages/crescent"));
+const CrescentDailyChallengePage = lazy(() => import("@/pages/crescent-challenge"));
+const ColorLoopsGame = lazy(() => import("@/pages/color-loops"));
+const ColorLoopsDailyChallengePage = lazy(() => import("@/pages/color-loops-challenge"));
+const RingSortGame = lazy(() => import("@/pages/ring-sort"));
+const RingSortDailyChallengePage = lazy(() => import("@/pages/ring-sort-challenge"));
+const BoltSortGame = lazy(() => import("@/pages/bolt-sort"));
+const BoltSortDailyChallengePage = lazy(() => import("@/pages/bolt-sort-challenge"));
+const TrafficJamGame = lazy(() => import("@/pages/traffic-jam"));
+const TrafficJamDailyChallengePage = lazy(() => import("@/pages/traffic-jam-challenge"));
+const AnimalEscapeGame = lazy(() => import("@/pages/animal-escape"));
+const AnimalEscapeDailyChallengePage = lazy(() => import("@/pages/animal-escape-challenge"));
+const LightConnectGame = lazy(() => import("@/pages/light-connect"));
+const LightConnectDailyChallengePage = lazy(() => import("@/pages/light-connect-challenge"));
 const QuizPage = lazy(() => import("@/pages/quiz"));
 const QuizDailyChallengePage = lazy(() => import("@/pages/quiz-challenge"));
 function MemoryBookmarkRoute({ params }: { params: { difficulty: string } }) {
@@ -354,6 +396,111 @@ function Router() {
               </Route>
               <Route path="/snake" component={SnakeGame} />
               <Route path="/snake-challenge" component={SnakeDailyChallengePage} />
+              <Route path="/leaderboard/pipe-connect">
+                {() => <Leaderboard gamePage="pipe-connect" />}
+              </Route>
+              <Route path="/pipe-connect" component={PipeConnectGame} />
+              <Route path="/pipe-connect-challenge" component={PipeConnectDailyChallengePage} />
+              <Route path="/leaderboard/maths-operator">
+                {() => <Leaderboard gamePage="maths-operator" />}
+              </Route>
+              <Route path="/leaderboard/aptitude">
+                {() => <Leaderboard gamePage="aptitude" />}
+              </Route>
+              <Route path="/maths-operator" component={MathsOperatorGame} />
+              <Route path="/maths-operator-challenge" component={MathsOperatorDailyChallengePage} />
+              <Route path="/aptitude" component={AptitudeGame} />
+              <Route path="/aptitude-challenge" component={AptitudeDailyChallengePage} />
+              <Route path="/leaderboard/box-push">
+                {() => <Leaderboard gamePage="box-push" />}
+              </Route>
+              <Route path="/leaderboard/liquid-tube">
+                {() => <Leaderboard gamePage="liquid-tube" />}
+              </Route>
+              <Route path="/liquid-tube" component={LiquidTubeGame} />
+              <Route path="/liquid-tube-challenge" component={LiquidTubeDailyChallengePage} />
+              <Route path="/leaderboard/ball-sort">
+                {() => <Leaderboard gamePage="ball-sort" />}
+              </Route>
+              <Route path="/ball-sort" component={BallSortGame} />
+              <Route path="/ball-sort-challenge" component={BallSortDailyChallengePage} />
+              <Route path="/leaderboard/number-sums">
+                {() => <Leaderboard gamePage="number-sums" />}
+              </Route>
+              <Route path="/leaderboard/nonogram">
+                {() => <Leaderboard gamePage="nonogram" />}
+              </Route>
+              <Route path="/leaderboard/find-number">
+                {() => <Leaderboard gamePage="find-number" />}
+              </Route>
+              <Route path="/number-sums" component={NumberSumsGame} />
+              <Route path="/number-sums-challenge" component={NumberSumsDailyChallengePage} />
+              <Route path="/nonogram" component={NonogramGame} />
+              <Route path="/nonogram-challenge" component={NonogramDailyChallengePage} />
+              <Route path="/find-number" component={FindNumberGame} />
+              <Route path="/find-number-challenge" component={FindNumberDailyChallengePage} />
+              <Route path="/leaderboard/solitaire">
+                {() => <Leaderboard gamePage="solitaire" />}
+              </Route>
+              <Route path="/solitaire" component={SolitaireGame} />
+              <Route path="/solitaire-challenge" component={SolitaireDailyChallengePage} />
+              <Route path="/leaderboard/spider">
+                {() => <Leaderboard gamePage="spider" />}
+              </Route>
+              <Route path="/spider" component={SpiderGame} />
+              <Route path="/spider-challenge" component={SpiderDailyChallengePage} />
+              <Route path="/leaderboard/freecell">
+                {() => <Leaderboard gamePage="freecell" />}
+              </Route>
+              <Route path="/leaderboard/pyramid">
+                {() => <Leaderboard gamePage="pyramid" />}
+              </Route>
+              <Route path="/leaderboard/tripeaks">
+                {() => <Leaderboard gamePage="tripeaks" />}
+              </Route>
+              <Route path="/freecell" component={FreecellGame} />
+              <Route path="/freecell-challenge" component={FreecellDailyChallengePage} />
+              <Route path="/pyramid" component={PyramidGame} />
+              <Route path="/pyramid-challenge" component={PyramidDailyChallengePage} />
+              <Route path="/tripeaks" component={TripeaksGame} />
+              <Route path="/tripeaks-challenge" component={TripeaksDailyChallengePage} />
+              <Route path="/leaderboard/crescent">
+                {() => <Leaderboard gamePage="crescent" />}
+              </Route>
+              <Route path="/crescent" component={CrescentGame} />
+              <Route path="/crescent-challenge" component={CrescentDailyChallengePage} />
+              <Route path="/leaderboard/color-loops">
+                {() => <Leaderboard gamePage="color-loops" />}
+              </Route>
+              <Route path="/color-loops" component={ColorLoopsGame} />
+              <Route path="/color-loops-challenge" component={ColorLoopsDailyChallengePage} />
+              <Route path="/leaderboard/ring-sort">
+                {() => <Leaderboard gamePage="ring-sort" />}
+              </Route>
+              <Route path="/ring-sort" component={RingSortGame} />
+              <Route path="/ring-sort-challenge" component={RingSortDailyChallengePage} />
+              <Route path="/leaderboard/bolt-sort">
+                {() => <Leaderboard gamePage="bolt-sort" />}
+              </Route>
+              <Route path="/bolt-sort" component={BoltSortGame} />
+              <Route path="/bolt-sort-challenge" component={BoltSortDailyChallengePage} />
+              <Route path="/leaderboard/traffic-jam">
+                {() => <Leaderboard gamePage="traffic-jam" />}
+              </Route>
+              <Route path="/traffic-jam" component={TrafficJamGame} />
+              <Route path="/traffic-jam-challenge" component={TrafficJamDailyChallengePage} />
+              <Route path="/leaderboard/animal-escape">
+                {() => <Leaderboard gamePage="animal-escape" />}
+              </Route>
+              <Route path="/animal-escape" component={AnimalEscapeGame} />
+              <Route path="/animal-escape-challenge" component={AnimalEscapeDailyChallengePage} />
+              <Route path="/box-push" component={BoxPushGame} />
+              <Route path="/box-push-challenge" component={BoxPushDailyChallengePage} />
+              <Route path="/leaderboard/light-connect">
+                {() => <Leaderboard gamePage="light-connect" />}
+              </Route>
+              <Route path="/light-connect" component={LightConnectGame} />
+              <Route path="/light-connect-challenge" component={LightConnectDailyChallengePage} />
               <Route path="/quiz/:subject" component={QuizPage} />
               <Route path="/quiz">
                 {() => <QuizPage params={{}} />}

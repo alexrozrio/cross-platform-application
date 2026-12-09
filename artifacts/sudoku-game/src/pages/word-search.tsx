@@ -1,13 +1,15 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -23,6 +25,12 @@ import {
 } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
+
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-word-search-session";
 const MAX_TIPS = 2;
@@ -386,7 +394,7 @@ export default function WordSearchPage() {
   );
   const canEarnExtraTip =
     canShowRewardedTip &&
-    game?.tipsUsed >= MAX_TIPS &&
+    (game?.tipsUsed ?? 0) >= MAX_TIPS &&
     hasHintTarget;
   const handleRewardedHint = () => {
     if (!canEarnExtraTip) return;
@@ -398,27 +406,6 @@ export default function WordSearchPage() {
       toast.success("Sharing didn't complete. Text copied — paste it into your message.", { duration: 3500 });
     } catch {
       // user cancelled or clipboard blocked — silent
-    }
-  };
-  const share = async () => {
-    const url = appShareUrlForPath("/word-search");
-    const lines = [
-      "🔎 Can you find all the hidden words?",
-      "🧠 Play Brain Games . Online",
-      `🔗 ${url}`,
-    ];
-    try {
-      const result = await shareOrDownloadShareCard({
-        title: "Word Search",
-        lines,
-        shareText: lines.join("\n"),
-        shareUrl: url,
-        accent: "#8b5cf6",
-        filename: "word-search-invite.png",
-      });
-      if (result === "downloaded") toast.success("Share image downloaded — attach it to your message!", { duration: 3000 });
-    } catch {
-      await shareCardFallback(lines);
     }
   };
   const shareResult = async () => {
@@ -445,7 +432,7 @@ export default function WordSearchPage() {
         accent: "#8b5cf6",
         filename: "word-search-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       await shareCardFallback(lines);
     }
@@ -483,6 +470,7 @@ export default function WordSearchPage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -514,12 +502,13 @@ export default function WordSearchPage() {
             </div>
           </fieldset>
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/word-search-daily-challenge" hrefFor={(c) => `/word-search?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&theme=${encodeURIComponent(c.theme)}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/word-search-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/word-search")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=word-search")}><Search className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -537,13 +526,6 @@ export default function WordSearchPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-violet-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."} If the API reports 404, deploy the latest API server and try another game.</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects level, completion time, tries, and hints used.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-violet-200 bg-card p-4 text-center dark:border-violet-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -556,24 +538,36 @@ export default function WordSearchPage() {
         })()}
       </section>}
 
-
-
-
     </main>;
   }
 
+  // Live drag preview: letters being selected + pointer geometry for the
+  // chip/dotted-line overlay above the grid.
+  const dragSelection =
+    game && dragStart !== null && selected.length > 0
+      ? (() => {
+          const word = selected
+            .map((i) => game.puzzle.grid[Math.floor(i / size)][i % size])
+            .join("");
+          return {
+            word,
+            colPct: ((dragStart % size) + 0.5) / size * 100,
+            rowPct: (Math.floor(dragStart / size) / size) * 100,
+          };
+        })()
+      : null;
+
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg"}`}>
     {showConfetti && <Confetti />}
-    <div className="relative isolate mb-3 flex items-center sm:mb-4 justify-between gap-3 overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-3 py-2 shadow-lg shadow-violet-500/10 sm:px-4 sm:py-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-fuchsia-300/30 blur-2xl dark:bg-fuchsia-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => setLocation("/")}><ArrowLeft className="mr-1 h-4 w-4"/> Home</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Word Search</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Find every hidden word"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
-    <div className={`grid gap-4 sm:gap-5 ${game ? "lg:grid-cols-[minmax(0,1fr)_280px]" : "grid-cols-1"}`}>
+    <GamePageHeader
+      title={"Word Search"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Find every hidden word"}
+      backLabel={"Home"}
+      onBack={() => setLocation("/")}
+      gameId={"word-search"}
+      className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60"
+    />
+    <div className={`flex flex-col gap-2.5 sm:gap-5 ${game ? "lg:grid lg:grid-cols-[minmax(0,1fr)_280px]" : ""}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && <button onClick={() => setLocation("/word-search?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Word Search</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span><span className="text-lg text-violet-600">→</span></button>}
@@ -593,10 +587,9 @@ export default function WordSearchPage() {
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 sm:block">Choose Difficulty</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {availableDifficulties.map((item) => {
-                const meta = { beginner: "🧸", easy: "🌱", medium: "🧭", hard: "🔥" }[item.id];
                 const level = WORD_SEARCH_LEVELS[item.id];
                 return <button key={item.id} onClick={() => startGame(item.id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md active:scale-[0.98] dark:border-violet-800/60 dark:from-violet-950/45 dark:to-fuchsia-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-violet-500/10 text-xl group-hover:bg-violet-500/20">{meta}</span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{item.detail}</span>
                 </button>;
@@ -606,10 +599,15 @@ export default function WordSearchPage() {
           <div className="grid grid-cols-2 gap-3">
             <button onClick={() => setLocation("/profile?tab=word-search")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Search className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/word-search")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top word hunters</span></span></button>
-            <button onClick={share} className="col-span-2 flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Share2 className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Share Game</span><span className="hidden text-xs text-muted-foreground sm:block">Invite someone to play</span></span></button>
+
           </div>
-          <button onClick={() => setLocation("/word-search-challenge")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-gradient-to-r from-orange-50 to-amber-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:from-orange-950/30 dark:to-amber-950/20"><Flame className="h-5 w-5 shrink-0 text-orange-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Daily Word Search</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-orange-500">→</span></button>
+          <button onClick={() => setLocation("/word-search-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/40 dark:bg-violet-950/40 dark:hover:bg-violet-950/30"><Flame className="h-5 w-5 shrink-0 text-violet-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Daily Word Search</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-violet-500">→</span></button>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"word-search"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button
               onClick={() => setInfoModal("rules")}
@@ -791,24 +789,30 @@ export default function WordSearchPage() {
               </div>
             </DialogContent>
           </Dialog>
-        </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="min-w-0 flex-1 truncate font-bold">{WORD_SEARCH_LEVELS[game.difficulty].label} puzzle</span>
-            {!game.dailyDate && !game.challengeId ? (
+        </> : <section className="flex flex-col rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
+          <div className="mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-rose-300 via-violet-300 to-cyan-300 px-1.5 pb-1.5 pt-9 shadow-lg shadow-violet-500/15 dark:from-rose-800 dark:via-violet-800 dark:to-cyan-800">
+            <div className="relative">
+            {dragSelection && (
               <>
-                <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-                  {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
-                </select>
-                <select aria-label="Difficulty" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as WordSearchDifficulty, game.theme)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-                  {availableDifficulties.map(({ id }) => <option key={id} value={id}>{WORD_SEARCH_LEVELS[id].label}</option>)}
-                </select>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-30 -translate-x-1/2"
+                  style={{ left: `clamp(76px, ${dragSelection.colPct}%, calc(100% - 76px))`, top: "-33px" }}
+                >
+                  <span className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-blue-600 px-3 py-1 text-xs font-black uppercase leading-none tracking-[0.15em] text-white shadow-lg ring-2 ring-blue-200/90 dark:bg-blue-500 dark:ring-blue-200/70 sm:text-sm">
+                    {dragSelection.word.split("").join(" ")}
+                  </span>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[-4px] z-20 border-l-2 border-dotted border-blue-400/80 dark:border-blue-300/70"
+                  style={{
+                    left: `${dragSelection.colPct}%`,
+                    height: `calc(${dragSelection.rowPct}% + 4px)`,
+                  }}
+                />
               </>
-            ) : (
-              <span className="shrink-0 truncate text-muted-foreground">{WORD_SEARCH_THEMES.find((theme) => theme.id === game.theme)?.emoji} fixed puzzle</span>
             )}
-            <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Clock3 className="h-3.5 w-3.5 text-violet-600" />{fmt(elapsed)}</span>
-          </div>
-          <div className="mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-rose-300 via-violet-300 to-cyan-300 p-1.5 shadow-lg shadow-violet-500/15 dark:from-rose-800 dark:via-violet-800 dark:to-cyan-800">
             <div
               className="select-none touch-none overflow-hidden rounded-xl border border-white/70 bg-white/70 dark:border-slate-700 dark:bg-slate-950/70"
               style={{ display: "grid", gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
@@ -826,11 +830,39 @@ export default function WordSearchPage() {
                 return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${letter}${foundWord ? `, part of ${foundWord}` : ""}`} onPointerDown={(e) => { if (e.pointerType !== "touch") e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-violet-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-violet-800/60 sm:text-lg ${baseClass}`}>{letter}</button>;
               }))}
             </div>
+            </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{game.found.length} of {game.puzzle.words.length} found · {game.tries} tries · {game.tipsUsed}/{MAX_TIPS} tips</span><div className="flex gap-2"><Button variant="outline" size="sm" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="mr-1.5 h-4 w-4"/>{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</Button><Button variant="outline" size="sm" onClick={share}><Share2 className="mr-1.5 h-4 w-4"/> Share</Button></div></div>
+          <div className="mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <>
+                <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                  {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
+                </select>
+                <select aria-label="Difficulty" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as WordSearchDifficulty, game.theme)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                  {availableDifficulties.map(({ id }) => <option key={id} value={id}>{WORD_SEARCH_LEVELS[id].label}</option>)}
+                </select>
+              </>
+            ) : (
+              <span className="shrink-0 truncate text-muted-foreground">{WORD_SEARCH_THEMES.find((theme) => theme.id === game.theme)?.emoji} fixed puzzle</span>
+            )}
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }} aria-label="New puzzle" title="New puzzle"><RotateCcw className="h-4 w-4"/></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{game.found.length} of {game.puzzle.words.length} found · {game.tries} tries · {game.tipsUsed}/{MAX_TIPS} tips</span></div>
+          <GameStatsBar
+            accent="violet"
+            className="mt-2 flex-wrap justify-center"
+            stats={[
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+              { key: "found", icon: Check, value: `${game.found.length}/${game.puzzle.words.length}`, suffix: "found" },
+              { key: "tries", icon: X, value: game.tries, suffix: "tries" },
+              { key: "tips", icon: Lightbulb, value: `${game.tipsUsed}/${MAX_TIPS}`, suffix: "tips" },
+            ]}
+          />
         </section>}
       </section>
-      {game && <aside className="rounded-3xl border border-violet-200/70 bg-gradient-to-br from-card via-violet-50/50 to-fuchsia-50/60 p-4 shadow-sm dark:border-violet-800/50 dark:from-card dark:via-violet-950/15 dark:to-fuchsia-950/20"><div className="mb-3 flex items-center justify-between"><h2 className="font-bold">Words to find</h2><span className="rounded-full bg-violet-500/10 px-2 py-1 text-xs font-bold text-violet-700 dark:text-violet-300">{game.found.length}/{game.puzzle.words.length}</span></div>{hintWord && <p className="mb-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">Hint: look for <strong>{hintWord}</strong></p>}<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">{game.puzzle.words.map((word) => { const foundIndex = game.found.indexOf(word); const color = foundIndex >= 0 ? WORD_COLORS[game.puzzle.words.indexOf(word) % WORD_COLORS.length] : "border border-violet-100 bg-white/80 text-foreground dark:border-violet-900/60 dark:bg-slate-950/40"; return <div key={word} className={`rounded-xl px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${color} ${foundIndex >= 0 ? "line-through" : ""}`}>{foundIndex >= 0 ? "✓ " : ""}{word}</div>; })}</div><Button variant="ghost" className="mt-4 w-full" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }}><RotateCcw className="mr-2 h-4 w-4"/> New puzzle</Button></aside>}
+      {game && <aside className="order-first rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 p-2 shadow-lg shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 sm:p-4 lg:order-none"><div className="mb-1 flex items-center justify-between sm:mb-3"><h2 className="text-[11px] font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300 sm:text-base sm:normal-case sm:tracking-normal sm:text-foreground">Words to find</h2><span className="rounded-full bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300 sm:px-2 sm:py-1 sm:text-xs">{game.found.length}/{game.puzzle.words.length}</span></div>{hintWord && <p className="mb-1.5 rounded-lg bg-amber-500/10 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-200 sm:mb-2 sm:px-3 sm:py-2 sm:text-xs">Hint: look for <strong>{hintWord}</strong></p>}<p className="text-[11px] font-medium leading-relaxed text-foreground lg:hidden">{game.puzzle.words.map((word, i) => { const found = game.found.includes(word); return <React.Fragment key={word}>{i > 0 && <span className="text-muted-foreground"> · </span>}<span className={found ? "text-muted-foreground line-through" : ""}>{word}</span></React.Fragment>; })}</p><div className="hidden grid-cols-1 gap-2 lg:grid">{game.puzzle.words.map((word) => { const foundIndex = game.found.indexOf(word); const color = foundIndex >= 0 ? WORD_COLORS[game.puzzle.words.indexOf(word) % WORD_COLORS.length] : "border border-violet-100 bg-white/80 text-foreground dark:border-violet-900/60 dark:bg-slate-950/40"; return <div key={word} className={`rounded-xl px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${color} ${foundIndex >= 0 ? "line-through" : ""}`}>{foundIndex >= 0 ? "✓ " : ""}{word}</div>; })}</div><Button variant="ghost" className="mt-4 hidden w-full lg:flex" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }}><RotateCcw className="mr-2 h-4 w-4"/> New puzzle</Button></aside>}
     </div>
   </main>;
 }

@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Swords, Trophy, Clock, Search, Gem, CircleCheck as CheckCircle2, Circle as XCircle, Loader as Loader2, ChevronRight, Crown, Minus, Brain, Grid3x3, Puzzle, RotateCcw, Share2, Copy, Check, ExternalLink, Link as LinkIcon, Bomb, Box, Images, LayoutGrid, ListOrdered, Layers } from "lucide-react";
+import { Swords, Trophy, Clock, Search, Gem, CircleCheck as CheckCircle2, Circle as XCircle, Loader as Loader2, ChevronRight, Crown, Minus, Brain, Grid3x3, Puzzle, RotateCcw, Share2, Copy, Check, ExternalLink, Link as LinkIcon, Bomb, Box, Images, LayoutGrid, ListOrdered, Layers, Calculator } from "lucide-react";
 import { toast } from "sonner";
 import { showEventModal } from "@/hooks/use-event-modal";
 import { LevelBadge } from "@/components/level-badge";
@@ -39,6 +39,27 @@ import { SLIDE_PUZZLE_LEVELS, SLIDE_PUZZLE_TILE_STYLES, type SlidePuzzleDifficul
 import { GAME_2048_LEVELS, type Game2048Difficulty } from "@/lib/game-2048";
 import { JUMBLE_LEVELS, type JumbleDifficulty } from "@/lib/jumble-words";
 import { SNAKE_LEVELS, type SnakeDifficulty } from "@/lib/snake";
+import { PIPE_CONNECT_LEVELS, type PipeConnectDifficulty } from "@/lib/pipe-connect";
+import { MATHS_OPERATOR_LEVELS, type MathsOperatorDifficulty } from "@/lib/maths-operator";
+import { LIGHT_CONNECT_LEVELS, type LightConnectDifficulty } from "@/lib/light-connect";
+import { APTITUDE_LEVELS, type AptitudeDifficulty } from "@/lib/aptitude";
+import { BOX_PUSH_LEVELS, type BoxPushDifficulty } from "@/lib/box-push";
+import { LIQUID_TUBE_LEVELS, type LiquidTubeDifficulty } from "@/lib/liquid-tube";
+import { BALL_SORT_LEVELS, type BallSortDifficulty } from "@/lib/ball-sort";
+import { NUMBER_SUMS_LEVELS, type NumberSumsDifficulty } from "@/lib/number-sums";
+import { NONOGRAM_LEVELS, type NonogramDifficulty } from "@/lib/nonogram";
+import { FIND_NUMBER_LEVELS, type FindNumberDifficulty } from "@/lib/find-number";
+import { SOLITAIRE_LEVELS } from "@/lib/solitaire";
+import { SPIDER_LEVELS } from "@/lib/spider";
+import { FREECELL_LEVELS } from "@/lib/freecell";
+import { PYRAMID_LEVELS } from "@/lib/pyramid";
+import { TRIPEAKS_LEVELS } from "@/lib/tripeaks";
+import { CRESCENT_LEVELS } from "@/lib/crescent";
+import { COLOR_LOOPS_LEVELS, type ColorLoopsDifficulty } from "@/lib/color-loops";
+import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
+import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
+import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
+import { ANIMAL_ESCAPE_LEVELS, type AnimalEscapeDifficulty } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
 import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
@@ -46,202 +67,68 @@ import { RUBIKS_LEVELS, RUBIKS_VISIBLE, isRubiksPuzzle, levelForPuzzle, type Rub
 import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubjectForGameId, isQuizSubject, type QuizGameId, type QuizLevel, type QuizSubject } from "@/lib/quiz";
 import { IMAGE_THEMES } from "@/lib/themes";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
+import { GAME_CATEGORY_LABELS, categoryRank, gameCategoryFor } from "@/lib/game-categories";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type Difficulty = "easy" | "medium" | "hard" | "expert";
-type SudokuGridSize = 3 | 4 | 6 | 9 | 16;
-type MemoryGridSize = 2 | 4 | 6 | 8;
-type JigsawGridSize = 2 | 3 | 4 | 5;
-type JigsawLevel = 1 | 2 | 3;
-type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
-type ChallengeTab = "recent" | GameType;
-
-interface ChallengeDetail {
-  id: number;
-  challengerId: number;
-  challengedId: number;
-  puzzleId: number;
-  status: ChallengeStatus;
-  challengerGameId: number | null;
-  challengedGameId: number | null;
-  winnerId: number | null;
-  challengerUsername: string;
-  challengedUsername: string;
-  challengerAvatar: string | null;
-  challengedAvatar: string | null;
-  challengerXp: number;
-  challengedXp: number;
-  challengerPoints: number | null;
-  challengedPoints: number | null;
-  difficulty: Difficulty;
-  gridSize: number;
-  shareToken: string | null;
-  createdAt: string;
-}
-
-interface MemoryDuelDetail {
-  id: number;
-  gameType: "memory";
-  challengerId: number;
-  challengedId: number;
-  gridSize: number;
-  status: ChallengeStatus;
-  challengerGameId: number | null;
-  challengedGameId: number | null;
-  winnerId: number | null;
-  challengerUsername: string;
-  challengedUsername: string;
-  challengerAvatar: string | null;
-  challengedAvatar: string | null;
-  challengerXp: number;
-  challengedXp: number;
-  challengerPoints: number | null;
-  challengedPoints: number | null;
-  shareToken: string | null;
-  createdAt: string;
-}
-
-interface JigsawChallengeDetail {
-  id: number;
-  gameType: "jigsaw";
-  challengerId: number;
-  challengedId: number | null;
-  gridSize: JigsawGridSize;
-  level: JigsawLevel;
-  imageKey: number;
-  status: ChallengeStatus;
-  challengerGameId: number | null;
-  challengedGameId: number | null;
-  winnerId: number | null;
-  challengerUsername: string;
-  challengedUsername: string | null;
-  challengerAvatar: string | null;
-  challengedAvatar: string | null;
-  challengerXp: number;
-  challengedXp: number;
-  challengerPoints: number | null;
-  challengedPoints: number | null;
-  shareToken: string | null;
-  createdAt: string;
-}
-
-interface WordSearchChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: WordSearchDifficulty; theme: WordSearchTheme; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null; createdAt: string; gameId?: number;
-}
-
-interface MinesweeperChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: MinesweeperDifficulty; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null; createdAt: string; gameId?: number;
-}
-
-interface SlidePuzzleChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: SlidePuzzleDifficulty;
-  tileStyle: SlidePuzzleTileStyle; themeId: string | null; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; gameId?: number;
-}
-
-interface Game2048ChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: Game2048Difficulty; size: number; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerScore: number | null; challengedScore: number | null;
-  challengerMaxTile: number | null; challengedMaxTile: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; gameId?: number;
-}
-
-interface JumbleChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: JumbleDifficulty; questions: number; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerScore: number | null; challengedScore: number | null;
-  challengerCorrect: number | null; challengedCorrect: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; expiresAt?: string; gameId?: number;
-}
-
-interface SnakeChallengeDetail {
-  id: number; challengerId: number; challengedId: number; difficulty: SnakeDifficulty; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerScore: number | null; challengedScore: number | null;
-  challengerFoodEaten: number | null; challengedFoodEaten: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; expiresAt?: string; gameId?: number;
-}
-
-interface MahjongChallengeDetail {
-  id: number; challengerId: number; challengedId: number; level: MahjongLevel; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerPairs: number | null; challengedPairs: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; expiresAt?: string; gameId?: number;
-}
-
-interface OddImageChallengeDetail {
-  id: number; challengerId: number; challengedId: number; level: OddImageLevel; theme: string; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  challengerCorrect: number | null; challengerQuestions: number | null;
-  challengedCorrect: number | null; challengedQuestions: number | null;
-  createdAt: string; expiresAt: string; gameId?: number;
-}
-
-interface MemoryOrderChallengeDetail {
-  id: number; challengerId: number; challengedId: number; level: MemoryOrderLevel; theme: string; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  challengerCorrect: number | null; challengerQuestions: number | null;
-  challengedCorrect: number | null; challengedQuestions: number | null;
-  createdAt: string; expiresAt: string; gameId?: number;
-}
-
-interface RubiksChallengeDetail {
-  id: number; challengerId: number; challengedId: number; puzzle: RubiksPuzzle; scrambleSeed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; gameId?: number;
-}
-
-interface QuizChallengeDetail {
-  id: number; challengerId: number; challengedId: number; subject: QuizSubject; level: QuizLevel; seed: number;
-  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
-  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
-  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
-  challengerCorrect: number | null; challengerQuestions: number | null;
-  challengedCorrect: number | null; challengedQuestions: number | null;
-  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
-  createdAt: string; gameId?: number;
-}
-
-interface ProfileSummary {
-  id: number;
-  username: string;
-  avatar: string | null;
-  gems: number;
-}
+import { Avatar } from "@/components/user-avatar";
+import { ChallengeShareSheet } from "@/components/challenge-share-sheet";
+import { NewChallengeDialog } from "@/components/new-challenge-dialog";
+import {
+  DIFFICULTY_OPTIONS,
+  JIGSAW_SIZE_OPTIONS,
+  MEMORY_SIZE_OPTIONS,
+  SUDOKU_SIZE_OPTIONS,
+  filteredDifficulties,
+  filteredJigsawSizes,
+  filteredMemorySizes,
+  filteredSudokuSizes,
+  type ChallengeDetail,
+  type MemoryDuelDetail,
+  type JigsawChallengeDetail,
+  type WordSearchChallengeDetail,
+  type MinesweeperChallengeDetail,
+  type SlidePuzzleChallengeDetail,
+  type Game2048ChallengeDetail,
+  type JumbleChallengeDetail,
+  type SnakeChallengeDetail,
+  type PipeConnectChallengeDetail,
+  type BoxPushChallengeDetail,
+  type LiquidTubeChallengeDetail,
+  type BallSortChallengeDetail,
+  type NumberSumsChallengeDetail,
+  type NonogramChallengeDetail,
+  type FindNumberChallengeDetail,
+  type SolitaireChallengeDetail,
+  type SpiderChallengeDetail,
+  type FreecellChallengeDetail,
+  type PyramidChallengeDetail,
+  type TripeaksChallengeDetail,
+  type CrescentChallengeDetail,
+  type ColorLoopsChallengeDetail,
+  type RingSortChallengeDetail,
+  type BoltSortChallengeDetail,
+  type TrafficJamChallengeDetail,
+  type AnimalEscapeChallengeDetail,
+  type LightConnectChallengeDetail,
+  type MathsOperatorChallengeDetail,
+  type AptitudeChallengeDetail,
+  type MahjongChallengeDetail,
+  type OddImageChallengeDetail,
+  type MemoryOrderChallengeDetail,
+  type RubiksChallengeDetail,
+  type QuizChallengeDetail,
+  type ProfileSummary,
+  type RematchData,
+  type GameMode,
+  type GameType,
+  type ChallengeTab,
+  type Difficulty,
+  type SudokuGridSize,
+  type MemoryGridSize,
+  type JigsawGridSize,
+  type JigsawLevel,
+  type ChallengeStatus,
+  challengeShareLabel,
+} from "@/lib/challenge-shared";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -274,12 +161,6 @@ const JIGSAW_GRID_LABELS: Record<number, string> = {
   5: "Expert · 5×5",
 };
 
-const JIGSAW_LEVEL_LABELS: Record<number, string> = {
-  1: "Guided",
-  2: "Assisted",
-  3: "Challenging",
-};
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function timeAgo(iso: string): string {
@@ -290,161 +171,6 @@ function timeAgo(iso: string): string {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
-}
-
-function Avatar({
-  src,
-  name,
-  size = 8,
-}: {
-  src: string | null;
-  name: string;
-  size?: number;
-}) {
-  const s = `w-${size} h-${size}`;
-  if (src) {
-    return (
-      <img
-        src={src}
-        alt={name}
-        className={`${s} rounded-full object-cover ring-2 ring-border shrink-0`}
-      />
-    );
-  }
-  return (
-    <div
-      className={`${s} rounded-full bg-primary/10 flex items-center justify-center shrink-0 ring-2 ring-border`}
-    >
-      <span className="text-primary font-bold text-xs">
-        {name.charAt(0).toUpperCase()}
-      </span>
-    </div>
-  );
-}
-
-// ─── Challenge Share Sheet ────────────────────────────────────────────────────
-
-function ChallengeShareSheet({
-  open,
-  onClose,
-  shareToken,
-  label,
-}: {
-  open: boolean;
-  onClose: () => void;
-  shareToken: string;
-  label: string;
-}) {
-  const [copied, setCopied] = useState(false);
-  const shareUrl = challengeInviteUrl(shareToken, Capacitor.isNativePlatform());
-  const text = `${label} — click to accept and play!`;
-  const shareCard = {
-    title: "Challenge invitation",
-    lines: [label, "Can you beat me?", "Tap the link to accept and play."],
-    shareText: `${text}\n${shareUrl}`,
-    shareUrl,
-    accent: "#8b7cf6",
-    filename: "brain-games-challenge.png",
-  };
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(text + "\n" + shareUrl)}`;
-  const telegram = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-  const canNativeShare = typeof navigator !== "undefined" && !!navigator.share;
-
-  const copy = () => {
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      setCopied(true);
-      toast.success("Link copied!");
-      setTimeout(() => setCopied(false), 2500);
-    });
-  };
-
-  const nativeShare = () => {
-    void shareImage();
-  };
-
-  const shareImage = async () => {
-    try {
-      const result = await shareOrDownloadShareCard(shareCard);
-      if (result === "downloaded") {
-        toast.success("Challenge image downloaded — attach it to your message!", { duration: 3000 });
-      }
-    } catch {
-      toast.error("Could not create the challenge image");
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain p-4 sm:max-w-sm sm:p-6">
-        <DialogHeader className="pr-10">
-          <DialogTitle className="flex items-center gap-2">
-            <Share2 className="w-5 h-5 text-primary" /> Share Challenge
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 pt-1">
-          <div className="challenge-share-card-preview">
-            <ShareCardPreview data={shareCard} />
-          </div>
-          {/* Link preview */}
-          <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs font-mono break-all text-muted-foreground">
-            <LinkIcon className="w-3.5 h-3.5 shrink-0 text-primary" />
-            <span className="min-w-0 break-all">{shareUrl}</span>
-          </div>
-
-          {/* Share buttons */}
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl border bg-[#25D366] text-white font-semibold text-sm py-2.5 hover:opacity-90 transition-opacity"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-              </svg>
-              WhatsApp
-            </a>
-            <a
-              href={telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl border bg-[#26A5E4] text-white font-semibold text-sm py-2.5 hover:opacity-90 transition-opacity"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-              </svg>
-              Telegram
-            </a>
-            {canNativeShare && (
-              <Button variant="outline" className="col-span-2 gap-2" onClick={nativeShare}>
-                <ExternalLink className="w-4 h-4" />
-                More options…
-              </Button>
-            )}
-            <Button variant="default" className="col-span-2 gap-2" onClick={shareImage}>
-              <Share2 className="w-4 h-4" />
-              Share as image
-            </Button>
-            <p className="col-span-2 text-[11px] text-muted-foreground text-center">
-              Share as image uses the device share sheet when available, or downloads a PNG for attaching manually.
-            </p>
-            <Button
-              variant="outline"
-              className={`${canNativeShare ? "" : "col-span-2"} gap-2 challenge-share-copy-button`}
-              onClick={copy}
-            >
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-              {copied ? "Copied!" : "Copy link"}
-            </Button>
-          </div>
-
-          <p className="text-[11px] text-muted-foreground text-center">
-            Anyone can accept an open challenge link. A challenge sent to a specific player can only be accepted by that player. Unaccepted challenges expire after 7 days and disappear from the list 7 days later. Accepted challenges that are still unfinished expire 14 days after being sent and disappear; completed challenges stay visible.
-          </p>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 function StatusBadge({ status }: { status: ChallengeStatus }) {
@@ -969,9 +695,6 @@ function JigsawChallengeCard({
                   {JIGSAW_GRID_LABELS[challenge.gridSize] ?? `${challenge.gridSize}×${challenge.gridSize}`}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Level {challenge.level}
-                </span>
-                <span className="text-xs text-muted-foreground">
                   Picture #{challenge.imageKey}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -1240,6 +963,544 @@ function SnakeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPla
   </div></CardContent></Card>;
 }
 
+function PipeConnectChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: PipeConnectChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: PipeConnectChallengeDetail) => void; onRematch?: (challenge: PipeConnectChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = PIPE_CONNECT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-sky-200/70 dark:border-sky-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-sky-200 bg-sky-100 text-sky-700">Pipe Connect</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · same pipeline</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function BoxPushChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: BoxPushChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: BoxPushChallengeDetail) => void; onRematch?: (challenge: BoxPushChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = BOX_PUSH_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-lime-200/70 dark:border-lime-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-lime-200 bg-lime-100 text-lime-700">Box Push</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.width}×{level.height} · {level.boxes} boxes · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function LiquidTubeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: LiquidTubeChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: LiquidTubeChallengeDetail) => void; onRematch?: (challenge: LiquidTubeChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = LIQUID_TUBE_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-cyan-200/70 dark:border-cyan-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-cyan-200 bg-cyan-100 text-cyan-700">Liquid Tube</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.colors} colors · {level.tubes} tubes · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function BallSortChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: BallSortChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: BallSortChallengeDetail) => void; onRematch?: (challenge: BallSortChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = BALL_SORT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-pink-200/70 dark:border-pink-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-pink-200 bg-pink-100 text-pink-700">Ball Sort</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.colors} colors · {level.tubes} tubes · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function NumberSumsChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: NumberSumsChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: NumberSumsChallengeDetail) => void; onRematch?: (challenge: NumberSumsChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = NUMBER_SUMS_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-indigo-200/70 dark:border-indigo-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-indigo-200 bg-indigo-100 text-indigo-700">Number Sums</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} grid · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function NonogramChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: NonogramChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: NonogramChallengeDetail) => void; onRematch?: (challenge: NonogramChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = NONOGRAM_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-teal-200/70 dark:border-teal-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-teal-200 bg-teal-100 text-teal-700">Nonogram</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} grid · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function FindNumberChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: FindNumberChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: FindNumberChallengeDetail) => void; onRematch?: (challenge: FindNumberChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = FIND_NUMBER_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-purple-200/70 dark:border-purple-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-purple-200 bg-purple-100 text-purple-700">Find the Number</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.count} numbers · same board</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function SolitaireChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: SolitaireChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: SolitaireChallengeDetail) => void; onRematch?: (challenge: SolitaireChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = SOLITAIRE_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-rose-200/70 dark:border-rose-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-rose-200 bg-rose-100 text-rose-700">Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · Draw {level.drawCount} · {level.maxRedeals === -1 ? "Unlimited redeals" : `${level.maxRedeals} redeals`} · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function SpiderChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: SpiderChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: SpiderChallengeDetail) => void; onRematch?: (challenge: SpiderChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = SPIDER_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-violet-200/70 dark:border-violet-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-violet-200 bg-violet-100 text-violet-700">Spider Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.suitCount} suit{level.suitCount === 1 ? "" : "s"} · {level.stockDeals} stock deals · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function FreecellChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: FreecellChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: FreecellChallengeDetail) => void; onRematch?: (challenge: FreecellChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = FREECELL_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-blue-200/70 dark:border-blue-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-blue-200 bg-blue-100 text-blue-700">FreeCell Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.freeCells} free cells · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function PyramidChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: PyramidChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: PyramidChallengeDetail) => void; onRematch?: (challenge: PyramidChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = PYRAMID_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-amber-200/70 dark:border-amber-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-amber-200 bg-amber-100 text-amber-700">Pyramid Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.maxPasses === -1 ? "Unlimited passes" : `${level.maxPasses} pass${level.maxPasses === 1 ? "" : "es"}`} · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function TripeaksChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: TripeaksChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: TripeaksChallengeDetail) => void; onRematch?: (challenge: TripeaksChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = TRIPEAKS_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-emerald-200/70 dark:border-emerald-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-emerald-200 bg-emerald-100 text-emerald-700">Tripeaks Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.maxPasses === -1 ? "Unlimited passes" : `${level.maxPasses} pass${level.maxPasses === 1 ? "" : "es"}`} · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function CrescentChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: CrescentChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: CrescentChallengeDetail) => void; onRematch?: (challenge: CrescentChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = CRESCENT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-sky-200/70 dark:border-sky-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-sky-200 bg-sky-100 text-sky-700">Crescent Solitaire</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {`${level.redeals} redeal${level.redeals === 1 ? "" : "s"}`} · same deal</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+
+function ColorLoopsChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: ColorLoopsChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: ColorLoopsChallengeDetail) => void; onRematch?: (challenge: ColorLoopsChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = COLOR_LOOPS_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-rose-200/70 dark:border-rose-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-rose-200 bg-rose-100 text-rose-700">Color Loops</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.pairs} pairs · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function RingSortChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: RingSortChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: RingSortChallengeDetail) => void; onRematch?: (challenge: RingSortChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = RING_SORT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-violet-200/70 dark:border-violet-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-violet-200 bg-violet-100 text-violet-700">Ring Sort</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.colors} colors · {level.pegs} pegs · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function BoltSortChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: BoltSortChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: BoltSortChallengeDetail) => void; onRematch?: (challenge: BoltSortChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = BOLT_SORT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-orange-200/70 dark:border-orange-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-orange-200 bg-orange-100 text-orange-700">Bolt Sort</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.colors} colors · {level.pegs} pegs · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function TrafficJamChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: TrafficJamChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: TrafficJamChallengeDetail) => void; onRematch?: (challenge: TrafficJamChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = TRAFFIC_JAM_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-red-200/70 dark:border-red-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-red-200 bg-red-100 text-red-700">Traffic Jam</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.cars} cars · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function AnimalEscapeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: AnimalEscapeChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: AnimalEscapeChallengeDetail) => void; onRematch?: (challenge: AnimalEscapeChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = ANIMAL_ESCAPE_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-amber-200/70 dark:border-amber-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-amber-200 bg-amber-100 text-amber-700">Animal Escape</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.animals} animals · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function LightConnectChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: LightConnectChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: LightConnectChallengeDetail) => void; onRematch?: (challenge: LightConnectChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = LIGHT_CONNECT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-amber-200/70 dark:border-amber-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-amber-200 bg-amber-100 text-amber-700">Light Connect</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.lights} 💡 · same wiring</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function MathsOperatorChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: MathsOperatorChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: MathsOperatorChallengeDetail) => void; onRematch?: (challenge: MathsOperatorChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myCorrect = isChallenger ? challenge.challengerCorrect : challenge.challengedCorrect;
+  const otherCorrect = isChallenger ? challenge.challengedCorrect : challenge.challengerCorrect;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = MATHS_OPERATOR_LEVELS[challenge.difficulty];
+  const myQuestions = level.questions;
+  const otherQuestions = level.questions;
+  return <Card className="hover:shadow-md transition-shadow border-indigo-200/70 dark:border-indigo-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-indigo-200 bg-indigo-100 text-indigo-700">Maths Operator</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.questions} questions · same equations</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myCorrect != null && myQuestions ? ` (${myCorrect}/${myQuestions})` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherCorrect != null && otherQuestions ? ` (${otherCorrect}/${otherQuestions})` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function AptitudeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: AptitudeChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: AptitudeChallengeDetail) => void; onRematch?: (challenge: AptitudeChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myCorrect = isChallenger ? challenge.challengerCorrect : challenge.challengedCorrect;
+  const otherCorrect = isChallenger ? challenge.challengedCorrect : challenge.challengerCorrect;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = APTITUDE_LEVELS[challenge.difficulty];
+  const myQuestions = level.questions;
+  const otherQuestions = level.questions;
+  return <Card className="hover:shadow-md transition-shadow border-purple-200/70 dark:border-purple-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-purple-200 bg-purple-100 text-purple-700">Aptitude</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.questions} questions · same set</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myCorrect != null && myQuestions ? ` (${myCorrect}/${myQuestions})` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherCorrect != null && otherQuestions ? ` (${otherCorrect}/${otherQuestions})` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
 function MahjongChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
   challenge: MahjongChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
   onPlay: (challenge: MahjongChallengeDetail) => void; onRematch?: (challenge: MahjongChallengeDetail) => void; isResponding: boolean;
@@ -1373,1096 +1634,6 @@ function QuizChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay
   </div></CardContent></Card>;
 }
 
-interface RematchData {
-  opponent: ProfileSummary;
-  gameType: GameType;
-  difficulty?: Difficulty;
-  sudokuGridSize?: SudokuGridSize;
-  memoryGridSize?: MemoryGridSize;
-  jigsawGridSize?: JigsawGridSize;
-  jigsawLevel?: JigsawLevel;
-  wordSearchDifficulty?: WordSearchDifficulty;
-  wordSearchTheme?: WordSearchTheme;
-  minesweeperDifficulty?: MinesweeperDifficulty;
-  slidePuzzleDifficulty?: SlidePuzzleDifficulty;
-  slidePuzzleTileStyle?: SlidePuzzleTileStyle;
-  slidePuzzleThemeId?: string | null;
-  game2048Difficulty?: Game2048Difficulty;
-  jumbleDifficulty?: JumbleDifficulty;
-  snakeDifficulty?: SnakeDifficulty;
-  oddImageLevel?: OddImageLevel;
-  oddImageTheme?: string;
-  memoryOrderLevel?: MemoryOrderLevel;
-  memoryOrderTheme?: string;
-  mahjongLevel?: MahjongLevel;
-  quizSubject?: QuizSubject;
-  quizLevel?: QuizLevel;
-  rubiksPuzzle?: RubiksPuzzle;
-}
-
-type GameMode = 'children' | 'adult' | '4all';
-
-const SUDOKU_SIZE_OPTIONS: { value: SudokuGridSize; label: string }[] = [
-  { value: 3,  label: '3×3 Baby' },
-  { value: 4,  label: '4×4 Mini' },
-  { value: 6,  label: '6×6 Dual' },
-  { value: 9,  label: '9×9 Classic' },
-  { value: 16, label: '16×16 Pro' },
-];
-
-const MEMORY_SIZE_OPTIONS: { value: MemoryGridSize; label: string }[] = [
-  { value: 2, label: 'Easy · 2×4 · 4 pairs' },
-  { value: 4, label: 'Medium · 4×4 · 8 pairs' },
-  { value: 6, label: 'Hard · 8×4 · 16 pairs' },
-  { value: 8, label: 'Expert · 8×8 · 32 pairs' },
-];
-
-const JIGSAW_SIZE_OPTIONS: { value: JigsawGridSize; label: string }[] = [
-  { value: 2, label: 'Easy · 2×2 · 4 pieces' },
-  { value: 3, label: 'Medium · 3×3 · 9 pieces' },
-  { value: 4, label: 'Hard · 4×4 · 16 pieces' },
-  { value: 5, label: 'Expert · 5×5 · 25 pieces' },
-];
-
-const JIGSAW_LEVEL_OPTIONS: { value: JigsawLevel; label: string }[] = [
-  { value: 1, label: 'Guided' },
-  { value: 2, label: 'Assisted' },
-  { value: 3, label: 'Challenging' },
-];
-
-const DIFFICULTY_OPTIONS: { value: Difficulty; label: string }[] = [
-  { value: 'easy',   label: 'Easy' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'hard',   label: 'Hard' },
-  { value: 'expert', label: 'Expert' },
-];
-
-function filteredSudokuSizes(gameMode: GameMode) {
-  return SUDOKU_SIZE_OPTIONS.filter(o =>
-    gameMode === 'children' ? [3, 4, 6].includes(o.value) :
-    gameMode === 'adult'    ? [9, 16].includes(o.value) :
-    true
-  );
-}
-
-function filteredMemorySizes(gameMode: GameMode) {
-  return MEMORY_SIZE_OPTIONS.filter(o =>
-    gameMode === 'children' ? [2, 4].includes(o.value) :
-    gameMode === 'adult'    ? [6, 8].includes(o.value) :
-    true
-  );
-}
-
-function filteredJigsawSizes(gameMode: GameMode) {
-  return JIGSAW_SIZE_OPTIONS.filter(o =>
-    gameMode === 'children' ? [2, 3].includes(o.value) :
-    gameMode === 'adult'    ? [4, 5].includes(o.value) :
-    true
-  );
-}
-
-function filteredDifficulties(_gameMode: GameMode) {
-  return DIFFICULTY_OPTIONS;
-}
-
-function NewChallengeDialog({
-  open,
-  onClose,
-  myProfileId,
-  gameMode,
-  initialData,
-  onShareCreated,
-}: {
-  open: boolean;
-  onClose: () => void;
-  myProfileId: number;
-  gameMode: GameMode;
-  initialData?: RematchData;
-  onShareCreated?: (data: { token: string; gameId: number; gameType: "sudoku" | "memory" | "jigsaw"; gridSize?: number }) => void;
-}) {
-  const queryClient = useQueryClient();
-  const [, setLocation] = useLocation();
-  const [dialogMode, setDialogMode] = useState<"player" | "open">("player");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<ProfileSummary | null>(null);
-  const [gameType, setGameType] = useState<GameType>("sudoku");
-  const sudokuSizes = filteredSudokuSizes(gameMode);
-  const memorySizes = filteredMemorySizes(gameMode);
-  const jigsawSizes = filteredJigsawSizes(gameMode);
-  const diffs = filteredDifficulties(gameMode);
-  const wordSearchLevels = (Object.keys(WORD_SEARCH_LEVELS) as WordSearchDifficulty[]).filter((level) => gameMode === "children" ? WORD_SEARCH_LEVELS[level].mode === "baby" : gameMode === "adult" ? WORD_SEARCH_LEVELS[level].mode === "adult" : true);
-  const minesweeperLevels = (Object.keys(MINESWEEPER_LEVELS) as MinesweeperDifficulty[]).filter((level) => gameMode === "children" ? MINESWEEPER_LEVELS[level].mode === "baby" : gameMode === "adult" ? MINESWEEPER_LEVELS[level].mode === "adult" : true);
-  const slidePuzzleLevels = (Object.keys(SLIDE_PUZZLE_LEVELS) as SlidePuzzleDifficulty[]).filter((level) => gameMode === "children" ? SLIDE_PUZZLE_LEVELS[level].mode === "baby" : gameMode === "adult" ? SLIDE_PUZZLE_LEVELS[level].mode === "adult" : true);
-  const game2048Levels = (Object.keys(GAME_2048_LEVELS) as Game2048Difficulty[]).filter((level) => gameMode === "children" ? GAME_2048_LEVELS[level].mode === "baby" : gameMode === "adult" ? GAME_2048_LEVELS[level].mode === "adult" : true);
-  const jumbleLevels = (Object.keys(JUMBLE_LEVELS) as JumbleDifficulty[]).filter((level) => gameMode === "children" ? JUMBLE_LEVELS[level].mode === "baby" : gameMode === "adult" ? JUMBLE_LEVELS[level].mode === "adult" : true);
-  const snakeLevels = (Object.keys(SNAKE_LEVELS) as SnakeDifficulty[]).filter((level) => gameMode === "children" ? SNAKE_LEVELS[level].mode === "baby" : gameMode === "adult" ? SNAKE_LEVELS[level].mode === "adult" : true);
-  const oddImageLevels = ODD_IMAGE_LEVEL_ORDER.filter((level) => gameMode === "children" ? ODD_IMAGE_LEVELS[level].mode === "baby" : gameMode === "adult" ? ODD_IMAGE_LEVELS[level].mode === "adult" : true);
-  const memoryOrderLevels = MEMORY_ORDER_LEVEL_ORDER.filter((level) => gameMode === "children" ? MEMORY_ORDER_LEVELS[level].mode === "baby" : gameMode === "adult" ? MEMORY_ORDER_LEVELS[level].mode === "adult" : true);
-  const mahjongLevels = MAHJONG_LEVEL_ORDER.filter((level) => gameMode === "children" ? MAHJONG_LEVELS[level].mode === "baby" : gameMode === "adult" ? MAHJONG_LEVELS[level].mode === "adult" : true);
-  const quizGameSubject = quizSubjectForGameId(gameType);
-  const quizSubject: QuizSubject = quizGameSubject ?? "science";
-  const quizLevels = QUIZ_LEVELS.filter((level) => gameMode === "children" ? QUIZ_SUBJECTS[quizSubject].levels[level].mode === "baby" : gameMode === "adult" ? QUIZ_SUBJECTS[quizSubject].levels[level].mode === "adult" : true);
-  const defaultSudokuSize = sudokuSizes[0]?.value ?? 9;
-  const defaultMemorySize = memorySizes[0]?.value ?? 4;
-  const defaultJigsawSize = jigsawSizes[0]?.value ?? 2;
-  const defaultDiff = diffs[0]?.value ?? 'medium';
-  const defaultJigsawLevel: JigsawLevel = 1;
-  const defaultJigsawImageKey = 1;
-  const defaultWordSearchDifficulty = wordSearchLevels[0] ?? "beginner";
-  const defaultMinesweeperDifficulty = minesweeperLevels[0] ?? "beginner";
-  const defaultSlidePuzzleDifficulty = slidePuzzleLevels[0] ?? "3x3";
-  const defaultGame2048Difficulty = game2048Levels[0] ?? "4x4";
-  const defaultJumbleDifficulty: JumbleDifficulty = jumbleLevels[0] ?? "medium";
-  const defaultSnakeDifficulty: SnakeDifficulty = snakeLevels[0] ?? "classic";
-  const defaultOddImageLevel: OddImageLevel = oddImageLevels[0] ?? "easy";
-  const defaultMemoryOrderLevel: MemoryOrderLevel = memoryOrderLevels[0] ?? "easy";
-  const defaultMahjongLevel: MahjongLevel = mahjongLevels[0] ?? "easy";
-  const defaultQuizLevel: QuizLevel = "easy";
-  const [difficulty, setDifficulty] = useState<Difficulty>(defaultDiff);
-  const [sudokuGridSize, setSudokuGridSize] = useState<SudokuGridSize>(defaultSudokuSize);
-  const [memoryGridSize, setMemoryGridSize] = useState<MemoryGridSize>(defaultMemorySize);
-  const [jigsawGridSize, setJigsawGridSize] = useState<JigsawGridSize>(defaultJigsawSize);
-  const [jigsawLevel, setJigsawLevel] = useState<JigsawLevel>(defaultJigsawLevel);
-  const [jigsawImageKey, setJigsawImageKey] = useState<number>(defaultJigsawImageKey);
-  const [wordSearchDifficulty, setWordSearchDifficulty] = useState<WordSearchDifficulty>(defaultWordSearchDifficulty);
-  const [wordSearchTheme, setWordSearchTheme] = useState<WordSearchTheme>("animals");
-  const [minesweeperDifficulty, setMinesweeperDifficulty] = useState<MinesweeperDifficulty>(defaultMinesweeperDifficulty);
-  const [slidePuzzleDifficulty, setSlidePuzzleDifficulty] = useState<SlidePuzzleDifficulty>(defaultSlidePuzzleDifficulty);
-  const [slidePuzzleTileStyle, setSlidePuzzleTileStyle] = useState<SlidePuzzleTileStyle>("numbers");
-  const [slidePuzzleThemeId, setSlidePuzzleThemeId] = useState<string | null>(null);
-  const [game2048Difficulty, setGame2048Difficulty] = useState<Game2048Difficulty>(defaultGame2048Difficulty);
-  const [jumbleDifficulty, setJumbleDifficulty] = useState<JumbleDifficulty>(defaultJumbleDifficulty);
-  const [snakeDifficulty, setSnakeDifficulty] = useState<SnakeDifficulty>(defaultSnakeDifficulty);
-  const [oddImageLevel, setOddImageLevel] = useState<OddImageLevel>(defaultOddImageLevel);
-  const [oddImageTheme, setOddImageTheme] = useState<string>("shapes");
-  const [memoryOrderLevel, setMemoryOrderLevel] = useState<MemoryOrderLevel>(defaultMemoryOrderLevel);
-  const [memoryOrderTheme, setMemoryOrderTheme] = useState<string>("shapes");
-  const [mahjongLevel, setMahjongLevel] = useState<MahjongLevel>(defaultMahjongLevel);
-  const [quizLevel, setQuizLevel] = useState<QuizLevel>(defaultQuizLevel);
-  const [rubiksPuzzle, setRubiksPuzzle] = useState<RubiksPuzzle>("3x3");
-
-  // Reset sizes/difficulty to valid options whenever gameMode or dialog open state changes
-  React.useEffect(() => {
-    const validSudoku = sudokuSizes.map(o => o.value);
-    if (!validSudoku.includes(sudokuGridSize)) {
-      setSudokuGridSize(sudokuSizes[0]?.value ?? 9);
-    }
-    const validMemory = memorySizes.map(o => o.value);
-    if (!validMemory.includes(memoryGridSize)) {
-      setMemoryGridSize(memorySizes[0]?.value ?? 4);
-    }
-    const validJigsaw = jigsawSizes.map(o => o.value);
-    if (!validJigsaw.includes(jigsawGridSize)) {
-      setJigsawGridSize(jigsawSizes[0]?.value ?? 2);
-    }
-  }, [gameMode, open]);
-
-  React.useEffect(() => {
-    if (open && initialData) {
-      setDialogMode("player");
-      setSelected(initialData.opponent);
-      setGameType(initialData.gameType);
-      if (initialData.difficulty) setDifficulty(initialData.difficulty);
-      if (initialData.sudokuGridSize && sudokuSizes.some(o => o.value === initialData.sudokuGridSize)) {
-        setSudokuGridSize(initialData.sudokuGridSize);
-      }
-      if (initialData.memoryGridSize && memorySizes.some(o => o.value === initialData.memoryGridSize)) {
-        setMemoryGridSize(initialData.memoryGridSize);
-      }
-      if (initialData.jigsawGridSize && jigsawSizes.some(o => o.value === initialData.jigsawGridSize)) {
-        setJigsawGridSize(initialData.jigsawGridSize);
-      }
-      if (initialData.jigsawLevel) {
-        setJigsawLevel(initialData.jigsawLevel);
-      }
-      if (initialData.wordSearchDifficulty && wordSearchLevels.includes(initialData.wordSearchDifficulty)) setWordSearchDifficulty(initialData.wordSearchDifficulty);
-      if (initialData.wordSearchTheme) setWordSearchTheme(initialData.wordSearchTheme);
-      if (initialData.minesweeperDifficulty && minesweeperLevels.includes(initialData.minesweeperDifficulty)) setMinesweeperDifficulty(initialData.minesweeperDifficulty);
-      if (initialData.slidePuzzleDifficulty && slidePuzzleLevels.includes(initialData.slidePuzzleDifficulty)) setSlidePuzzleDifficulty(initialData.slidePuzzleDifficulty);
-      if (initialData.slidePuzzleTileStyle) setSlidePuzzleTileStyle(initialData.slidePuzzleTileStyle);
-      if (initialData.slidePuzzleThemeId !== undefined) setSlidePuzzleThemeId(initialData.slidePuzzleThemeId);
-      if (initialData.game2048Difficulty && game2048Levels.includes(initialData.game2048Difficulty)) setGame2048Difficulty(initialData.game2048Difficulty);
-      if (initialData.jumbleDifficulty && jumbleLevels.includes(initialData.jumbleDifficulty)) setJumbleDifficulty(initialData.jumbleDifficulty);
-      if (initialData.snakeDifficulty && snakeLevels.includes(initialData.snakeDifficulty)) setSnakeDifficulty(initialData.snakeDifficulty);
-      if (initialData.oddImageLevel && oddImageLevels.includes(initialData.oddImageLevel)) setOddImageLevel(initialData.oddImageLevel);
-      if (initialData.oddImageTheme) setOddImageTheme(initialData.oddImageTheme);
-      if (initialData.memoryOrderLevel && memoryOrderLevels.includes(initialData.memoryOrderLevel)) setMemoryOrderLevel(initialData.memoryOrderLevel);
-      if (initialData.memoryOrderTheme) setMemoryOrderTheme(initialData.memoryOrderTheme);
-      if (initialData.mahjongLevel && mahjongLevels.includes(initialData.mahjongLevel)) setMahjongLevel(initialData.mahjongLevel);
-      if (initialData.quizSubject) setGameType(quizGameId(initialData.quizSubject));
-      if (initialData.quizLevel) setQuizLevel(initialData.quizLevel);
-      if (initialData.rubiksPuzzle && isRubiksPuzzle(initialData.rubiksPuzzle)) setRubiksPuzzle(initialData.rubiksPuzzle);
-    }
-    if (!open) {
-      setSearch("");
-      setSelected(null);
-      setGameType("sudoku");
-    }
-  }, [open]);
-
-  const { data: results, isFetching } = useQuery<ProfileSummary[]>({
-    queryKey: ["profile-search", search, myProfileId],
-    queryFn: () =>
-      customFetch<ProfileSummary[]>(
-        `/api/profiles/search?q=${encodeURIComponent(search)}&exclude=${myProfileId}`,
-      ),
-    enabled: search.length >= 2,
-    staleTime: 5000,
-  });
-
-  const createSudokuMutation = useMutation({
-    mutationFn: (data: {
-      challengerId: number;
-      challengedId: number;
-      difficulty: Difficulty;
-      gridSize: SudokuGridSize;
-    }) =>
-      customFetch<ChallengeDetail>("/api/challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["challenges"] });
-      toast.success(`Sudoku challenge sent to ${selected?.username}!`, {
-        description: "You can start playing now — they'll join once they accept.",
-      });
-      onClose();
-      if (challenge.challengerGameId) {
-        setLocation(`/game/${challenge.challengerGameId}`);
-      }
-    },
-    onError: () => toast.error("Failed to send challenge"),
-  });
-
-  const createMemoryMutation = useMutation({
-    mutationFn: (data: {
-      challengerId: number;
-      challengedId: number;
-      gridSize: MemoryGridSize;
-    }) =>
-      customFetch<MemoryDuelDetail>("/api/memory-duels", { method: "POST", data }),
-    onSuccess: (duel) => {
-      queryClient.invalidateQueries({ queryKey: ["memory-duels"] });
-      toast.success(`Memory Match challenge sent to ${selected?.username}!`, {
-        description: "You can start playing now — they'll join once they accept.",
-      });
-      onClose();
-      if (duel.challengerGameId) {
-        setLocation(`/memory?duelGameId=${duel.challengerGameId}&gridSize=${duel.gridSize}`);
-      }
-    },
-    onError: () => toast.error("Failed to send challenge"),
-  });
-
-  const createJigsawMutation = useMutation({
-    mutationFn: (data: {
-      challengerId: number;
-      challengedId: number | null;
-      gridSize: JigsawGridSize;
-      level: JigsawLevel;
-      imageKey: number;
-    }) =>
-      customFetch<JigsawChallengeDetail>("/api/jigsaw-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["jigsaw-challenges"] });
-      if (selected) {
-        toast.success(`Jigsaw challenge sent to ${selected?.username}!`, {
-          description: "You can start playing now — they'll join once they accept.",
-        });
-      } else {
-        toast.success("Jigsaw challenge link created!", {
-          description: "Share the link to find an opponent.",
-        });
-      }
-      onClose();
-      if (challenge.challengerGameId) {
-        setLocation(`/jigsaw?gridSize=${challenge.gridSize}&level=${challenge.level}&imageKey=${challenge.imageKey}&gameId=${challenge.challengerGameId}&challengeId=${challenge.id}&shareToken=${challenge.shareToken}`);
-      }
-    },
-    onError: () => toast.error("Failed to send challenge"),
-  });
-
-  const createWordSearchMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: WordSearchDifficulty; theme: WordSearchTheme }) =>
-      customFetch<WordSearchChallengeDetail>("/api/word-search-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["word-search-challenges"] });
-      toast.success(`Word Search challenge sent to ${selected?.username}!`, { description: "Play the shared puzzle while they decide." });
-      onClose();
-      if (challenge.challengerGameId) setLocation(`/word-search?start=1&gameId=${challenge.challengerGameId}&challengeId=${challenge.id}&difficulty=${challenge.difficulty}&theme=${encodeURIComponent(challenge.theme)}&seed=${challenge.seed}`);
-    },
-    onError: () => toast.error("Failed to send Word Search challenge"),
-  });
-
-  const createMinesweeperMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: MinesweeperDifficulty }) =>
-      customFetch<MinesweeperChallengeDetail>("/api/minesweeper-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["minesweeper-challenges"] });
-      toast.success(`Minesweeper challenge sent to ${selected?.username}!`, { description: "Clear the shared minefield while they decide." });
-      onClose();
-      if (challenge.gameId) setLocation(`/minesweeper?start=1&gameId=${challenge.gameId}&challengeId=${challenge.id}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
-    },
-    onError: () => toast.error("Failed to send Minesweeper challenge"),
-  });
-
-  const createSlidePuzzleMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: SlidePuzzleDifficulty; tileStyle: SlidePuzzleTileStyle; themeId?: string | null }) =>
-      customFetch<SlidePuzzleChallengeDetail>("/api/slide-puzzle-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["slide-puzzle-challenges"] });
-      toast.success(`Slide Puzzle challenge sent to ${selected?.username}!`, { description: "Solve the shared scramble while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        const theme = challenge.themeId ? `&theme=${encodeURIComponent(challenge.themeId)}` : "";
-        setLocation(`/slide-puzzle?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&style=${challenge.tileStyle}${theme}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Slide Puzzle challenge"),
-  });
-
-  const createGame2048Mutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: Game2048Difficulty }) =>
-      customFetch<Game2048ChallengeDetail>("/api/game-2048-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["game-2048-challenges"] });
-      toast.success(`2048 challenge sent to ${selected?.username}!`, { description: "Merge tiles on the shared board while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/game-2048?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send 2048 challenge"),
-  });
-
-  const createJumbleMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: JumbleDifficulty }) =>
-      customFetch<JumbleChallengeDetail>("/api/jumble-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["jumble-challenges"] });
-      toast.success(`Jumble Words challenge sent to ${selected?.username}!`, { description: "Unscramble the shared words while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/jumble?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Jumble Words challenge"),
-  });
-
-  const createSnakeMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: SnakeDifficulty }) =>
-      customFetch<SnakeChallengeDetail>("/api/snake-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["snake-challenges"] });
-      toast.success(`Snake challenge sent to ${selected?.username}!`, { description: "Eat the same food while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/snake?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Snake challenge"),
-  });
-
-  const createMahjongMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; level: MahjongLevel }) =>
-      customFetch<MahjongChallengeDetail>("/api/mahjong-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["mahjong-challenges"] });
-      toast.success(`Mahjong challenge sent to ${selected?.username}!`, { description: "Clear the same tile layout while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/mahjong?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&level=${challenge.level}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Mahjong challenge"),
-  });
-
-  const createOddImageMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; level: OddImageLevel; theme: string }) =>
-      customFetch<OddImageChallengeDetail>("/api/odd-image-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["odd-image-challenges"] });
-      toast.success(`Odd Images challenge sent to ${selected?.username}!`, { description: "Find the shared odd images while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/odd-images?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&level=${challenge.level}&theme=${encodeURIComponent(challenge.theme)}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Odd Images challenge"),
-  });
-
-  const createMemoryOrderMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; level: MemoryOrderLevel; theme: string }) =>
-      customFetch<MemoryOrderChallengeDetail>("/api/memory-order-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["memory-order-challenges"] });
-      toast.success(`Memory Order challenge sent to ${selected?.username}!`, { description: "Recall the shared image sequence while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/memory-order?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&level=${challenge.level}&theme=${encodeURIComponent(challenge.theme)}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Memory Order challenge"),
-  });
-
-  const createRubiksMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; puzzle: RubiksPuzzle }) =>
-      customFetch<RubiksChallengeDetail>("/api/rubiks-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["rubiks-challenges"] });
-      toast.success(`Rubik's Cube challenge sent to ${selected?.username}!`, { description: "Solve the shared scramble while they decide." });
-      onClose();
-      setLocation(`/rubiks?challengeId=${challenge.id}`);
-    },
-    onError: () => toast.error("Failed to send Rubik's Cube challenge"),
-  });
-
-  const createQuizMutation = useMutation({
-    mutationFn: (data: { challengerId: number; challengedId: number; subject: QuizSubject; level: QuizLevel }) =>
-      customFetch<QuizChallengeDetail>("/api/quiz-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["quiz-challenges"] });
-      toast.success(`${QUIZ_SUBJECTS[challenge.subject]?.name ?? "Quiz"} challenge sent to ${selected?.username}!`, { description: "Answer the shared quiz while they decide." });
-      onClose();
-      if (challenge.gameId) {
-        setLocation(`/quiz/${challenge.subject}?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&level=${challenge.level}&seed=${challenge.seed}`);
-      }
-    },
-    onError: () => toast.error("Failed to send Quiz challenge"),
-  });
-
-  // Open (shareable) challenge mutations — no specific opponent
-  const openSudokuMutation = useMutation({
-    mutationFn: (data: { challengerId: number; difficulty: Difficulty; gridSize: SudokuGridSize }) =>
-      customFetch<ChallengeDetail>("/api/challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["challenges"] });
-      onClose();
-      if (challenge.shareToken) {
-        onShareCreated?.({
-          token: challenge.shareToken,
-          gameId: challenge.challengerGameId!,
-          gameType: "sudoku",
-        });
-      }
-    },
-    onError: () => toast.error("Failed to create challenge link"),
-  });
-
-  const openMemoryMutation = useMutation({
-    mutationFn: (data: { challengerId: number; gridSize: MemoryGridSize }) =>
-      customFetch<MemoryDuelDetail>("/api/memory-duels", { method: "POST", data }),
-    onSuccess: (duel) => {
-      queryClient.invalidateQueries({ queryKey: ["memory-duels"] });
-      onClose();
-      if (duel.shareToken) {
-        onShareCreated?.({
-          token: duel.shareToken,
-          gameId: duel.challengerGameId!,
-          gameType: "memory",
-          gridSize: duel.gridSize,
-        });
-      }
-    },
-    onError: () => toast.error("Failed to create challenge link"),
-  });
-
-  const openJigsawMutation = useMutation({
-    mutationFn: (data: { challengerId: number; gridSize: JigsawGridSize; level: JigsawLevel; imageKey: number }) =>
-      customFetch<JigsawChallengeDetail>("/api/jigsaw-challenges", { method: "POST", data }),
-    onSuccess: (challenge) => {
-      queryClient.invalidateQueries({ queryKey: ["jigsaw-challenges"] });
-      onClose();
-      if (challenge.shareToken) {
-        onShareCreated?.({
-          token: challenge.shareToken,
-          gameId: challenge.challengerGameId!,
-          gameType: "jigsaw",
-          gridSize: challenge.gridSize,
-        });
-      }
-    },
-    onError: () => toast.error("Failed to create challenge link"),
-  });
-
-  const handleSend = () => {
-    if (!selected) return;
-    if (gameType === "sudoku") {
-      const validSize = sudokuSizes.some(o => o.value === sudokuGridSize)
-        ? sudokuGridSize
-        : (sudokuSizes[0]?.value ?? 9);
-      createSudokuMutation.mutate({
-        challengerId: myProfileId,
-        challengedId: selected.id,
-        difficulty,
-        gridSize: validSize,
-      });
-    } else if (gameType === "memory") {
-      const validSize = memorySizes.some(o => o.value === memoryGridSize)
-        ? memoryGridSize
-        : (memorySizes[0]?.value ?? 4);
-      createMemoryMutation.mutate({
-        challengerId: myProfileId,
-        challengedId: selected.id,
-        gridSize: validSize,
-      });
-    } else if (gameType === "jigsaw") {
-      const validSize = jigsawSizes.some(o => o.value === jigsawGridSize)
-        ? jigsawGridSize
-        : (jigsawSizes[0]?.value ?? 2);
-      createJigsawMutation.mutate({
-        challengerId: myProfileId,
-        challengedId: selected.id,
-        gridSize: validSize,
-        level: jigsawLevel,
-        imageKey: jigsawImageKey,
-      });
-    } else if (gameType === "word-search") {
-      createWordSearchMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: wordSearchDifficulty, theme: wordSearchTheme });
-    } else if (gameType === "minesweeper") {
-      createMinesweeperMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: minesweeperDifficulty });
-    } else if (gameType === "slide-puzzle") {
-      const validDifficulty = slidePuzzleLevels.includes(slidePuzzleDifficulty) ? slidePuzzleDifficulty : (slidePuzzleLevels[0] ?? "3x3");
-      createSlidePuzzleMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty, tileStyle: slidePuzzleTileStyle, themeId: slidePuzzleTileStyle === "icons" ? slidePuzzleThemeId ?? "shapes" : null });
-    } else if (gameType === "game-2048") {
-      const validDifficulty = game2048Levels.includes(game2048Difficulty) ? game2048Difficulty : (game2048Levels[0] ?? "4x4");
-      createGame2048Mutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
-    } else if (gameType === "jumble") {
-      const validDifficulty = jumbleLevels.includes(jumbleDifficulty) ? jumbleDifficulty : (jumbleLevels[0] ?? "medium");
-      createJumbleMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
-    } else if (gameType === "snake") {
-      const validDifficulty = snakeLevels.includes(snakeDifficulty) ? snakeDifficulty : (snakeLevels[0] ?? "classic");
-      createSnakeMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
-    } else if (gameType === "mahjong") {
-      const validLevel = mahjongLevels.includes(mahjongLevel) ? mahjongLevel : (mahjongLevels[0] ?? "easy");
-      createMahjongMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel });
-    } else if (gameType === "odd-images") {
-      const validLevel = oddImageLevels.includes(oddImageLevel) ? oddImageLevel : (oddImageLevels[0] ?? "easy");
-      createOddImageMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: oddImageTheme });
-    } else if (gameType === "memory-order") {
-      const validLevel = memoryOrderLevels.includes(memoryOrderLevel) ? memoryOrderLevel : (memoryOrderLevels[0] ?? "easy");
-      createMemoryOrderMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: memoryOrderTheme });
-    } else if (gameType === "rubiks") {
-      createRubiksMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, puzzle: rubiksPuzzle });
-    } else if (quizGameSubject) {
-      const validLevel = quizLevels.includes(quizLevel) ? quizLevel : (quizLevels[0] ?? "easy");
-      createQuizMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, subject: quizGameSubject, level: validLevel });
-    }
-  };
-
-  const handleCreateLink = () => {
-    if (gameType === "sudoku") {
-      const validSize = sudokuSizes.some(o => o.value === sudokuGridSize)
-        ? sudokuGridSize
-        : (sudokuSizes[0]?.value ?? 9);
-      openSudokuMutation.mutate({ challengerId: myProfileId, difficulty, gridSize: validSize });
-    } else if (gameType === "memory") {
-      const validSize = memorySizes.some(o => o.value === memoryGridSize)
-        ? memoryGridSize
-        : (memorySizes[0]?.value ?? 4);
-      openMemoryMutation.mutate({ challengerId: myProfileId, gridSize: validSize });
-    } else {
-      const validSize = jigsawSizes.some(o => o.value === jigsawGridSize)
-        ? jigsawGridSize
-        : (jigsawSizes[0]?.value ?? 2);
-      openJigsawMutation.mutate({ challengerId: myProfileId, gridSize: validSize, level: jigsawLevel, imageKey: jigsawImageKey });
-    }
-  };
-
-  const isPending =
-    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
-  const isLinkPending =
-    openSudokuMutation.isPending || openMemoryMutation.isPending || openJigsawMutation.isPending;
-
-  const handleClose = () => {
-    setSearch("");
-    setSelected(null);
-    setGameType("sudoku");
-    setDialogMode("player");
-    onClose();
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Swords className="w-5 h-5 text-primary" />
-            {dialogMode === "open" ? "Create Challenge Link" : "Challenge a Player"}
-          </DialogTitle>
-        </DialogHeader>
-
-        {/* Mode toggle */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-muted/50 rounded-xl border text-sm font-medium">
-          <button
-            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all ${dialogMode === "player" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={() => { setDialogMode("player"); setSelected(null); setSearch(""); }}
-          >
-            <Search className="w-3.5 h-3.5" /> Find Player
-          </button>
-          <button
-            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all ${dialogMode === "open" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={() => { setDialogMode("open"); setSelected(null); setGameType("sudoku"); }}
-          >
-            <Share2 className="w-3.5 h-3.5" /> Share Link
-          </button>
-        </div>
-
-        <div className="space-y-4 py-1">
-          {dialogMode === "open" ? (
-            /* Open challenge — game settings only */
-            <div className="space-y-3">
-              {/* Game type */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Game</label>
-                <Select value={gameType} onValueChange={(v) => setGameType(v as GameType)}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="sudoku">Sudoku</SelectItem>
-                    <SelectItem value="memory">Memory Match</SelectItem>
-                    <SelectItem value="jigsaw">Jigsaw</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {gameType === "sudoku" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Difficulty</label>
-                    <Select value={difficulty} onValueChange={(v) => setDifficulty(v as Difficulty)}>
-                      <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {diffs.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Grid</label>
-                    <Select value={String(sudokuGridSize)} onValueChange={(v) => setSudokuGridSize(Number(v) as SudokuGridSize)}>
-                      <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {sudokuSizes.map(o => <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-              {gameType === "memory" && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Grid Size</label>
-                  <Select value={String(memoryGridSize)} onValueChange={(v) => setMemoryGridSize(Number(v) as MemoryGridSize)}>
-                    <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {memorySizes.map(o => <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-              {gameType === "jigsaw" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Grid Size</label>
-                    <Select value={String(jigsawGridSize)} onValueChange={(v) => setJigsawGridSize(Number(v) as JigsawGridSize)}>
-                      <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {jigsawSizes.map(o => <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Level</label>
-                    <Select value={String(jigsawLevel)} onValueChange={(v) => setJigsawLevel(Number(v) as JigsawLevel)}>
-                      <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {JIGSAW_LEVEL_OPTIONS.map(o => <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs text-amber-800 flex items-center gap-2">
-                <Trophy className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                <span>Winner gets <strong>10 gems</strong> — highest score wins!</span>
-              </div>
-              <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                Share the link — the first person to tap it becomes your opponent.
-              </p>
-            </div>
-          ) : !selected ? (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
-                Search by username
-              </label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Type a username…"
-                  className="pl-9"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  autoFocus
-                />
-                {isFetching && (
-                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />
-                )}
-              </div>
-              {results && results.length > 0 && (
-                <div className="border rounded-lg divide-y max-h-52 overflow-y-auto">
-                  {results.map((p) => (
-                    <button
-                      key={p.id}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50 transition-colors text-left"
-                      onClick={() => setSelected(p)}
-                    >
-                      <Avatar src={p.avatar} name={p.username} size={8} />
-                      <div>
-                        <p className="font-medium text-sm">{p.username}</p>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Gem className="w-3 h-3 text-cyan-500" />
-                          {p.gems?.toLocaleString() ?? 0} gems
-                        </p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {search.length >= 2 && !isFetching && results?.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-3">
-                  No players found
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
-                <Avatar
-                  src={selected.avatar}
-                  name={selected.username}
-                  size={10}
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold">{selected.username}</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Gem className="w-3 h-3 text-cyan-500" />
-                    {selected.gems?.toLocaleString() ?? 0} gems
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => setSelected(null)}
-                >
-                  Change
-                </Button>
-              </div>
-
-              {/* Game type selector */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">Game</label>
-                <GameCombobox
-                  value={gameType}
-                  onChange={(value) => setGameType(value as GameType)}
-                  ariaLabel="Challenge game"
-                  options={[
-                    ...([
-                      ["sudoku", "Sudoku"],
-                      ["memory", "Memory Match"],
-                      ["jigsaw", "Jigsaw"],
-                      ["word-search", "Word Search"],
-                      ["minesweeper", "Minesweeper"],
-                      ["slide-puzzle", "Slide Puzzle"],
-                      ["game-2048", "2048"],
-                      ["jumble", "Jumble Words"],
-                      ["snake", "Snake"],
-                      ["odd-images", "Odd Images"],
-                      ["memory-order", "Memory Order"],
-                      ["mahjong", "Mahjong Solitaire"],
-                      ["rubiks", "Rubik's Cube"],
-                    ] as const).filter((entry) => RUBIKS_VISIBLE || entry[0] !== "rubiks").map(([id, label]) => {
-                      const Icon = GAME_ICONS[id];
-                      return { value: id, label, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} /> };
-                    }),
-                    ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
-                      const gameId = quizGameId(id);
-                      const Icon = GAME_ICONS[gameId];
-                      const subject = QUIZ_SUBJECTS[id];
-                      return { value: gameId, label: subject.name, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} /> };
-                    }),
-                  ]}
-                />
-              </div>
-
-              {/* Sudoku options */}
-              {gameType === "sudoku" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Difficulty</label>
-                    <Select
-                      value={difficulty}
-                      onValueChange={(v) => setDifficulty(v as Difficulty)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {diffs.map(o => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Grid Size</label>
-                    <Select
-                      value={String(sudokuGridSize)}
-                      onValueChange={(v) =>
-                        setSudokuGridSize(Number(v) as SudokuGridSize)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {sudokuSizes.map(o => (
-                          <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-
-              {/* Memory options */}
-              {gameType === "memory" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Grid Size</label>
-                  <Select
-                    value={String(memoryGridSize)}
-                    onValueChange={(v) =>
-                      setMemoryGridSize(Number(v) as MemoryGridSize)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {memorySizes.map(o => (
-                        <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Jigsaw options */}
-              {gameType === "jigsaw" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Grid Size</label>
-                    <Select
-                      value={String(jigsawGridSize)}
-                      onValueChange={(v) =>
-                        setJigsawGridSize(Number(v) as JigsawGridSize)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {jigsawSizes.map(o => (
-                          <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Level</label>
-                    <Select
-                      value={String(jigsawLevel)}
-                      onValueChange={(v) =>
-                        setJigsawLevel(Number(v) as JigsawLevel)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {JIGSAW_LEVEL_OPTIONS.map(o => (
-                          <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-
-              {gameType === "word-search" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5"><label className="text-sm font-medium">Difficulty</label><Select value={wordSearchDifficulty} onValueChange={(value) => setWordSearchDifficulty(value as WordSearchDifficulty)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{wordSearchLevels.map((level) => <SelectItem key={level} value={level}>{WORD_SEARCH_LEVELS[level].label} · {WORD_SEARCH_LEVELS[level].size}×{WORD_SEARCH_LEVELS[level].size}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-1.5"><label className="text-sm font-medium">Theme</label><Select value={wordSearchTheme} onValueChange={(value) => setWordSearchTheme(value as WordSearchTheme)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{WORD_SEARCH_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</SelectItem>)}</SelectContent></Select></div>
-                </div>
-              )}
-
-              {gameType === "minesweeper" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Board</label>
-                  <Select value={minesweeperDifficulty} onValueChange={(value) => setMinesweeperDifficulty(value as MinesweeperDifficulty)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{minesweeperLevels.map((level) => <SelectItem key={level} value={level}>{MINESWEEPER_LEVELS[level].label} · {MINESWEEPER_LEVELS[level].size}×{MINESWEEPER_LEVELS[level].size} · {MINESWEEPER_LEVELS[level].mines} mines</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {gameType === "slide-puzzle" && (
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Board</label>
-                    <Select value={slidePuzzleDifficulty} onValueChange={(value) => setSlidePuzzleDifficulty(value as SlidePuzzleDifficulty)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{slidePuzzleLevels.map((level) => <SelectItem key={level} value={level}>{SLIDE_PUZZLE_LEVELS[level].label} · {SLIDE_PUZZLE_LEVELS[level].size}×{SLIDE_PUZZLE_LEVELS[level].size} · {SLIDE_PUZZLE_LEVELS[level].tiles} tiles</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5"><label className="text-sm font-medium">Tile style</label><Select value={slidePuzzleTileStyle} onValueChange={(value) => setSlidePuzzleTileStyle(value as SlidePuzzleTileStyle)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SLIDE_PUZZLE_TILE_STYLES.map((style) => <SelectItem key={style.id} value={style.id}>{style.label}</SelectItem>)}</SelectContent></Select></div>
-                    {slidePuzzleTileStyle === "icons" && <div className="space-y-1.5"><label className="text-sm font-medium">Picture set</label><Select value={slidePuzzleThemeId ?? "shapes"} onValueChange={(value) => setSlidePuzzleThemeId(value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent></Select></div>}
-                  </div>
-                </div>
-              )}
-
-              {gameType === "game-2048" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Board</label>
-                  <Select value={game2048Difficulty} onValueChange={(value) => setGame2048Difficulty(value as Game2048Difficulty)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{game2048Levels.map((level) => <SelectItem key={level} value={level}>{GAME_2048_LEVELS[level].label} · {GAME_2048_LEVELS[level].size}×{GAME_2048_LEVELS[level].size} · target {GAME_2048_LEVELS[level].targetTile} · {GAME_2048_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {gameType === "jumble" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Level</label>
-                  <Select value={jumbleDifficulty} onValueChange={(value) => setJumbleDifficulty(value as JumbleDifficulty)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{jumbleLevels.map((level) => <SelectItem key={level} value={level}>{JUMBLE_LEVELS[level].label} · {JUMBLE_LEVELS[level].questions} words · {JUMBLE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {gameType === "snake" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Level</label>
-                  <Select value={snakeDifficulty} onValueChange={(value) => setSnakeDifficulty(value as SnakeDifficulty)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{snakeLevels.map((level) => <SelectItem key={level} value={level}>{SNAKE_LEVELS[level].label} · {SNAKE_LEVELS[level].gridSize}×{SNAKE_LEVELS[level].gridSize} · endless · {SNAKE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {gameType === "mahjong" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Level</label>
-                  <Select value={mahjongLevel} onValueChange={(value) => setMahjongLevel(value as MahjongLevel)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{mahjongLevels.map((level) => <SelectItem key={level} value={level}>{MAHJONG_LEVELS[level].label} · {MAHJONG_LEVELS[level].detail} · {MAHJONG_LEVELS[level].hints} hints · {MAHJONG_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {gameType === "odd-images" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Level</label>
-                    <Select value={oddImageLevel} onValueChange={(value) => setOddImageLevel(value as OddImageLevel)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{oddImageLevels.map((level) => <SelectItem key={level} value={level}>{ODD_IMAGE_LEVELS[level].label} · {ODD_IMAGE_LEVELS[level].gridSize}×{ODD_IMAGE_LEVELS[level].gridSize} · {ODD_IMAGE_LEVELS[level].questions} questions</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Image set</label>
-                    <Select value={oddImageTheme} onValueChange={(value) => setOddImageTheme(value)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-
-              {gameType === "memory-order" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Level</label>
-                    <Select value={memoryOrderLevel} onValueChange={(value) => setMemoryOrderLevel(value as MemoryOrderLevel)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{memoryOrderLevels.map((level) => <SelectItem key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label} · {MEMORY_ORDER_LEVELS[level].sequenceLength} images · {MEMORY_ORDER_LEVELS[level].questions} rounds</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium">Image set</label>
-                    <Select value={memoryOrderTheme} onValueChange={(value) => setMemoryOrderTheme(value)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              )}
-
-              {gameType === "rubiks" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Puzzle</label>
-                  <Select value={rubiksPuzzle} onValueChange={(value) => setRubiksPuzzle(value as RubiksPuzzle)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{RUBIKS_LEVELS.map((level) => <SelectItem key={level.puzzle} value={level.puzzle}>{level.name} · {level.puzzle === "pyraminx" ? "Pyramid" : level.puzzle}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {quizGameSubject && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Level · {QUIZ_SUBJECTS[quizGameSubject].emoji} {QUIZ_SUBJECTS[quizGameSubject].name}</label>
-                  <Select value={quizLevel} onValueChange={(value) => setQuizLevel(value as QuizLevel)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{quizLevels.map((level) => <SelectItem key={level} value={level}>{QUIZ_SUBJECTS[quizGameSubject].levels[level].label} · {QUIZ_SUBJECTS[quizGameSubject].levels[level].detail}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
-                <Trophy className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
-                <span>
-                  Winner gets <strong>10 gems</strong> — whoever scores more
-                  points wins!
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={handleClose}>
-            Cancel
-          </Button>
-          {dialogMode === "open" ? (
-            <Button onClick={handleCreateLink} disabled={isLinkPending} className="gap-2">
-              {isLinkPending ? (
-                <><Loader2 className="w-4 h-4 animate-spin" />Creating…</>
-              ) : (
-                <><Share2 className="w-4 h-4" />Create Link</>
-              )}
-            </Button>
-          ) : selected ? (
-            <Button onClick={handleSend} disabled={isPending} className="gap-2">
-              {isPending ? (
-                <><Loader2 className="w-4 h-4 animate-spin" />Sending…</>
-              ) : (
-                <><Swords className="w-4 h-4" />Send Challenge</>
-              )}
-            </Button>
-          ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function Challenges() {
@@ -2474,7 +1645,7 @@ export default function Challenges() {
   usePageMeta({
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
     path: "/challenges",
   });
   const queryClient = useQueryClient();
@@ -2490,7 +1661,7 @@ export default function Challenges() {
     }
     const quizTabSubject = quizSubjectForGameId(tab);
     if (quizTabSubject) return quizGameId(quizTabSubject);
-    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
+    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "pipe-connect" || tab === "maths-operator" || tab === "light-connect" || tab === "aptitude" || tab === "box-push" || tab === "liquid-tube" || tab === "ball-sort" || tab === "number-sums" || tab === "nonogram" || tab === "find-number" || tab === "solitaire" || tab === "spider" || tab === "freecell" || tab === "pyramid" || tab === "tripeaks" || tab === "crescent" || tab === "color-loops" || tab === "ring-sort" || tab === "bolt-sort" || tab === "traffic-jam" || tab === "animal-escape" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
   });
   const [shareSheetData, setShareSheetData] = useState<{ token: string; label: string } | null>(null);
   const [rematchData, setRematchData] = useState<RematchData | null>(null);
@@ -2611,6 +1782,132 @@ export default function Challenges() {
   const { data: snakeChallenges, isLoading: snakeLoading } = useQuery<SnakeChallengeDetail[]>({
     queryKey: ["snake-challenges", profileId],
     queryFn: () => customFetch<SnakeChallengeDetail[]>(`/api/snake-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: pipeConnectChallenges, isLoading: pipeConnectLoading } = useQuery<PipeConnectChallengeDetail[]>({
+    queryKey: ["pipe-connect-challenges", profileId],
+    queryFn: () => customFetch<PipeConnectChallengeDetail[]>(`/api/pipe-connect-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: lightConnectChallenges, isLoading: lightConnectLoading } = useQuery<LightConnectChallengeDetail[]>({
+    queryKey: ["light-connect-challenges", profileId],
+    queryFn: () => customFetch<LightConnectChallengeDetail[]>(`/api/light-connect-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: mathsOperatorChallenges, isLoading: mathsOperatorLoading } = useQuery<MathsOperatorChallengeDetail[]>({
+    queryKey: ["maths-operator-challenges", profileId],
+    queryFn: () => customFetch<MathsOperatorChallengeDetail[]>(`/api/maths-operator-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: aptitudeChallenges, isLoading: aptitudeLoading } = useQuery<AptitudeChallengeDetail[]>({
+    queryKey: ["aptitude-challenges", profileId],
+    queryFn: () => customFetch<AptitudeChallengeDetail[]>(`/api/aptitude-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: boxPushChallenges, isLoading: boxPushLoading } = useQuery<BoxPushChallengeDetail[]>({
+    queryKey: ["box-push-challenges", profileId],
+    queryFn: () => customFetch<BoxPushChallengeDetail[]>(`/api/box-push-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: liquidTubeChallenges, isLoading: liquidTubeLoading } = useQuery<LiquidTubeChallengeDetail[]>({
+    queryKey: ["liquid-tube-challenges", profileId],
+    queryFn: () => customFetch<LiquidTubeChallengeDetail[]>(`/api/liquid-tube-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: ballSortChallenges, isLoading: ballSortLoading } = useQuery<BallSortChallengeDetail[]>({
+    queryKey: ["ball-sort-challenges", profileId],
+    queryFn: () => customFetch<BallSortChallengeDetail[]>(`/api/ball-sort-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: numberSumsChallenges, isLoading: numberSumsLoading } = useQuery<NumberSumsChallengeDetail[]>({
+    queryKey: ["number-sums-challenges", profileId],
+    queryFn: () => customFetch<NumberSumsChallengeDetail[]>(`/api/number-sums-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: nonogramChallenges, isLoading: nonogramLoading } = useQuery<NonogramChallengeDetail[]>({
+    queryKey: ["nonogram-challenges", profileId],
+    queryFn: () => customFetch<NonogramChallengeDetail[]>(`/api/nonogram-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: findNumberChallenges, isLoading: findNumberLoading } = useQuery<FindNumberChallengeDetail[]>({
+    queryKey: ["find-number-challenges", profileId],
+    queryFn: () => customFetch<FindNumberChallengeDetail[]>(`/api/find-number-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: solitaireChallenges, isLoading: solitaireLoading } = useQuery<SolitaireChallengeDetail[]>({
+    queryKey: ["solitaire-challenges", profileId],
+    queryFn: () => customFetch<SolitaireChallengeDetail[]>(`/api/solitaire-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: spiderChallenges, isLoading: spiderLoading } = useQuery<SpiderChallengeDetail[]>({
+    queryKey: ["spider-challenges", profileId],
+    queryFn: () => customFetch<SpiderChallengeDetail[]>(`/api/spider-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: freecellChallenges, isLoading: freecellLoading } = useQuery<FreecellChallengeDetail[]>({
+      queryKey: ["freecell-challenges", profileId],
+      queryFn: () => customFetch<FreecellChallengeDetail[]>(`/api/freecell-challenges/for/${profileId}`),
+      enabled: !!profileId,
+      refetchInterval: 10000,
+    });
+
+  const { data: colorLoopsChallenges, isLoading: colorLoopsLoading } = useQuery<ColorLoopsChallengeDetail[]>({
+    queryKey: ["color-loops-challenges", profileId],
+    queryFn: () => customFetch<ColorLoopsChallengeDetail[]>(`/api/color-loops-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: ringSortChallenges, isLoading: ringSortLoading } = useQuery<RingSortChallengeDetail[]>({
+    queryKey: ["ring-sort-challenges", profileId],
+    queryFn: () => customFetch<RingSortChallengeDetail[]>(`/api/ring-sort-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: boltSortChallenges, isLoading: boltSortLoading } = useQuery<BoltSortChallengeDetail[]>({
+    queryKey: ["bolt-sort-challenges", profileId],
+    queryFn: () => customFetch<BoltSortChallengeDetail[]>(`/api/bolt-sort-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: trafficJamChallenges, isLoading: trafficJamLoading } = useQuery<TrafficJamChallengeDetail[]>({
+    queryKey: ["traffic-jam-challenges", profileId],
+    queryFn: () => customFetch<TrafficJamChallengeDetail[]>(`/api/traffic-jam-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: animalEscapeChallenges, isLoading: animalEscapeLoading } = useQuery<AnimalEscapeChallengeDetail[]>({
+    queryKey: ["animal-escape-challenges", profileId],
+    queryFn: () => customFetch<AnimalEscapeChallengeDetail[]>(`/api/animal-escape-challenges/for/${profileId}`),
     enabled: !!profileId,
     refetchInterval: 10000,
   });
@@ -2779,6 +2076,279 @@ export default function Challenges() {
       setRespondingId(null);
       if (vars.action === "accept" && result.gameId) {
         setLocation(`/snake?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondPipeConnectMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<PipeConnectChallengeDetail & { gameId?: number }>(`/api/pipe-connect-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["pipe-connect-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/pipe-connect?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondLightConnectMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<LightConnectChallengeDetail & { gameId?: number }>(`/api/light-connect-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["light-connect-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/light-connect?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondMathsOperatorMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<MathsOperatorChallengeDetail & { gameId?: number }>(`/api/maths-operator-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["maths-operator-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/maths-operator?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondAptitudeMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<AptitudeChallengeDetail & { gameId?: number }>(`/api/aptitude-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["aptitude-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/aptitude?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondBoxPushMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<BoxPushChallengeDetail & { gameId?: number }>(`/api/box-push-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["box-push-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/box-push?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondLiquidTubeMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<LiquidTubeChallengeDetail & { gameId?: number }>(`/api/liquid-tube-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["liquid-tube-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/liquid-tube?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondBallSortMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<BallSortChallengeDetail & { gameId?: number }>(`/api/ball-sort-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["ball-sort-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/ball-sort?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondNumberSumsMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<NumberSumsChallengeDetail & { gameId?: number }>(`/api/number-sums-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["number-sums-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/number-sums?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondNonogramMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<NonogramChallengeDetail & { gameId?: number }>(`/api/nonogram-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["nonogram-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/nonogram?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondFindNumberMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<FindNumberChallengeDetail & { gameId?: number }>(`/api/find-number-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["find-number-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/find-number?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondSolitaireMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<SolitaireChallengeDetail & { gameId?: number }>(`/api/solitaire-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["solitaire-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/solitaire?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondSpiderMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<SpiderChallengeDetail & { gameId?: number }>(`/api/spider-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["spider-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/spider?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const { data: pyramidChallenges, isLoading: pyramidLoading } = useQuery<PyramidChallengeDetail[]>({
+      queryKey: ["pyramid-challenges", profileId],
+      queryFn: () => customFetch<PyramidChallengeDetail[]>(`/api/pyramid-challenges/for/${profileId}`),
+      enabled: Boolean(profileId),
+      staleTime: 30_000,
+    });
+
+  const { data: tripeaksChallenges, isLoading: tripeaksLoading } = useQuery<TripeaksChallengeDetail[]>({
+      queryKey: ["tripeaks-challenges", profileId],
+      queryFn: () => customFetch<TripeaksChallengeDetail[]>(`/api/tripeaks-challenges/for/${profileId}`),
+      enabled: Boolean(profileId),
+      staleTime: 30_000,
+    });
+
+  const { data: crescentChallenges, isLoading: crescentLoading } = useQuery<CrescentChallengeDetail[]>({
+      queryKey: ["crescent-challenges", profileId],
+      queryFn: () => customFetch<CrescentChallengeDetail[]>(`/api/crescent-challenges/for/${profileId}`),
+      enabled: Boolean(profileId),
+      staleTime: 30_000,
+    });
+
+  const respondFreecellMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<FreecellChallengeDetail & { gameId?: number }>(`/api/freecell-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["freecell-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/freecell?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondPyramidMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<PyramidChallengeDetail & { gameId?: number }>(`/api/pyramid-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["pyramid-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/pyramid?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondTripeaksMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<TripeaksChallengeDetail & { gameId?: number }>(`/api/tripeaks-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["tripeaks-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/tripeaks?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondCrescentMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<CrescentChallengeDetail & { gameId?: number }>(`/api/crescent-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["crescent-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/crescent?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondColorLoopsMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<ColorLoopsChallengeDetail & { gameId?: number }>(`/api/color-loops-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["color-loops-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/color-loops?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondRingSortMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<RingSortChallengeDetail & { gameId?: number }>(`/api/ring-sort-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["ring-sort-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/ring-sort?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondBoltSortMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<BoltSortChallengeDetail & { gameId?: number }>(`/api/bolt-sort-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["bolt-sort-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/bolt-sort?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondTrafficJamMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<TrafficJamChallengeDetail & { gameId?: number }>(`/api/traffic-jam-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["traffic-jam-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/traffic-jam?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondAnimalEscapeMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<AnimalEscapeChallengeDetail & { gameId?: number }>(`/api/animal-escape-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["animal-escape-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/animal-escape?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
       } else if (vars.action === "decline") toast("Challenge declined.");
     },
     onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
@@ -3074,6 +2644,569 @@ export default function Challenges() {
     setShowNew(true);
   }, [profileId]);
 
+  const handlePipeConnectAccept = useCallback((id: number) => { setRespondingId(id); respondPipeConnectMutation.mutate({ id, action: "accept" }); }, [respondPipeConnectMutation]);
+  const handlePipeConnectDecline = useCallback((id: number) => { setRespondingId(id); respondPipeConnectMutation.mutate({ id, action: "decline" }); }, [respondPipeConnectMutation]);
+  const handlePipeConnectPlay = useCallback((challenge: PipeConnectChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/pipe-connect?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handlePipeConnectRematch = useCallback((challenge: PipeConnectChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "pipe-connect",
+      pipeConnectDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleLightConnectAccept = useCallback((id: number) => { setRespondingId(id); respondLightConnectMutation.mutate({ id, action: "accept" }); }, [respondLightConnectMutation]);
+  const handleLightConnectDecline = useCallback((id: number) => { setRespondingId(id); respondLightConnectMutation.mutate({ id, action: "decline" }); }, [respondLightConnectMutation]);
+  const handleLightConnectPlay = useCallback((challenge: LightConnectChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/light-connect?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleLightConnectRematch = useCallback((challenge: LightConnectChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "light-connect",
+      lightConnectDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleMathsOperatorAccept = useCallback((id: number) => { setRespondingId(id); respondMathsOperatorMutation.mutate({ id, action: "accept" }); }, [respondMathsOperatorMutation]);
+  const handleMathsOperatorDecline = useCallback((id: number) => { setRespondingId(id); respondMathsOperatorMutation.mutate({ id, action: "decline" }); }, [respondMathsOperatorMutation]);
+  const handleMathsOperatorPlay = useCallback((challenge: MathsOperatorChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/maths-operator?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleMathsOperatorRematch = useCallback((challenge: MathsOperatorChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "maths-operator",
+      mathsOperatorDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleAptitudeAccept = useCallback((id: number) => { setRespondingId(id); respondAptitudeMutation.mutate({ id, action: "accept" }); }, [respondAptitudeMutation]);
+  const handleAptitudeDecline = useCallback((id: number) => { setRespondingId(id); respondAptitudeMutation.mutate({ id, action: "decline" }); }, [respondAptitudeMutation]);
+  const handleAptitudePlay = useCallback((challenge: AptitudeChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/aptitude?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleAptitudeRematch = useCallback((challenge: AptitudeChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "aptitude",
+      aptitudeDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleBoxPushAccept = useCallback((id: number) => { setRespondingId(id); respondBoxPushMutation.mutate({ id, action: "accept" }); }, [respondBoxPushMutation]);
+  const handleBoxPushDecline = useCallback((id: number) => { setRespondingId(id); respondBoxPushMutation.mutate({ id, action: "decline" }); }, [respondBoxPushMutation]);
+  const handleBoxPushPlay = useCallback((challenge: BoxPushChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/box-push?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleBoxPushRematch = useCallback((challenge: BoxPushChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "box-push",
+      boxPushDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleLiquidTubeAccept = useCallback((id: number) => { setRespondingId(id); respondLiquidTubeMutation.mutate({ id, action: "accept" }); }, [respondLiquidTubeMutation]);
+  const handleLiquidTubeDecline = useCallback((id: number) => { setRespondingId(id); respondLiquidTubeMutation.mutate({ id, action: "decline" }); }, [respondLiquidTubeMutation]);
+  const handleLiquidTubePlay = useCallback((challenge: LiquidTubeChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/liquid-tube?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleLiquidTubeRematch = useCallback((challenge: LiquidTubeChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "liquid-tube",
+      liquidTubeDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleBallSortAccept = useCallback((id: number) => { setRespondingId(id); respondBallSortMutation.mutate({ id, action: "accept" }); }, [respondBallSortMutation]);
+  const handleBallSortDecline = useCallback((id: number) => { setRespondingId(id); respondBallSortMutation.mutate({ id, action: "decline" }); }, [respondBallSortMutation]);
+  const handleBallSortPlay = useCallback((challenge: BallSortChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/ball-sort?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleBallSortRematch = useCallback((challenge: BallSortChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "ball-sort",
+      ballSortDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleNumberSumsAccept = useCallback((id: number) => { setRespondingId(id); respondNumberSumsMutation.mutate({ id, action: "accept" }); }, [respondNumberSumsMutation]);
+  const handleNumberSumsDecline = useCallback((id: number) => { setRespondingId(id); respondNumberSumsMutation.mutate({ id, action: "decline" }); }, [respondNumberSumsMutation]);
+  const handleNumberSumsPlay = useCallback((challenge: NumberSumsChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/number-sums?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleNumberSumsRematch = useCallback((challenge: NumberSumsChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "number-sums",
+      numberSumsDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleNonogramAccept = useCallback((id: number) => { setRespondingId(id); respondNonogramMutation.mutate({ id, action: "accept" }); }, [respondNonogramMutation]);
+  const handleNonogramDecline = useCallback((id: number) => { setRespondingId(id); respondNonogramMutation.mutate({ id, action: "decline" }); }, [respondNonogramMutation]);
+  const handleNonogramPlay = useCallback((challenge: NonogramChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/nonogram?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleNonogramRematch = useCallback((challenge: NonogramChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "nonogram",
+      nonogramDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleFindNumberAccept = useCallback((id: number) => { setRespondingId(id); respondFindNumberMutation.mutate({ id, action: "accept" }); }, [respondFindNumberMutation]);
+  const handleFindNumberDecline = useCallback((id: number) => { setRespondingId(id); respondFindNumberMutation.mutate({ id, action: "decline" }); }, [respondFindNumberMutation]);
+  const handleFindNumberPlay = useCallback((challenge: FindNumberChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/find-number?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleFindNumberRematch = useCallback((challenge: FindNumberChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "find-number",
+      findNumberDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleSolitaireAccept = useCallback((id: number) => { setRespondingId(id); respondSolitaireMutation.mutate({ id, action: "accept" }); }, [respondSolitaireMutation]);
+  const handleSolitaireDecline = useCallback((id: number) => { setRespondingId(id); respondSolitaireMutation.mutate({ id, action: "decline" }); }, [respondSolitaireMutation]);
+  const handleSolitairePlay = useCallback((challenge: SolitaireChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/solitaire?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleSolitaireRematch = useCallback((challenge: SolitaireChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "solitaire",
+      solitaireDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleSpiderAccept = useCallback((id: number) => { setRespondingId(id); respondSpiderMutation.mutate({ id, action: "accept" }); }, [respondSpiderMutation]);
+  const handleSpiderDecline = useCallback((id: number) => { setRespondingId(id); respondSpiderMutation.mutate({ id, action: "decline" }); }, [respondSpiderMutation]);
+  const handleFreecellAccept = useCallback((id: number) => { setRespondingId(id); respondFreecellMutation.mutate({ id, action: "accept" }); }, [respondFreecellMutation]);
+  const handleFreecellDecline = useCallback((id: number) => { setRespondingId(id); respondFreecellMutation.mutate({ id, action: "decline" }); }, [respondFreecellMutation]);
+  const handleSpiderPlay = useCallback((challenge: SpiderChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/spider?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+    const handleFreecellPlay = useCallback((challenge: FreecellChallengeDetail) => {
+      const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+      if (gameId) setLocation(`/freecell?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+    }, [profileId, setLocation]);
+
+  const handleSpiderRematch = useCallback((challenge: SpiderChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "spider",
+      spiderDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+    const handleFreecellRematch = useCallback((challenge: FreecellChallengeDetail) => {
+      const isChallenger = challenge.challengerId === profileId;
+      const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+      if (!opponentId) {
+        toast.error("This challenge no longer has an opponent.");
+        return;
+      }
+      setRematchData({
+        opponent: {
+          id: opponentId,
+          username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+          avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+          gems: 0,
+        },
+        gameType: "freecell",
+        freecellDifficulty: challenge.difficulty,
+      });
+      setShowNew(true);
+    }, [profileId]);
+
+  const handlePyramidAccept = useCallback((id: number) => { setRespondingId(id); respondPyramidMutation.mutate({ id, action: "accept" }); }, [respondPyramidMutation]);
+  const handlePyramidDecline = useCallback((id: number) => { setRespondingId(id); respondPyramidMutation.mutate({ id, action: "decline" }); }, [respondPyramidMutation]);
+    const handlePyramidPlay = useCallback((challenge: PyramidChallengeDetail) => {
+      const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+      if (gameId) setLocation(`/pyramid?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+    }, [profileId, setLocation]);
+
+    const handlePyramidRematch = useCallback((challenge: PyramidChallengeDetail) => {
+      const isChallenger = challenge.challengerId === profileId;
+      const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+      if (!opponentId) {
+        toast.error("This challenge no longer has an opponent.");
+        return;
+      }
+      setRematchData({
+        opponent: {
+          id: opponentId,
+          username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+          avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+          gems: 0,
+        },
+        gameType: "pyramid",
+        pyramidDifficulty: challenge.difficulty,
+      });
+      setShowNew(true);
+    }, [profileId]);
+
+  const handleTripeaksAccept = useCallback((id: number) => { setRespondingId(id); respondTripeaksMutation.mutate({ id, action: "accept" }); }, [respondTripeaksMutation]);
+  const handleTripeaksDecline = useCallback((id: number) => { setRespondingId(id); respondTripeaksMutation.mutate({ id, action: "decline" }); }, [respondTripeaksMutation]);
+  const handleTripeaksPlay = useCallback((challenge: TripeaksChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/tripeaks?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+  const handleTripeaksRematch = useCallback((challenge: TripeaksChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "tripeaks",
+      tripeaksDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleCrescentAccept = useCallback((id: number) => { setRespondingId(id); respondCrescentMutation.mutate({ id, action: "accept" }); }, [respondCrescentMutation]);
+  const handleCrescentDecline = useCallback((id: number) => { setRespondingId(id); respondCrescentMutation.mutate({ id, action: "decline" }); }, [respondCrescentMutation]);
+  const handleCrescentPlay = useCallback((challenge: CrescentChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/crescent?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+  const handleCrescentRematch = useCallback((challenge: CrescentChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "crescent",
+      crescentDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleColorLoopsAccept = useCallback((id: number) => { setRespondingId(id); respondColorLoopsMutation.mutate({ id, action: "accept" }); }, [respondColorLoopsMutation]);
+  const handleColorLoopsDecline = useCallback((id: number) => { setRespondingId(id); respondColorLoopsMutation.mutate({ id, action: "decline" }); }, [respondColorLoopsMutation]);
+  const handleColorLoopsPlay = useCallback((challenge: ColorLoopsChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/color-loops?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleColorLoopsRematch = useCallback((challenge: ColorLoopsChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "color-loops",
+      colorLoopsDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleRingSortAccept = useCallback((id: number) => { setRespondingId(id); respondRingSortMutation.mutate({ id, action: "accept" }); }, [respondRingSortMutation]);
+  const handleRingSortDecline = useCallback((id: number) => { setRespondingId(id); respondRingSortMutation.mutate({ id, action: "decline" }); }, [respondRingSortMutation]);
+  const handleRingSortPlay = useCallback((challenge: RingSortChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/ring-sort?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleRingSortRematch = useCallback((challenge: RingSortChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "ring-sort",
+      ringSortDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleBoltSortAccept = useCallback((id: number) => { setRespondingId(id); respondBoltSortMutation.mutate({ id, action: "accept" }); }, [respondBoltSortMutation]);
+  const handleBoltSortDecline = useCallback((id: number) => { setRespondingId(id); respondBoltSortMutation.mutate({ id, action: "decline" }); }, [respondBoltSortMutation]);
+  const handleBoltSortPlay = useCallback((challenge: BoltSortChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/bolt-sort?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleBoltSortRematch = useCallback((challenge: BoltSortChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "bolt-sort",
+      boltSortDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleTrafficJamAccept = useCallback((id: number) => { setRespondingId(id); respondTrafficJamMutation.mutate({ id, action: "accept" }); }, [respondTrafficJamMutation]);
+  const handleTrafficJamDecline = useCallback((id: number) => { setRespondingId(id); respondTrafficJamMutation.mutate({ id, action: "decline" }); }, [respondTrafficJamMutation]);
+  const handleTrafficJamPlay = useCallback((challenge: TrafficJamChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/traffic-jam?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleTrafficJamRematch = useCallback((challenge: TrafficJamChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "traffic-jam",
+      trafficJamDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleAnimalEscapeAccept = useCallback((id: number) => { setRespondingId(id); respondAnimalEscapeMutation.mutate({ id, action: "accept" }); }, [respondAnimalEscapeMutation]);
+  const handleAnimalEscapeDecline = useCallback((id: number) => { setRespondingId(id); respondAnimalEscapeMutation.mutate({ id, action: "decline" }); }, [respondAnimalEscapeMutation]);
+  const handleAnimalEscapePlay = useCallback((challenge: AnimalEscapeChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/animal-escape?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleAnimalEscapeRematch = useCallback((challenge: AnimalEscapeChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "animal-escape",
+      animalEscapeDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
   const handleMahjongAccept = useCallback((id: number) => { setRespondingId(id); respondMahjongMutation.mutate({ id, action: "accept" }); }, [respondMahjongMutation]);
   const handleMahjongDecline = useCallback((id: number) => { setRespondingId(id); respondMahjongMutation.mutate({ id, action: "decline" }); }, [respondMahjongMutation]);
   const handleMahjongPlay = useCallback((challenge: MahjongChallengeDetail) => {
@@ -3278,7 +3411,6 @@ export default function Challenges() {
         },
         gameType: "jigsaw",
         jigsawGridSize: challenge.gridSize,
-        jigsawLevel: challenge.level,
       });
       setShowNew(true);
     },
@@ -3396,6 +3528,90 @@ export default function Challenges() {
   const snakeActive = snakeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const snakeOutgoing = snakeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
   const snakeFinished = snakeChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const pipeConnectPending = pipeConnectChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const pipeConnectActive = pipeConnectChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const pipeConnectOutgoing = pipeConnectChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const pipeConnectFinished = pipeConnectChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const lightConnectPending = lightConnectChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const lightConnectActive = lightConnectChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const lightConnectOutgoing = lightConnectChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const lightConnectFinished = lightConnectChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const mathsOperatorPending = mathsOperatorChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const mathsOperatorActive = mathsOperatorChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const mathsOperatorOutgoing = mathsOperatorChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const mathsOperatorFinished = mathsOperatorChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const aptitudePending = aptitudeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const aptitudeActive = aptitudeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const aptitudeOutgoing = aptitudeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const aptitudeFinished = aptitudeChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const boxPushPending = boxPushChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const boxPushActive = boxPushChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const boxPushOutgoing = boxPushChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const boxPushFinished = boxPushChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const liquidTubePending = liquidTubeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const liquidTubeActive = liquidTubeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const liquidTubeOutgoing = liquidTubeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const liquidTubeFinished = liquidTubeChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const ballSortPending = ballSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const ballSortActive = ballSortChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const ballSortOutgoing = ballSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const ballSortFinished = ballSortChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const numberSumsPending = numberSumsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const numberSumsActive = numberSumsChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const numberSumsOutgoing = numberSumsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const numberSumsFinished = numberSumsChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const nonogramPending = nonogramChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const nonogramActive = nonogramChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const nonogramOutgoing = nonogramChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const nonogramFinished = nonogramChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const findNumberPending = findNumberChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const findNumberActive = findNumberChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const findNumberOutgoing = findNumberChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const findNumberFinished = findNumberChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const solitairePending = solitaireChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const solitaireActive = solitaireChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const solitaireOutgoing = solitaireChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const solitaireFinished = solitaireChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const spiderPending = spiderChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const spiderActive = spiderChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const spiderOutgoing = spiderChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const spiderFinished = spiderChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const freecellPending = freecellChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const freecellActive = freecellChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const freecellOutgoing = freecellChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const freecellFinished = freecellChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const pyramidPending = pyramidChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const pyramidActive = pyramidChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const pyramidOutgoing = pyramidChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const pyramidFinished = pyramidChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const tripeaksPending = tripeaksChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const tripeaksActive = tripeaksChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const tripeaksOutgoing = tripeaksChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const tripeaksFinished = tripeaksChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const crescentPending = crescentChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const crescentActive = crescentChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const crescentOutgoing = crescentChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const crescentFinished = crescentChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const colorLoopsPending = colorLoopsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const colorLoopsActive = colorLoopsChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const colorLoopsOutgoing = colorLoopsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const colorLoopsFinished = colorLoopsChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const ringSortPending = ringSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const ringSortActive = ringSortChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const ringSortOutgoing = ringSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const ringSortFinished = ringSortChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const boltSortPending = boltSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const boltSortActive = boltSortChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const boltSortOutgoing = boltSortChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const boltSortFinished = boltSortChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const trafficJamPending = trafficJamChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const trafficJamActive = trafficJamChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const trafficJamOutgoing = trafficJamChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const trafficJamFinished = trafficJamChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const animalEscapePending = animalEscapeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const animalEscapeActive = animalEscapeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const animalEscapeOutgoing = animalEscapeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const animalEscapeFinished = animalEscapeChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
   const mahjongPending = mahjongChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
   const mahjongActive = mahjongChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const mahjongOutgoing = mahjongChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
@@ -3447,6 +3663,27 @@ export default function Challenges() {
   const game2048Alert = game2048Pending.length + game2048Active.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const jumbleAlert = jumblePending.length + jumbleActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const snakeAlert = snakePending.length + snakeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const pipeConnectAlert = pipeConnectPending.length + pipeConnectActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const lightConnectAlert = lightConnectPending.length + lightConnectActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const mathsOperatorAlert = mathsOperatorPending.length + mathsOperatorActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const boxPushAlert = boxPushPending.length + boxPushActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const liquidTubeAlert = liquidTubePending.length + liquidTubeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const ballSortAlert = ballSortPending.length + ballSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const numberSumsAlert = numberSumsPending.length + numberSumsActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const nonogramAlert = nonogramPending.length + nonogramActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const findNumberAlert = findNumberPending.length + findNumberActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const solitaireAlert = solitairePending.length + solitaireActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const spiderAlert = spiderPending.length + spiderActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const freecellAlert = freecellPending.length + freecellActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const pyramidAlert = pyramidPending.length + pyramidActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const tripeaksAlert = tripeaksPending.length + tripeaksActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const crescentAlert = crescentPending.length + crescentActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const colorLoopsAlert = colorLoopsPending.length + colorLoopsActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const boltSortAlert = BOLT_SORT_VISIBLE ? boltSortPending.length + boltSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length : 0;
+  const trafficJamAlert = trafficJamPending.length + trafficJamActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const animalEscapeAlert = animalEscapePending.length + animalEscapeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const ringSortAlert = ringSortPending.length + ringSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const aptitudeAlert = aptitudePending.length + aptitudeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const mahjongAlert = mahjongPending.length + mahjongActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const oddImageAlert = oddImagePending.length + oddImageActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const memoryOrderAlert = memoryOrderPending.length + memoryOrderActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
@@ -3455,7 +3692,7 @@ export default function Challenges() {
     quizPending.filter((c) => c.subject === subject).length +
     quizActive.filter((c) => c.subject === subject && (c.challengerId === profileId ? c.challengerPoints : c.challengedPoints) == null).length;
   const quizAlert = (Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).reduce((sum, s) => sum + quizAlertFor(s), 0);
-  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
+  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + pipeConnectAlert + mathsOperatorAlert + lightConnectAlert + aptitudeAlert + boxPushAlert + liquidTubeAlert + ballSortAlert + numberSumsAlert + nonogramAlert + findNumberAlert + solitaireAlert + spiderAlert + freecellAlert + pyramidAlert + tripeaksAlert + crescentAlert + colorLoopsAlert + ringSortAlert + boltSortAlert + trafficJamAlert + animalEscapeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
 
   // Merged cross-game feed for the "Recent" view, newest first.
   const recentItems = [
@@ -3468,6 +3705,27 @@ export default function Challenges() {
     ...(game2048Challenges ?? []).map((challenge) => ({ game: "game-2048" as const, createdAt: challenge.createdAt, challenge })),
     ...(jumbleChallenges ?? []).map((challenge) => ({ game: "jumble" as const, createdAt: challenge.createdAt, challenge })),
     ...(snakeChallenges ?? []).map((challenge) => ({ game: "snake" as const, createdAt: challenge.createdAt, challenge })),
+    ...(pipeConnectChallenges ?? []).map((challenge) => ({ game: "pipe-connect" as const, createdAt: challenge.createdAt, challenge })),
+    ...(lightConnectChallenges ?? []).map((challenge) => ({ game: "light-connect" as const, createdAt: challenge.createdAt, challenge })),
+    ...(mathsOperatorChallenges ?? []).map((challenge) => ({ game: "maths-operator" as const, createdAt: challenge.createdAt, challenge })),
+    ...(aptitudeChallenges ?? []).map((challenge) => ({ game: "aptitude" as const, createdAt: challenge.createdAt, challenge })),
+    ...(boxPushChallenges ?? []).map((challenge) => ({ game: "box-push" as const, createdAt: challenge.createdAt, challenge })),
+    ...(liquidTubeChallenges ?? []).map((challenge) => ({ game: "liquid-tube" as const, createdAt: challenge.createdAt, challenge })),
+    ...(ballSortChallenges ?? []).map((challenge) => ({ game: "ball-sort" as const, createdAt: challenge.createdAt, challenge })),
+    ...(numberSumsChallenges ?? []).map((challenge) => ({ game: "number-sums" as const, createdAt: challenge.createdAt, challenge })),
+    ...(nonogramChallenges ?? []).map((challenge) => ({ game: "nonogram" as const, createdAt: challenge.createdAt, challenge })),
+    ...(findNumberChallenges ?? []).map((challenge) => ({ game: "find-number" as const, createdAt: challenge.createdAt, challenge })),
+    ...(solitaireChallenges ?? []).map((challenge) => ({ game: "solitaire" as const, createdAt: challenge.createdAt, challenge })),
+    ...(spiderChallenges ?? []).map((challenge) => ({ game: "spider" as const, createdAt: challenge.createdAt, challenge })),
+      ...(freecellChallenges ?? []).map((challenge) => ({ game: "freecell" as const, createdAt: challenge.createdAt, challenge })),
+      ...(pyramidChallenges ?? []).map((challenge) => ({ game: "pyramid" as const, createdAt: challenge.createdAt, challenge })),
+      ...(tripeaksChallenges ?? []).map((challenge) => ({ game: "tripeaks" as const, createdAt: challenge.createdAt, challenge })),
+      ...(crescentChallenges ?? []).map((challenge) => ({ game: "crescent" as const, createdAt: challenge.createdAt, challenge })),
+    ...(colorLoopsChallenges ?? []).map((challenge) => ({ game: "color-loops" as const, createdAt: challenge.createdAt, challenge })),
+    ...(ringSortChallenges ?? []).map((challenge) => ({ game: "ring-sort" as const, createdAt: challenge.createdAt, challenge })),
+    ...(BOLT_SORT_VISIBLE ? boltSortChallenges ?? [] : []).map((challenge) => ({ game: "bolt-sort" as const, createdAt: challenge.createdAt, challenge })),
+    ...(trafficJamChallenges ?? []).map((challenge) => ({ game: "traffic-jam" as const, createdAt: challenge.createdAt, challenge })),
+    ...(animalEscapeChallenges ?? []).map((challenge) => ({ game: "animal-escape" as const, createdAt: challenge.createdAt, challenge })),
     ...(mahjongChallenges ?? []).map((challenge) => ({ game: "mahjong" as const, createdAt: challenge.createdAt, challenge })),
     ...(oddImageChallenges ?? []).map((challenge) => ({ game: "odd-images" as const, createdAt: challenge.createdAt, challenge })),
     ...(memoryOrderChallenges ?? []).map((challenge) => ({ game: "memory-order" as const, createdAt: challenge.createdAt, challenge })),
@@ -3499,6 +3757,48 @@ export default function Challenges() {
         return <JumbleChallengeCard key={`jumble-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleJumbleAccept} onDecline={handleJumbleDecline} onPlay={handleJumblePlay} onRematch={handleJumbleRematch} isResponding={responding} />;
       case "snake":
         return <SnakeChallengeCard key={`snake-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={responding} />;
+      case "pipe-connect":
+        return <PipeConnectChallengeCard key={`pipe-connect-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handlePipeConnectAccept} onDecline={handlePipeConnectDecline} onPlay={handlePipeConnectPlay} onRematch={handlePipeConnectRematch} isResponding={responding} />;
+      case "light-connect":
+        return <LightConnectChallengeCard key={`light-connect-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleLightConnectAccept} onDecline={handleLightConnectDecline} onPlay={handleLightConnectPlay} onRematch={handleLightConnectRematch} isResponding={responding} />;
+      case "maths-operator":
+        return <MathsOperatorChallengeCard key={`maths-operator-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleMathsOperatorAccept} onDecline={handleMathsOperatorDecline} onPlay={handleMathsOperatorPlay} onRematch={handleMathsOperatorRematch} isResponding={responding} />;
+      case "aptitude":
+        return <AptitudeChallengeCard key={`aptitude-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleAptitudeAccept} onDecline={handleAptitudeDecline} onPlay={handleAptitudePlay} onRematch={handleAptitudeRematch} isResponding={responding} />;
+      case "box-push":
+        return <BoxPushChallengeCard key={`box-push-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleBoxPushAccept} onDecline={handleBoxPushDecline} onPlay={handleBoxPushPlay} onRematch={handleBoxPushRematch} isResponding={responding} />;
+      case "liquid-tube":
+        return <LiquidTubeChallengeCard key={`liquid-tube-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleLiquidTubeAccept} onDecline={handleLiquidTubeDecline} onPlay={handleLiquidTubePlay} onRematch={handleLiquidTubeRematch} isResponding={responding} />;
+      case "ball-sort":
+        return <BallSortChallengeCard key={`ball-sort-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleBallSortAccept} onDecline={handleBallSortDecline} onPlay={handleBallSortPlay} onRematch={handleBallSortRematch} isResponding={responding} />;
+      case "number-sums":
+        return <NumberSumsChallengeCard key={`number-sums-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleNumberSumsAccept} onDecline={handleNumberSumsDecline} onPlay={handleNumberSumsPlay} onRematch={handleNumberSumsRematch} isResponding={responding} />;
+      case "nonogram":
+        return <NonogramChallengeCard key={`nonogram-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleNonogramAccept} onDecline={handleNonogramDecline} onPlay={handleNonogramPlay} onRematch={handleNonogramRematch} isResponding={responding} />;
+      case "find-number":
+        return <FindNumberChallengeCard key={`find-number-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleFindNumberAccept} onDecline={handleFindNumberDecline} onPlay={handleFindNumberPlay} onRematch={handleFindNumberRematch} isResponding={responding} />;
+      case "solitaire":
+        return <SolitaireChallengeCard key={`solitaire-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleSolitaireAccept} onDecline={handleSolitaireDecline} onPlay={handleSolitairePlay} onRematch={handleSolitaireRematch} isResponding={responding} />;
+      case "spider":
+        return <SpiderChallengeCard key={`spider-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleSpiderAccept} onDecline={handleSpiderDecline} onPlay={handleSpiderPlay} onRematch={handleSpiderRematch} isResponding={responding} />;
+      case "freecell":
+        return <FreecellChallengeCard key={`freecell-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleFreecellAccept} onDecline={handleFreecellDecline} onPlay={handleFreecellPlay} onRematch={handleFreecellRematch} isResponding={responding} />;
+      case "pyramid":
+        return <PyramidChallengeCard key={`pyramid-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handlePyramidAccept} onDecline={handlePyramidDecline} onPlay={handlePyramidPlay} onRematch={handlePyramidRematch} isResponding={responding} />;
+      case "tripeaks":
+        return <TripeaksChallengeCard key={`tripeaks-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleTripeaksAccept} onDecline={handleTripeaksDecline} onPlay={handleTripeaksPlay} onRematch={handleTripeaksRematch} isResponding={responding} />;
+      case "crescent":
+        return <CrescentChallengeCard key={`crescent-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleCrescentAccept} onDecline={handleCrescentDecline} onPlay={handleCrescentPlay} onRematch={handleCrescentRematch} isResponding={responding} />;
+      case "color-loops":
+        return <ColorLoopsChallengeCard key={`color-loops-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={responding} />;
+      case "bolt-sort":
+        return <BoltSortChallengeCard key={`bolt-sort-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={responding} />;
+      case "traffic-jam":
+        return <TrafficJamChallengeCard key={`traffic-jam-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={responding} />;
+      case "animal-escape":
+        return <AnimalEscapeChallengeCard key={`animal-escape-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={responding} />;
+      case "ring-sort":
+        return <RingSortChallengeCard key={`ring-sort-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleRingSortAccept} onDecline={handleRingSortDecline} onPlay={handleRingSortPlay} onRematch={handleRingSortRematch} isResponding={responding} />;
       case "mahjong":
         return <MahjongChallengeCard key={`mahjong-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleMahjongAccept} onDecline={handleMahjongDecline} onPlay={handleMahjongPlay} onRematch={handleMahjongRematch} isResponding={responding} />;
       case "odd-images":
@@ -3520,10 +3820,10 @@ export default function Challenges() {
   const recentHasData =
     challenges != null || duels != null || jigsawChallenges != null ||
     wordSearchChallenges != null || minesweeperChallenges != null ||
-    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
+    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || pipeConnectChallenges != null || lightConnectChallenges != null || mathsOperatorChallenges != null || aptitudeChallenges != null || boxPushChallenges != null || liquidTubeChallenges != null || ballSortChallenges != null || numberSumsChallenges != null || nonogramChallenges != null || findNumberChallenges != null || solitaireChallenges != null || spiderChallenges != null || freecellChallenges != null || pyramidChallenges != null || tripeaksChallenges != null || crescentChallenges != null || colorLoopsChallenges != null || ringSortChallenges != null || boltSortChallenges != null || trafficJamChallenges != null || animalEscapeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
   const isLoading = activeTab === "recent"
-    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
-    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
+    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || pipeConnectLoading || lightConnectLoading || mathsOperatorLoading || aptitudeLoading || boxPushLoading || liquidTubeLoading || ballSortLoading || numberSumsLoading || nonogramLoading || findNumberLoading || solitaireLoading || spiderLoading || freecellLoading || pyramidLoading || tripeaksLoading || crescentLoading || colorLoopsLoading || ringSortLoading || boltSortLoading || trafficJamLoading || animalEscapeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
+    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "pipe-connect" ? pipeConnectLoading : activeTab === "maths-operator" ? mathsOperatorLoading : activeTab === "light-connect" ? lightConnectLoading : activeTab === "aptitude" ? aptitudeLoading : activeTab === "box-push" ? boxPushLoading : activeTab === "liquid-tube" ? liquidTubeLoading : activeTab === "ball-sort" ? ballSortLoading : activeTab === "number-sums" ? numberSumsLoading : activeTab === "nonogram" ? nonogramLoading : activeTab === "find-number" ? findNumberLoading : activeTab === "solitaire" ? solitaireLoading : activeTab === "spider" ? spiderLoading : activeTab === "freecell" ? freecellLoading : activeTab === "pyramid" ? pyramidLoading : activeTab === "tripeaks" ? tripeaksLoading : activeTab === "crescent" ? crescentLoading : activeTab === "color-loops" ? colorLoopsLoading : activeTab === "ring-sort" ? ringSortLoading : activeTab === "bolt-sort" ? boltSortLoading : activeTab === "traffic-jam" ? trafficJamLoading : activeTab === "animal-escape" ? animalEscapeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
 
   const activeQuizSubject = quizSubjectForGameId(activeTab);
   const quizTabChallenges = activeQuizSubject ? (quizChallenges ?? []).filter((c) => c.subject === activeQuizSubject) : [];
@@ -3566,28 +3866,50 @@ export default function Challenges() {
             { value: "recent", label: "Recent", hint: totalAlert > 0 ? `(${totalAlert})` : undefined, icon: <Clock className="h-4 w-4 shrink-0 text-muted-foreground" /> },
             ...([
               ["sudoku", "Sudoku", sudokuAlert],
-              ["memory", "Memory Match", memoryAlert],
-              ["jigsaw", "Jigsaw", jigsawAlert],
-              ["word-search", "Word Search", wordSearchAlert],
-              ["minesweeper", "Minesweeper", minesweeperAlert],
-              ["slide-puzzle", "Slide Puzzle", slidePuzzleAlert],
               ["game-2048", "2048", game2048Alert],
+              ["maths-operator", "Maths Operator", mathsOperatorAlert],
+              ["word-search", "Word Search", wordSearchAlert],
               ["jumble", "Jumble Words", jumbleAlert],
-              ["snake", "Snake", snakeAlert],
-              ["mahjong", "Mahjong Solitaire", mahjongAlert],
-              ["odd-images", "Odd Images", oddImageAlert],
+              ["memory", "Memory Match", memoryAlert],
               ["memory-order", "Memory Order", memoryOrderAlert],
+              ["odd-images", "Odd Images", oddImageAlert],
+              ["jigsaw", "Jigsaw", jigsawAlert],
+              ["slide-puzzle", "Slide Puzzle", slidePuzzleAlert],
+              ["pipe-connect", "Pipe Connect", pipeConnectAlert],
+              ["light-connect", "Light Connect", lightConnectAlert],
+              ["box-push", "Box Push", boxPushAlert],
+              ["liquid-tube", "Liquid Tube", liquidTubeAlert],
+              ["ball-sort", "Ball Sort", ballSortAlert],
+              ["number-sums", "Number Sums", numberSumsAlert],
+              ["nonogram", "Nonogram", nonogramAlert],
+              ["find-number", "Find the Number", findNumberAlert],
+              ["solitaire", "Solitaire", solitaireAlert],
+              ["spider", "Spider Solitaire", spiderAlert],
+              ["freecell", "FreeCell Solitaire", freecellAlert],
+      ["pyramid", "Pyramid Solitaire", pyramidAlert],
+      ["tripeaks", "Tripeaks Solitaire", tripeaksAlert],
+      ["crescent", "Crescent Solitaire", crescentAlert],
+              ["color-loops", "Color Loops", colorLoopsAlert],
+              ["ring-sort", "Ring Sort", ringSortAlert],
+              ["bolt-sort", "Bolt Sort", boltSortAlert],
+              ["traffic-jam", "Traffic Jam", trafficJamAlert],
+              ["animal-escape", "Animal Escape", animalEscapeAlert],
+              ["mahjong", "Mahjong Solitaire", mahjongAlert],
+              ["minesweeper", "Minesweeper", minesweeperAlert],
+              ["snake", "Snake", snakeAlert],
               ["rubiks", "Rubik's Cube", rubiksAlert],
-            ] as const).filter((entry) => RUBIKS_VISIBLE || entry[0] !== "rubiks").map(([id, label, alert]) => {
+              ["aptitude", "Aptitude", aptitudeAlert],
+            ] as const).filter((entry) => (RUBIKS_VISIBLE || entry[0] !== "rubiks") && (BOLT_SORT_VISIBLE || entry[0] !== "bolt-sort")).sort((a, b) => categoryRank(a[0]) - categoryRank(b[0])).map(([id, label, alert]) => {
               const Icon = GAME_ICONS[id];
-              return { value: id, label, hint: alert > 0 ? `(${alert})` : undefined, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} /> };
+              const category = gameCategoryFor(id);
+              return { value: id, label, hint: alert > 0 ? `(${alert})` : undefined, group: category ? GAME_CATEGORY_LABELS[category] : undefined, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} /> };
             }),
             ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
               const gameId = quizGameId(id);
               const Icon = GAME_ICONS[gameId];
               const subject = QUIZ_SUBJECTS[id];
               const alert = quizAlertFor(id);
-              return { value: gameId, label: subject.shortName, hint: alert > 0 ? `(${alert})` : undefined, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} /> };
+              return { value: gameId, label: subject.shortName, hint: alert > 0 ? `(${alert})` : undefined, group: GAME_CATEGORY_LABELS.quiz, icon: <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(gameId)}`} /> };
             }),
           ]}
         />
@@ -3614,7 +3936,7 @@ export default function Challenges() {
                 <Swords className="w-12 h-12 text-muted-foreground/30" />
                 <p className="font-semibold text-lg">No challenges yet</p>
                 <p className="text-sm text-muted-foreground max-w-xs">
-                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, or the Science, Maths & GK quizzes. Winner takes 10 gems!
+                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or the quizzes. Winner takes 10 gems!
                 </p>
                 <Button className="mt-2 gap-2" onClick={openNewChallenge}>
                   <Swords className="w-4 h-4" /> Send your first challenge
@@ -3773,6 +4095,174 @@ export default function Challenges() {
           {snakeOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({snakeOutgoing.length})</h2>{snakeOutgoing.map((challenge) => <SnakeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
           {snakeFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{snakeFinished.map((challenge) => <SnakeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSnakeAccept} onDecline={handleSnakeDecline} onPlay={handleSnakePlay} onRematch={handleSnakeRematch} isResponding={false}/>)}</section>}
           {(!snakeChallenges || snakeChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Snake challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to eat the same food and compare points.</p><Button className="mt-2 gap-2 bg-green-600 hover:bg-green-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Snake challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "pipe-connect" ? (
+        <div className="space-y-6">
+          {pipeConnectPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({pipeConnectPending.length})</h2>{pipeConnectPending.map((challenge) => <PipeConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePipeConnectAccept} onDecline={handlePipeConnectDecline} onPlay={handlePipeConnectPlay} onRematch={handlePipeConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pipeConnectActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({pipeConnectActive.length})</h2>{pipeConnectActive.map((challenge) => <PipeConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePipeConnectAccept} onDecline={handlePipeConnectDecline} onPlay={handlePipeConnectPlay} onRematch={handlePipeConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pipeConnectOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({pipeConnectOutgoing.length})</h2>{pipeConnectOutgoing.map((challenge) => <PipeConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePipeConnectAccept} onDecline={handlePipeConnectDecline} onPlay={handlePipeConnectPlay} onRematch={handlePipeConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pipeConnectFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{pipeConnectFinished.map((challenge) => <PipeConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePipeConnectAccept} onDecline={handlePipeConnectDecline} onPlay={handlePipeConnectPlay} onRematch={handlePipeConnectRematch} isResponding={false}/>)}</section>}
+          {(!pipeConnectChallenges || pipeConnectChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Pipe Connect challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same pipeline and compare points.</p><Button className="mt-2 gap-2 bg-sky-600 hover:bg-sky-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Pipe Connect challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "maths-operator" ? (
+        <div className="space-y-6">
+          {mathsOperatorPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({mathsOperatorPending.length})</h2>{mathsOperatorPending.map((challenge) => <MathsOperatorChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMathsOperatorAccept} onDecline={handleMathsOperatorDecline} onPlay={handleMathsOperatorPlay} onRematch={handleMathsOperatorRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mathsOperatorActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({mathsOperatorActive.length})</h2>{mathsOperatorActive.map((challenge) => <MathsOperatorChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMathsOperatorAccept} onDecline={handleMathsOperatorDecline} onPlay={handleMathsOperatorPlay} onRematch={handleMathsOperatorRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mathsOperatorOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({mathsOperatorOutgoing.length})</h2>{mathsOperatorOutgoing.map((challenge) => <MathsOperatorChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMathsOperatorAccept} onDecline={handleMathsOperatorDecline} onPlay={handleMathsOperatorPlay} onRematch={handleMathsOperatorRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {mathsOperatorFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{mathsOperatorFinished.map((challenge) => <MathsOperatorChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleMathsOperatorAccept} onDecline={handleMathsOperatorDecline} onPlay={handleMathsOperatorPlay} onRematch={handleMathsOperatorRematch} isResponding={false}/>)}</section>}
+          {(!mathsOperatorChallenges || mathsOperatorChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><Calculator className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Maths Operator challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same equations and compare points.</p><Button className="mt-2 gap-2 bg-indigo-600 hover:bg-indigo-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Maths Operator challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "light-connect" ? (
+        <div className="space-y-6">
+          {lightConnectPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({lightConnectPending.length})</h2>{lightConnectPending.map((challenge) => <LightConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLightConnectAccept} onDecline={handleLightConnectDecline} onPlay={handleLightConnectPlay} onRematch={handleLightConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {lightConnectActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({lightConnectActive.length})</h2>{lightConnectActive.map((challenge) => <LightConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLightConnectAccept} onDecline={handleLightConnectDecline} onPlay={handleLightConnectPlay} onRematch={handleLightConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {lightConnectOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({lightConnectOutgoing.length})</h2>{lightConnectOutgoing.map((challenge) => <LightConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLightConnectAccept} onDecline={handleLightConnectDecline} onPlay={handleLightConnectPlay} onRematch={handleLightConnectRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {lightConnectFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{lightConnectFinished.map((challenge) => <LightConnectChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLightConnectAccept} onDecline={handleLightConnectDecline} onPlay={handleLightConnectPlay} onRematch={handleLightConnectRematch} isResponding={false}/>)}</section>}
+          {(!lightConnectChallenges || lightConnectChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Light Connect challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to light every bulb on the same wiring and compare points.</p><Button className="mt-2 gap-2 bg-amber-500 hover:bg-amber-600" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Light Connect challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "aptitude" ? (
+        <div className="space-y-6">
+          {aptitudePending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({aptitudePending.length})</h2>{aptitudePending.map((challenge) => <AptitudeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAptitudeAccept} onDecline={handleAptitudeDecline} onPlay={handleAptitudePlay} onRematch={handleAptitudeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {aptitudeActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({aptitudeActive.length})</h2>{aptitudeActive.map((challenge) => <AptitudeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAptitudeAccept} onDecline={handleAptitudeDecline} onPlay={handleAptitudePlay} onRematch={handleAptitudeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {aptitudeOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({aptitudeOutgoing.length})</h2>{aptitudeOutgoing.map((challenge) => <AptitudeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAptitudeAccept} onDecline={handleAptitudeDecline} onPlay={handleAptitudePlay} onRematch={handleAptitudeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {aptitudeFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{aptitudeFinished.map((challenge) => <AptitudeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAptitudeAccept} onDecline={handleAptitudeDecline} onPlay={handleAptitudePlay} onRematch={handleAptitudeRematch} isResponding={false}/>)}</section>}
+          {(!aptitudeChallenges || aptitudeChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><Brain className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Aptitude challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same questions and compare points.</p><Button className="mt-2 gap-2 bg-purple-600 hover:bg-purple-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send an Aptitude challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "box-push" ? (
+        <div className="space-y-6">
+          {boxPushPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({boxPushPending.length})</h2>{boxPushPending.map((challenge) => <BoxPushChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoxPushAccept} onDecline={handleBoxPushDecline} onPlay={handleBoxPushPlay} onRematch={handleBoxPushRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boxPushActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({boxPushActive.length})</h2>{boxPushActive.map((challenge) => <BoxPushChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoxPushAccept} onDecline={handleBoxPushDecline} onPlay={handleBoxPushPlay} onRematch={handleBoxPushRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boxPushOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({boxPushOutgoing.length})</h2>{boxPushOutgoing.map((challenge) => <BoxPushChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoxPushAccept} onDecline={handleBoxPushDecline} onPlay={handleBoxPushPlay} onRematch={handleBoxPushRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boxPushFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{boxPushFinished.map((challenge) => <BoxPushChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoxPushAccept} onDecline={handleBoxPushDecline} onPlay={handleBoxPushPlay} onRematch={handleBoxPushRematch} isResponding={false}/>)}</section>}
+          {(!boxPushChallenges || boxPushChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Box Push challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same puzzle and compare points.</p><Button className="mt-2 gap-2 bg-lime-600 hover:bg-lime-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Box Push challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "liquid-tube" ? (
+        <div className="space-y-6">
+          {liquidTubePending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({liquidTubePending.length})</h2>{liquidTubePending.map((challenge) => <LiquidTubeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLiquidTubeAccept} onDecline={handleLiquidTubeDecline} onPlay={handleLiquidTubePlay} onRematch={handleLiquidTubeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {liquidTubeActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({liquidTubeActive.length})</h2>{liquidTubeActive.map((challenge) => <LiquidTubeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLiquidTubeAccept} onDecline={handleLiquidTubeDecline} onPlay={handleLiquidTubePlay} onRematch={handleLiquidTubeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {liquidTubeOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({liquidTubeOutgoing.length})</h2>{liquidTubeOutgoing.map((challenge) => <LiquidTubeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLiquidTubeAccept} onDecline={handleLiquidTubeDecline} onPlay={handleLiquidTubePlay} onRematch={handleLiquidTubeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {liquidTubeFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{liquidTubeFinished.map((challenge) => <LiquidTubeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleLiquidTubeAccept} onDecline={handleLiquidTubeDecline} onPlay={handleLiquidTubePlay} onRematch={handleLiquidTubeRematch} isResponding={false}/>)}</section>}
+          {(!liquidTubeChallenges || liquidTubeChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Liquid Tube challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to sort the same tubes and compare points.</p><Button className="mt-2 gap-2 bg-cyan-600 hover:bg-cyan-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Liquid Tube challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "ball-sort" ? (
+        <div className="space-y-6">
+          {ballSortPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({ballSortPending.length})</h2>{ballSortPending.map((challenge) => <BallSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBallSortAccept} onDecline={handleBallSortDecline} onPlay={handleBallSortPlay} onRematch={handleBallSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ballSortActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({ballSortActive.length})</h2>{ballSortActive.map((challenge) => <BallSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBallSortAccept} onDecline={handleBallSortDecline} onPlay={handleBallSortPlay} onRematch={handleBallSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ballSortOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({ballSortOutgoing.length})</h2>{ballSortOutgoing.map((challenge) => <BallSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBallSortAccept} onDecline={handleBallSortDecline} onPlay={handleBallSortPlay} onRematch={handleBallSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ballSortFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{ballSortFinished.map((challenge) => <BallSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBallSortAccept} onDecline={handleBallSortDecline} onPlay={handleBallSortPlay} onRematch={handleBallSortRematch} isResponding={false}/>)}</section>}
+          {(!ballSortChallenges || ballSortChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Ball Sort challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to sort the same tubes and compare points.</p><Button className="mt-2 gap-2 bg-pink-600 hover:bg-pink-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Ball Sort challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "number-sums" ? (
+        <div className="space-y-6">
+          {numberSumsPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({numberSumsPending.length})</h2>{numberSumsPending.map((challenge) => <NumberSumsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSumsAccept} onDecline={handleNumberSumsDecline} onPlay={handleNumberSumsPlay} onRematch={handleNumberSumsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSumsActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({numberSumsActive.length})</h2>{numberSumsActive.map((challenge) => <NumberSumsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSumsAccept} onDecline={handleNumberSumsDecline} onPlay={handleNumberSumsPlay} onRematch={handleNumberSumsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSumsOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({numberSumsOutgoing.length})</h2>{numberSumsOutgoing.map((challenge) => <NumberSumsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSumsAccept} onDecline={handleNumberSumsDecline} onPlay={handleNumberSumsPlay} onRematch={handleNumberSumsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSumsFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{numberSumsFinished.map((challenge) => <NumberSumsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSumsAccept} onDecline={handleNumberSumsDecline} onPlay={handleNumberSumsPlay} onRematch={handleNumberSumsRematch} isResponding={false}/>)}</section>}
+          {(!numberSumsChallenges || numberSumsChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Number Sums challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same grid and compare points.</p><Button className="mt-2 gap-2 bg-indigo-600 hover:bg-indigo-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Number Sums challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "nonogram" ? (
+        <div className="space-y-6">
+          {nonogramPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({nonogramPending.length})</h2>{nonogramPending.map((challenge) => <NonogramChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNonogramAccept} onDecline={handleNonogramDecline} onPlay={handleNonogramPlay} onRematch={handleNonogramRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {nonogramActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({nonogramActive.length})</h2>{nonogramActive.map((challenge) => <NonogramChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNonogramAccept} onDecline={handleNonogramDecline} onPlay={handleNonogramPlay} onRematch={handleNonogramRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {nonogramOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({nonogramOutgoing.length})</h2>{nonogramOutgoing.map((challenge) => <NonogramChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNonogramAccept} onDecline={handleNonogramDecline} onPlay={handleNonogramPlay} onRematch={handleNonogramRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {nonogramFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{nonogramFinished.map((challenge) => <NonogramChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNonogramAccept} onDecline={handleNonogramDecline} onPlay={handleNonogramPlay} onRematch={handleNonogramRematch} isResponding={false}/>)}</section>}
+          {(!nonogramChallenges || nonogramChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Nonogram challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same puzzle and compare points.</p><Button className="mt-2 gap-2 bg-teal-600 hover:bg-teal-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Nonogram challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "find-number" ? (
+        <div className="space-y-6">
+          {findNumberPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({findNumberPending.length})</h2>{findNumberPending.map((challenge) => <FindNumberChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFindNumberAccept} onDecline={handleFindNumberDecline} onPlay={handleFindNumberPlay} onRematch={handleFindNumberRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {findNumberActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({findNumberActive.length})</h2>{findNumberActive.map((challenge) => <FindNumberChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFindNumberAccept} onDecline={handleFindNumberDecline} onPlay={handleFindNumberPlay} onRematch={handleFindNumberRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {findNumberOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({findNumberOutgoing.length})</h2>{findNumberOutgoing.map((challenge) => <FindNumberChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFindNumberAccept} onDecline={handleFindNumberDecline} onPlay={handleFindNumberPlay} onRematch={handleFindNumberRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {findNumberFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{findNumberFinished.map((challenge) => <FindNumberChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFindNumberAccept} onDecline={handleFindNumberDecline} onPlay={handleFindNumberPlay} onRematch={handleFindNumberRematch} isResponding={false}/>)}</section>}
+          {(!findNumberChallenges || findNumberChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Find the Number challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to find the same numbers and compare points.</p><Button className="mt-2 gap-2 bg-purple-600 hover:bg-purple-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Find the Number challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "solitaire" ? (
+        <div className="space-y-6">
+          {solitairePending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({solitairePending.length})</h2>{solitairePending.map((challenge) => <SolitaireChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSolitaireAccept} onDecline={handleSolitaireDecline} onPlay={handleSolitairePlay} onRematch={handleSolitaireRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {solitaireActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({solitaireActive.length})</h2>{solitaireActive.map((challenge) => <SolitaireChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSolitaireAccept} onDecline={handleSolitaireDecline} onPlay={handleSolitairePlay} onRematch={handleSolitaireRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {solitaireOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({solitaireOutgoing.length})</h2>{solitaireOutgoing.map((challenge) => <SolitaireChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSolitaireAccept} onDecline={handleSolitaireDecline} onPlay={handleSolitairePlay} onRematch={handleSolitaireRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {solitaireFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{solitaireFinished.map((challenge) => <SolitaireChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSolitaireAccept} onDecline={handleSolitaireDecline} onPlay={handleSolitairePlay} onRematch={handleSolitaireRematch} isResponding={false}/>)}</section>}
+          {(!solitaireChallenges || solitaireChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Solitaire challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to play the same deal and compare scores.</p><Button className="mt-2 gap-2 bg-rose-600 hover:bg-rose-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Solitaire challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "spider" ? (
+        <div className="space-y-6">
+          {spiderPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({spiderPending.length})</h2>{spiderPending.map((challenge) => <SpiderChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSpiderAccept} onDecline={handleSpiderDecline} onPlay={handleSpiderPlay} onRematch={handleSpiderRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {spiderActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({spiderActive.length})</h2>{spiderActive.map((challenge) => <SpiderChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSpiderAccept} onDecline={handleSpiderDecline} onPlay={handleSpiderPlay} onRematch={handleSpiderRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {spiderOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({spiderOutgoing.length})</h2>{spiderOutgoing.map((challenge) => <SpiderChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSpiderAccept} onDecline={handleSpiderDecline} onPlay={handleSpiderPlay} onRematch={handleSpiderRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {spiderFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{spiderFinished.map((challenge) => <SpiderChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleSpiderAccept} onDecline={handleSpiderDecline} onPlay={handleSpiderPlay} onRematch={handleSpiderRematch} isResponding={false}/>)}</section>}
+          {(!spiderChallenges || spiderChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Spider challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to play the same deal and compare scores.</p><Button className="mt-2 gap-2 bg-violet-600 hover:bg-violet-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Spider challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "freecell" ? (
+        <div className="space-y-6">
+          {freecellPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({freecellPending.length})</h2>{freecellPending.map((challenge) => <FreecellChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFreecellAccept} onDecline={handleFreecellDecline} onPlay={handleFreecellPlay} onRematch={handleFreecellRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {freecellActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({freecellActive.length})</h2>{freecellActive.map((challenge) => <FreecellChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFreecellAccept} onDecline={handleFreecellDecline} onPlay={handleFreecellPlay} onRematch={handleFreecellRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {freecellOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({freecellOutgoing.length})</h2>{freecellOutgoing.map((challenge) => <FreecellChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFreecellAccept} onDecline={handleFreecellDecline} onPlay={handleFreecellPlay} onRematch={handleFreecellRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {freecellFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{freecellFinished.map((challenge) => <FreecellChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleFreecellAccept} onDecline={handleFreecellDecline} onPlay={handleFreecellPlay} onRematch={handleFreecellRematch} isResponding={false}/>)}</section>}
+          {(!freecellChallenges || freecellChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No FreeCell challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to play the same deal and compare scores.</p><Button className="mt-2 gap-2 bg-violet-600 hover:bg-violet-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a FreeCell challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "pyramid" ? (
+        <div className="space-y-6">
+          {pyramidPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({pyramidPending.length})</h2>{pyramidPending.map((challenge) => <PyramidChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePyramidAccept} onDecline={handlePyramidDecline} onPlay={handlePyramidPlay} onRematch={handlePyramidRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pyramidActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({pyramidActive.length})</h2>{pyramidActive.map((challenge) => <PyramidChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePyramidAccept} onDecline={handlePyramidDecline} onPlay={handlePyramidPlay} onRematch={handlePyramidRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pyramidOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({pyramidOutgoing.length})</h2>{pyramidOutgoing.map((challenge) => <PyramidChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePyramidAccept} onDecline={handlePyramidDecline} onPlay={handlePyramidPlay} onRematch={handlePyramidRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {pyramidFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{pyramidFinished.map((challenge) => <PyramidChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handlePyramidAccept} onDecline={handlePyramidDecline} onPlay={handlePyramidPlay} onRematch={handlePyramidRematch} isResponding={false}/>)}</section>}
+          {(!pyramidChallenges || pyramidChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Pyramid challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same pyramid and compare scores.</p><Button className="mt-2 gap-2 bg-amber-600 hover:bg-amber-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Pyramid challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "tripeaks" ? (
+        <div className="space-y-6">
+          {tripeaksPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({tripeaksPending.length})</h2>{tripeaksPending.map((challenge) => <TripeaksChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTripeaksAccept} onDecline={handleTripeaksDecline} onPlay={handleTripeaksPlay} onRematch={handleTripeaksRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tripeaksActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({tripeaksActive.length})</h2>{tripeaksActive.map((challenge) => <TripeaksChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTripeaksAccept} onDecline={handleTripeaksDecline} onPlay={handleTripeaksPlay} onRematch={handleTripeaksRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tripeaksOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({tripeaksOutgoing.length})</h2>{tripeaksOutgoing.map((challenge) => <TripeaksChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTripeaksAccept} onDecline={handleTripeaksDecline} onPlay={handleTripeaksPlay} onRematch={handleTripeaksRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tripeaksFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{tripeaksFinished.map((challenge) => <TripeaksChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTripeaksAccept} onDecline={handleTripeaksDecline} onPlay={handleTripeaksPlay} onRematch={handleTripeaksRematch} isResponding={false}/>)}</section>}
+          {(!tripeaksChallenges || tripeaksChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Tripeaks challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same tripeaks and compare scores.</p><Button className="mt-2 gap-2 bg-emerald-600 hover:bg-emerald-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Tripeaks challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "crescent" ? (
+        <div className="space-y-6">
+          {crescentPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({crescentPending.length})</h2>{crescentPending.map((challenge) => <CrescentChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrescentAccept} onDecline={handleCrescentDecline} onPlay={handleCrescentPlay} onRematch={handleCrescentRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crescentActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({crescentActive.length})</h2>{crescentActive.map((challenge) => <CrescentChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrescentAccept} onDecline={handleCrescentDecline} onPlay={handleCrescentPlay} onRematch={handleCrescentRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crescentOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({crescentOutgoing.length})</h2>{crescentOutgoing.map((challenge) => <CrescentChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrescentAccept} onDecline={handleCrescentDecline} onPlay={handleCrescentPlay} onRematch={handleCrescentRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crescentFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{crescentFinished.map((challenge) => <CrescentChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrescentAccept} onDecline={handleCrescentDecline} onPlay={handleCrescentPlay} onRematch={handleCrescentRematch} isResponding={false}/>)}</section>}
+          {(!crescentChallenges || crescentChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Crescent challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same crescent and compare scores.</p><Button className="mt-2 gap-2 bg-sky-600 hover:bg-sky-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Crescent challenge</Button></CardContent></Card>}
+        </div>
+        ) : activeTab === "color-loops" ? (
+        <div className="space-y-6">
+          {colorLoopsPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({colorLoopsPending.length})</h2>{colorLoopsPending.map((challenge) => <ColorLoopsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorLoopsActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({colorLoopsActive.length})</h2>{colorLoopsActive.map((challenge) => <ColorLoopsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorLoopsOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({colorLoopsOutgoing.length})</h2>{colorLoopsOutgoing.map((challenge) => <ColorLoopsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorLoopsFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{colorLoopsFinished.map((challenge) => <ColorLoopsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={false}/>)}</section>}
+          {(!colorLoopsChallenges || colorLoopsChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Color Loops challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to connect the same dots and compare points.</p><Button className="mt-2 gap-2 bg-rose-600 hover:bg-rose-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Color Loops challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "bolt-sort" ? (
+        <div className="space-y-6">
+          {boltSortPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({boltSortPending.length})</h2>{boltSortPending.map((challenge) => <BoltSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boltSortActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({boltSortActive.length})</h2>{boltSortActive.map((challenge) => <BoltSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boltSortOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({boltSortOutgoing.length})</h2>{boltSortOutgoing.map((challenge) => <BoltSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {boltSortFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{boltSortFinished.map((challenge) => <BoltSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={false}/>)}</section>}
+          {(!boltSortChallenges || boltSortChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Bolt Sort challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to sort the same bolts and compare points.</p><Button className="mt-2 gap-2 bg-orange-600 hover:bg-orange-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Bolt Sort challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "traffic-jam" ? (
+        <div className="space-y-6">
+          {trafficJamPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({trafficJamPending.length})</h2>{trafficJamPending.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {trafficJamActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({trafficJamActive.length})</h2>{trafficJamActive.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {trafficJamOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({trafficJamOutgoing.length})</h2>{trafficJamOutgoing.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {trafficJamFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{trafficJamFinished.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={false}/>)}</section>}
+          {(!trafficJamChallenges || trafficJamChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Traffic Jam challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same traffic and compare points.</p><Button className="mt-2 gap-2 bg-red-600 hover:bg-red-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Traffic Jam challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "animal-escape" ? (
+        <div className="space-y-6">
+          {animalEscapePending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({animalEscapePending.length})</h2>{animalEscapePending.map((challenge) => <AnimalEscapeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {animalEscapeActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({animalEscapeActive.length})</h2>{animalEscapeActive.map((challenge) => <AnimalEscapeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {animalEscapeOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({animalEscapeOutgoing.length})</h2>{animalEscapeOutgoing.map((challenge) => <AnimalEscapeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {animalEscapeFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{animalEscapeFinished.map((challenge) => <AnimalEscapeChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={false}/>)}</section>}
+          {(!animalEscapeChallenges || animalEscapeChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Animal Escape challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to free the same animals and compare points.</p><Button className="mt-2 gap-2 bg-amber-600 hover:bg-amber-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send an Animal Escape challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "ring-sort" ? (
+        <div className="space-y-6">
+          {ringSortPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({ringSortPending.length})</h2>{ringSortPending.map((challenge) => <RingSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleRingSortAccept} onDecline={handleRingSortDecline} onPlay={handleRingSortPlay} onRematch={handleRingSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ringSortActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({ringSortActive.length})</h2>{ringSortActive.map((challenge) => <RingSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleRingSortAccept} onDecline={handleRingSortDecline} onPlay={handleRingSortPlay} onRematch={handleRingSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ringSortOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({ringSortOutgoing.length})</h2>{ringSortOutgoing.map((challenge) => <RingSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleRingSortAccept} onDecline={handleRingSortDecline} onPlay={handleRingSortPlay} onRematch={handleRingSortRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {ringSortFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{ringSortFinished.map((challenge) => <RingSortChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleRingSortAccept} onDecline={handleRingSortDecline} onPlay={handleRingSortPlay} onRematch={handleRingSortRematch} isResponding={false}/>)}</section>}
+          {(!ringSortChallenges || ringSortChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Ring Sort challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to sort the same rings and compare points.</p><Button className="mt-2 gap-2 bg-violet-600 hover:bg-violet-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Ring Sort challenge</Button></CardContent></Card>}
         </div>
       ) : activeTab === "mahjong" ? (
         <div className="space-y-6">
@@ -4042,7 +4532,7 @@ export default function Challenges() {
         </h2>
         <p className="mt-2">
           No account is needed to start a challenge. Choose the Challenge button,
-            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, or a quiz — to challenge another player on the same puzzle or questions.
+            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or a quiz — to challenge another player on the same puzzle or questions.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
@@ -4083,9 +4573,7 @@ export default function Challenges() {
         onShareCreated={(data) => {
           setShareSheetData({
             token: data.token,
-            label: data.gameType === "sudoku"
-              ? "I challenge you to a Sudoku!"
-              : "I challenge you to a Memory Match!",
+            label: challengeShareLabel(data.gameType),
           });
         }}
       />
@@ -4101,3 +4589,4 @@ export default function Challenges() {
     </div>
   );
 }
+

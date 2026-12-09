@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, and, desc } from "drizzle-orm";
 import { db, memoryChallengeCompletionsTable, profilesTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
@@ -18,10 +19,10 @@ function weekString(): string {
   return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
-function dayOfYear(): number {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 0);
-  return Math.floor((now.getTime() - start.getTime()) / 86400000);
+function dayOfYearFor(dateStr: string): number {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  const start = new Date(Date.UTC(d.getUTCFullYear(), 0, 0));
+  return Math.floor((d.getTime() - start.getTime()) / 86400000);
 }
 
 function weekOfYear(): number {
@@ -36,11 +37,11 @@ const GRID_SIZES = [2, 4, 6, 8] as const;
 const PAIRS: Record<number, number> = { 2: 4, 4: 8, 6: 16, 8: 32 };
 const GRID_LABELS: Record<number, string> = { 2: 'Easy · 2×4 · 4 pairs', 4: 'Medium · 4×4 · 8 pairs', 6: 'Hard · 8×4 · 16 pairs', 8: 'Expert · 8×8 · 32 pairs' };
 
-function getDailyConfig() {
-  const gridSize = GRID_SIZES[dayOfYear() % GRID_SIZES.length];
+function getDailyConfig(date = todayString()) {
+  const gridSize = GRID_SIZES[dayOfYearFor(date) % GRID_SIZES.length];
   return {
     type: 'daily' as const,
-    period: todayString(),
+    period: date,
     gridSize,
     pairs: PAIRS[gridSize],
     label: GRID_LABELS[gridSize],
@@ -67,7 +68,9 @@ function getWeeklyConfig() {
 // ─── GET /api/memory-challenges/info ─────────────────────────────────────────
 
 router.get("/memory-challenges/info", async (req, res): Promise<void> => {
-  res.json({ daily: getDailyConfig(), weekly: getWeeklyConfig() });
+  const parsed = challengeDateFrom(req.query.date);
+  if (parsed === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  res.json({ daily: getDailyConfig(parsed ?? undefined), weekly: getWeeklyConfig() });
 });
 
 // ─── GET /memory-challenges/status/:profileId ────────────────────────────────
@@ -76,7 +79,9 @@ router.get("/memory-challenges/status/:profileId", async (req, res): Promise<voi
   const profileId = parseInt(req.params.profileId, 10);
   if (isNaN(profileId)) { res.status(400).json({ error: "Invalid profileId" }); return; }
 
-  const daily = getDailyConfig();
+  const parsed = challengeDateFrom(req.query.date);
+  if (parsed === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const daily = getDailyConfig(parsed ?? undefined);
   const weekly = getWeeklyConfig();
 
   const rows = await db
@@ -100,12 +105,13 @@ router.get("/memory-challenges/status/:profileId", async (req, res): Promise<voi
 // ─── POST /memory-challenges/complete ────────────────────────────────────────
 
 router.post("/memory-challenges/complete", async (req, res): Promise<void> => {
-  const { profileId, type, elapsedSeconds, flips, points } = req.body as {
+  const { profileId, type, elapsedSeconds, flips, points, date } = req.body as {
     profileId?: number;
     type?: string;
     elapsedSeconds?: number;
     flips?: number;
     points?: number;
+    date?: unknown;
   };
 
   if (!profileId || !type || !['daily', 'weekly'].includes(type)) {
@@ -117,7 +123,14 @@ router.post("/memory-challenges/complete", async (req, res): Promise<void> => {
     return;
   }
 
-  const config = type === 'daily' ? getDailyConfig() : getWeeklyConfig();
+  let config;
+  if (type === 'daily') {
+    const parsed = challengeDateFrom(date);
+    if (parsed === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+    config = getDailyConfig(parsed ?? undefined);
+  } else {
+    config = getWeeklyConfig();
+  }
 
   // Check already completed
   const [existing] = await db
@@ -157,23 +170,34 @@ router.post("/memory-challenges/complete", async (req, res): Promise<void> => {
     })
     .where(eq(profilesTable.id, profileId));
 
-  // Update memory streak — only for daily challenge completions
+  // Update memory streak — recompute from all completed daily periods so
+  // replaying a past challenge extends the run correctly.
   if (type === 'daily') {
-    const today = config.period; // todayString()
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
-    if (profile) {
-      const last = profile.lastMemoryDate as string | null;
-      let newStreak = profile.memoryStreak ?? 0;
-      if (last === yesterday) {
-        newStreak += 1;
-      } else if (last !== today) {
-        newStreak = 1;
+    const rows = await db
+      .select({ period: memoryChallengeCompletionsTable.period })
+      .from(memoryChallengeCompletionsTable)
+      .where(and(
+        eq(memoryChallengeCompletionsTable.profileId, profileId),
+        eq(memoryChallengeCompletionsTable.type, 'daily'),
+      ));
+    const dates = [...new Set(rows.map((r) => r.period).filter((p): p is string => !!p))].sort().reverse();
+    if (dates.length > 0) {
+      const DAY = 86400000;
+      const toTime = (d: string) => new Date(`${d}T00:00:00Z`).getTime();
+      let longest = 1;
+      let run = 1;
+      for (let i = 1; i < dates.length; i++) {
+        run = toTime(dates[i - 1]) - toTime(dates[i]) === DAY ? run + 1 : 1;
+        longest = Math.max(longest, run);
       }
-      const newLongest = Math.max(newStreak, profile.longestMemoryStreak ?? 0);
+      let current = 1;
+      for (let i = 1; i < dates.length; i++) {
+        if (toTime(dates[i - 1]) - toTime(dates[i]) !== DAY) break;
+        current++;
+      }
       await db
         .update(profilesTable)
-        .set({ memoryStreak: newStreak, longestMemoryStreak: newLongest, lastMemoryDate: today })
+        .set({ memoryStreak: current, longestMemoryStreak: Math.max(longest, current), lastMemoryDate: dates[0] })
         .where(eq(profilesTable.id, profileId));
     }
   }
@@ -224,7 +248,14 @@ router.get("/memory-challenges/history/:profileId", async (req, res): Promise<vo
 
 router.get("/memory-challenges/leaderboard", async (req, res): Promise<void> => {
   const type = req.query.type === 'weekly' ? 'weekly' : 'daily';
-  const config = type === 'daily' ? getDailyConfig() : getWeeklyConfig();
+  let config;
+  if (type === 'daily') {
+    const parsed = challengeDateFrom(req.query.date);
+    if (parsed === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+    config = getDailyConfig(parsed ?? undefined);
+  } else {
+    config = getWeeklyConfig();
+  }
 
   const rows = await db
     .select({

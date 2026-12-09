@@ -1,12 +1,14 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Bomb, Clock3, Flag, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Skull, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Bomb, Clock3, Flag, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Skull, Timer, Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -22,6 +24,12 @@ import {
 } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
+
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-minesweeper-session";
 const DIFFICULTIES: { id: MinesweeperDifficulty; detail: string }[] = [
@@ -393,7 +401,7 @@ export default function MinesweeperPage() {
         accent: "#059669",
         filename: "minesweeper-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
@@ -436,6 +444,7 @@ export default function MinesweeperPage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily board</p>}
           {won && reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -454,12 +463,13 @@ export default function MinesweeperPage() {
             </button>;
           })}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/minesweeper-daily-challenge" hrefFor={(c) => `/minesweeper?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/minesweeper-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/minesweeper")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=minesweeper")}><Flag className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -472,13 +482,6 @@ export default function MinesweeperPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-emerald-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      {won && <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects level, completion time, mines hit, and hints used.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>}
 
       {game.challengeId && <section className="rounded-xl border border-emerald-200 bg-card p-4 text-center dark:border-emerald-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -518,15 +521,14 @@ export default function MinesweeperPage() {
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
     {showConfetti && <Confetti />}
-    <div className="relative isolate mb-3 flex items-center sm:mb-4 justify-between gap-3 overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-3 py-2 shadow-lg shadow-emerald-500/10 sm:px-4 sm:py-3 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-teal-300/30 blur-2xl dark:bg-teal-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Minesweeper</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Clear the field, avoid the mines"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Minesweeper"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Clear the field, avoid the mines"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"minesweeper"}
+      className="border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 shadow-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60"
+    />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
@@ -541,10 +543,9 @@ export default function MinesweeperPage() {
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 sm:block">Choose Difficulty</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {availableDifficulties.map((item) => {
-                const meta = { beginner: "🧸", easy: "🌱", medium: "🧭", hard: "🔥" }[item.id];
                 const level = MINESWEEPER_LEVELS[item.id];
                 return <button key={item.id} onClick={() => startGame(item.id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md active:scale-[0.98] dark:border-emerald-800/60 dark:from-emerald-950/45 dark:to-teal-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-emerald-500/10 text-xl group-hover:bg-emerald-500/20">{meta}</span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{item.detail}</span>
                 </button>;
@@ -555,12 +556,17 @@ export default function MinesweeperPage() {
             <button onClick={() => setLocation("/profile?tab=minesweeper")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><Flag className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/minesweeper")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top sweepers</span></span></button>
           </div>
-          <button onClick={() => setLocation("/minesweeper-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-orange-50/60 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-50 dark:border-orange-800/40 dark:bg-orange-950/20 dark:hover:bg-orange-950/30">
+          <button onClick={() => setLocation("/minesweeper-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-emerald-100 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/30">
             <span className="text-lg leading-none">🔥</span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Minesweeper</span><span className="block text-xs text-muted-foreground">One shared board for everyone each day</span></span>
             <span className="text-orange-500">→</span>
           </button>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"minesweeper"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -705,13 +711,9 @@ export default function MinesweeperPage() {
           </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls — single line */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
             <Button variant={flagMode ? "default" : "outline"} size="sm" className={`h-8 shrink-0 gap-1 px-2 ${flagMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}`} onClick={() => { sounds.click(); setFlagMode((v) => !v); }} aria-pressed={flagMode} aria-label={flagMode ? "Flag mode on" : "Flag mode"}><Flag className="h-4 w-4"/> <span className="hidden sm:inline">{flagMode ? "Flagging" : "Flag"}</span></Button>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5" title="Mines remaining"><Bomb className="h-3.5 w-3.5 text-rose-500"/>{game.mines.filter(Boolean).length - game.flagged.filter(Boolean).length}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-emerald-600"/>{fmt(elapsed)}</span>
-            <span className="hidden shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:flex sm:px-2.5" title="Mine hits — first is free, then ads to continue">
-              <Skull className="h-3.5 w-3.5 text-rose-500" />{game.mistakes}
-            </span>
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Difficulty" title="Changing difficulty starts a new board" value={game.difficulty} onChange={(event) => startGame(event.target.value as MinesweeperDifficulty)} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
                 {availableDifficulties.map(({ id }) => <option key={id} value={id}>{MINESWEEPER_LEVELS[id].label}</option>)}
@@ -779,6 +781,15 @@ export default function MinesweeperPage() {
               })}
             </div>
           </div>
+          <GameStatsBar
+            accent="emerald"
+            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            stats={[
+              { key: "mines", icon: Bomb, value: game.mines.filter(Boolean).length - game.flagged.filter(Boolean).length, suffix: "mines left", title: "Mines remaining" },
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+              { key: "mistakes", icon: Skull, value: game.mistakes, suffix: "mine hits", title: "Mine hits — first is free, then ads to continue" },
+            ]}
+          />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{game.revealedCount} of {game.size * game.size - game.mines.filter(Boolean).length} safe cells cleared · {game.mistakes} mine hit{game.mistakes === 1 ? "" : "s"} · first free, then ads · {game.hintsUsed}/{MAX_HINTS} hints</span>
           </div>

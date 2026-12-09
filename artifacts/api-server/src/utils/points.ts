@@ -10,7 +10,7 @@ const SUDOKU_BASE: Record<number, number> = {
   4: 250,
   6: 500,
   9: 1000,
-  16: 2500,
+  16: 2000,
 };
 
 const DIFF_MULT: Record<string, number> = {

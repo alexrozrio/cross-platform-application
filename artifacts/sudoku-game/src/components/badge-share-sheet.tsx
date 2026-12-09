@@ -124,11 +124,11 @@ export function BadgeShareSheet({
     try {
       const result = await shareOrDownloadShareCard(shareCard);
       if (result === "downloaded") {
-        toast.success("Badge image downloaded — attach it to your message!", { duration: 3000 });
+        toast.success("Badge link copied — paste it into your message!", { duration: 3000 });
       }
       onClose();
     } catch {
-      toast.error("Could not create the badge image");
+      toast.error("Could not share the badge");
     }
   };
 
@@ -165,18 +165,6 @@ export function BadgeShareSheet({
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={handleShareImage}
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-        >
-          <Share2 className="w-4 h-4" />
-          Share as image
-        </button>
-        <p className="text-[11px] text-muted-foreground text-center">
-          On mobile, this opens apps that accept images. On desktop, download the PNG and attach it to your message.
-        </p>
 
         {/* Copy link */}
         <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 overflow-hidden">

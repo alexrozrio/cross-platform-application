@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
-import { customFetch } from "@workspace/api-client-react";
+import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { RubiksScene } from "@/components/rubiks-scene";
 import { RUBIKS_LEVELS, isRubiksPuzzle, puzzleForDifficulty, type RubiksPuzzle } from "@/lib/rubiks";
@@ -11,8 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { ArrowLeft, Clock, Gem, RotateCcw, Trophy, Zap } from "lucide-react";
+import { ArrowLeft, BarChart2, BookOpen, Clock, Flame, Gem, Home, Keyboard, RotateCcw, Scroll, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
 import { GameCover } from "@/components/game-cover";
+import { GamePageHeader } from "@/components/game-page-header";
+import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FavoriteButton } from "@/components/favorite-button";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 interface CompleteResult {
   points: number; xpEarned: number; gemsEarned: number;
@@ -42,6 +50,10 @@ export default function RubiksPage() {
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const { profileId, isSignedIn } = useAuth();
+  const { data: profile } = useGetProfile(profileId as number);
+  const sounds = useSound(profile?.soundEnabled);
+  const soundsRef = useRef(sounds);
+  useEffect(() => { soundsRef.current = sounds; });
 
   const [game, setGame] = useState<{ id: number; puzzle: RubiksPuzzle; scrambleSeed: number } | null>(null);
   const [challenge, setChallenge] = useState<ChallengeDetail | null>(null);
@@ -54,6 +66,7 @@ export default function RubiksPage() {
   const startRef = useRef<number>(0);
   const completedRef = useRef(false);
   const [activeGame, setActiveGame] = useState(() => getActiveRubiksGame(profileId));
+  const [infoModal, setInfoModal] = useState<"rules" | "controls" | "backstory" | null>(null);
   const stats = useMemo(() => summarizeRubiksStats(getRubiksHistory(profileId)), [profileId]);
 
   // ── boot: resolve what to play ──────────────────────────────────────────
@@ -77,8 +90,9 @@ export default function RubiksPage() {
           setStatus("playing");
           return;
         }
-        if (dailyParam === "1") {
-          const cfg = await customFetch<{ date: string; puzzle: RubiksPuzzle; scrambleSeed: number }>("/api/rubiks-daily-challenge");
+        const isDailyParam = dailyParam === "1" || (dailyParam != null && /^\d{4}-\d{2}-\d{2}$/.test(dailyParam));
+        if (isDailyParam) {
+          const cfg = await customFetch<{ date: string; puzzle: RubiksPuzzle; scrambleSeed: number }>(`/api/rubiks-daily-challenge${dailyParam !== "1" ? `?date=${dailyParam}` : ""}`);
           if (cancelled) return;
           const created = await customFetch<{ id: number; scrambleSeed: number }>("/api/rubiks-games", {
             method: "POST",
@@ -147,6 +161,7 @@ export default function RubiksPage() {
       saveActiveRubiksGame({ gameId: created.id, puzzle, scrambleSeed: created.scrambleSeed, startedAt: Date.now() }, profileId);
       setActiveGame(getActiveRubiksGame(profileId));
       setStatus("playing");
+      soundsRef.current.click();
     } catch {
       toast.error("Could not start the puzzle.");
       setStatus("select");
@@ -156,6 +171,7 @@ export default function RubiksPage() {
   const handleSolved = useCallback(async () => {
     if (!game || completedRef.current) return;
     completedRef.current = true;
+    soundsRef.current.complete();
     const secs = Math.max(1, Math.floor((Date.now() - startRef.current) / 1000));
     setElapsed(secs);
     setStatus("done");
@@ -179,72 +195,221 @@ export default function RubiksPage() {
   // ── select screen ────────────────────────────────────────────────────────
   if (status === "select" || status === "loading") {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8">
-        <div className="mb-1 flex items-center gap-3">
-          <GameCover game="rubiks" className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
-          <div>
-            <h1 className="text-3xl font-black tracking-tight">Rubik's Cube</h1>
-            <p className="text-muted-foreground">Twist, turn and solve — beat the clock.</p>
-          </div>
-        </div>
+      <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-3 pb-6 pt-3 sm:gap-5 sm:px-5 sm:pt-5">
+        <GamePageHeader
+          title="Rubik's Cube"
+          subtitle={profile ? `Welcome back, ${profile.username}` : "Twist, turn and solve — beat the clock."}
+          backLabel="Home"
+          onBack={() => setLocation("/")}
+          gameId="rubiks"
+          className="border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-red-50 shadow-rose-500/10 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-red-950/60"
+        />
+
         {activeGame && (
           <button
             onClick={() => setLocation(`/rubiks?resume=1`)}
-            className="mb-4 flex w-full items-center gap-3 rounded-xl border-2 border-amber-400/60 bg-card px-4 py-3 text-left transition hover:bg-amber-50 dark:hover:bg-amber-950/30"
+            className="flex w-full items-center gap-3 rounded-xl border-2 border-rose-300/60 bg-card px-3 py-2.5 text-left transition hover:bg-rose-50 dark:border-rose-800/50 dark:hover:bg-rose-950/30 sm:px-4 sm:py-3"
           >
-            <RotateCcw className="h-5 w-5 shrink-0 text-amber-600" />
+            <RotateCcw className="h-4 w-4 shrink-0 text-rose-600" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">Resume {RUBIKS_LEVELS.find((l) => l.puzzle === activeGame.puzzle)?.name ?? activeGame.puzzle}</span>
+              <span className="block text-sm font-semibold text-rose-700 dark:text-rose-300">Resume {RUBIKS_LEVELS.find((l) => l.puzzle === activeGame.puzzle)?.name ?? activeGame.puzzle}</span>
               <span className="block text-xs text-muted-foreground">Pick up where you left off</span>
             </span>
-            <span className="text-lg text-amber-600">→</span>
+            <span className="text-lg text-rose-600">→</span>
           </button>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {RUBIKS_LEVELS.map((l) => {
-            const best = stats.bestTimes[l.puzzle];
-            return (
-              <Card key={l.id} className="transition hover:-translate-y-0.5 hover:shadow-md">
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center justify-between text-base">
-                    <span>{l.name}</span>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{l.label}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="text-sm text-muted-foreground">{l.tagline}</p>
-                  {best !== undefined && (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" /> Best: {fmtTime(best)}</p>
-                  )}
-                  <Button className="w-full" onClick={() => void startPuzzle(l.puzzle)} disabled={status === "loading"}>
-                    {status === "loading" ? "Loading…" : "Play"}
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
+
+        {/* Hero card — puzzle picker */}
+        <div className="relative isolate overflow-hidden rounded-2xl border-2 border-rose-200/80 bg-gradient-to-br from-white via-rose-50 to-red-50 p-3 shadow-xl shadow-rose-500/10 dark:border-rose-800/50 dark:from-card dark:via-rose-950/35 dark:to-red-950/40 sm:p-5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-400 via-red-400 to-orange-400" />
+          <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-rose-200/70 bg-white/65 px-3 py-3 dark:border-rose-800/50 dark:bg-slate-950/20 sm:flex">
+            <GameCover game="rubiks" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-serif text-lg font-bold">Ready to twist?</h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">Pick a puzzle and solve it against the clock. Four cubes, four temperaments.</p>
+            </div>
+            <button
+              type="button"
+              onClick={sounds.toggle}
+              aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"}
+              title={sounds.enabled ? "Mute sounds" : "Enable sounds"}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
+          </div>
+          <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-300 sm:block">Choose Puzzle</p>
+          <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
+            {RUBIKS_LEVELS.map((l) => {
+              const best = stats.bestTimes[l.puzzle];
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => void startPuzzle(l.puzzle)}
+                  disabled={status === "loading"}
+                  className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-rose-200/80 bg-gradient-to-br from-rose-50 to-red-50 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-400 hover:shadow-md active:scale-[0.98] disabled:opacity-60 dark:border-rose-800/60 dark:from-rose-950/45 dark:to-red-950/40"
+                >
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-rose-500/10 text-rose-600 group-hover:bg-rose-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={l.label} /></span>
+                  <span className="text-sm font-bold leading-tight">{l.name}</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">
+                    {l.tagline}{best !== undefined ? ` · Best ${fmtTime(best)}` : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-base">Daily Challenge</CardTitle></CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-sm text-muted-foreground">One puzzle a day for everyone — climb the daily leaderboard.</p>
-              <Button variant="outline" className="w-full" onClick={() => setLocation("/rubiks?daily=1")}>Play today's puzzle</Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-base">Your stats</CardTitle></CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {stats.totalGames === 0
-                  ? "No solves yet — pick a puzzle above."
-                  : `${stats.totalGames} solves · best streak ${stats.bestStreak} day${stats.bestStreak === 1 ? "" : "s"}`}
+
+        {/* Quick links — Stats & Leaderboard */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => setLocation("/profile?tab=rubiks")}
+            className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"
+          >
+            <BarChart2 className="h-5 w-5 shrink-0 text-rose-600" />
+            <span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Solves &amp; best times</span></span>
+          </button>
+          <button
+            onClick={() => setLocation("/leaderboard/rubiks")}
+            className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"
+          >
+            <Trophy className="h-5 w-5 shrink-0 text-rose-600" />
+            <span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Fastest solvers</span></span>
+          </button>
+        </div>
+
+        {/* Daily challenge banner */}
+        <button
+          onClick={() => setLocation("/rubiks?daily=1")}
+          className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-left transition hover:bg-rose-100 sm:px-4 sm:py-3 dark:border-rose-800/40 dark:bg-rose-950/40 dark:hover:bg-rose-950/30"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-100 text-rose-500 dark:bg-rose-900/30"><Flame className="h-4 w-4 sm:h-5 sm:w-5" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Daily Challenge</span>
+            <span className="block text-xs text-muted-foreground">One puzzle a day for everyone — climb the daily leaderboard</span>
+          </span>
+          <span className="text-rose-400">→</span>
+        </button>
+
+        {/* Info links */}
+        <ChallengeFriendButton
+          gameType={"rubiks"}
+          gameMode={profile?.gameMode ?? "4all"}
+          profileId={profileId}
+        />
+        <div className="home-info-links flex items-center justify-center gap-6 rounded-xl border border-border bg-card px-4 py-2.5">
+          <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
+          <span className="text-border">·</span>
+          <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
+          <span className="text-border">·</span>
+          <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
+        </div>
+
+        <MobileContentDisclosure
+          id="rubiks-guidance"
+          title="More Rubik's Cube guidance"
+          className="rounded-2xl border border-rose-400/25 bg-card p-5 sm:p-6"
+        >
+          <section className="space-y-4">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-foreground">How to solve a twisty puzzle</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                Each puzzle starts scrambled. Turn faces until every side shows a single solid color. Learn a few beginner algorithms and repeat them — most solves are the same sequences applied in different places.
               </p>
-              <Button variant="ghost" size="sm" className="mt-2" onClick={() => setLocation(`/profile?tab=rubiks`)}>View stats →</Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            </div>
+            <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
+              <article>
+                <h3 className="font-semibold text-foreground">Start with the cross</h3>
+                <p className="mt-1">On the 3×3 and 4×4, solve one face's edge pieces first (the white cross), then the corners. Pyraminx and Pocket Cube use the same idea with fewer pieces.</p>
+              </article>
+              <article>
+                <h3 className="font-semibold text-foreground">Algorithms beat memorizing moves</h3>
+                <p className="mt-1">A short sequence like R U R' U' fixes a pair of pieces wherever they are. Practice one algorithm until it is automatic, then add the next layer.</p>
+              </article>
+              <article>
+                <h3 className="font-semibold text-foreground">Faster is not always better</h3>
+                <p className="mt-1">Smooth, confident turns score better than frantic scrambling. Pause, look at the whole cube, then commit to a sequence.</p>
+              </article>
+              <article>
+                <h3 className="font-semibold text-foreground">Daily and duels are seeded</h3>
+                <p className="mt-1">The daily challenge and head-to-head duels scramble the same puzzle for everyone — your time and move count decide the winner.</p>
+              </article>
+            </div>
+          </section>
+        </MobileContentDisclosure>
+
+        {/* Rules modal */}
+        <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+              <p>Restore every face of the cube to a single solid color.</p>
+              <ul className="list-none space-y-2">
+                {[
+                  "Pick a puzzle — 2×2, 3×3, Pyraminx, or 4×4.",
+                  "Drag on a face to twist it, or use the on-screen arrows.",
+                  "The timer starts when the scramble finishes.",
+                  "Fewer moves and faster times earn more points, XP, and gems.",
+                  "The puzzle is solved when every visible face is one color.",
+                ].map((rule, index) => (
+                  <li key={rule} className="flex gap-2">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Controls modal */}
+        <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <p>Mouse / Touch:</p>
+              <ul className="list-none space-y-1.5">
+                {[
+                  ["Drag on a face", "Twist that face"],
+                  ["Arrow buttons", "Rotate your view of the cube"],
+                  ["Tap a face", "Quick quarter turn"],
+                  ["Pinch / scroll", "Zoom in and out"],
+                ].map(([action, result]) => (
+                  <li key={action} className="flex justify-between gap-4"><span>{action}</span><span className="text-right font-medium text-foreground">{result}</span></li>
+                ))}
+              </ul>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Backstory modal */}
+        <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                The Rubik's Cube was invented in 1974 by Hungarian sculptor and
+                professor Ernő Rubik. He wanted a model to explain 3D movement
+                to his students — and ended up creating the best-selling toy in
+                history.
+              </p>
+              <p>
+                Speedcubers later developed hundreds of algorithms that solve
+                the cube in seconds. This game keeps that challenge friendly:
+                four puzzle sizes, daily shared scrambles, and duels against
+                friends.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </main>
     );
   }
 
@@ -261,6 +426,16 @@ export default function RubiksPage() {
           <span className="rounded-full bg-muted px-3 py-1">{level.name}</span>
           <span className="flex items-center gap-1"><Zap className="h-4 w-4 text-amber-500" />{moves} moves</span>
           <span className="flex items-center gap-1"><Clock className="h-4 w-4 text-sky-500" />{status === "done" ? fmtTime(elapsed) : fmtTime(elapsed)}</span>
+          <FavoriteButton gameId={"rubiks"} className="shrink-0" />
+          <button
+            type="button"
+            onClick={sounds.toggle}
+            aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"}
+            title={sounds.enabled ? "Mute sounds" : "Enable sounds"}
+            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
         </div>
       </div>
 
@@ -286,7 +461,7 @@ export default function RubiksPage() {
             puzzle={game.puzzle}
             seed={game.scrambleSeed}
             interactive={status === "playing"}
-            onUserMove={() => setMoves((m) => m + 1)}
+            onUserMove={() => { setMoves((m) => m + 1); soundsRef.current.note(); }}
             onSolved={() => void handleSolved()}
             className="h-full w-full"
           />
@@ -308,10 +483,12 @@ export default function RubiksPage() {
                     <p className="flex items-center justify-center gap-1 text-muted-foreground"><Gem className="h-3.5 w-3.5 text-cyan-500" />+{result.gemsEarned} gems · +{result.xpEarned} XP</p>
                   </div>
                 )}
+                {dailyInfo && <DailyChallengePlayNav dailyDate={dailyInfo.date} endpoint="/api/rubiks-daily-challenge" hrefFor={(c) => `/rubiks?daily=${c.date}`} />}
                 <div className="flex gap-2">
                   <Button variant="outline" className="flex-1" onClick={() => setLocation("/rubiks")}>Back</Button>
                   <Button className="flex-1" onClick={() => { setGame(null); setStatus("select"); setLocation("/rubiks"); }}>Play again</Button>
                 </div>
+                <Button variant="ghost" size="sm" className="w-full gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
               </CardContent>
             </Card>
           </div>

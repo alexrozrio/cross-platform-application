@@ -167,7 +167,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       ].join(" ")}>
         <Link href="/" className="flex min-w-0 items-center gap-2">
           <img
-            src="/brain-games-logo.png"
+            src="/brain-games-logo.webp"
             alt="Play Brain Games . Online"
             className={[
               "app-header-logo shrink-0",

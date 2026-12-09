@@ -84,9 +84,9 @@ describe("parseSavedJigsawSession", () => {
     expect(parseSavedJigsawSession(JSON.stringify({
       ...validSession,
       revealedPieceNumbers: Array.from({ length: JIGSAW_MAX_PIECE_NUMBER_HINTS + 1 }, (_, index) => index),
-    }), now)?.revealedPieceNumbers).toEqual([0, 1, 2, 3]);
+    }), now)?.revealedPieceNumbers).toEqual([0, 1, 2]);
     expect(parseSavedJigsawSession(JSON.stringify(threeByThreeSession), now)?.revealedPieceNumbers)
-      .toEqual([0, 1, 2, 3, 4]);
+      .toEqual([0, 1, 2, 3]);
     expect(parseSavedJigsawSession(JSON.stringify({
       ...validSession,
       revealedPieceNumbers: Array.from({ length: 5 }, (_, index) => index),

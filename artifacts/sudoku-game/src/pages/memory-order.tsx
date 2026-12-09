@@ -1,11 +1,12 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, CalendarDays, Check, Clock3, Eye, Flame, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, CalendarDays, Check, Clock3, Eye, Flame, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -23,7 +24,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-memory-order-session";
 const DISPLAY_MODE_KEY = "brain-games-memory-order-display";
@@ -178,7 +186,7 @@ type MemoryOrderReward = { points: number; xpEarned: number; gemsEarned: number;
 type MemoryOrderChallengeResult = { id: number; status: string; challengerId: number; challengedId: number; winnerId: number | null; challengerUsername: string; challengedUsername: string; challengerPoints: number | null; challengedPoints: number | null; challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null };
 
 function freeHintLimit(level: MemoryOrderLevel): number {
-  return MEMORY_ORDER_LEVELS[level].mode === "baby" ? 2 : 1;
+  return 2;
 }
 
 function isMemoryOrderQuestion(value: unknown): value is MemoryOrderQuestion {
@@ -257,6 +265,7 @@ export default function MemoryOrderPage() {
   const [rewardError, setRewardError] = React.useState<string | null>(null);
   const [challengeResult, setChallengeResult] = React.useState<MemoryOrderChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
+  const [endConfirm, setEndConfirm] = React.useState(false);
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
@@ -392,6 +401,13 @@ export default function MemoryOrderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
 
+  const endRunEarly = () => {
+    if (!game || game.status !== "playing") return;
+    setEndConfirm(false);
+    if (advanceTimerRef.current) { window.clearTimeout(advanceTimerRef.current); advanceTimerRef.current = null; }
+    finishRound(game, elapsed);
+  };
+
   const advanceQuestion = React.useCallback((current: SavedGame, finalElapsed: number) => {
     const currentQuestion = current.questions[current.index];
     if (!currentQuestion) return;
@@ -417,6 +433,7 @@ export default function MemoryOrderPage() {
 
   const startGame = (level: MemoryOrderLevel, themeId: string = themeForDisplayMode(displayMode, imageThemeId), dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     selectDisplayMode(displayModeForTheme(themeId));
     const gameSeed = seed ?? (Math.floor(Math.random() * 2_147_483_646) + 1);
     const savedAt = Date.now();
@@ -574,25 +591,13 @@ export default function MemoryOrderPage() {
         accent: "#7c3aed",
         filename: "memory-order-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
         toast.success("Sharing didn't complete. Text copied — paste it into your message.", { duration: 3500 });
       } catch { /* silent */ }
     }
-  };
-
-  const shareGame = async () => {
-    const url = appShareUrlForPath("/memory-order");
-    const lines = ["🧠 Memorize the order, then tap the images back in sequence!", "🧠 Play Brain Games . Online", `🔗 ${url}`];
-    try {
-      await navigator.share?.({ title: "Memory Order", text: lines.join("\n"), url }).catch(() => undefined);
-    } catch { /* native share unavailable */ }
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      toast.success("Invite link copied!", { duration: 2500 });
-    } catch { /* silent */ }
   };
 
   React.useEffect(() => {
@@ -615,15 +620,14 @@ export default function MemoryOrderPage() {
   }, [game?.status, game?.challengeId]);
 
   const header = (
-    <div className="relative isolate mb-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-3 py-2 shadow-lg shadow-violet-500/10 sm:mb-4 sm:px-4 sm:py-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-purple-300/30 blur-2xl dark:bg-purple-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Memory Order</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Remember the order, then repeat it"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title="Memory Order"
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Remember the order, then repeat it"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId="memory-order"
+      className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60"
+    />
   );
 
   // ---------- Result screen ----------
@@ -636,6 +640,7 @@ export default function MemoryOrderPage() {
         : displayModeForTheme(game.themeId) === "numbers" ? "Random numbers" : "Random letters";
     return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
+      <div className="flex justify-end"><FavoriteButton gameId={"memory-order"} /></div>
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 p-5 text-center text-white shadow-xl shadow-violet-500/20 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
@@ -647,6 +652,7 @@ export default function MemoryOrderPage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -676,12 +682,13 @@ export default function MemoryOrderPage() {
             <MemoryOrderThemeChips value={game.themeId} onChange={(themeId) => startGame(game.level, themeId)} />
           )}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/memory-order-games/daily-challenge" hrefFor={(c) => `/memory-order?play=1&dailyDate=${c.date}&level=${c.level}&theme=${encodeURIComponent(c.theme)}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/memory-order-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/memory-order")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=memory-order")}><Eye className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -694,13 +701,6 @@ export default function MemoryOrderPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-violet-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects level, correct sequences, and completion time.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-violet-200 bg-card p-4 text-center dark:border-violet-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -744,20 +744,24 @@ export default function MemoryOrderPage() {
               {levels.map((level) => {
                 const option = MEMORY_ORDER_LEVELS[level];
                 return <button key={level} onClick={() => startGame(level)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 to-purple-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md active:scale-[0.98] dark:border-violet-800/60 dark:from-violet-950/45 dark:to-purple-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500/20"><Eye className="h-5 w-5" /></span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500/20"><LevelTierIcon label={option.label} /></span>
                   <span className="text-sm font-bold leading-tight">{option.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{memoryOrderLevelDetail(level, displayMode)}</span>
                 </button>;
               })}
             </div>
           </div>
-          <button onClick={() => setLocation("/memory-order-challenge")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-gradient-to-r from-orange-50 to-amber-50 px-3 py-2.5 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:from-orange-950/30 dark:to-amber-950/20 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-orange-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Daily Memory Order</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-orange-500">→</span></button>
+          <button onClick={() => setLocation("/memory-order-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-left transition hover:bg-violet-50 dark:border-violet-800/40 dark:bg-violet-950/40 dark:hover:bg-violet-950/30 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-violet-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Daily Memory Order</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-violet-500">→</span></button>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <button onClick={() => setLocation("/profile?tab=memory-order")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-violet-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/memory-order")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-violet-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top memory champions</span></span></button>
-            <button onClick={() => void shareGame()} className="col-span-2 flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-violet-300 hover:bg-muted/50 sm:p-3"><Share2 className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Share Game</span><span className="hidden text-xs text-muted-foreground sm:block">Invite someone to play</span></span></button>
           </div>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"memory-order"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -899,31 +903,33 @@ export default function MemoryOrderPage() {
             </DialogContent>
           </Dialog>
         </> : playing ? <>
-          <div className="mb-2 flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Timer className="h-3.5 w-3.5 text-violet-600" />{fmt(elapsed)}</span>
-            {(game.dailyDate || game.challengeId) && (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-semibold text-muted-foreground">
-                {game.dailyDate ? <CalendarDays className="h-3.5 w-3.5 text-orange-500" /> : <Trophy className="h-3.5 w-3.5 text-violet-600" />}
-                {game.dailyDate ? "Daily" : "Challenge"}
-              </span>
+          <div className="mb-2 flex items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
+                {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
+              </select>
             )}
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              {!game.dailyDate && !game.challengeId && (
-                <>
-                  <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
-                    {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
-                  </select>
-                  <MemoryOrderModePills
-                    mode={displayModeForTheme(game.themeId)}
-                    onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
-                  />
-                  {displayModeForTheme(game.themeId) === "images" && (
-                    <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 w-[7.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto">
-                      {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
-                    </select>
-                  )}
-                </>
-              )}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 shrink-0 gap-1 px-2 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950/40"
+                disabled={game.phase !== "answer" || !question || game.picks.length >= question.sequence.length || (game.hintsUsed >= freeHintLimit(game.level) && !canEarnExtraHint)}
+                onClick={() => (game.hintsUsed < freeHintLimit(game.level) ? issueHint() : handleRewardedHint())}
+                aria-label="Hint"
+              >
+                <Lightbulb className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {game.hintsUsed < freeHintLimit(game.level)
+                    ? `Hint (${freeHintLimit(game.level) - game.hintsUsed})`
+                    : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
+                </span>
+                <span className="sm:hidden">
+                  {game.hintsUsed < freeHintLimit(game.level) ? `Hint ${freeHintLimit(game.level) - game.hintsUsed}` : canShowRewardedTip ? "Hint ad" : "Hint"}
+                </span>
+              </Button>
+              <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
             </div>
           </div>
 
@@ -960,18 +966,6 @@ export default function MemoryOrderPage() {
                       <MousePointerClick className="h-4 w-4" />
                       <span>Tap in the order you saw — {game.picks.length}/{question.sequence.length}</span>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1.5 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950/40"
-                      disabled={game.picks.length >= question.sequence.length || (game.hintsUsed >= freeHintLimit(game.level) && !canEarnExtraHint)}
-                      onClick={() => (game.hintsUsed < freeHintLimit(game.level) ? issueHint() : handleRewardedHint())}
-                    >
-                      <Lightbulb className="h-4 w-4" />
-                      {game.hintsUsed < freeHintLimit(game.level)
-                        ? `Hint (${freeHintLimit(game.level) - game.hintsUsed} free)`
-                        : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
-                    </Button>
                   </div>
                   <div className={`mx-auto grid w-full max-w-lg justify-items-center gap-2 sm:gap-3 ${answerGridCols}`} role="grid" aria-label={`Memory order answer grid ${game.index + 1} of ${game.questions.length}`}>
                     {question.tiles.map((value, tileIndex) => {
@@ -996,6 +990,31 @@ export default function MemoryOrderPage() {
               </div>
             </CardContent>
           </Card>
+
+          <GameStatsBar
+            accent="violet"
+            className="flex-wrap justify-center"
+            stats={[
+              ...(game.dailyDate || game.challengeId ? [{ key: "mode", icon: game.dailyDate ? CalendarDays : Trophy, value: game.dailyDate ? "Daily" : "Challenge" }] : []),
+              { key: "time", icon: Timer, value: fmt(elapsed) },
+              { key: "round", icon: MousePointerClick, value: `${game.index + 1}/${game.questions.length}`, suffix: "round" },
+              { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
+            ]}
+          />
+
+          {!game.dailyDate && !game.challengeId && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60 lg:hidden">
+              <MemoryOrderModePills
+                mode={displayModeForTheme(game.themeId)}
+                onModeChange={(mode) => startGame(game.level, themeForDisplayMode(mode, displayModeForTheme(game.themeId) === "images" ? game.themeId : imageThemeId))}
+              />
+              {displayModeForTheme(game.themeId) === "images" && (
+                <select aria-label="Memory Order image set" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name} images</option>)}
+                </select>
+              )}
+            </div>
+          )}
         </> : null}
       </section>
 
@@ -1044,5 +1063,16 @@ export default function MemoryOrderPage() {
         </aside>
       )}
     </div>
+
+    <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.correct ?? 0}/{game?.questions.length ?? 0} correct so far) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
+        <div className="flex gap-2 pt-2">
+          <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
+          <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </main>;
 }

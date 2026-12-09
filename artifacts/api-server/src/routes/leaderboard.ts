@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, asc, and } from "drizzle-orm";
+import { eq, desc, asc, and, count, isNotNull, sql, sum } from "drizzle-orm";
 import { db, gamesTable, puzzlesTable, profilesTable } from "@workspace/db";
 import { XP_PER_DIFFICULTY } from "../utils/levels";
 
@@ -17,67 +17,46 @@ router.get("/leaderboard", async (req, res): Promise<void> => {
 
   if (gridSize === undefined) {
     // ── "All" tab: one aggregated row per player ──────────────────────────────
+    const xpFallback = sql`case ${puzzlesTable.difficulty} ${sql.join(
+      Object.entries(XP_PER_DIFFICULTY).map(([d, v]) => sql`when ${d} then ${v}`),
+      sql` `,
+    )} else 0 end`;
+
     const rows = await db
       .select({
         profileId: gamesTable.profileId,
         username: profilesTable.username,
         avatar: profilesTable.avatar,
         xp: profilesTable.xp,
-        points: gamesTable.points,
-        xpEarned: gamesTable.xpEarned,
-        difficulty: puzzlesTable.difficulty,
+        totalPoints: sum(gamesTable.points),
+        gamesPlayed: count(),
+        totalXpEarned: sum(sql`coalesce(${gamesTable.xpEarned}, ${xpFallback})`),
       })
       .from(gamesTable)
       .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
       .innerJoin(profilesTable, eq(gamesTable.profileId, profilesTable.id))
-      .where(eq(gamesTable.status, "completed"))
-      .orderBy(desc(gamesTable.points));
+      .where(and(eq(gamesTable.status, "completed"), isNotNull(gamesTable.profileId)))
+      .groupBy(gamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+      .orderBy(desc(sum(gamesTable.points)))
+      .limit(limit);
 
-    const agg = new Map<number, {
-      username: string;
-      avatar: string | null;
-      xp: number;
-      totalPoints: number;
-      gamesPlayed: number;
-      totalXpEarned: number;
-    }>();
-
-    for (const row of rows) {
-      if (!row.profileId) continue;
-      const cur = agg.get(row.profileId) ?? {
-        username: row.username,
-        avatar: row.avatar ?? null,
-        xp: row.xp ?? 0,
-        totalPoints: 0,
-        gamesPlayed: 0,
-        totalXpEarned: 0,
-      };
-      cur.totalPoints += row.points ?? 0;
-      cur.gamesPlayed += 1;
-      cur.totalXpEarned += row.xpEarned ?? XP_PER_DIFFICULTY[row.difficulty as keyof typeof XP_PER_DIFFICULTY] ?? 0;
-      agg.set(row.profileId, cur);
-    }
-
-    const sorted = Array.from(agg.entries())
-      .sort((a, b) => b[1].totalPoints - a[1].totalPoints)
-      .slice(0, limit)
-      .map(([profileId, d], i) => ({
-        rank: i + 1,
-        profileId,
-        username: d.username,
-        avatar: d.avatar,
-        xp: d.xp,
-        totalPoints: d.totalPoints,
-        gamesPlayed: d.gamesPlayed,
-        xpEarned: d.totalXpEarned,
-        // null fields not applicable for aggregate view
-        points: d.totalPoints,
-        difficulty: null,
-        gridSize: null,
-        elapsedSeconds: null,
-        mistakeCount: null,
-        completedAt: null,
-      }));
+    const sorted = rows.map((row, i) => ({
+      rank: i + 1,
+      profileId: row.profileId!,
+      username: row.username,
+      avatar: row.avatar ?? null,
+      xp: row.xp ?? 0,
+      totalPoints: Number(row.totalPoints ?? 0),
+      gamesPlayed: Number(row.gamesPlayed ?? 0),
+      xpEarned: Number(row.totalXpEarned ?? 0),
+      // null fields not applicable for aggregate view
+      points: Number(row.totalPoints ?? 0),
+      difficulty: null,
+      gridSize: null,
+      elapsedSeconds: null,
+      mistakeCount: null,
+      completedAt: null,
+    }));
 
     res.json(sorted);
     return;

@@ -47,6 +47,7 @@ export interface JigsawAchievementGame {
   level: number;
   elapsedSeconds: number;
   dailyDate: string | null;
+  tipsUsed?: number;
 }
 
 export function getJigsawAchievementProgress(games: JigsawAchievementGame[]) {
@@ -60,10 +61,10 @@ export function getJigsawAchievementProgress(games: JigsawAchievementGame[]) {
     games.flatMap((game) => game.dailyDate ? [game.dailyDate] : []),
   );
   const gridProgress = gridSizes.filter((size) => (gridCounts.get(size) ?? 0) >= JIGSAW_ACHIEVEMENT_TARGETS.gridPerSize).length;
-  const levelThreeCount = games.filter((game) => game.level === 3).length;
+  const advancedCount = games.filter((game) => game.gridSize >= 4).length;
   const hasJigsawSpeedWin = games.some((game) => game.gridSize === 2 && game.elapsedSeconds <= 30);
-  const hasJigsawMaster = games.some((game) => game.gridSize === 5 && game.level === 3);
-  const hasJigsawNoReference = games.some((game) => game.level === 3);
+  const hasJigsawMaster = games.some((game) => game.gridSize === 5);
+  const hasJigsawNoReference = games.some((game) => (game.tipsUsed ?? 1) === 0);
 
   return {
     jigsaw_first_win: countAchievementProgress(games.length, 1),
@@ -77,7 +78,7 @@ export function getJigsawAchievementProgress(games: JigsawAchievementGame[]) {
     jigsaw_speed_3x3: countAchievementProgress(games.some((game) => game.gridSize === 3 && game.elapsedSeconds <= 60) ? 1 : 0, 1),
     jigsaw_speed_4x4: countAchievementProgress(games.some((game) => game.gridSize === 4 && game.elapsedSeconds <= 120) ? 1 : 0, 1),
     jigsaw_speed_5x5: countAchievementProgress(games.some((game) => game.gridSize === 5 && game.elapsedSeconds <= 180) ? 1 : 0, 1),
-    jigsaw_advanced_10: countAchievementProgress(levelThreeCount, JIGSAW_ACHIEVEMENT_TARGETS.advanced),
+    jigsaw_advanced_10: countAchievementProgress(advancedCount, JIGSAW_ACHIEVEMENT_TARGETS.advanced),
     jigsaw_master: countAchievementProgress(hasJigsawMaster ? 1 : 0, 1),
     jigsaw_from_memory: countAchievementProgress(hasJigsawNoReference ? 1 : 0, 1),
     jigsaw_daily_7: countAchievementProgress(completedDailyDates.size, JIGSAW_ACHIEVEMENT_TARGETS.dailyDevotion),

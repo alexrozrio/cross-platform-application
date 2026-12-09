@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appShareUrlForPath } from "@/lib/app-links";
-import { JIGSAW_LEVELS, JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
+import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { toast } from "sonner";
 
 type Challenge = {
@@ -109,7 +109,7 @@ export default function JigsawChallengesPage() {
       <section className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-emerald-50 p-5 dark:border-amber-900/40 dark:from-amber-950/30 dark:to-emerald-950/20 sm:p-7">
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-amber-800 dark:text-amber-300"><Share2 size={15} /> Friend challenges</p>
         <h1 className="mt-2 font-serif text-3xl font-bold">Build the same picture.</h1>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Choose a board and level, send the invite link, then compare points after both players finish.</p>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Choose a board, send the invite link, then compare points after both players finish.</p>
       </section>
 
       <Card>
@@ -132,7 +132,7 @@ export default function JigsawChallengesPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-semibold">{isChallenger ? `You challenged ${opponent}` : `${opponent} challenged you`}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">{JIGSAW_SIZE_NAMES[challenge.gridSize as keyof typeof JIGSAW_SIZE_NAMES] ?? `${challenge.gridSize}×${challenge.gridSize}`} · {challenge.gridSize}×{challenge.gridSize} · {JIGSAW_LEVELS[challenge.level - 1]?.title ?? `Level ${challenge.level}`} · Picture #{challenge.imageKey}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{JIGSAW_SIZE_NAMES[challenge.gridSize as keyof typeof JIGSAW_SIZE_NAMES] ?? `${challenge.gridSize}×${challenge.gridSize}`} · {challenge.gridSize}×{challenge.gridSize} · Picture #{challenge.imageKey}</p>
                       </div>
                       <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold capitalize">{challenge.status}</span>
                     </div>

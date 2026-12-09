@@ -18,40 +18,47 @@ import { awardPreviousPeriodBadges } from "../utils/awards";
 import { resolveChallengeForGame } from "./challenges";
 import { sql } from "drizzle-orm";
 
-function todayDateString(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function yesterdayDateString(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
-}
-
 async function updateStreakIfDailyChallenge(profileId: number, puzzleId: number): Promise<void> {
-  const today = todayDateString();
-
+  // The puzzle may belong to any past daily challenge, not just today's.
   const [challenge] = await db
-    .select()
+    .select({ date: dailyChallengesTable.date })
     .from(dailyChallengesTable)
-    .where(and(eq(dailyChallengesTable.date, today), eq(dailyChallengesTable.puzzleId, puzzleId)));
+    .where(eq(dailyChallengesTable.puzzleId, puzzleId));
 
   if (!challenge) return;
 
   const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
   if (!profile) return;
 
-  const last = profile.lastChallengeDate;
+  // Recompute the streak from every completed daily-challenge date so that
+  // replaying a past challenge extends the run correctly.
+  const rows = await db
+    .select({ date: dailyChallengesTable.date })
+    .from(gamesTable)
+    .innerJoin(dailyChallengesTable, eq(gamesTable.puzzleId, dailyChallengesTable.puzzleId))
+    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed")));
 
-  if (last === today) return;
+  const dates = [...new Set(rows.map((r) => r.date))].sort().reverse();
+  if (dates.length === 0) return;
 
-  const yesterday = yesterdayDateString();
-  const newStreak = last === yesterday ? profile.currentStreak + 1 : 1;
-  const newLongest = Math.max(profile.longestStreak, newStreak);
+  const DAY = 86400000;
+  const toTime = (d: string) => new Date(`${d}T00:00:00Z`).getTime();
+  let longestStreak = 1;
+  let run = 1;
+  for (let i = 1; i < dates.length; i++) {
+    run = toTime(dates[i - 1]) - toTime(dates[i]) === DAY ? run + 1 : 1;
+    longestStreak = Math.max(longestStreak, run);
+  }
+  // currentStreak is the run ending at the most recent completed date (dates[0]).
+  let currentStreak = 1;
+  for (let i = 1; i < dates.length; i++) {
+    if (toTime(dates[i - 1]) - toTime(dates[i]) !== DAY) break;
+    currentStreak++;
+  }
 
   await db
     .update(profilesTable)
-    .set({ currentStreak: newStreak, longestStreak: newLongest, lastChallengeDate: today })
+    .set({ currentStreak, longestStreak, lastChallengeDate: dates[0] })
     .where(eq(profilesTable.id, profileId));
 }
 

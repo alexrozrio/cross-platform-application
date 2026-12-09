@@ -2128,14 +2128,14 @@ const ICON_MAP: Record<ThemeId, React.FC<IconProps>[]> = {
 // is cached in _probeCache. Subsequent renders read from the cache directly.
 //
 // To use custom images, drop files into:
-//   public/themes/{themeId}/{value}.png  (or .jpg .jpeg .webp .gif)
+//   public/themes/{themeId}/{value}.webp  (or .png .jpg .jpeg .gif)
 //
 // Theme IDs: superhero | adventure | ocean | jungle | space | shapes
 // Values: 1 – 9 (matching the grid symbols)
 //
 // If no file is found the SVG icon is used as the fallback.
 
-const PROBE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+const PROBE_EXTS = ['webp', 'png', 'jpg', 'jpeg', 'gif'];
 
 // undefined = not yet probed | null = all extensions failed | string = found URL
 const _probeCache = new Map<string, string | null>();
@@ -2162,6 +2162,13 @@ function probeThemeImage(baseUrl: string, themeId: string, value: number): Promi
     };
     tryNext();
   });
+}
+
+/** Non-hook variant of the image probe — resolves the raster URL (or null) for
+ *  a theme/value, using the same session cache as useThemeImageSrc. */
+export function getThemeImageSrc(themeId: string, value: number): Promise<string | null> {
+  const base = import.meta.env.BASE_URL ?? '/';
+  return probeThemeImage(base, themeId, value);
 }
 
 export function useThemeImageSrc(themeId: string, value: number): string | null | undefined {

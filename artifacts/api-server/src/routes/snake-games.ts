@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
-import { randomInt } from "node:crypto";
-import { and, asc, desc, eq, gte, lt, or } from "drizzle-orm";
+import { randomInt, randomBytes } from "node:crypto";
+import { and, asc, count, desc, eq, gte, isNotNull, lt, or, sum } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { db, profilesTable, snakeGamesTable, snakeChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
@@ -11,7 +12,7 @@ const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const FOODS: Record<string, number> = { easy: 8, medium: 12, hard: 16, expert: 20 };
 const GRID_SIZE: Record<string, number> = { easy: 12, medium: 14, hard: 16, expert: 18 };
 
-const BASE_POINTS = { easy: 300, medium: 650, hard: 1300, expert: 2400 } as const;
+const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 180, medium: 300, hard: 420, expert: 600 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
@@ -38,12 +39,12 @@ async function formatSnakeChallenge(id: number) {
   if (!challenge) return null;
   const [challenger, challenged, challengerGame, challengedGame] = await Promise.all([
     db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengerId)).then((rows) => rows[0]),
-    db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]),
+    challenge.challengedId ? db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengerGameId ? db.select({ points: snakeGamesTable.points, score: snakeGamesTable.score, foodEaten: snakeGamesTable.foodEaten, elapsedSeconds: snakeGamesTable.elapsedSeconds }).from(snakeGamesTable).where(eq(snakeGamesTable.id, challenge.challengerGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengedGameId ? db.select({ points: snakeGamesTable.points, score: snakeGamesTable.score, foodEaten: snakeGamesTable.foodEaten, elapsedSeconds: snakeGamesTable.elapsedSeconds }).from(snakeGamesTable).where(eq(snakeGamesTable.id, challenge.challengedGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
   ]);
   return { ...challenge, challengerUsername: challenger?.username ?? "Player", challengerAvatar: challenger?.avatar ?? null, challengerXp: challenger?.xp ?? 0,
-    challengedUsername: challenged?.username ?? "Player", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
+    challengedUsername: challenged?.username ?? "Open Challenge", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
     challengerPoints: challengerGame?.points ?? null, challengedPoints: challengedGame?.points ?? null,
     challengerScore: challengerGame?.score ?? null, challengedScore: challengedGame?.score ?? null,
     challengerFoodEaten: challengerGame?.foodEaten ?? null, challengedFoodEaten: challengedGame?.foodEaten ?? null,
@@ -53,19 +54,19 @@ async function formatSnakeChallenge(id: number) {
 router.post("/snake-challenges", async (req, res): Promise<void> => {
   const body = req.body as { challengerId?: unknown; challengedId?: unknown; difficulty?: unknown };
   const challengerId = Number(body.challengerId);
-  const challengedId = Number(body.challengedId);
+  const challengedId = body.challengedId === undefined || body.challengedId === null ? null : Number(body.challengedId);
   const difficulty = normalizeDifficulty(body.difficulty);
-  if (!Number.isInteger(challengerId) || challengerId <= 0 || !Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId
+  if (!Number.isInteger(challengerId) || challengerId <= 0 || (challengedId !== null && (!Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId))
     || typeof body.difficulty !== "string" || !DIFFICULTIES.includes(body.difficulty as Difficulty)) {
     res.status(400).json({ error: "Choose another player and a valid difficulty." }); return;
   }
   const [challenger] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengerId));
-  const [challenged] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
-  if (!challenger || !challenged) { res.status(404).json({ error: "Player not found." }); return; }
+  const [challenged] = challengedId === null ? [] : await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
+  if (!challenger || (challengedId !== null && !challenged)) { res.status(404).json({ error: "Player not found." }); return; }
   const seed = randomInt(1, 2_147_483_647);
   const expiresAt = new Date(Date.now() + CHALLENGE_INVITATION_TTL_MS);
   const created = await db.transaction(async (tx) => {
-    const [challenge] = await tx.insert(snakeChallengesTable).values({ challengerId, challengedId, difficulty, foods: FOODS[difficulty], seed, expiresAt }).returning({ id: snakeChallengesTable.id });
+    const [challenge] = await tx.insert(snakeChallengesTable).values({ challengerId, challengedId, shareToken: randomBytes(16).toString("hex"), difficulty, foods: FOODS[difficulty], seed, expiresAt }).returning({ id: snakeChallengesTable.id });
     const [game] = await tx.insert(snakeGamesTable).values({ profileId: challengerId, difficulty, foods: FOODS[difficulty], seed, challengeId: challenge.id, status: "active" }).returning({ id: snakeGamesTable.id });
     await tx.update(snakeChallengesTable).set({ challengerGameId: game.id }).where(eq(snakeChallengesTable.id, challenge.id));
     return { challengeId: challenge.id, gameId: game.id };
@@ -105,16 +106,17 @@ router.patch("/snake-challenges/:id/respond", async (req, res): Promise<void> =>
   }
   const [challenge] = await db.select().from(snakeChallengesTable).where(eq(snakeChallengesTable.id, id));
   if (!challenge) { res.status(404).json({ error: "Challenge not found." }); return; }
-  if (challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
+  if (challenge.challengerId === profileId) { res.status(403).json({ error: "You cannot accept your own challenge." }); return; }
+  if (challenge.challengedId !== null && challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
   if (await expireChallengeIfDue(snakeChallengesTable, challenge)) { res.status(410).json({ error: "This challenge has expired." }); return; }
   if (challenge.status !== "pending") { res.status(409).json({ error: "This challenge is no longer waiting for a response." }); return; }
   if (body.action === "decline") {
-    await db.update(snakeChallengesTable).set({ status: "declined" }).where(eq(snakeChallengesTable.id, id));
+    await db.update(snakeChallengesTable).set({ status: "declined", challengedId: profileId }).where(eq(snakeChallengesTable.id, id));
     res.json(await formatSnakeChallenge(id)); return;
   }
   const [game] = await db.transaction(async (tx) => {
     const [created] = await tx.insert(snakeGamesTable).values({ profileId, difficulty: challenge.difficulty, foods: challenge.foods, seed: challenge.seed, challengeId: challenge.id, status: "active" }).returning();
-    await tx.update(snakeChallengesTable).set({ status: "accepted", challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(snakeChallengesTable.id, id));
+    await tx.update(snakeChallengesTable).set({ status: "accepted", challengedId: profileId, challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(snakeChallengesTable.id, id));
     return [created];
   });
   res.json({ ...(await formatSnakeChallenge(id)), gameId: game.id });
@@ -140,39 +142,55 @@ async function resolveSnakeChallenge(gameId: number): Promise<void> {
     if (winnerId) await tx.update(profilesTable).set({ gems: sql`gems + 10` }).where(eq(profilesTable.id, winnerId));
     else {
       await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengerId));
-      await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
+      if (challenge.challengedId) await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
     }
   });
 }
 
 router.get("/snake-games/leaderboard", async (_req, res): Promise<void> => {
-  const rows = await db.select({ profileId: snakeGamesTable.profileId, username: profilesTable.username,
-    avatar: profilesTable.avatar, xp: profilesTable.xp, points: snakeGamesTable.points })
-    .from(snakeGamesTable).innerJoin(profilesTable, eq(snakeGamesTable.profileId, profilesTable.id))
-    .where(eq(snakeGamesTable.status, "completed"));
-  const grouped = new Map<number, { username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number }>();
-  for (const row of rows) {
-    if (!row.profileId) continue;
-    const entry = grouped.get(row.profileId) ?? { username: row.username, avatar: row.avatar ?? null, xp: row.xp ?? 0, totalPoints: 0, gamesPlayed: 0 };
-    entry.totalPoints += row.points ?? 0;
-    entry.gamesPlayed += 1;
-    grouped.set(row.profileId, entry);
-  }
-  res.json(Array.from(grouped.entries()).sort((a, b) => b[1].totalPoints - a[1].totalPoints).slice(0, 100)
-    .map(([profileId, entry], index) => ({ rank: index + 1, profileId, ...entry })));
+  const rows = await db.select({
+    profileId: snakeGamesTable.profileId,
+    username: profilesTable.username,
+    avatar: profilesTable.avatar,
+    xp: profilesTable.xp,
+    totalPoints: sum(snakeGamesTable.points),
+    gamesPlayed: count(),
+  })
+    .from(snakeGamesTable)
+    .innerJoin(profilesTable, eq(snakeGamesTable.profileId, profilesTable.id))
+    .where(and(eq(snakeGamesTable.status, "completed"), isNotNull(snakeGamesTable.profileId)))
+    .groupBy(snakeGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+    .orderBy(desc(sum(snakeGamesTable.points)))
+    .limit(100);
+
+  res.json(rows.map((row, index) => ({
+    rank: index + 1,
+    profileId: row.profileId,
+    username: row.username,
+    avatar: row.avatar ?? null,
+    xp: row.xp ?? 0,
+    totalPoints: Number(row.totalPoints ?? 0),
+    gamesPlayed: Number(row.gamesPlayed ?? 0),
+  })));
 });
 
-router.get("/snake-daily-challenge", (_req, res): void => {
-  res.json(getDailyConfig(todayUtc()));
+router.get("/snake-daily-challenge", (req, res): void => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  res.json(getDailyConfig(challengeDate));
 });
 
 router.get("/snake-daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
   const profileId = Number.parseInt(req.params.profileId, 10);
   if (!Number.isInteger(profileId) || profileId <= 0) { res.status(400).json({ error: "Invalid profile id" }); return; }
   const games = await db.select({ points: snakeGamesTable.points, score: snakeGamesTable.score })
-    .from(snakeGamesTable).where(and(eq(snakeGamesTable.profileId, profileId), eq(snakeGamesTable.dailyDate, todayUtc()), eq(snakeGamesTable.status, "completed")));
+    .from(snakeGamesTable).where(and(eq(snakeGamesTable.profileId, profileId), eq(snakeGamesTable.dailyDate, challengeDate), eq(snakeGamesTable.status, "completed")));
   const best = games.reduce<typeof games[number] | null>((current, game) => !current || (game.points ?? 0) > (current.points ?? 0) ? game : current, null);
-  res.json({ date: todayUtc(), completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
+  res.json({ date: challengeDate, completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
 });
 
 router.get("/snake-daily-challenge/history/:profileId", async (req, res): Promise<void> => {
@@ -191,8 +209,11 @@ router.get("/snake-daily-challenge/history/:profileId", async (req, res): Promis
   res.json({ month, completedDates: [...new Set(rows.map(({ date }) => date).filter((date): date is string => !!date))] });
 });
 
-router.get("/snake-daily-challenge/leaderboard", async (_req, res): Promise<void> => {
-  const date = todayUtc();
+router.get("/snake-daily-challenge/leaderboard", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  const date = challengeDate;
   const rows = await db.select({ profileId: snakeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: snakeGamesTable.points, score: snakeGamesTable.score, foodEaten: snakeGamesTable.foodEaten, elapsedSeconds: snakeGamesTable.elapsedSeconds })
     .from(snakeGamesTable).innerJoin(profilesTable, eq(snakeGamesTable.profileId, profilesTable.id))
@@ -232,6 +253,9 @@ function calculatePoints(difficulty: Difficulty, foodEaten: number, elapsedSecon
 
 router.post("/snake-games", async (req, res): Promise<void> => {
   const { profileId, difficulty, seed, dailyDate } = req.body as { profileId?: unknown; difficulty?: unknown; seed?: unknown; dailyDate?: unknown };
+const parsedDailyDate = dailyDate === undefined ? undefined : challengeDateFrom(dailyDate);
+  if (parsedDailyDate === null) { res.status(400).json({ error: "Daily challenge date is invalid or is in the future" }); return; }
+  const challengeDate = parsedDailyDate ?? null;
   const diff = normalizeDifficulty(difficulty);
   if (typeof difficulty !== "string" || !DIFFICULTIES.includes(difficulty as Difficulty)) {
     res.status(400).json({ error: "difficulty must be easy, medium, hard, or expert" });
@@ -243,9 +267,8 @@ router.post("/snake-games", async (req, res): Promise<void> => {
   }
   const foodTarget = FOODS[diff];
   const gameSeed = Number.isInteger(seed) && (seed as number) > 0 ? Math.min(2_147_483_647, seed as number) : randomInt(1, 2_147_483_647);
-  if (dailyDate !== undefined && dailyDate !== todayUtc()) { res.status(400).json({ error: "Daily challenge date is not current" }); return; }
-  if (dailyDate === todayUtc()) {
-    const config = getDailyConfig(todayUtc());
+  if (challengeDate !== null) {
+    const config = getDailyConfig(challengeDate);
     if (diff !== config.difficulty || gameSeed !== config.seed) {
       res.status(400).json({ error: "Daily challenge settings do not match today's puzzle" }); return;
     }
@@ -255,7 +278,7 @@ router.post("/snake-games", async (req, res): Promise<void> => {
     difficulty: diff,
     foods: foodTarget,
     seed: gameSeed,
-    dailyDate: dailyDate === todayUtc() ? todayUtc() : null,
+    dailyDate: challengeDate,
     status: "active",
   }).returning();
   res.status(201).json({ id: game.id, seed: gameSeed, foods: foodTarget, createdAt: game.createdAt.toISOString() });
@@ -295,10 +318,11 @@ router.post("/snake-games/:id/complete", async (req, res): Promise<void> => {
   const safeFoodEaten = Math.min(300, Math.floor(foodEaten));
   const safeMoves = Math.min(10_000_000, Math.floor(moves));
   const safeScore = Math.min(1_000_000_000, Math.floor(score));
-  const points = calculatePoints(difficulty, safeFoodEaten, safeElapsed, safeMoves);
+  const progressFactor = Math.min(1, safeFoodEaten / Math.max(1, targetFoods));
+  const points = Math.round(calculatePoints(difficulty, safeFoodEaten, safeElapsed, safeMoves) * progressFactor);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeMoves, safeFoodEaten) * foodFactor(difficulty, safeFoodEaten)));
-  const xpEarned = existing.profileId ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor)) : 0;
-  const gemsEarned = existing.profileId ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor)) : 0;
+  const xpEarned = existing.profileId && wonFlag(safeFoodEaten) ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const gemsEarned = existing.profileId && wonFlag(safeFoodEaten) ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
   const won = wonFlag(safeFoodEaten);
 
   let isPersonalBest = false;
@@ -349,6 +373,26 @@ router.post("/snake-games/:id/complete", async (req, res): Promise<void> => {
 
   await resolveSnakeChallenge(game.id);
   res.json({ points, xpEarned, gemsEarned, elapsedSeconds: safeElapsed, foodEaten: safeFoodEaten, moves: safeMoves, score: safeScore, won, isPersonalBest, completedAt: game.completedAt?.toISOString() });
+});
+
+
+router.get("/snake-challenges/invite/:token", async (req, res): Promise<void> => {
+  const token = String(req.params.token ?? "").slice(0, 80);
+  const [challenge] = await db.select({ id: snakeChallengesTable.id }).from(snakeChallengesTable)
+    .where(eq(snakeChallengesTable.shareToken, token));
+  if (!challenge) {
+    res.status(404).json({ error: "This challenge link is no longer available." });
+    return;
+  }
+  const detail = await formatSnakeChallenge(challenge.id);
+  if (detail && await expireChallengeIfDue(snakeChallengesTable, detail)) {
+    detail.status = "expired";
+  }
+  if (detail && isChallengeRecordHidden(detail)) {
+    res.status(410).json({ error: "This challenge link has expired." });
+    return;
+  }
+  res.json(detail);
 });
 
 export default router;

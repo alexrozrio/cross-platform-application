@@ -1,0 +1,39 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useSearch, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import {
+} from "@workspace/api-client-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+} from "lucide-react";
+import { LevelBadge } from "@/components/level-badge";
+import { getLevelFromXp } from "@/lib/levels";
+import { usePageMeta } from "@/components/page-meta";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+} from "@/components/ui/select";
+import { useAuth } from "@/hooks/use-auth";
+import { showEventModal } from "@/hooks/use-event-modal";
+import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubject, quizSubjectForGameId, type QuizGameId, type QuizSubject } from "@/lib/quiz";
+import { WORD_SEARCH_LEVELS, type WordSearchDifficulty } from "@/lib/word-search";
+import { MINESWEEPER_LEVELS, type MinesweeperDifficulty } from "@/lib/minesweeper";
+import { SLIDE_PUZZLE_LEVELS, type SlidePuzzleDifficulty } from "@/lib/slide-puzzle";
+import { GAME_2048_LEVELS } from "@/lib/game-2048";
+import { JUMBLE_LEVELS } from "@/lib/jumble-words";
+import { SNAKE_LEVELS } from "@/lib/snake";
+import { PIPE_CONNECT_LEVELS } from "@/lib/pipe-connect";
+import { MATHS_OPERATOR_LEVELS } from "@/lib/maths-operator";
+import { LIGHT_CONNECT_LEVELS } from "@/lib/light-connect";
+import { APTITUDE_LEVELS } from "@/lib/aptitude";
+import { BOX_PUSH_LEVELS } from "@/lib/box-push";
+import { LIQUID_TUBE_LEVELS } from "@/lib/liquid-tube";
+import { COLOR_LOOPS_LEVELS } from "@/lib/color-loops";
+import { RING_SORT_LEVELS } from "@/lib/ring-sort";
+import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
+import { TRAFFIC_JAM_LEVELS } from "@/lib/traffic-jam";
+import { ANIMAL_ESCAPE_LEVELS } from "@/lib/animal-escape";
+import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
+import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
+import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
+import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";

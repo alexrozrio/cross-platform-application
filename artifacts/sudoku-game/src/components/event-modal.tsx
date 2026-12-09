@@ -213,7 +213,7 @@ export function EventModal({ nonBlocking = false }: { nonBlocking?: boolean }) {
         filename: "rank-up.png",
       });
       if (result === "downloaded") {
-        toast.success("Rank image downloaded — attach it to your message!", { duration: 3000 });
+        toast.success("Rank link copied — paste it into your message!", { duration: 3000 });
       }
     } catch {
       try {

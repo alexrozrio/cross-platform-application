@@ -1,13 +1,15 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -25,6 +27,12 @@ import { getTheme, IMAGE_THEMES } from "@/lib/themes";
 import { ThemeIcon, useThemeImageSrc } from "@/components/theme-icons";
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
+
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-slide-puzzle-session";
 const DIFFICULTIES: { id: SlidePuzzleDifficulty; detail: string }[] = [
@@ -47,7 +55,7 @@ type SavedGame = {
   hintsUsed: number;
   elapsed: number;
   savedAt: number;
-  status: "playing" | "won";
+  status: "playing" | "won" | "ended";
   gameId?: number;
   dailyDate?: string;
   challengeId?: number;
@@ -61,7 +69,7 @@ function loadSaved(): SavedGame | null {
     if (value && ["2x2", "3x3", "4x4", "5x5"].includes(value.difficulty) && Array.isArray(value.tiles) && value.size > 0) {
       value.moves = Number.isFinite(value.moves) ? value.moves : 0;
       value.hintsUsed = Number.isFinite(value.hintsUsed) ? Math.max(0, Math.floor(value.hintsUsed)) : 0;
-      value.status = value.status === "won" ? "won" : "playing";
+      value.status = value.status === "won" || value.status === "ended" ? value.status : "playing";
       return value;
     }
   } catch { /* Ignore an unavailable or invalid save. */ }
@@ -87,7 +95,7 @@ export default function SlidePuzzlePage() {
       gameMode === "adult" ? SLIDE_PUZZLE_LEVELS[id].mode === "adult" : true,
   );
   const [game, setGame] = React.useState<SavedGame | null>(null);
-  useInterstitialAfterGame(game?.status === "won", game?.status === "playing");
+  useInterstitialAfterGame(!!game && game.status !== "playing", game?.status === "playing");
   const [elapsed, setElapsed] = React.useState(0);
   const [hintIndex, setHintIndex] = React.useState<number | null>(null);
   const [showConfetti, setShowConfetti] = React.useState(false);
@@ -97,6 +105,7 @@ export default function SlidePuzzlePage() {
   const [rewardError, setRewardError] = React.useState<string | null>(null);
   const [challengeResult, setChallengeResult] = React.useState<SlidePuzzleChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
+  const [endConfirm, setEndConfirm] = React.useState(false);
   const [tileStyle, setTileStyle] = React.useState<SlidePuzzleTileStyle>("numbers");
   const { themeId: imageThemeId } = useImageTheme();
   const [iconValue, setIconValue] = React.useState(1);
@@ -285,6 +294,14 @@ export default function SlidePuzzlePage() {
     void completeGame(next, finalElapsed, won);
   }, [profileId]);
 
+  const endRunEarly = () => {
+    if (!game || game.status !== "playing") return;
+    setEndConfirm(false);
+    const ended: SavedGame = { ...game, status: "ended" };
+    setGame(ended);
+    finishGame(ended, elapsed, false);
+  };
+
   const applyWin = (next: SavedGame, finalElapsed: number) => {
     const wonGame = { ...next, status: "won" as const };
     setGame(wonGame);
@@ -391,7 +408,7 @@ export default function SlidePuzzlePage() {
         accent: "#0284c7",
         filename: "slide-puzzle-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
@@ -432,6 +449,7 @@ export default function SlidePuzzlePage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
           {won && reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -451,12 +469,13 @@ export default function SlidePuzzlePage() {
             </button>;
           })}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/slide-puzzle-daily-challenge" hrefFor={(c) => `/slide-puzzle?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&style=${c.tileStyle}${c.themeId ? `&theme=${c.themeId}` : ""}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/slide-puzzle-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/slide-puzzle")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=slide-puzzle")}><Grid3x3 className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -469,13 +488,6 @@ export default function SlidePuzzlePage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      {won && <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects board size, completion time, move efficiency, and hints used.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>}
 
       {game.challengeId && <section className="rounded-xl border border-sky-200 bg-card p-4 text-center dark:border-sky-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -495,15 +507,14 @@ export default function SlidePuzzlePage() {
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
     {showConfetti && <Confetti />}
-    <div className="relative isolate mb-3 flex items-center sm:mb-4 justify-between gap-3 overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 px-3 py-2 shadow-lg shadow-sky-500/10 sm:px-4 sm:py-3 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-cyan-300/30 blur-2xl dark:bg-cyan-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Slide Puzzle</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Slide every tile back into place"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Slide Puzzle"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Slide every tile back into place"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"slide-puzzle"}
+      className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60"
+    />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
@@ -518,10 +529,9 @@ export default function SlidePuzzlePage() {
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300 sm:block">Choose Board Size</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {availableDifficulties.map((item) => {
-                const meta = { "2x2": "🧸", "3x3": "🌱", "4x4": "🧭", "5x5": "🔥" }[item.id];
                 const level = SLIDE_PUZZLE_LEVELS[item.id];
                 return <button key={item.id} onClick={() => startGame(item.id, tileStyle, tileStyle === "icons" ? imageThemeId : null)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-sky-50 to-cyan-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md active:scale-[0.98] dark:border-sky-800/60 dark:from-sky-950/45 dark:to-cyan-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-sky-500/10 text-xl group-hover:bg-sky-500/20">{meta}</span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-sky-500/10 text-sky-600 group-hover:bg-sky-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{item.detail}</span>
                 </button>;
@@ -552,12 +562,17 @@ export default function SlidePuzzlePage() {
             <button onClick={() => setLocation("/profile?tab=slide-puzzle")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><Grid3x3 className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/slide-puzzle")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top solvers</span></span></button>
           </div>
-          <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-orange-50/60 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-50 dark:border-orange-800/40 dark:bg-orange-950/20 dark:hover:bg-orange-950/30">
+          <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-sky-100 dark:border-sky-800/40 dark:bg-sky-950/40 dark:hover:bg-sky-950/30">
             <span className="text-lg leading-none">🔥</span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Slide Puzzle</span><span className="block text-xs text-muted-foreground">One shared board for everyone each day</span></span>
             <span className="text-orange-500">→</span>
           </button>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"slide-puzzle"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -641,7 +656,7 @@ export default function SlidePuzzlePage() {
                     {[
                       ["Tap / click a tile beside the gap", "Slide it into the empty space"],
                       ["Tap a tile not beside the gap", "Nothing happens — only neighbours slide"],
-                      ["Hint button", "Highlight the best next move (3 per game)"],
+                      ["Hint button", "Highlight the best next move (2 per game)"],
                       ["New game button", "Back to the board picker"],
                     ].map(([action, result]) => (
                       <div key={action} className="flex justify-between gap-4">
@@ -702,16 +717,12 @@ export default function SlidePuzzlePage() {
           </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls — single line */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><MousePointerClick className="h-3.5 w-3.5 text-sky-600"/>{game.moves} moves</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-sky-600"/>{fmt(elapsed)}</span>
+          <div className="mb-2 flex flex-wrap items-center gap-1 justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60 text-xs sm:flex-nowrap sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId && (
               <>
                 <select aria-label="Board size" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as SlidePuzzleDifficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
                   {availableDifficulties.map(({ id }) => <option key={id} value={id}>{SLIDE_PUZZLE_LEVELS[id].label}</option>)}
-                </select>
-                <select aria-label="Tile style" title="Changing options starts a new puzzle" value={game.tileStyle} onChange={(event) => switchTileStyle(event.target.value as SlidePuzzleTileStyle)} className="h-8 w-[5.25rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
-                  {SLIDE_PUZZLE_TILE_STYLES.map((style) => <option key={style.id} value={style.id}>{style.label}</option>)}
                 </select>
                 {game.tileStyle === "icons" && (
                   <select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
@@ -742,6 +753,7 @@ export default function SlidePuzzlePage() {
               </span>
             </Button>
             <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => startGame(game.difficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} aria-label="Restart"><RotateCcw className="h-4 w-4"/></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
           <div className="mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-sky-300 via-cyan-300 to-blue-300 p-1.5 shadow-lg shadow-sky-500/15 dark:from-sky-800 dark:via-cyan-800 dark:to-blue-800">
@@ -799,11 +811,36 @@ export default function SlidePuzzlePage() {
               })}
             </div>
           </div>
+          <GameStatsBar
+            accent="sky"
+            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            stats={[
+              { key: "moves", icon: MousePointerClick, value: game.moves, suffix: "moves" },
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+            ]}
+          >
+            {!game.dailyDate && !game.challengeId && (
+              <select aria-label="Tile style" title="Changing tile style starts a new puzzle" value={game.tileStyle} onChange={(event) => switchTileStyle(event.target.value as SlidePuzzleTileStyle)} className="h-7 shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
+                {SLIDE_PUZZLE_TILE_STYLES.map((style) => <option key={style.id} value={style.id}>{style.label}</option>)}
+              </select>
+            )}
+          </GameStatsBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{game.moves} moves · {game.hintsUsed}/{MAX_HINTS} hints · par ≈ {SLIDE_PUZZLE_LEVELS[game.difficulty].parMoves} moves</span>
           </div>
         </section>}
       </section>
     </div>
+
+    <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.moves ?? 0} moves so far) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
+        <div className="flex gap-2 pt-2">
+          <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
+          <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </main>;
 }

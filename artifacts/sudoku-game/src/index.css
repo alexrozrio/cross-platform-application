@@ -1859,6 +1859,16 @@ button, [role="button"] {
   pointer-events: none;
 }
 
+/* Ring Sort: same-color neighbor rings settle when a ring lands/leaves */
+@keyframes rs-settle {
+  0% { transform: translateY(-14%) scale(1.04); }
+  55% { transform: translateY(5%); }
+  100% { transform: translateY(0) scale(1); }
+}
+.rs-settle {
+  animation: rs-settle 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Reduce motion: manual toggle (profile → This device) or OS preference */
 .reduce-motion *,
 .reduce-motion *::before,

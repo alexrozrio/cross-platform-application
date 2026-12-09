@@ -21,9 +21,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Image, Flame, Loader as Loader2, RefreshCw, RotateCcw, Undo2, Pause, Play, Volume2, VolumeX, Share2, ChevronDown, Zap, Gem, Trophy } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
 import { useSound } from "@/hooks/use-sound";
 import { Confetti } from "@/components/confetti";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { GameStatsBar } from "@/components/game-stats-bar";
+import { GamePageHeader } from "@/components/game-page-header";
 import { usePageMeta } from "@/components/page-meta";
 import {
   Select,
@@ -37,11 +41,13 @@ import { pickCompletionMessage } from "@/lib/completion-messages";
 import { getLevelFromXp } from "@/lib/levels";
 import gameFeatures from "@/config/game-features.json";
 import { sudokuGamePath, sudokuSetupPath } from "@/lib/sudoku-routes";
+import { IMAGE_THEMES } from "@/lib/themes";
 import { rememberSudokuDifficulty } from "@/lib/sudoku-preferences";
 import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { appShareUrlForPath } from "@/lib/app-links";
 import { useGameResultVisibility } from "@/components/game-result-visibility-context";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import {
   useRewardedInterstitialTip,
@@ -496,6 +502,17 @@ export default function Game({ id }: { id: string }) {
       ? "number"
       : rawMode;
 
+  // Mode availability depends on the target grid size (small grids always allow
+  // all styles; large grids follow the global feature flags).
+  const modeAllowedForSize = (m: GameMode, size: number) => {
+    const small = size === 3 || size === 4 || size === 6;
+    return (
+      m === "number" ||
+      (m === "alpha" && (small || gameFeatures.alphabetModeEnabled)) ||
+      (m === "image" && (small || gameFeatures.imageModeEnabled))
+    );
+  };
+
   const [grid, setGrid] = useState<string[]>(Array(totalCells).fill("0"));
   const [initialGrid, setInitialGrid] = useState<string[]>(
     Array(totalCells).fill("0"),
@@ -544,7 +561,7 @@ export default function Game({ id }: { id: string }) {
   );
 
   const MAX_MISTAKES = 3;
-  const MAX_HINTS = 3;
+  const MAX_HINTS = 2;
 
   // Count placed cells per value; numbers at gridSize are fully placed → disable pad button
   const numberCounts = useMemo(() => {
@@ -563,6 +580,20 @@ export default function Game({ id }: { id: string }) {
     });
     return done;
   }, [numberCounts, gridSize]);
+
+  // Cells the player can fill (non-given) vs how many are currently filled —
+  // drives the progress bar in the bottom stats bar.
+  const fillProgress = useMemo(() => {
+    let fillable = 0;
+    let filled = 0;
+    for (let i = 0; i < totalCells; i++) {
+      if (initialGrid[i] === "0") {
+        fillable++;
+        if (grid[i] !== "0") filled++;
+      }
+    }
+    return fillable === 0 ? 100 : (filled / fillable) * 100;
+  }, [grid, initialGrid, totalCells]);
   const [isPaused, setIsPaused] = useState(false);
 
   // ─── Mobile browser-chrome collapse ──────────────────────────────────────────
@@ -612,11 +643,11 @@ export default function Game({ id }: { id: string }) {
     true
   );
   const visibleDiffs = ['easy', 'medium', 'hard', 'expert'] as const;
-  const DIFF_SHORT: Record<string, string> = { easy: 'Easy', medium: 'Med', hard: 'Hard', expert: 'Exp' };
 
   // New-game switcher state — synced to the current game's size/difficulty once loaded
   const [newSize, setNewSize] = useState<3 | 4 | 6 | 9 | 16>(3);
   const [newDiff, setNewDiff] = useState<"easy" | "medium" | "hard" | "expert">("easy");
+  const [newMode, setNewMode] = useState<GameMode>("number");
   const [newGameFetching, setNewGameFetching] = useState(false);
 
   // Sync to current game once data arrives
@@ -624,8 +655,14 @@ export default function Game({ id }: { id: string }) {
     if (game?.puzzle) {
       setNewSize(game.puzzle.gridSize as 3 | 4 | 6 | 9 | 16);
       setNewDiff((game.puzzle.difficulty ?? "easy") as "easy" | "medium" | "hard" | "expert");
+      setNewMode(mode);
     }
-  }, [game?.puzzle?.gridSize, game?.puzzle?.difficulty]);
+  }, [game?.puzzle?.gridSize, game?.puzzle?.difficulty, mode]);
+
+  // If the chosen play style isn't available for the selected grid size, fall back to Numbers.
+  useEffect(() => {
+    if (!modeAllowedForSize(newMode, newSize)) setNewMode("number");
+  }, [newSize, newMode]);
 
   // Keep Home's quick-start difficulty aligned with the last Sudoku the player
   // actually opened, including games started from bookmarks or game controls.
@@ -653,16 +690,17 @@ export default function Game({ id }: { id: string }) {
   };
 
   // Accepts explicit overrides so callers don't have to wait for state to flush
-  const handleNewGame = async (sizeOverride?: 3 | 4 | 6 | 9 | 16, diffOverride?: "easy" | "medium" | "hard" | "expert") => {
+  const handleNewGame = async (sizeOverride?: 3 | 4 | 6 | 9 | 16, diffOverride?: "easy" | "medium" | "hard" | "expert", modeOverride?: GameMode) => {
     const size = sizeOverride ?? newSize;
     const diff = diffOverride ?? newDiff;
+    const wantedMode = modeOverride ?? mode;
+    const nextMode = modeAllowedForSize(wantedMode, size) ? wantedMode : "number";
     if (newGameLoading) return;
     rememberSudokuDifficulty(diff);
     abandonCurrentServerGame();
     setNewGameFetching(true);
-    setShowMobileControls(false);
     const offlineRoute = () =>
-      sudokuGamePath(size, diff, 0, mode, Date.now());
+      sudokuGamePath(size, diff, 0, nextMode, Date.now());
     const clearStorage = () => {
       localStorage.removeItem(storageKeyGrid);
       localStorage.removeItem(storageKeyNotes);
@@ -671,7 +709,7 @@ export default function Game({ id }: { id: string }) {
     try {
       if (profileId) {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
         let puzzle: Awaited<ReturnType<typeof generatePuzzle>>;
         try {
           puzzle = await generatePuzzle(
@@ -686,7 +724,7 @@ export default function Game({ id }: { id: string }) {
           data: { profileId, puzzleId: puzzle.id, difficulty: diff },
         });
         clearStorage();
-        setLocation(sudokuGamePath(size, diff, newGameResult.id, mode));
+        setLocation(sudokuGamePath(size, diff, newGameResult.id, nextMode));
         return;
       }
       throw new Error("Not signed in");
@@ -720,7 +758,7 @@ export default function Game({ id }: { id: string }) {
     try {
       if (profileId) {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
         let puzzle: Awaited<ReturnType<typeof generatePuzzle>>;
         try {
           puzzle = await generatePuzzle(
@@ -895,7 +933,6 @@ export default function Game({ id }: { id: string }) {
   const [pointsEarned, setPointsEarned] = useState<number | null>(null);
   const [xpEarned, setXpEarned] = useState<number | null>(null);
   const [isPersonalBest, setIsPersonalBest] = useState(false);
-  const [showMobileControls, setShowMobileControls] = useState(false);
   const completionStartedRef = useRef(false);
   useEffect(() => {
     completionStartedRef.current = false;
@@ -935,7 +972,7 @@ export default function Game({ id }: { id: string }) {
                 if (!offlinePuzzle || !profileId) return false;
 
                 const controller = new AbortController();
-                const timeoutId = window.setTimeout(() => controller.abort(), 3000);
+                const timeoutId = window.setTimeout(() => controller.abort(), 8000);
                 try {
                   const puzzle = await generatePuzzle(
                     {
@@ -1352,7 +1389,7 @@ export default function Game({ id }: { id: string }) {
         filename: "sudoku-result.png",
       });
       if (result === "downloaded") {
-        toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+        toast.success("Result link copied — paste it into your message!", { duration: 3000 });
       }
     } catch {
       try {
@@ -1459,6 +1496,16 @@ export default function Game({ id }: { id: string }) {
     image: "🖼 Image",
     alpha: "🔤 Letters",
   };
+  const activeTheme = IMAGE_THEMES.find((t) => t.id === themeId) ?? IMAGE_THEMES[0];
+  const newGameModes: GameMode[] = (["number", "alpha", "image"] as GameMode[]).filter((m) =>
+    modeAllowedForSize(m, newSize),
+  );
+  const SUDOKU_DIFFICULTIES: { id: "easy" | "medium" | "hard" | "expert"; label: string; color: string }[] = [
+    { id: "easy", label: "Easy", color: "text-green-600" },
+    { id: "medium", label: "Medium", color: "text-amber-600" },
+    { id: "hard", label: "Hard", color: "text-orange-600" },
+    { id: "expert", label: "Expert", color: "text-red-600" },
+  ];
   const GRID_LABELS: Record<number, string> = {
     3: "3×3 Child",
     4: "4×4 Mini",
@@ -1576,6 +1623,7 @@ export default function Game({ id }: { id: string }) {
   const diff = game?.puzzle?.difficulty ?? "";
   const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
   const sizeLabel = `${gridSize}×${gridSize}`;
+  const newDiffLabel = newDiff.charAt(0).toUpperCase() + newDiff.slice(1);
   const useThreeRowKeypad =
     gridSize === 9 && (fontSizeId === "large" || fontSizeId === "extra-large");
   const gemsEarned = pointsEarned !== null
@@ -1586,6 +1634,7 @@ export default function Game({ id }: { id: string }) {
   if (isGameOver) {
     return (
       <div className="max-w-lg mx-auto w-full space-y-6 animate-in fade-in duration-500 pt-4">
+        <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
         <div className="rounded-2xl bg-destructive text-destructive-foreground p-6 text-center space-y-3 shadow-lg">
           <div className="text-5xl mb-1">💀</div>
           <h1 className="text-3xl font-serif font-bold">Game Over</h1>
@@ -1610,11 +1659,11 @@ export default function Game({ id }: { id: string }) {
         <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
           <Button
             className="w-full gap-2"
-            onClick={() => handleNewGame(gridSize as 3 | 4 | 6 | 9 | 16, diff as "easy" | "medium" | "hard" | "expert")}
+            onClick={() => handleNewGame(newSize, newDiff, newMode)}
             disabled={newGameLoading}
           >
             {newGameLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-            Try again ({sizeLabel} {diffLabel})
+            Try again ({newSize}×{newSize} {newDiffLabel})
           </Button>
 
           <div className="space-y-2">
@@ -1623,7 +1672,7 @@ export default function Game({ id }: { id: string }) {
               {visibleSizes.map((s) => (
                 <button
                   key={s}
-                  onClick={() => handleNewGame(s, newDiff)}
+                  onClick={() => handleNewGame(s, newDiff, newMode)}
                   disabled={newGameLoading}
                   className={[
                     "flex flex-col items-center gap-1 rounded-xl border-2 py-3 px-2 text-center transition-all",
@@ -1639,15 +1688,73 @@ export default function Game({ id }: { id: string }) {
                 </button>
               ))}
             </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-center">Difficulty</p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {SUDOKU_DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.id}
+                    disabled={newGameLoading}
+                    onClick={() => {
+                      if (d.id === newDiff) return;
+                      setNewDiff(d.id);
+                      void handleNewGame(newSize, d.id, newMode);
+                    }}
+                    className={[
+                      "rounded-lg border-2 py-1.5 text-[11px] font-bold transition-all",
+                      newDiff === d.id
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-background hover:border-primary/40 hover:bg-muted/50",
+                    ].join(" ")}
+                  >
+                    <span className={newDiff === d.id ? "" : d.color}>{d.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {newGameModes.length > 1 && (
+              <div className="space-y-1.5 pt-1">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-center">Play style</p>
+                <div className="flex gap-2 flex-wrap justify-center">
+                  {newGameModes.map((m) => (
+                    <button
+                      key={m}
+                      disabled={newGameLoading}
+                      onClick={() => {
+                        if (m === newMode) return;
+                        setNewMode(m);
+                        void handleNewGame(newSize, newDiff, m);
+                      }}
+                      className={[
+                        "flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all",
+                        newMode === m
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background hover:border-primary/40 hover:bg-muted/50",
+                      ].join(" ")}
+                    >
+                      {m === "number" ? (
+                        <><Hash className="w-3 h-3" /> Numbers</>
+                      ) : m === "alpha" ? (
+                        <><Type className="w-3 h-3" /> Letters</>
+                      ) : (
+                        <><ThemeIcon themeId={themeId} value={1} size={12} /> {activeTheme.name}</>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        <button
-          onClick={() => setLocation("/")}
-          className="w-full text-center text-sm text-foreground bg-card border border-border rounded-lg px-4 py-2.5 hover:bg-muted transition-colors"
-        >
-          ← Back to Play Brain Games . Online
-        </button>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+        </div>
       </div>
     );
   }
@@ -1657,6 +1764,7 @@ export default function Game({ id }: { id: string }) {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500 pt-2 sm:pt-4">
         <Confetti />
+        <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
 
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">
           <div className="text-3xl sm:text-4xl">{completionMessage.emoji}</div>
@@ -1691,11 +1799,11 @@ export default function Game({ id }: { id: string }) {
           <Button
             variant="outline"
             className="w-full gap-2"
-            onClick={() => handleNewGame(gridSize as 3 | 4 | 6 | 9 | 16, diff as "easy" | "medium" | "hard" | "expert")}
+            onClick={() => handleNewGame(newSize, newDiff, newMode)}
             disabled={newGameLoading}
           >
             {newGameLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-            Play again ({sizeLabel} {diffLabel})
+            Play again ({newSize}×{newSize} {newDiffLabel})
           </Button>
 
           <div className="space-y-2">
@@ -1704,7 +1812,7 @@ export default function Game({ id }: { id: string }) {
               {visibleSizes.map((s) => (
                 <button
                   key={s}
-                  onClick={() => handleNewGame(s, newDiff)}
+                  onClick={() => handleNewGame(s, newDiff, newMode)}
                   disabled={newGameLoading}
                   className={[
                     "flex flex-col items-center gap-1 rounded-xl border-2 py-2.5 sm:py-3 px-2 text-center transition-all",
@@ -1720,6 +1828,64 @@ export default function Game({ id }: { id: string }) {
                 </button>
               ))}
             </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-center">Difficulty</p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {SUDOKU_DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.id}
+                    disabled={newGameLoading}
+                    onClick={() => {
+                      if (d.id === newDiff) return;
+                      setNewDiff(d.id);
+                      void handleNewGame(newSize, d.id, newMode);
+                    }}
+                    className={[
+                      "rounded-lg border-2 py-1.5 text-[11px] font-bold transition-all",
+                      newDiff === d.id
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-background hover:border-primary/40 hover:bg-muted/50",
+                    ].join(" ")}
+                  >
+                    <span className={newDiff === d.id ? "" : d.color}>{d.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {newGameModes.length > 1 && (
+              <div className="space-y-1.5 pt-1">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-center">Play style</p>
+                <div className="flex gap-2 flex-wrap justify-center">
+                  {newGameModes.map((m) => (
+                    <button
+                      key={m}
+                      disabled={newGameLoading}
+                      onClick={() => {
+                        if (m === newMode) return;
+                        setNewMode(m);
+                        void handleNewGame(newSize, newDiff, m);
+                      }}
+                      className={[
+                        "flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all",
+                        newMode === m
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background hover:border-primary/40 hover:bg-muted/50",
+                      ].join(" ")}
+                    >
+                      {m === "number" ? (
+                        <><Hash className="w-3 h-3" /> Numbers</>
+                      ) : m === "alpha" ? (
+                        <><Type className="w-3 h-3" /> Letters</>
+                      ) : (
+                        <><ThemeIcon themeId={themeId} value={1} size={12} /> {activeTheme.name}</>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1828,6 +1994,13 @@ export default function Game({ id }: { id: string }) {
                 </p>
               </div>
             </div>
+            {dailyChallenge && (
+              <DailyChallengePlayNav
+                dailyDate={dailyChallenge.date}
+                endpoint="/api/daily-challenge"
+                hrefFor={(c, d) => `/daily-challenge?date=${d}`}
+              />
+            )}
             <Button
               variant="outline"
               className="w-full gap-2 border-orange-300/70 bg-background/70 hover:bg-orange-100/70 dark:border-orange-700/60 dark:hover:bg-orange-900/40"
@@ -1861,242 +2034,155 @@ export default function Game({ id }: { id: string }) {
           </div>
         )}
 
-        <button
-          onClick={() => setLocation("/")}
-          className="w-full text-center text-sm text-foreground bg-card border border-border rounded-lg px-4 py-2.5 hover:bg-muted transition-colors"
-        >
-          ← Back to Play Brain Games . Online
-        </button>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+        </div>
       </div>
     );
   }
 
+  // Play-style switcher (Numbers / Letters / Images) lives in the bottom stats
+  // bar to keep the top control row from overflowing on narrow screens.
+  const modeSwitcher = availableModes.length > 1 ? (
+    <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 shrink-0">
+      {availableModes.map((m) => (
+        <button
+          key={m}
+          onClick={() => switchMode(m)}
+          className={[
+            "flex items-center justify-center w-7 h-7 rounded text-[10px] font-bold transition-all",
+            mode === m
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
+          ].join(" ")}
+          title={m === "number" ? "Numbers" : m === "alpha" ? "Letters" : "Images"}
+        >
+          {m === "number" ? "123" : m === "alpha" ? "ABC" : "\u{1F5BC}"}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   return (
     <div ref={gameViewRef} className="flex flex-col w-full gap-1.5 md:gap-3 animate-in fade-in duration-300 pb-16 sm:pb-20 md:pb-4 scroll-mt-2">
-      {/* Header */}
-      <div className="flex items-center justify-between w-full bg-card border border-border rounded-xl px-2 py-1">
+      <GamePageHeader
+        title="Sudoku"
+        subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Fill the grid using logic"}
+        backLabel="Back"
+        onBack={() => setShowLeaveDialog(true)}
+        gameId="sudoku"
+        className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
+      />
+      {/* Top controls — single line */}
+      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+        <GameSoundToggle sounds={sounds} />
+
+        {!isDailyChallengeGame && (
+          <>
+            <Select
+              value={game.puzzle?.difficulty ?? "easy"}
+              onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
+              disabled={quickDifficultyLoading}
+            >
+              <SelectTrigger className="h-8 w-[4.5rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleDiffs.map((d) => (
+                  <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={String(gridSize)}
+              onValueChange={(v) => {
+                const s = Number(v) as 3 | 4 | 6 | 9 | 16;
+                setNewSize(s);
+                void handleNewGame(s, newDiff);
+              }}
+              disabled={newGameLoading}
+            >
+              <SelectTrigger className="h-8 w-[6.25rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleSizes.map((s) => (
+                  <SelectItem key={s} value={String(s)}>{GRID_LABELS[s] ?? `${s}×${s}`}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        )}
+
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => {
-            if (!isCompleted && !isGameOver) {
-              setShowLeaveDialog(true);
-            } else {
-              setLocation("/sudoku");
-            }
-          }}
+          className="h-8 w-8 shrink-0"
+          onClick={() => setShowResetDialog(true)}
+          aria-label="Reset puzzle"
+          title="Reset puzzle"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <RotateCcw className="h-4 w-4" />
         </Button>
-
-        {/* Leave-game confirmation dialog */}
-        <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Leave this game?</DialogTitle>
-              <DialogDescription>
-                 Leaving abandons this game. You won’t be able to resume it from the game screen.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-              <Button variant="outline" className="flex-1" onClick={() => setShowLeaveDialog(false)}>
-                Keep Playing
-              </Button>
-              <Button className="flex-1" onClick={() => {
-                // Mark locally as abandoned so the home screen suppresses
-                // the resume banner even if the API call hasn't landed yet.
-                try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
-                // Fire abandon in the background — don't await so navigation
-                // is instant on mobile. Home screen will retry if it fails.
-                if (!offlineMode) customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
-                setLocation("/sudoku");
-              }}>
-                Leave Game
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Reset confirmation dialog */}
-        <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-          <AlertDialogContent className="max-w-sm">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Reset this puzzle?</AlertDialogTitle>
-              <AlertDialogDescription>
-                 Your filled numbers and notes will be cleared, and this same puzzle will start over.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep Playing</AlertDialogCancel>
-              <AlertDialogAction onClick={handleReset}>Reset</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-
-        <div className="flex items-center gap-0.5 sm:gap-2 text-sm font-medium">
-          {profile?.showTimer !== false && (
-            <div className="flex items-center gap-0.5 text-muted-foreground mr-0.5 sm:mr-0">
-              <Clock className="h-3.5 w-3.5 hidden xs:block" />
-              <span className="font-mono text-xs sm:text-sm">{formattedTime}</span>
-            </div>
-          )}
-          {/* Style toggle + quick difficulty picker — mobile only.
-              When no mode choice exists (9×9/16×16) the difficulty select
-              gets the full available space and a larger tap target. */}
-          {!isCompleted && !isGameOver && (
-            <div className="md:hidden flex items-center gap-1 shrink-0">
-              {availableModes.length > 1 && availableModes.map((m) => (
-                <button
-                  key={m}
-                  onClick={() => switchMode(m)}
-                  className={[
-                    "flex items-center justify-center w-6 h-6 rounded text-[10px] font-bold transition-all shrink-0",
-                    mode === m
-                      ? "bg-muted text-foreground shadow-sm border border-border"
-                      : "text-muted-foreground hover:text-foreground",
-                  ].join(" ")}
-                  title={m === "number" ? "Numbers" : m === "alpha" ? "Letters" : "Images"}
-                >
-                  {m === "number" ? "123" : m === "alpha" ? "ABC" : "🖼"}
-                </button>
-              ))}
-              <Select
-                value={game.puzzle?.difficulty ?? "easy"}
-                onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
-                disabled={quickDifficultyLoading}
-              >
-                <SelectTrigger className={[
-                  "h-7 text-xs shrink-0 px-2",
-                  availableModes.length > 1 ? "w-[52px]" : "w-[108px]",
-                ].join(" ")}>
-                  <SelectValue>
-                    {availableModes.length > 1
-                      ? DIFF_SHORT[game.puzzle?.difficulty ?? "easy"]
-                      : (game.puzzle?.difficulty ?? "easy").charAt(0).toUpperCase() + (game.puzzle?.difficulty ?? "easy").slice(1)}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {visibleDiffs.map((d) => (
-                    <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          <div className={`items-center gap-1 font-semibold ${
-            fontSizeId === "large" || fontSizeId === "extra-large"
-              ? "hidden md:flex"
-              : "flex"
-          } ${
-            mistakes === 0 ? "text-muted-foreground"
-            : mistakes === 1 ? "text-orange-500"
-            : "text-red-500"
-          }`}>
-            <AlertTriangle className="h-3.5 w-3.5" />
-            <span className="text-xs sm:text-sm">{mistakes}/{MAX_MISTAKES}</span>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 sm:h-8 sm:w-8 text-muted-foreground hover:text-foreground"
-            onClick={sounds.toggle}
-            title={sounds.enabled ? "Mute sounds" : "Unmute sounds"}
-          >
-            {sounds.enabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-          </Button>
-          {!isCompleted && !isGameOver && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 sm:h-8 sm:w-8 text-muted-foreground hover:text-foreground"
-              onClick={() => setIsPaused((p) => !p)}
-            >
-              {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-            </Button>
-          )}
-          {/* Mobile — New Game toggle */}
-          <button
-            className={[
-              'md:hidden flex items-center gap-0.5 px-1.5 h-7 rounded text-[10px] font-semibold transition-colors shrink-0',
-              showMobileControls
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            ].join(' ')}
-            onClick={() => setShowMobileControls(v => !v)}
-          >
-            <RefreshCw className="h-3 w-3" />
-            <span>New</span>
-          </button>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => setIsPaused((p) => !p)}
+          aria-label={isPaused ? "Resume" : "Pause"}
+          title={isPaused ? "Resume" : "Pause"}
+        >
+          {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+        </Button>
       </div>
 
-      {/* ── Mobile-only: New Game panel (shown when "New" is tapped) ── */}
-      {showMobileControls && (
-        <div className="md:hidden w-full rounded-lg border border-border bg-card px-2 py-1.5 flex flex-col gap-1">
+      {/* Leave-game confirmation dialog */}
+      <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Leave this game?</DialogTitle>
+            <DialogDescription>
+               Leaving abandons this game. You won’t be able to resume it from the game screen.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+            <Button variant="outline" className="flex-1" onClick={() => setShowLeaveDialog(false)}>
+              Keep Playing
+            </Button>
+            <Button className="flex-1" onClick={() => {
+              // Mark locally as abandoned so the home screen suppresses
+              // the resume banner even if the API call hasn't landed yet.
+              try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
+              // Fire abandon in the background — don't await so navigation
+              // is instant on mobile. Home screen will retry if it fails.
+              if (!offlineMode) customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+              setLocation("/sudoku");
+            }}>
+              Leave Game
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-          {/* Current game label + Reset on the same row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">
-              <span>Now playing:</span>
-              <span className="text-foreground">{GRID_LABELS[gridSize] ?? `${gridSize}×${gridSize}`}</span>
-              <span>·</span>
-              <span className="capitalize text-foreground">{game.puzzle?.difficulty}</span>
-            </div>
-            {!isCompleted && !isGameOver && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-5 px-1.5 py-0 text-[9px] gap-0.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                onClick={() => { setShowMobileControls(false); setShowResetDialog(true); }}
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reset
-              </Button>
-            )}
-          </div>
-
-          {/* Difficulty chips */}
-          <div className="flex gap-0.5">
-            {visibleDiffs.map((d) => (
-              <button
-                key={d}
-                disabled={newGameLoading}
-                onClick={() => setNewDiff(d)}
-                className={[
-                  "flex-1 rounded py-1 text-[10px] font-bold transition-all leading-none disabled:opacity-50 capitalize",
-                  newDiff === d
-                    ? "bg-primary/80 text-primary-foreground shadow-sm"
-                    : "bg-background text-muted-foreground border border-border hover:border-primary/40 hover:text-foreground",
-                ].join(" ")}
-              >
-                {d.charAt(0).toUpperCase() + d.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          {/* Size chips — tapping one starts with the selected difficulty above */}
-          <div className="flex gap-0.5">
-            {visibleSizes.map((s) => (
-              <button
-                key={s}
-                disabled={newGameLoading}
-                onClick={() => { setNewSize(s); handleNewGame(s, newDiff); }}
-                className={[
-                  "flex-1 rounded py-1 text-[10px] font-bold transition-all leading-none disabled:opacity-50",
-                  newSize === s
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-background text-muted-foreground border border-border hover:border-primary/40 hover:text-foreground",
-                ].join(" ")}
-              >
-                {newGameLoading && newSize === s
-                  ? <Loader2 className="w-2.5 h-2.5 animate-spin mx-auto" />
-                  : `${s}×${s}`}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Reset confirmation dialog */}
+      <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset this puzzle?</AlertDialogTitle>
+            <AlertDialogDescription>
+               Your filled numbers and notes will be cleared, and this same puzzle will start over.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Playing</AlertDialogCancel>
+            <AlertDialogAction onClick={handleReset}>Reset</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* ── Two-column layout: board left, controls right on desktop ── */}
       <div className="flex flex-col md:flex-row md:items-start gap-3 w-full">
@@ -2228,83 +2314,21 @@ export default function Game({ id }: { id: string }) {
               </p>
             </div>
           )}
+          <GameStatsBar
+            accent="sky"
+            className="mt-2 hidden md:flex"
+            leading={modeSwitcher}
+            progress={fillProgress}
+            progressLabel="Cells filled"
+            stats={[
+              ...(profile?.showTimer !== false ? [{ key: "time", icon: Clock, value: formattedTime, title: "Elapsed time" }] : []),
+              ...(isDailyChallengeGame ? [{ key: "puzzle", icon: Hash, value: `${sizeLabel} ${diffLabel}`, title: "Daily puzzle" }] : []),
+            ]}
+          />
         </div>
 
         {/* RIGHT — Controls sidebar (full width on mobile, fixed 260px on desktop) */}
         <div className="flex flex-col gap-3 w-full md:w-[260px] shrink-0">
-
-          {/* Mode switcher — desktop only (shown above board on mobile) */}
-          <div className="hidden md:block bg-card border border-border rounded-xl px-3 py-2.5 flex flex-col gap-2">
-          {!isCompleted && !isGameOver && availableModes.length > 1 && (
-            <div className="flex items-center gap-2 w-full">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground shrink-0">Style</span>
-              <div className="flex gap-1 flex-1">
-                {availableModes.map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => switchMode(m)}
-                    className={[
-                      "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex-1 justify-center",
-                      mode === m
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground",
-                    ].join(" ")}
-                  >
-                    {m === "number" && <Hash className="w-3 h-3" />}
-                    {m === "alpha" && <Type className="w-3 h-3" />}
-                    {m === "image" && <Image className="w-3 h-3" />}
-                    <span>{m === "number" ? "123" : m === "alpha" ? "ABC" : "🖼"}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {!isCompleted && !isGameOver && (
-            <div className="flex items-center gap-2 w-full">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground shrink-0">Difficulty</span>
-              <Select
-                value={game.puzzle?.difficulty ?? "easy"}
-                onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
-                disabled={quickDifficultyLoading}
-              >
-                <SelectTrigger className="h-8 text-xs flex-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {visibleDiffs.map((d) => (
-                    <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          </div>{/* end hidden md:block — Mode switcher */}
-
-          {/* New game switcher — desktop only (shown above board on mobile) */}
-          <div className="hidden md:block">
-          <div className="w-full rounded-xl border border-border bg-card px-3 py-2.5 flex flex-col gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">New Game</span>
-            <div className={`grid gap-1.5 ${visibleSizes.length === 2 ? 'grid-cols-2' : 'grid-cols-4'}`}>
-              {visibleSizes.map((s) => (
-                <button
-                  key={s}
-                  disabled={newGameLoading}
-                  onClick={() => { setNewSize(s); handleNewGame(s, newDiff); }}
-                  className={[
-                    "rounded-md py-1.5 text-xs font-bold transition-all leading-none disabled:opacity-50",
-                    newSize === s
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "bg-background text-muted-foreground border border-border hover:border-primary/40 hover:text-foreground",
-                  ].join(" ")}
-                >
-                  {newGameLoading && newSize === s
-                    ? <Loader2 className="w-3 h-3 animate-spin mx-auto" />
-                    : `${s}×${s}`}
-                </button>
-              ))}
-            </div>
-          </div>
-          </div>{/* end hidden md:block — New game switcher */}
 
           {/* Controls + numpad card */}
           {!isCompleted && (
@@ -2450,6 +2474,19 @@ export default function Game({ id }: { id: string }) {
           )}
 
         </div>{/* end right sidebar */}
+
+        {/* Mobile stats bar — sits below the number pad; desktop keeps the one under the board */}
+        <GameStatsBar
+          accent="sky"
+          className="mt-2 md:hidden"
+          leading={modeSwitcher}
+          progress={fillProgress}
+          progressLabel="Cells filled"
+          stats={[
+            ...(profile?.showTimer !== false ? [{ key: "time", icon: Clock, value: formattedTime, title: "Elapsed time" }] : []),
+            ...(isDailyChallengeGame ? [{ key: "puzzle", icon: Hash, value: `${sizeLabel} ${diffLabel}`, title: "Daily puzzle" }] : []),
+          ]}
+        />
       </div>{/* end two-column */}
     </div>
   );

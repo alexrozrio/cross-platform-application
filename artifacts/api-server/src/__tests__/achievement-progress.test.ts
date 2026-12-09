@@ -68,7 +68,7 @@ describe("Jigsaw achievement progression", () => {
     expect(progress.jigsaw_speed_3x3.unlocked).toBe(true);
     expect(progress.jigsaw_speed_4x4.unlocked).toBe(true);
     expect(progress.jigsaw_speed_5x5.unlocked).toBe(true);
-    expect(progress.jigsaw_advanced_10.progress).toBe(4);
+    expect(progress.jigsaw_advanced_10.progress).toBe(2);
     expect(progress.jigsaw_daily_7.progress).toBe(4);
   });
 });

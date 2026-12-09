@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowLeft, CalendarDays, Clock3, Flame, Search, Trophy } from "lucide-react";
@@ -7,6 +8,7 @@ import { usePageMeta } from "@/components/page-meta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChallengeDateNav } from "@/components/challenge-date-nav";
 import { WORD_SEARCH_LEVELS, WORD_SEARCH_THEMES, type WordSearchDifficulty, type WordSearchTheme } from "@/lib/word-search";
 
 type DailyConfig = { date: string; difficulty: WordSearchDifficulty; theme: WordSearchTheme; seed: number };
@@ -14,10 +16,12 @@ type DailyEntry = { rank: number; profileId: number; username: string; avatar: s
 
 export default function WordSearchDailyChallengePage() {
   const { profileId } = useAuth();
+  const [challengeDate, setChallengeDate] = useState("");
+  const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
   usePageMeta({ title: "Daily Word Search Challenge | Play Brain Games", description: "Find today's shared word search puzzle and compare your score with other players.", path: "/word-search-challenge" });
-  const configQuery = useQuery({ queryKey: ["/api/word-search-daily-challenge"], queryFn: () => customFetch<DailyConfig>("/api/word-search-daily-challenge"), staleTime: 60_000 });
-  const leaderboardQuery = useQuery({ queryKey: ["/api/word-search-daily-challenge/leaderboard"], queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>("/api/word-search-daily-challenge/leaderboard"), staleTime: 30_000 });
-  const statusQuery = useQuery({ queryKey: [`/api/word-search-daily-challenge/status/${profileId}`], queryFn: () => customFetch<{ completed: boolean; attempts: number; bestPoints: number | null }>(`/api/word-search-daily-challenge/status/${profileId}`), enabled: Boolean(profileId) });
+  const configQuery = useQuery({ queryKey: ["/api/word-search-daily-challenge", challengeDate], queryFn: () => customFetch<DailyConfig>(`/api/word-search-daily-challenge${dateQuery}`), staleTime: 60_000 });
+  const leaderboardQuery = useQuery({ queryKey: ["/api/word-search-daily-challenge/leaderboard", challengeDate], queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>(`/api/word-search-daily-challenge/leaderboard${dateQuery}`), staleTime: 30_000 });
+  const statusQuery = useQuery({ queryKey: [`/api/word-search-daily-challenge/status/${profileId}`, challengeDate], queryFn: () => customFetch<{ completed: boolean; attempts: number; bestPoints: number | null }>(`/api/word-search-daily-challenge/status/${profileId}${dateQuery}`), enabled: Boolean(profileId) });
   const config = configQuery.data;
   const theme = WORD_SEARCH_THEMES.find((item) => item.id === config?.theme);
   const completed = statusQuery.data?.completed ?? false;
@@ -26,6 +30,7 @@ export default function WordSearchDailyChallengePage() {
     <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
       <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}</div>
+      <div className="flex items-center gap-2"><input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-9 rounded-lg border border-input bg-background px-2 text-sm" />{challengeDate && <button type="button" onClick={() => setChallengeDate("")} className="text-xs font-medium text-primary hover:underline">Today</button>}<ChallengeDateNav value={challengeDate} onChange={setChallengeDate} /></div>
       <h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><Flame className="h-7 w-7 text-violet-500" /> Daily Word Search</h1>
       <p className="text-sm text-muted-foreground">One shared word puzzle for everyone, refreshed at 00:00 UTC.</p>
     </div>

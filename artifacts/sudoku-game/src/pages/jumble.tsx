@@ -1,12 +1,14 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -22,6 +24,14 @@ import { recordJumbleCompletion } from "@/lib/jumble-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
+
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { HintButton } from "@/components/hint-button";
+import { useGameHint } from "@/lib/game-hints";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-jumble-session";
 
@@ -42,6 +52,10 @@ type SavedGame = {
   gameId?: number;
   dailyDate?: string;
   challengeId?: number;
+  /** Hints used this round (free + ad-earned). */
+  hintsUsed?: number;
+  /** Set when the player ends the round before attempting every question. */
+  endedEarly?: boolean;
 };
 
 type JumbleReward = { points: number; xpEarned: number; gemsEarned: number; correct: number; score: number; won?: boolean; isPersonalBest?: boolean; offline?: boolean };
@@ -64,6 +78,7 @@ function loadSaved(): SavedGame | null {
       skipped,
       reviewIndex: Number.isInteger(raw.reviewIndex) && raw.reviewIndex! >= 0 && raw.reviewIndex! < skipped.length ? raw.reviewIndex : null,
       elapsed: Number.isFinite(raw.elapsed) ? raw.elapsed : 0,
+      hintsUsed: Number.isFinite(raw.hintsUsed) ? Math.max(0, Math.floor(raw.hintsUsed!)) : 0,
     };
   } catch { return null; }
 }
@@ -174,6 +189,39 @@ export default function JumblePage() {
     }
   };
 
+  // Hint: fill in the next correct letter. If the typed answer diverges from
+  // the word, the hint rewinds to the correct prefix first.
+  const applyHint = React.useCallback(() => {
+    setGame((current) => {
+      if (!current || finishedRef.current) return current;
+      const isReviewing = current.reviewIndex != null && current.skipped[current.reviewIndex] != null;
+      const q = isReviewing
+        ? current.questions[current.skipped[current.reviewIndex!]]
+        : current.index < current.questions.length ? current.questions[current.index] : null;
+      if (!q) return current;
+      const word = q.word.toUpperCase();
+      const norm = normalizeJumbleAnswer(current.answer);
+      if (norm === word) return current;
+      let prefix = 0;
+      while (prefix < norm.length && prefix < word.length && norm[prefix] === word[prefix]) prefix++;
+      const target = word.slice(0, Math.min(prefix + 1, word.length));
+      const tiles = q.jumble.split("");
+      const taken = new Set<number>();
+      const usedIdx: number[] = [];
+      for (const ch of target) {
+        const ti = tiles.findIndex((l, i) => l.toUpperCase() === ch && !taken.has(i));
+        if (ti === -1) return current;
+        taken.add(ti);
+        usedIdx.push(ti);
+      }
+      sounds.click();
+      return { ...current, answer: target, used: usedIdx, hintsUsed: (current.hintsUsed ?? 0) + 1 };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
+
   const skipQuestion = () => {
     if (!game || !currentQuestion || finishedRef.current) return;
     sounds.click();
@@ -230,7 +278,7 @@ export default function JumblePage() {
     finishedRef.current = true;
     setRewardLoading(true);
     setRewardError(null);
-    const won = completed.correct * 2 >= completed.questions.length;
+    const won = completed.index >= completed.questions.length;
     try {
       const pending = pendingGameRef.current;
       let gameId = completed.gameId ?? (pending?.savedAt === completed.savedAt ? await pending.promise : null);
@@ -267,6 +315,8 @@ export default function JumblePage() {
             correct: completed.correct,
             wrongAttempts: completed.wrongAttempts,
             score: completed.score,
+            progress: Math.min(1, completed.index / Math.max(1, completed.questions.length)),
+            finished: completed.index >= completed.questions.length,
           }),
           signal: controller.signal,
         });
@@ -296,7 +346,7 @@ export default function JumblePage() {
 
   const finishRun = (completed: SavedGame, finalElapsed: number) => {
     setRunFinished(true);
-    const won = completed.correct * 2 >= completed.questions.length;
+    const won = completed.index >= completed.questions.length;
     if (won) {
       setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
     }
@@ -308,13 +358,14 @@ export default function JumblePage() {
 
   const endRunEarly = () => {
     if (!game || finishedRef.current) return;
-    const updated = { ...game, index: game.questions.length };
+    const updated = { ...game, endedEarly: true, reviewIndex: null };
     setGame(updated);
     finishRun(updated, elapsed);
   };
 
   const startGame = (level: JumbleDifficulty, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     const savedAt = Date.now();
     const boardSeed = seed ?? Math.floor(Math.random() * 2_147_483_647) + 1;
     const nextGame: SavedGame = {
@@ -331,7 +382,7 @@ export default function JumblePage() {
       ? `/jumble?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
       : challengeId
         ? `/jumble?play=1&challengeId=${challengeId}&gameId=${existingGameId}&difficulty=${level}&seed=${boardSeed}`
-        : "/jumble?play=1");
+        : `/jumble?play=1&difficulty=${level}&seed=${boardSeed}`);
     if (existingGameId) {
       pendingGameRef.current = { savedAt, promise: Promise.resolve(existingGameId) };
       return;
@@ -442,7 +493,7 @@ export default function JumblePage() {
         accent: "#0891b2",
         filename: "jumble-words-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
@@ -454,7 +505,7 @@ export default function JumblePage() {
 
   const roundDone = Boolean(game && game.index >= game.questions.length);
   const awaitingFinish = Boolean(game && roundDone && !runFinished && game.reviewIndex == null && game.skipped.length > 0);
-  const finished = Boolean(game && roundDone && !awaitingFinish && game.reviewIndex == null);
+  const finished = Boolean(game && (roundDone || game.endedEarly) && !awaitingFinish && game.reviewIndex == null);
 
   if (awaitingFinish && game) {
     return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
@@ -475,7 +526,7 @@ export default function JumblePage() {
 
   if (finished && game) {
     const cfg = JUMBLE_LEVELS[game.difficulty];
-    const won = game.correct * 2 >= game.questions.length;
+    const won = game.index >= game.questions.length;
     return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-cyan-500 via-sky-500 to-blue-500 shadow-cyan-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
@@ -489,6 +540,7 @@ export default function JumblePage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily round</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -507,12 +559,13 @@ export default function JumblePage() {
             </button>;
           })}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/jumble-daily-challenge" hrefFor={(c) => `/jumble?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/jumble-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/jumble")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=jumble")}><LayoutGrid className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -525,13 +578,6 @@ export default function JumblePage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-cyan-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      <section className="rounded-2xl border-2 border-cyan-200/70 bg-gradient-to-r from-cyan-50 via-sky-50 to-blue-50 p-4 shadow-sm dark:border-cyan-800/50 dark:from-cyan-950/30 dark:via-sky-950/20 dark:to-blue-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-cyan-900 dark:text-cyan-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-cyan-800 dark:text-cyan-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-cyan-300/70 px-2 dark:border-cyan-700/60"><p className="text-2xl font-black text-sky-700 dark:text-sky-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-blue-700 dark:text-blue-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Points scale with accuracy, completion time, and few wrong attempts.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-cyan-200 bg-card p-4 text-center dark:border-cyan-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -552,14 +598,14 @@ export default function JumblePage() {
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
     {showConfetti && <Confetti />}
-    <div className="relative isolate mb-3 flex items-center sm:mb-4 justify-between gap-3 overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-3 py-2 shadow-lg shadow-cyan-500/10 sm:px-4 sm:py-3 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60">
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Jumble Words</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Unscramble the letters"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Jumble Words"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Unscramble the letters"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"jumble"}
+      className="border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 shadow-cyan-500/10 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60"
+    />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
@@ -575,9 +621,8 @@ export default function JumblePage() {
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {(Object.keys(JUMBLE_LEVELS) as JumbleDifficulty[]).filter((id) => availableDifficulties.includes(id)).map((id) => {
                 const level = JUMBLE_LEVELS[id];
-                const meta = { easy: "🌱", medium: "🧩", hard: "🔥", expert: "🏔️" }[id];
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 to-sky-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-md active:scale-[0.98] dark:border-cyan-800/60 dark:from-cyan-950/45 dark:to-sky-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-cyan-500/10 text-xl group-hover:bg-cyan-500/20">{meta}</span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-cyan-500/10 text-cyan-600 group-hover:bg-cyan-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{level.questions} words</span>
                 </button>;
@@ -588,11 +633,16 @@ export default function JumblePage() {
             <button onClick={() => setLocation("/profile?tab=jumble")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & accuracy</span></span></button>
             <button onClick={() => setLocation("/leaderboard/jumble")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
-          <button onClick={() => setLocation("/jumble-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-cyan-200 bg-cyan-50/60 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-50 dark:border-cyan-800/40 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/30">
+          <button onClick={() => setLocation("/jumble-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-100 dark:border-cyan-800/40 dark:bg-cyan-950/40 dark:hover:bg-cyan-950/30">
             <span className="text-lg leading-none">🔥</span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Jumble Words</span><span className="block text-xs text-muted-foreground">One shared word set for everyone each day</span></span>
             <span className="text-cyan-500">→</span>
           </button>
+          <ChallengeFriendButton
+            gameType={"jumble"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -734,17 +784,20 @@ export default function JumblePage() {
           </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Check className="h-3.5 w-3.5 text-cyan-600"/>{game.correct}/{game.questions.length}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-cyan-600"/>{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><X className="h-3.5 w-3.5 text-cyan-600"/>{game.wrongAttempts} wrong</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><LayoutGrid className="h-3.5 w-3.5 text-cyan-600"/>{cfg?.label}</span>
+          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new round" value={game.difficulty} onChange={(event) => startGame(event.target.value as JumbleDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-cyan-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{JUMBLE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
             {reviewing ? (
               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={exitReview}><ArrowLeft className="h-4 w-4"/> <span className="hidden sm:inline">Back to round</span></Button>
             ) : game.skipped.length > 0 ? (
               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 border-amber-300 px-2 text-amber-600 hover:bg-amber-50 dark:border-amber-800 dark:hover:bg-amber-950/30" onClick={startReview}><RotateCcw className="h-4 w-4"/> <span className="hidden sm:inline">Skipped ({game.skipped.length})</span><span className="sm:hidden">{game.skipped.length}</span></Button>
             ) : null}
-            <Button variant="outline" size="sm" className="ml-auto h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
           </div>
 
           {/* Progress dots */}
@@ -802,6 +855,16 @@ export default function JumblePage() {
             </div>
           </div>
 
+          <GameStatsBar
+            accent="cyan"
+            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            stats={[
+              { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+              { key: "wrong", icon: X, value: game.wrongAttempts, suffix: "wrong", title: `${game.wrongAttempts} wrong attempt${game.wrongAttempts === 1 ? "" : "s"}` },
+            ]}
+          />
+
           <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground sm:flex">
             <span>{cfg?.questions} words · accuracy, speed, and few wrong attempts score highest</span>
           </div>
@@ -812,7 +875,7 @@ export default function JumblePage() {
     <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this round?</DialogTitle></DialogHeader>
-        <p className="text-sm text-muted-foreground">Your progress ({game?.correct ?? 0}/{game?.questions.length ?? 0} correct) will be saved now.</p>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.correct ?? 0}/{game?.questions.length ?? 0} correct) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
         <div className="flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={() => { setEndConfirm(false); endRunEarly(); }}>End round</Button>

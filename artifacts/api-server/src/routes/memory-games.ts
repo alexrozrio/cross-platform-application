@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, and, gte, lt, asc } from "drizzle-orm";
+import { eq, desc, and, gte, lt, asc, count, isNotNull, sum, max } from "drizzle-orm";
 import { db, memoryGamesTable, memoryChallengeCompletionsTable, profilesTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { resolveDuelForMemoryGame } from "./memory-duels";
@@ -9,7 +9,7 @@ const router: IRouter = Router();
 
 // ─── Points / XP / Gems helpers ───────────────────────────────────────────────
 
-const BASE_POINTS: Record<number, number> = { 2: 150, 4: 500, 6: 1600, 8: 5000 };
+const BASE_POINTS: Record<number, number> = { 2: 150, 4: 250, 6: 600, 8: 1300 };
 // Par times: beginner 25s · easy 60s · medium 120s · hard 300s
 // Hard gets 9.4s/pair vs medium's 7.5s/pair — fairer since 32 pairs require more memory load.
 const PAR_SECONDS: Record<number, number> = { 2: 25, 4: 60, 6: 120, 8: 300 };
@@ -195,66 +195,33 @@ router.get("/memory-games/leaderboard", async (req, res): Promise<void> => {
         username: profilesTable.username,
         avatar: profilesTable.avatar,
         profileXp: profilesTable.xp,
-        points: memoryGamesTable.points,
-        xpEarned: memoryGamesTable.xpEarned,
-        gridSize: memoryGamesTable.gridSize,
-        completedAt: memoryGamesTable.completedAt,
+        totalPoints: sum(memoryGamesTable.points),
+        totalXp: sum(memoryGamesTable.xpEarned),
+        gamesPlayed: count(),
+        lastCompletedAt: max(memoryGamesTable.completedAt),
       })
       .from(memoryGamesTable)
       .innerJoin(profilesTable, eq(memoryGamesTable.profileId, profilesTable.id))
-      .where(eq(memoryGamesTable.status, "completed"))
-      .orderBy(desc(memoryGamesTable.points));
+      .where(and(eq(memoryGamesTable.status, "completed"), isNotNull(memoryGamesTable.profileId)))
+      .groupBy(memoryGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+      .orderBy(desc(sum(memoryGamesTable.points)))
+      .limit(25);
 
-    // Aggregate by profile
-    const agg = new Map<number, {
-      username: string;
-      avatar: string | null;
-      profileXp: number;
-      totalPoints: number;
-      totalXp: number;
-      gamesPlayed: number;
-      lastCompletedAt: string | null;
-    }>();
-
-    for (const row of rows) {
-      if (!row.profileId) continue;
-      const cur = agg.get(row.profileId) ?? {
-        username: row.username,
-        avatar: row.avatar ?? null,
-        profileXp: row.profileXp ?? 0,
-        totalPoints: 0,
-        totalXp: 0,
-        gamesPlayed: 0,
-        lastCompletedAt: null,
-      };
-      cur.totalPoints += row.points ?? 0;
-      cur.totalXp += row.xpEarned ?? 0;
-      cur.gamesPlayed += 1;
-      const ca = row.completedAt?.toISOString() ?? null;
-      if (ca && (!cur.lastCompletedAt || ca > cur.lastCompletedAt)) cur.lastCompletedAt = ca;
-      agg.set(row.profileId, cur);
-    }
-
-    const sorted = Array.from(agg.entries())
-      .sort((a, b) => b[1].totalPoints - a[1].totalPoints)
-      .slice(0, 25)
-      .map(([profileId, d], i) => ({
-        rank: i + 1,
-        profileId,
-        username: d.username,
-        avatar: d.avatar,
-        profileXp: d.profileXp,
-        totalPoints: d.totalPoints,
-        totalXp: d.totalXp,
-        gamesPlayed: d.gamesPlayed,
-        completedAt: d.lastCompletedAt,
-        points: d.totalPoints,
-        xpEarned: d.totalXp,
-        elapsedSeconds: null,
-        flips: null,
-      }));
-
-    res.json(sorted);
+    res.json(rows.map((row, i) => ({
+      rank: i + 1,
+      profileId: row.profileId,
+      username: row.username,
+      avatar: row.avatar ?? null,
+      profileXp: row.profileXp ?? 0,
+      totalPoints: Number(row.totalPoints ?? 0),
+      totalXp: Number(row.totalXp ?? 0),
+      gamesPlayed: Number(row.gamesPlayed ?? 0),
+      completedAt: row.lastCompletedAt ? new Date(row.lastCompletedAt).toISOString() : null,
+      points: Number(row.totalPoints ?? 0),
+      xpEarned: Number(row.totalXp ?? 0),
+      elapsedSeconds: null,
+      flips: null,
+    })));
     return;
   }
 

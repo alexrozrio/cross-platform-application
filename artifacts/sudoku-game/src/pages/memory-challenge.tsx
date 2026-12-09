@@ -7,9 +7,11 @@ import { usePageMeta } from "@/components/page-meta";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChallengeDateNav } from "@/components/challenge-date-nav";
 import {
   Brain,
   CalendarDays,
+  CalendarRange,
   Trophy,
   Medal,
   Award,
@@ -165,15 +167,17 @@ function ChallengeCard({
 function ChallengeLeaderboard({
   type,
   myProfileId,
+  date,
 }: {
   type: "daily" | "weekly";
   myProfileId?: number;
+  date?: string;
 }) {
   const { data, isLoading } = useQuery<LeaderboardEntry[]>({
-    queryKey: ["memory-challenge-leaderboard", type],
+    queryKey: ["memory-challenge-leaderboard", type, date],
     queryFn: () =>
       customFetch<LeaderboardEntry[]>(
-        `/api/memory-challenges/leaderboard?type=${type}`,
+        `/api/memory-challenges/leaderboard?type=${type}${type === "daily" && date ? `&date=${date}` : ""}`,
       ),
     refetchInterval: 30_000,
   });
@@ -269,12 +273,14 @@ export default function MemoryChallengePage() {
   });
   const { profileId } = useAuth();
   const queryClient = useQueryClient();
+  const [challengeDate, setChallengeDate] = React.useState("");
+  const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
 
   const { data: status, isLoading: statusLoading } = useQuery<ChallengeStatus>({
-    queryKey: ["memory-challenge-status", profileId],
+    queryKey: ["memory-challenge-status", profileId, challengeDate],
     queryFn: () =>
       customFetch<ChallengeStatus>(
-        `/api/memory-challenges/status/${profileId}`,
+        `/api/memory-challenges/status/${profileId}${dateQuery}`,
       ),
     enabled: !!profileId,
     refetchInterval: 30_000,
@@ -284,10 +290,10 @@ export default function MemoryChallengePage() {
     daily: ChallengeConfig;
     weekly: ChallengeConfig;
   }>({
-    queryKey: ["memory-challenge-info"],
+    queryKey: ["memory-challenge-info", challengeDate],
     queryFn: () =>
       customFetch<{ daily: ChallengeConfig; weekly: ChallengeConfig }>(
-        "/api/memory-challenges/info",
+        `/api/memory-challenges/info${dateQuery}`,
       ),
     staleTime: 5 * 60 * 1000,
   });
@@ -299,6 +305,7 @@ export default function MemoryChallengePage() {
       elapsedSeconds: number;
       flips: number;
       points: number;
+      date?: string;
     }) =>
       customFetch<{
         alreadyClaimed: boolean;
@@ -326,7 +333,7 @@ export default function MemoryChallengePage() {
   const handlePlay = () => {
     const cfg = status?.daily ?? info?.daily;
     if (!cfg) return;
-    setLocation(`/memory?size=${cfg.gridSize}&challenge=daily`);
+    setLocation(`/memory?size=${cfg.gridSize}&challenge=daily${challengeDate ? `&date=${challengeDate}` : ""}`);
   };
 
   const dailyCfg = status?.daily ?? info?.daily;
@@ -348,6 +355,11 @@ export default function MemoryChallengePage() {
         <p className="text-muted-foreground text-sm">
           Complete the daily challenge for bonus XP and gems.
         </p>
+        <div className="flex items-center gap-2 pt-1">
+          <input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" />
+          {challengeDate && <button type="button" onClick={() => setChallengeDate("")} className="text-xs font-medium text-primary hover:underline">Today</button>}
+          <ChallengeDateNav value={challengeDate} onChange={setChallengeDate} />
+        </div>
       </div>
 
       {/* Daily challenge card */}
@@ -371,7 +383,7 @@ export default function MemoryChallengePage() {
           to track completions and earn bonus rewards.
         </p>
       )}
-      <ChallengeLeaderboard type="daily" myProfileId={profileId ?? undefined} />
+      <ChallengeLeaderboard type="daily" myProfileId={profileId ?? undefined} date={challengeDate || undefined} />
 
       <div className="bg-card border border-border rounded-xl px-4 py-3 text-center">
         <button

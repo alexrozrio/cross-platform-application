@@ -1,10 +1,13 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Swords, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GamePageHeader } from "@/components/game-page-header";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -16,13 +19,19 @@ import {
   dailyQuizConfig, isQuizLevel, isQuizSubject, pickQuestions, QUIZ_LEVELS, quizGameId,
   quizSubject, type QuizLevel, type QuizQuestion, type QuizSubject,
 } from "@/lib/quiz";
-import { recordQuizCompletion, patchLastQuizPoints, summarizeQuizStats, getQuizHistory } from "@/lib/quiz-stats";
+import { recordQuizCompletion, patchLastQuizPoints } from "@/lib/quiz-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar, type GameStatsAccent } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
+import { HintButton } from "@/components/hint-button";
+import { useGameHint } from "@/lib/game-hints";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-quiz-session";
 
@@ -41,6 +50,10 @@ type SavedGame = {
   seed?: number;
   dailyDate?: string;
   challengeId?: number;
+  /** Hints used this round (free + ad-earned). */
+  hintsUsed?: number;
+  /** Per-question indices of options eliminated by hints. */
+  eliminated?: number[][];
 };
 
 type QuizReward = { points: number; xpEarned: number; gemsEarned: number; elapsedSeconds: number; questions: number; correct: number; offline?: boolean };
@@ -61,6 +74,8 @@ function loadSaved(): SavedGame | null {
       value.index = Number.isFinite(value.index) ? value.index : 0;
       value.correct = Number.isFinite(value.correct) ? value.correct : 0;
       value.status = value.status === "done" ? "done" : "playing";
+      value.hintsUsed = Number.isFinite(value.hintsUsed) ? Math.max(0, Math.floor(value.hintsUsed ?? 0)) : 0;
+      value.eliminated = Array.isArray(value.eliminated) ? value.eliminated.map((e) => (Array.isArray(e) ? e.map(Number).filter((n) => Number.isInteger(n)) : [])) : [];
       return value;
     }
   } catch { /* Ignore an unavailable or invalid save. */ }
@@ -208,6 +223,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
 
   const startGame = (level: QuizLevel, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     const cfg = subject.levels[level];
     // Daily rounds must use the shared config seed so client and server agree.
     const gameSeed = seed ?? (dailyDate ? dailyQuizConfig(subject, dailyDate).seed : Math.floor(Math.random() * 2_147_483_646) + 1);
@@ -224,7 +240,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
       ? `/quiz/${subjectId}?play=1&dailyDate=${dailyDate}&level=${level}&seed=${seed}`
       : challengeId
         ? `/quiz/${subjectId}?play=1&challengeId=${challengeId}&gameId=${existingGameId}&level=${level}&seed=${seed}`
-        : `/quiz/${subjectId}?play=1`);
+        : `/quiz/${subjectId}?play=1&level=${level}&seed=${gameSeed}`);
     if (existingGameId) {
       pendingGameRef.current = { savedAt, promise: Promise.resolve(existingGameId) };
       return;
@@ -270,6 +286,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
 
   const answerQuestion = (optionIndex: number) => {
     if (!game || game.status !== "playing" || picked !== null) return;
+    if ((game.eliminated?.[game.index] ?? []).includes(optionIndex)) return;
     const question = game.questions[game.index];
     if (!question) return;
     const correct = optionIndex === question.answer;
@@ -290,6 +307,27 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
       }
     }, 900);
   };
+
+  // Hint: eliminate two wrong options on the current question (50/50 lifeline).
+  const applyHint = React.useCallback(() => {
+    setGame((current) => {
+      if (!current || current.status !== "playing" || current.index >= current.questions.length) return current;
+      const q = current.questions[current.index];
+      const already = current.eliminated?.[current.index] ?? [];
+      const wrong = q.options
+        .map((_, i) => i)
+        .filter((i) => i !== q.answer && !already.includes(i));
+      if (wrong.length === 0) return current;
+      const picks = wrong.sort(() => Math.random() - 0.5).slice(0, Math.min(2, wrong.length));
+      const eliminated = [...(current.eliminated ?? [])];
+      eliminated[current.index] = [...already, ...picks];
+      sounds.click();
+      return { ...current, hintsUsed: (current.hintsUsed ?? 0) + 1, eliminated };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
 
   const skipQuestion = () => {
     if (!game || game.status !== "playing" || picked !== null) return;
@@ -334,7 +372,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
         accent: subject.theme.hex,
         filename: "quiz-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
@@ -361,21 +399,19 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
 
   // ---------- Setup screen ----------
   if (!game) {
-    const stats = summarizeQuizStats(getQuizHistory(profileId, subjectId));
     const dailyConfig = dailyQuizConfig(subject, new Date().toISOString().slice(0, 10));
     const dailyHref = `/quiz-challenge/${subjectId}`;
     return (
       <main className="mx-auto w-full max-w-lg space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-8">
         {/* Header banner */}
-        <div className={`relative isolate flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark} px-3 py-2 shadow-lg sm:px-4 sm:py-3`}>
-          <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full blur-2xl" style={{ backgroundColor: `${subject.theme.hex}4d` }} />
-          <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => setLocation("/")}><ArrowLeft className="mr-1 h-4 w-4" /> Home</Button>
-          <div className="relative z-10 min-w-0 flex-1 text-right">
-            <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-2xl">{subject.emoji} {subject.shortName} Quiz</h1>
-            <p className="hidden text-xs text-muted-foreground sm:block">{subject.tagline}</p>
-          </div>
-          <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</Button>
-        </div>
+        <GamePageHeader
+          title={`${subject.shortName} Quiz`}
+          subtitle={subject.tagline}
+          backLabel="Home"
+          onBack={() => setLocation("/")}
+          gameId={quizGameId(subjectId)}
+          className={`${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark}`}
+        />
 
         {hasSavedGame && (
           <button onClick={() => setLocation(`/quiz/${subjectId}?resume=1`)} className={`flex w-full items-center gap-3 rounded-xl border-2 ${subject.theme.border} bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-muted/50`}>
@@ -397,17 +433,22 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
             {levels.map((level) => {
               const cfg = subject.levels[level];
-              const icons: Record<QuizLevel, string> = { easy: "🌱", medium: "🧭", hard: "🔥", expert: "⚡" };
               return (
                 <button key={level} type="button" onClick={() => startGame(level)} className={`group flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-white/80 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] sm:min-h-[92px] sm:p-3 dark:bg-slate-950/40 ${subject.theme.border} ${subject.theme.hover}`}>
-                  <span className={`grid h-8 w-8 place-items-center rounded-xl text-lg sm:h-9 sm:w-9 sm:text-xl ${subject.theme.soft}`}>{icons[level]}</span>
+                  <span className={`grid h-8 w-8 place-items-center rounded-xl sm:h-9 sm:w-9 ${subject.theme.soft}`}><LevelTierIcon label={cfg.label} /></span>
                   <span className="text-sm font-bold leading-tight">{cfg.label}</span>
-                  <span className="text-[10px] leading-tight text-muted-foreground">{cfg.detail} · {cfg.parSeconds}s</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">{cfg.detail}</span>
                 </button>
               );
             })}
             {levels.length === 0 && <p className="col-span-2 text-sm text-muted-foreground">No levels available for your game mode.</p>}
           </div>
+        </div>
+
+        {/* Options */}
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => setLocation(`/profile?tab=${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Users className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & progress</span></span></button>
+          <button onClick={() => setLocation(`/leaderboard/${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Trophy className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top quizzer</span></span></button>
         </div>
 
         {/* Daily challenge */}
@@ -417,28 +458,12 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <span className={subject.theme.text}>→</span>
         </button>
 
-        {/* Options */}
-        <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => setLocation(`/profile?tab=${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Users className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & progress</span></span></button>
-          <button onClick={() => setLocation(`/leaderboard/${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Trophy className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top quizzer</span></span></button>
-        </div>
-        <button onClick={() => setLocation(`/challenges?tab=${quizGameId(subjectId)}`)} className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed bg-card/60 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-muted/50">
-          <Swords className={`h-5 w-5 shrink-0 ${subject.theme.text}`} />
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Challenges</span><span className="block text-xs text-muted-foreground">Challenge a friend to beat your score</span></span>
-          <span className={subject.theme.text}>→</span>
-        </button>
-
-        {stats.totalGames > 0 && (
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { label: "Played", value: String(stats.totalGames) },
-              { label: "Best accuracy", value: `${stats.bestAccuracy}%` },
-              { label: "Day streak", value: `🔥${stats.currentStreak}` },
-            ].map(({ label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-2.5 text-center sm:p-3"><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
-          </div>
-        )}
-
         {/* Info links */}
+        <ChallengeFriendButton
+          gameType={quizGameId(subjectId)}
+          gameMode={gameMode}
+          profileId={profileId}
+        />
         <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
           <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
           <span className="text-border">·</span>
@@ -582,13 +607,17 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
     const answered = game.answers.filter((a) => a !== undefined && a !== -1).length;
     return (
       <main className="mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-lg flex-col px-3 pb-6 pt-3 sm:px-4 sm:pb-8 sm:pt-4">
-        <div className={`mb-2 flex items-center gap-2 rounded-xl border ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark} px-2.5 py-1.5 shadow-sm sm:px-3 sm:py-2`}>
+        <div className={`mb-2 flex items-center justify-center gap-2 rounded-xl border ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark} px-2.5 py-1.5 shadow-sm sm:px-3 sm:py-2`}>
           <Button variant="ghost" size="sm" className="shrink-0 px-1" onClick={exitToGameHome} aria-label="Back to quiz home"><ArrowLeft className="h-4 w-4" /></Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{subject.emoji} {subject.name} · {cfg.label}</p>
             <p className="text-xs text-muted-foreground">Question {game.index + 1} of {game.questions.length} · {game.correct} correct</p>
           </div>
-          <span className="flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-mono font-bold"><Timer size={14} className={subject.theme.text} />{fmt(elapsed)}</span>
+          <FavoriteButton gameId={quizGameId(subjectId)} className="shrink-0" />
+          <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={sounds.toggle} aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} title={sounds.enabled ? "Mute sounds" : "Enable sounds"}>
+            {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
         </div>
 
         <div className="mb-2 flex items-center gap-2">
@@ -609,9 +638,11 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
                   const isPicked = picked === i;
                   const isCorrect = question.answer === i;
                   const showResult = picked !== null;
+                  const eliminatedOpt = (game.eliminated?.[game.index] ?? []).includes(i);
                   return (
-                    <button key={i} type="button" onClick={() => answerQuestion(i)} disabled={picked !== null}
+                    <button key={i} type="button" onClick={() => answerQuestion(i)} disabled={picked !== null || eliminatedOpt}
                       className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-medium transition sm:px-4 sm:py-3.5 ${
+                        eliminatedOpt ? "border-border bg-muted/40 text-muted-foreground/50 opacity-60 line-through" :
                         showResult && isCorrect ? "border-green-500 bg-green-500/15 text-green-800 dark:text-green-300" :
                         showResult && isPicked ? "border-red-500 bg-red-500/15 text-red-800 dark:text-red-300" :
                         picked === null ? `border-border bg-white/60 ${subject.theme.hover} dark:bg-slate-950/30` :
@@ -632,6 +663,18 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
             </>
           ) : null}
         </CardContent></Card>
+
+        <GameStatsBar
+          accent={subject.accent as GameStatsAccent}
+          className="mt-2 flex-wrap justify-center"
+          progress={((game.index + (picked !== null ? 1 : 0)) / game.questions.length) * 100}
+          progressLabel="Questions answered"
+          stats={[
+            { key: "time", icon: Timer, value: fmt(elapsed) },
+            { key: "question", icon: Target, value: `${game.index + 1}/${game.questions.length}`, suffix: "question" },
+            { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
+          ]}
+        />
       </main>
     );
   }
@@ -641,6 +684,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
   return (
     <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
+      <div className="flex justify-end"><FavoriteButton gameId={quizGameId(subjectId)} /></div>
       {/* Hero */}
       <section className="relative isolate overflow-hidden rounded-2xl p-5 text-center text-white shadow-xl sm:p-6" style={{ background: `linear-gradient(135deg, ${subject.theme.hex}, ${subject.theme.hex}dd 55%, ${subject.theme.hex}bb)` }}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -652,6 +696,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <p className="text-sm text-white/85">{subject.levels[game.level].label} · finished in {fmt(elapsed)}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily quiz</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4" /> Share your result</Button>
         </div>
       </section>
@@ -669,18 +714,19 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
               return (
                 <button key={level} type="button" onClick={() => startGame(level)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? `${subject.theme.border} ${subject.theme.tint}` : "border-border hover:bg-muted/50"}`}>
                   <span className="block text-sm font-bold">{cfg.label}{active ? " · Current" : ""}</span>
-                  <span className="block text-xs text-muted-foreground">{cfg.detail} · {cfg.parSeconds}s</span>
+                  <span className="block text-xs text-muted-foreground">{cfg.detail}</span>
                 </button>
               );
             })}
           </div>
         )}
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint={`/api/quiz-daily-challenge?subject=${subjectId}`} hrefFor={(c) => `/quiz/${subjectId}?start=1&dailyDate=${c.date}&level=${c.level}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation(`/quiz-challenge/${subjectId}`)}><Flame className="h-4 w-4" /> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4" /> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation(`/leaderboard/${quizGameId(subjectId)}`)}><Trophy className="h-4 w-4" /> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation(`/profile?tab=${quizGameId(subjectId)}`)}><Users className="h-4 w-4" /> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
         </div>
       </section>
 
@@ -695,26 +741,6 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className={`mx-auto h-4 w-4 ${subject.theme.text}`} /><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>
         ))}
       </div>
-
-      {/* Rewards */}
-      {rewardLoading ? (
-        <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-          <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div>
-        </section>
-      ) : reward?.offline ? (
-        <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-          <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">The game server could not save this result.</p></div>
-        </section>
-      ) : reward ? (
-        <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-          <div className="grid grid-cols-3 items-center gap-2 text-center">
-            <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-            <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-            <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Score reflects level, correct answers, and completion time.</p>
-        </section>
-      ) : null}
 
       {/* Challenge result */}
       {game.challengeId && (

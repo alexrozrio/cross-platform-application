@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
-import { randomInt } from "node:crypto";
-import { and, asc, desc, eq, gte, lt, or } from "drizzle-orm";
+import { randomInt, randomBytes } from "node:crypto";
+import { and, asc, count, desc, eq, gte, isNotNull, lt, or, sum } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { db, profilesTable, game2048GamesTable, game2048ChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
@@ -11,7 +12,7 @@ const DIFFICULTIES = ["3x3", "4x4", "5x5", "6x6"] as const;
 const SIZES: Record<string, number> = { "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6 };
 const TARGET_TILES: Record<string, number> = { "3x3": 512, "4x4": 1024, "5x5": 2048, "6x6": 2048 };
 
-const BASE_POINTS = { "3x3": 150, "4x4": 400, "5x5": 900, "6x6": 1800 } as const;
+const BASE_POINTS = { "3x3": 350, "4x4": 600, "5x5": 1000, "6x6": 2000 } as const;
 const PAR_SECONDS = { "3x3": 600, "4x4": 1500, "5x5": 2700, "6x6": 4500 } as const;
 const PAR_MOVES = { "3x3": 200, "4x4": 400, "5x5": 700, "6x6": 1100 } as const;
 const XP_REWARDS = { "3x3": 1, "4x4": 2, "5x5": 3, "6x6": 4 } as const;
@@ -39,12 +40,12 @@ async function formatGame2048Challenge(id: number) {
   if (!challenge) return null;
   const [challenger, challenged, challengerGame, challengedGame] = await Promise.all([
     db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengerId)).then((rows) => rows[0]),
-    db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]),
+    challenge.challengedId ? db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengerGameId ? db.select({ points: game2048GamesTable.points, score: game2048GamesTable.score, maxTile: game2048GamesTable.maxTile, elapsedSeconds: game2048GamesTable.elapsedSeconds }).from(game2048GamesTable).where(eq(game2048GamesTable.id, challenge.challengerGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengedGameId ? db.select({ points: game2048GamesTable.points, score: game2048GamesTable.score, maxTile: game2048GamesTable.maxTile, elapsedSeconds: game2048GamesTable.elapsedSeconds }).from(game2048GamesTable).where(eq(game2048GamesTable.id, challenge.challengedGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
   ]);
   return { ...challenge, challengerUsername: challenger?.username ?? "Player", challengerAvatar: challenger?.avatar ?? null, challengerXp: challenger?.xp ?? 0,
-    challengedUsername: challenged?.username ?? "Player", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
+    challengedUsername: challenged?.username ?? "Open Challenge", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
     challengerPoints: challengerGame?.points ?? null, challengedPoints: challengedGame?.points ?? null,
     challengerScore: challengerGame?.score ?? null, challengedScore: challengedGame?.score ?? null,
     challengerMaxTile: challengerGame?.maxTile ?? null, challengedMaxTile: challengedGame?.maxTile ?? null,
@@ -54,19 +55,19 @@ async function formatGame2048Challenge(id: number) {
 router.post("/game-2048-challenges", async (req, res): Promise<void> => {
   const body = req.body as { challengerId?: unknown; challengedId?: unknown; difficulty?: unknown };
   const challengerId = Number(body.challengerId);
-  const challengedId = Number(body.challengedId);
+  const challengedId = body.challengedId === undefined || body.challengedId === null ? null : Number(body.challengedId);
   const difficulty = normalizeDifficulty(body.difficulty);
-  if (!Number.isInteger(challengerId) || challengerId <= 0 || !Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId
+  if (!Number.isInteger(challengerId) || challengerId <= 0 || (challengedId !== null && (!Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId))
     || typeof body.difficulty !== "string" || !DIFFICULTIES.includes(body.difficulty as Difficulty)) {
     res.status(400).json({ error: "Choose another player and a valid board size." }); return;
   }
   const [challenger] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengerId));
-  const [challenged] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
-  if (!challenger || !challenged) { res.status(404).json({ error: "Player not found." }); return; }
+  const [challenged] = challengedId === null ? [] : await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
+  if (!challenger || (challengedId !== null && !challenged)) { res.status(404).json({ error: "Player not found." }); return; }
   const seed = randomInt(1, 2_147_483_647);
   const expiresAt = new Date(Date.now() + CHALLENGE_INVITATION_TTL_MS);
   const created = await db.transaction(async (tx) => {
-    const [challenge] = await tx.insert(game2048ChallengesTable).values({ challengerId, challengedId, difficulty, size: SIZES[difficulty], seed, expiresAt }).returning({ id: game2048ChallengesTable.id });
+    const [challenge] = await tx.insert(game2048ChallengesTable).values({ challengerId, challengedId, shareToken: randomBytes(16).toString("hex"), difficulty, size: SIZES[difficulty], seed, expiresAt }).returning({ id: game2048ChallengesTable.id });
     const [game] = await tx.insert(game2048GamesTable).values({ profileId: challengerId, difficulty, size: SIZES[difficulty], seed, challengeId: challenge.id, status: "active" }).returning({ id: game2048GamesTable.id });
     await tx.update(game2048ChallengesTable).set({ challengerGameId: game.id }).where(eq(game2048ChallengesTable.id, challenge.id));
     return { challengeId: challenge.id, gameId: game.id };
@@ -106,16 +107,17 @@ router.patch("/game-2048-challenges/:id/respond", async (req, res): Promise<void
   }
   const [challenge] = await db.select().from(game2048ChallengesTable).where(eq(game2048ChallengesTable.id, id));
   if (!challenge) { res.status(404).json({ error: "Challenge not found." }); return; }
-  if (challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
+  if (challenge.challengerId === profileId) { res.status(403).json({ error: "You cannot accept your own challenge." }); return; }
+  if (challenge.challengedId !== null && challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
   if (await expireChallengeIfDue(game2048ChallengesTable, challenge)) { res.status(410).json({ error: "This challenge has expired." }); return; }
   if (challenge.status !== "pending") { res.status(409).json({ error: "This challenge is no longer waiting for a response." }); return; }
   if (body.action === "decline") {
-    await db.update(game2048ChallengesTable).set({ status: "declined" }).where(eq(game2048ChallengesTable.id, id));
+    await db.update(game2048ChallengesTable).set({ status: "declined", challengedId: profileId }).where(eq(game2048ChallengesTable.id, id));
     res.json(await formatGame2048Challenge(id)); return;
   }
   const [game] = await db.transaction(async (tx) => {
     const [created] = await tx.insert(game2048GamesTable).values({ profileId, difficulty: challenge.difficulty, size: challenge.size, seed: challenge.seed, challengeId: challenge.id, status: "active" }).returning();
-    await tx.update(game2048ChallengesTable).set({ status: "accepted", challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(game2048ChallengesTable.id, id));
+    await tx.update(game2048ChallengesTable).set({ status: "accepted", challengedId: profileId, challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(game2048ChallengesTable.id, id));
     return [created];
   });
   res.json({ ...(await formatGame2048Challenge(id)), gameId: game.id });
@@ -141,39 +143,55 @@ async function resolveGame2048Challenge(gameId: number): Promise<void> {
     if (winnerId) await tx.update(profilesTable).set({ gems: sql`gems + 10` }).where(eq(profilesTable.id, winnerId));
     else {
       await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengerId));
-      await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
+      if (challenge.challengedId) await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
     }
   });
 }
 
 router.get("/game-2048-games/leaderboard", async (_req, res): Promise<void> => {
-  const rows = await db.select({ profileId: game2048GamesTable.profileId, username: profilesTable.username,
-    avatar: profilesTable.avatar, xp: profilesTable.xp, points: game2048GamesTable.points })
-    .from(game2048GamesTable).innerJoin(profilesTable, eq(game2048GamesTable.profileId, profilesTable.id))
-    .where(eq(game2048GamesTable.status, "completed"));
-  const grouped = new Map<number, { username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number }>();
-  for (const row of rows) {
-    if (!row.profileId) continue;
-    const entry = grouped.get(row.profileId) ?? { username: row.username, avatar: row.avatar ?? null, xp: row.xp ?? 0, totalPoints: 0, gamesPlayed: 0 };
-    entry.totalPoints += row.points ?? 0;
-    entry.gamesPlayed += 1;
-    grouped.set(row.profileId, entry);
-  }
-  res.json(Array.from(grouped.entries()).sort((a, b) => b[1].totalPoints - a[1].totalPoints).slice(0, 100)
-    .map(([profileId, entry], index) => ({ rank: index + 1, profileId, ...entry })));
+  const rows = await db.select({
+    profileId: game2048GamesTable.profileId,
+    username: profilesTable.username,
+    avatar: profilesTable.avatar,
+    xp: profilesTable.xp,
+    totalPoints: sum(game2048GamesTable.points),
+    gamesPlayed: count(),
+  })
+    .from(game2048GamesTable)
+    .innerJoin(profilesTable, eq(game2048GamesTable.profileId, profilesTable.id))
+    .where(and(eq(game2048GamesTable.status, "completed"), isNotNull(game2048GamesTable.profileId)))
+    .groupBy(game2048GamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+    .orderBy(desc(sum(game2048GamesTable.points)))
+    .limit(100);
+
+  res.json(rows.map((row, index) => ({
+    rank: index + 1,
+    profileId: row.profileId,
+    username: row.username,
+    avatar: row.avatar ?? null,
+    xp: row.xp ?? 0,
+    totalPoints: Number(row.totalPoints ?? 0),
+    gamesPlayed: Number(row.gamesPlayed ?? 0),
+  })));
 });
 
-router.get("/game-2048-daily-challenge", (_req, res): void => {
-  res.json(getDailyConfig(todayUtc()));
+router.get("/game-2048-daily-challenge", (req, res): void => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  res.json(getDailyConfig(challengeDate));
 });
 
 router.get("/game-2048-daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
   const profileId = Number.parseInt(req.params.profileId, 10);
   if (!Number.isInteger(profileId) || profileId <= 0) { res.status(400).json({ error: "Invalid profile id" }); return; }
   const games = await db.select({ points: game2048GamesTable.points, score: game2048GamesTable.score })
-    .from(game2048GamesTable).where(and(eq(game2048GamesTable.profileId, profileId), eq(game2048GamesTable.dailyDate, todayUtc()), eq(game2048GamesTable.status, "completed")));
+    .from(game2048GamesTable).where(and(eq(game2048GamesTable.profileId, profileId), eq(game2048GamesTable.dailyDate, challengeDate), eq(game2048GamesTable.status, "completed")));
   const best = games.reduce<typeof games[number] | null>((current, game) => !current || (game.points ?? 0) > (current.points ?? 0) ? game : current, null);
-  res.json({ date: todayUtc(), completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
+  res.json({ date: challengeDate, completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
 });
 
 router.get("/game-2048-daily-challenge/history/:profileId", async (req, res): Promise<void> => {
@@ -192,8 +210,11 @@ router.get("/game-2048-daily-challenge/history/:profileId", async (req, res): Pr
   res.json({ month, completedDates: [...new Set(rows.map(({ date }) => date).filter((date): date is string => !!date))] });
 });
 
-router.get("/game-2048-daily-challenge/leaderboard", async (_req, res): Promise<void> => {
-  const date = todayUtc();
+router.get("/game-2048-daily-challenge/leaderboard", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  const date = challengeDate;
   const rows = await db.select({ profileId: game2048GamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: game2048GamesTable.points, score: game2048GamesTable.score, maxTile: game2048GamesTable.maxTile, elapsedSeconds: game2048GamesTable.elapsedSeconds })
     .from(game2048GamesTable).innerJoin(profilesTable, eq(game2048GamesTable.profileId, profilesTable.id))
@@ -226,6 +247,9 @@ function calculatePoints(difficulty: Difficulty, maxTile: number, elapsedSeconds
 
 router.post("/game-2048-games", async (req, res): Promise<void> => {
   const { profileId, difficulty, size, seed, dailyDate } = req.body as { profileId?: unknown; difficulty?: unknown; size?: unknown; seed?: unknown; dailyDate?: unknown };
+const parsedDailyDate = dailyDate === undefined ? undefined : challengeDateFrom(dailyDate);
+  if (parsedDailyDate === null) { res.status(400).json({ error: "Daily challenge date is invalid or is in the future" }); return; }
+  const challengeDate = parsedDailyDate ?? null;
   const diff = normalizeDifficulty(difficulty);
   if (typeof difficulty !== "string" || !DIFFICULTIES.includes(difficulty as Difficulty)) {
     res.status(400).json({ error: "difficulty must be 3x3, 4x4, 5x5, or 6x6" });
@@ -238,9 +262,8 @@ router.post("/game-2048-games", async (req, res): Promise<void> => {
   const boardSize = Number.isInteger(size) ? Number(size) : SIZES[diff];
   if (boardSize !== SIZES[diff]) { res.status(400).json({ error: "size does not match difficulty" }); return; }
   const gameSeed = Number.isInteger(seed) && (seed as number) > 0 ? Math.min(2_147_483_647, seed as number) : randomInt(1, 2_147_483_647);
-  if (dailyDate !== undefined && dailyDate !== todayUtc()) { res.status(400).json({ error: "Daily challenge date is not current" }); return; }
-  if (dailyDate === todayUtc()) {
-    const config = getDailyConfig(todayUtc());
+  if (challengeDate !== null) {
+    const config = getDailyConfig(challengeDate);
     if (diff !== config.difficulty || gameSeed !== config.seed) {
       res.status(400).json({ error: "Daily challenge settings do not match today's puzzle" }); return;
     }
@@ -250,7 +273,7 @@ router.post("/game-2048-games", async (req, res): Promise<void> => {
     difficulty: diff,
     size: boardSize,
     seed: gameSeed,
-    dailyDate: dailyDate === todayUtc() ? todayUtc() : null,
+    dailyDate: challengeDate,
     status: "active",
   }).returning();
   res.status(201).json({ id: game.id, seed: gameSeed, createdAt: game.createdAt.toISOString() });
@@ -290,10 +313,11 @@ router.post("/game-2048-games/:id/complete", async (req, res): Promise<void> => 
   const safeScore = Math.min(1_000_000_000, Math.floor(score));
   const safeMaxTile = Math.min(1_048_576, Math.floor(maxTile));
   const reachedTarget = safeMaxTile >= TARGET_TILES[difficulty];
-  const points = calculatePoints(difficulty, safeMaxTile, safeElapsed, safeMoves);
+  const progressFactor = reachedTarget ? 1 : Math.min(1, Math.max(0, (Math.log2(Math.max(2, safeMaxTile)) - 1) / Math.max(1, Math.log2(TARGET_TILES[difficulty]) - 1)));
+  const points = Math.round(calculatePoints(difficulty, safeMaxTile, safeElapsed, safeMoves) * progressFactor);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeMoves) * tileFactor(difficulty, safeMaxTile)));
-  const xpEarned = existing.profileId ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor)) : 0;
-  const gemsEarned = existing.profileId ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor)) : 0;
+  const xpEarned = existing.profileId && reachedTarget ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const gemsEarned = existing.profileId && reachedTarget ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
 
   let isPersonalBest = false;
   if (existing.profileId) {
@@ -343,6 +367,26 @@ router.post("/game-2048-games/:id/complete", async (req, res): Promise<void> => 
 
   await resolveGame2048Challenge(game.id);
   res.json({ points, xpEarned, gemsEarned, elapsedSeconds: safeElapsed, moves: safeMoves, score: safeScore, maxTile: safeMaxTile, won: reachedTarget, isPersonalBest, completedAt: game.completedAt?.toISOString() });
+});
+
+
+router.get("/game-2048-challenges/invite/:token", async (req, res): Promise<void> => {
+  const token = String(req.params.token ?? "").slice(0, 80);
+  const [challenge] = await db.select({ id: game2048ChallengesTable.id }).from(game2048ChallengesTable)
+    .where(eq(game2048ChallengesTable.shareToken, token));
+  if (!challenge) {
+    res.status(404).json({ error: "This challenge link is no longer available." });
+    return;
+  }
+  const detail = await formatGame2048Challenge(challenge.id);
+  if (detail && await expireChallengeIfDue(game2048ChallengesTable, detail)) {
+    detail.status = "expired";
+  }
+  if (detail && isChallengeRecordHidden(detail)) {
+    res.status(410).json({ error: "This challenge link has expired." });
+    return;
+  }
+  res.json(detail);
 });
 
 export default router;

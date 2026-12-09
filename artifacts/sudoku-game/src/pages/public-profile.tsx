@@ -7,6 +7,7 @@ import { Trophy, Gamepad2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { usePageMeta } from "@/components/page-meta";
+import { BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 
 interface PublicProfileProps {
   profileId: string;
@@ -78,6 +79,27 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
     { game: "game-2048", label: "2048" },
     { game: "jumble", label: "Jumble Words" },
     { game: "snake", label: "Snake" },
+    { game: "pipe-connect", label: "Pipe Connect" },
+    { game: "maths-operator", label: "Maths Operator" },
+    { game: "light-connect", label: "Light Connect" },
+    { game: "aptitude", label: "Aptitude" },
+    { game: "box-push", label: "Box Push" },
+    { game: "liquid-tube", label: "Liquid Tube" },
+    { game: "ball-sort", label: "Ball Sort" },
+    { game: "number-sums", label: "Number Sums" },
+    { game: "nonogram", label: "Nonogram" },
+    { game: "find-number", label: "Find the Number" },
+    { game: "solitaire", label: "Solitaire" },
+    { game: "spider", label: "Spider Solitaire" },
+    { game: "freecell", label: "FreeCell Solitaire" },
+    { game: "pyramid", label: "Pyramid Solitaire" },
+    { game: "tripeaks", label: "Tripeaks Solitaire" },
+    { game: "crescent", label: "Crescent Solitaire" },
+    { game: "color-loops", label: "Color Loops" },
+    { game: "ring-sort", label: "Ring Sort" },
+    { game: "traffic-jam", label: "Traffic Jam" },
+    { game: "animal-escape", label: "Animal Escape" },
+    ...(BOLT_SORT_VISIBLE ? [{ game: "bolt-sort", label: "Bolt Sort" } as const] : []),
     { game: "odd-images", label: "Odd Images" },
     { game: "memory-order", label: "Memory Order" },
     { game: "mahjong", label: "Mahjong Solitaire" },

@@ -1,7 +1,29 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Hash, Type, Palette, Trophy, Flame, BarChart2, Gem, Grid3x3, Brain, Puzzle, Search, Sparkles, Bomb, Grid2x2, Images, ListOrdered, FlaskConical, Timer, Swords, LetterText, Layers } from "lucide-react";
+import { ArrowLeft, Hash, Type, Palette, Trophy, Flame, BarChart2, Gem, Grid3x3, Brain, Puzzle, Search, Sparkles, Bomb, Grid2x2, Images, ListOrdered, FlaskConical, Timer, Swords, LetterText, Layers, Car, PawPrint } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
+import { PipeConnect } from "@/components/pipe-connect-icon";
+import { MathsOperator } from "@/components/maths-operator-icon";
+import { LightConnect } from "@/components/light-connect-icon";
+import { Aptitude } from "@/components/aptitude-icon";
+import { BoxPush } from "@/components/box-push-icon";
+import { LiquidTube } from "@/components/liquid-tube-icon";
+import { BallSort } from "@/components/ball-sort-icon";
+import { NumberSums } from "@/components/number-sums-icon";
+import { Nonogram } from "@/components/nonogram-icon";
+import { FindNumber } from "@/components/find-number-icon";
+import { Solitaire } from "@/components/solitaire-icon";
+import { Spider } from "@/components/spider-icon";
+import { Freecell } from "@/components/freecell-icon";
+import { Pyramid } from "@/components/pyramid-icon";
+import { Tripeaks } from "@/components/tripeaks-icon";
+import { Crescent } from "@/components/crescent-icon";
+import { ColorLoops } from "@/components/color-loops-icon";
+import { RingSort } from "@/components/ring-sort-icon";
+import { BoltSort } from "@/components/bolt-sort-icon";
+import { TrafficJam } from "@/components/traffic-jam-icon";
+import { AnimalEscape } from "@/components/animal-escape-icon";
+import { BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { Card, CardContent } from "@/components/ui/card";
 import { usePageMeta } from "@/components/page-meta";
 import { getLegalReturnPath } from "@/lib/legal-navigation";
@@ -68,6 +90,153 @@ const SNAKE_FEATURES = [
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward food eaten, fast finishes, and efficient turns." },
 ];
 
+const PIPE_CONNECT_FEATURES = [
+  { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the calm 4×4 and 5×5 boards; Adult mode steps up to 6×6 and 7×7." },
+  { icon: Puzzle, label: "Rotate to connect", desc: "Every tile hides a section of pipe — tap to turn it until water flows from inlet to outlet." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded pipeline each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
+];
+
+const MATHS_OPERATOR_FEATURES = [
+  { icon: Grid3x3, label: "Four question sets", desc: "Kids mode gets the calm 10- and 12-question rounds; Adult mode jumps to 15 and 20." },
+  { icon: Puzzle, label: "Find the missing operator", desc: "Every equation hides its +, −, × or ÷ — pick the one that makes the answer true." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded equations each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward accuracy, speed, and clean rounds with few wrong guesses." },
+];
+
+const LIGHT_CONNECT_FEATURES = [
+  { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the calm 4×4 and 5×5 boards; Adult mode steps up to 6×6 and 7×7." },
+  { icon: Puzzle, label: "Light every bulb", desc: "A power source sits at the center — rotate wire tiles until electricity reaches every bulb." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
+];
+
+const APTITUDE_FEATURES = [
+  { icon: Grid3x3, label: "Six aptitude topics", desc: "Mental math, word problems, analogies, number series, coding-decoding, and logic questions mixed into every round." },
+  { icon: Puzzle, label: "Four difficulty levels", desc: "Kids mode gets the gentle 8- and 10-question rounds; Adult mode tackles 12 and 15 exam-style problems." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded question set each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward accuracy, speed, and clean rounds with few wrong guesses." },
+];
+
+const BOX_PUSH_FEATURES = [
+  { icon: Grid3x3, label: "Push, never pull", desc: "You can only shove crates forward — every push has to count, and deadlocks are real." },
+  { icon: Puzzle, label: "Four warehouse sizes", desc: "Kids mode gets roomy 8×8 and 9×9 floors; Adult mode tackles 10×10 and 11×11 expert grids." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded warehouse puzzle each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted steps, bigger score." },
+];
+
+const LIQUID_TUBE_FEATURES = [
+  { icon: Grid3x3, label: "Pour like water", desc: "Tap a tube, then another, to pour its top color — matching colors stack, empties make room." },
+  { icon: Puzzle, label: "Four sorting sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 tubes." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded tubes each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient pours — fewer wasted moves, bigger score." },
+];
+
+const BALL_SORT_FEATURES = [
+  { icon: Grid3x3, label: "Move balls, match colors", desc: "Tap a tube, then another, to move its top same-color run — matching colors stack, empties make room." },
+  { icon: Puzzle, label: "Four sorting sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 tubes." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded tubes each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted moves, bigger score." },
+];
+
+const NUMBER_SUMS_FEATURES = [
+  { icon: Grid3x3, label: "Mark cells, match sums", desc: "Tap a cell to select it or tap again to unselect — every row and column must hit its target sum." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode solves 4×4–5×5 grids; Adult mode tackles 6×6–7×7 grids with bigger numbers." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded grid each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient taps — fewer wasted clicks, bigger score." },
+];
+
+const NONOGRAM_FEATURES = [
+  { icon: Grid3x3, label: "Fill cells, match clues", desc: "Row and column clues list the lengths of filled runs — tap cells to fill or empty them until every clue matches." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Easy is a 5×5 grid; Medium 10×10, Hard 15×15, and Expert 20×20 scale the deduction challenge." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded puzzle each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient taps — fewer wasted moves, bigger score." },
+];
+
+const FIND_NUMBER_FEATURES = [
+  { icon: Grid3x3, label: "Numbers in order", desc: "Numbers 1 through N are scattered randomly — tap them in ascending order, 1 first, all the way to N." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Easy is a 6×6 board with 20 numbers; Medium 7×7 with 30, Hard 9×9 with 50, Expert 10×10 with 100." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast, clean runs — wrong taps cost you, and Hard/Expert reshuffle after every pick." },
+];
+
+const SOLITAIRE_FEATURES = [
+  { icon: Grid3x3, label: "Classic Klondike rules", desc: "Build all four foundations from Ace to King — stock, waste, tableau, and foundations play exactly like the card game you know." },
+  { icon: Puzzle, label: "Four difficulty levels", desc: "Easy draws 1 with unlimited redeals; Expert draws 3 with a single redeal — pick your challenge." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Classic Klondike scoring — smart moves pay more, and every win adds a bonus." },
+];
+
+const SPIDER_FEATURES = [
+  { icon: Grid3x3, label: "Ten columns, eight runs", desc: "Build same-suit descending sequences across ten tableau columns and clear eight complete King-to-Ace runs." },
+  { icon: Puzzle, label: "Four difficulty levels", desc: "Easy deals a single suit; Medium two, Hard four — Expert deepens the tableau and cuts the stock." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Every move and cleared run scores points — finish fast for a bigger bonus." },
+];
+
+const FREECELL_FEATURES = [
+  { icon: Grid3x3, label: "Every card face up", desc: "One deck across eight columns — nothing hidden, so every game is pure planning." },
+  { icon: Puzzle, label: "Four free-cell levels", desc: "Easy parks six cards, Medium five, Hard four — Expert squeezes you down to three." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Every move scores points and each foundation card pays a bonus — win all 52 for the big prize." },
+];
+
+const PYRAMID_FEATURES = [
+  { icon: Grid3x3, label: "28 cards, all face-up", desc: "One deck dealt into a seven-tier pyramid — nothing hidden, every pair a planning puzzle." },
+  { icon: Puzzle, label: "Four pass counts", desc: "Easy flips the stock unlimited times; Medium five passes, Hard three, Expert a single pass." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Every pair removed scores points — clear all 28 pyramid cards for the big win bonus." },
+];
+
+const TRIPEAKS_FEATURES = [
+  { icon: Grid3x3, label: "28 cards in three peaks", desc: "One deck dealt into three overlapping peaks — clear the bottom row to flip the cards above." },
+  { icon: Puzzle, label: "Four pass counts", desc: "Easy flips the stock unlimited times; Medium five passes, Hard three, Expert a single pass." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Every card played scores points — clear all 28 tripeaks cards for the big win bonus." },
+];
+
+const CRESCENT_FEATURES = [
+  { icon: Grid3x3, label: "Two decks, sixteen piles", desc: "96 cards dealt into a crescent arc of piles with eight foundations — one up and one down per suit." },
+  { icon: Puzzle, label: "Four redeal counts", desc: "Easy shows every card with six redeals; Medium five, Hard four, Expert the classic three." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Foundation cards score the most — clear all 96 tableau cards for the big win bonus." },
+];
+
+const COLOR_LOOPS_FEATURES = [
+  { icon: Grid3x3, label: "Drag to connect", desc: "Draw a path from each colored dot to its twin — no crossings, and every cell must be filled." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode connects 3–4 pairs; Adult mode tackles 5–6 pairs on boards up to 8×8." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Connect the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient strokes — fewer redraws, bigger score." },
+];
+
+const RING_SORT_FEATURES = [
+  { icon: Grid3x3, label: "Slide rings, match colors", desc: "Move the top ring of one peg onto another — only onto a matching color or an empty peg." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 pegs." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded pegs each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted slides, bigger score." },
+];
+
+const BOLT_SORT_FEATURES = [
+  { icon: Grid3x3, label: "Stack bolts, match colors", desc: "Move the top bolt or nut of one peg onto another — only onto a matching color or an empty peg." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 pegs." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded pegs each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted slides, bigger score." },
+];
+
+const TRAFFIC_JAM_FEATURES = [
+  { icon: Car, label: "Slide cars, clear the lot", desc: "Tap a car, then tap a highlighted cell — every vehicle slides along its own lane until it exits the board." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode clears a 6×6 map with 8 cars; Adult mode tackles up to 10×10 with 16." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Untangle the same seeded traffic each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast clears and few moves — plan the order and every car drives out." },
+];
+
+const ANIMAL_ESCAPE_FEATURES = [
+  { icon: PawPrint, label: "Guide animals to freedom", desc: "Each animal points the only way it can go — slide it along its arrow and it escapes the moment its lane is clear." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode frees 8 animals on a 5×5 pen; Adult mode tackles up to 20 on a 7×7." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Free the same seeded animals each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast escapes and few moves — plan the order and every animal gets out." },
+];
+
 const ODD_IMAGE_FEATURES = [
   { icon: Images, label: "Four grid sizes", desc: "From a quick 3×3 Easy board to a demanding 6×6 Expert grid." },
   { icon: Search, label: "Spot the odd one", desc: "Each grid repeats one picture theme — find the single tile that does not belong." },
@@ -106,7 +275,7 @@ export default function About() {
   usePageMeta({
       title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
+        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
     path: "/about",
   });
   const [, setLocation] = useLocation();
@@ -130,7 +299,7 @@ export default function About() {
 
       <div className="space-y-4 text-sm text-muted-foreground leading-relaxed bg-card rounded-2xl border border-border px-5 py-4">
         <p>
-          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
+          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
         </p>
         <p>
           In Sudoku, beyond the standard 9×9, we support child-friendly Baby and Mini grids as well as pro-level 16×16 boards that will challenge experienced players. You can play with numbers, letters, or swappable image themes — keeping every session feeling fresh.
@@ -181,6 +350,109 @@ export default function About() {
           fast 18×18 Expert, with Kids and Adult modes controlling which
           speeds are offered. Points reward apples eaten, fast finishes,
           and efficient turns.
+        </p>
+        <p>
+          In Pipe Connect, every tile on the board hides a section of pipe.
+          Tap a tile to rotate it a quarter-turn at a time until the openings
+          form one continuous line from the blue inlet to the green outlet —
+          the classic Netwalk puzzle. Boards run from a tidy 4×4 Easy to a
+          tricky 7×7 Expert, with Kids and Adult modes controlling which
+          sizes are offered. Points reward fast solves and efficient
+          rotations.
+        </p>
+        <p>
+          In Light Connect, a power source sits at the center of the board
+          surrounded by wire tiles and a handful of light bulbs. Tap a tile to
+          rotate it a quarter-turn at a time until every bulb glows — the same
+          satisfying Netwalk-style wiring puzzle, but with several circuits
+          branching out from the center. Boards run from a tidy 4×4 Easy with
+          2 bulbs to a tricky 7×7 Expert with 5, and Kids and Adult modes
+          control which sizes are offered. Points reward fast solves and
+          efficient rotations.
+        </p>
+        <p>
+          In Aptitude, each round mixes classic exam-style questions —
+          mental math, word problems, analogies, number series,
+          coding-decoding, and logic puzzles — the same mental toolkit used
+          in competitive exams and job placements. Four levels run from
+          friendly kids&apos; puzzles up to challenging Adult problems, with
+          Kids and Adult modes controlling which are offered. Points reward
+          accuracy, speed, and clean rounds.
+        </p>
+        <p>
+          In Box Push, you play a warehouse keeper pushing crates onto target
+          markers — a Sokoban-style puzzle where you can only push, never
+          pull, so every move has to be planned. Four levels run from a roomy
+          8×8 Easy floor up to a cramped 11×11 Expert warehouse, with Kids
+          and Adult modes controlling which are offered. Points reward fast
+          solves and efficient move counts.
+        </p>
+        <p>
+          In Liquid Tube, colored liquid fills a row of test tubes — pour
+          between tubes to gather each color into a single tube until the
+          board is sorted. You can only pour onto a matching color or an
+          empty tube, so planning the pour order is everything. Four levels
+          run from a friendly 5-tube Easy sort up to a tricky 8-tube Expert
+          puzzle, with Kids and Adult modes controlling which are offered.
+          Points reward fast solves and efficient pour counts.
+        </p>
+        <p>
+          In Color Loops, pairs of colored dots sit on a grid — drag a path
+          from each dot to its twin without crossings, and cover every cell
+          to win. It is the Flow Free / Numberlink classic: easy looks
+          trivial until the last lonely cell strands your whole board. Four
+          levels run from a gentle 5×5 three-pair board up to a dense 8×8
+          six-color expert grid, with Kids and Adult modes controlling
+          which are offered. Points reward fast solves and efficient
+          stroke counts.
+        </p>
+        <p>
+          In Ring Sort, colored rings are stacked on vertical pegs — slide
+          the top ring of one peg onto another, but only onto a matching
+          color or an empty peg, until every peg holds a single color. It is
+          the classic ring-sort puzzle: one careless move can bury a color
+          under another, and the spare empty pegs are your only escape.
+          Four levels run from a gentle 3-color five-peg board up to a
+          brain-melting 6-color eight-peg expert layout, with Kids and
+          Adult modes controlling which are offered. Points reward fast
+          solves and efficient move counts.
+        </p>
+                {BOLT_SORT_VISIBLE && (
+<p>
+          In Bolt Sort, colored bolts and nuts are stacked on workshop pegs —
+          slide the top fastener of one peg onto another, but only onto a
+          matching color or an empty peg, until every peg holds a single
+          color. It is the same peg-sort family as Ring Sort with a hardware
+          twist: bolts and nuts alternate up each stack, so every lift has to
+          be planned around what is threaded on top. Four levels run from a
+          gentle 3-color five-peg board up to a brain-melting 6-color
+          eight-peg expert layout, with Kids and Adult modes controlling
+          which are offered. Points reward fast solves and efficient move
+          counts.
+        </p>
+        )}
+        <p>
+          In Traffic Jam, a city map mixes black roads with green blocks —
+          every car wears an arrow and can only slide the way it points,
+          never backwards. When the lane ahead is clear a single tap sends
+          the car off the map; otherwise it slides forward into empty
+          cells. Clear every vehicle to win. The trick is the order: move
+          the right blocker first and the whole line of traffic unjams.
+          Four levels run from a gentle 6×6 map with 8 cars up to a
+          brain-melting 10×10 map with 16, with Kids and Adult modes
+          controlling which are offered. Points reward fast clears and
+          efficient move counts.
+        </p>
+        <p>
+          In Animal Escape, a pen holds a crowd of one-way animals — each
+          creature wears an arrow showing the only direction it can slide.
+          Animals only move toward their arrow, and the moment the lane ahead
+          is clear a single tap sends them out of the pen — no need to reach
+          the edge first. Clear every animal to win. The trick is the order:
+          move the right blocker first and the whole pen empties. Four levels
+          run from a gentle 5×5 pen with 8 animals up to a brain-melting 7×7
+          pen with 20, with Kids and Adult modes controlling which are
+          offered. Points reward fast escapes and efficient move counts.
         </p>
         <p>
           In Odd Images, each grid repeats one picture theme and hides a single
@@ -405,6 +677,450 @@ export default function About() {
 
       <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <PipeConnect className="w-4 h-4 text-primary" /> Pipe Connect
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PIPE_CONNECT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <MathsOperator className="w-4 h-4 text-primary" /> Maths Operator
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {MATHS_OPERATOR_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <LightConnect className="w-4 h-4 text-primary" /> Light Connect
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {LIGHT_CONNECT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Aptitude className="w-4 h-4 text-primary" /> Aptitude
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {APTITUDE_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <BoxPush className="w-4 h-4 text-primary" /> Box Push
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {BOX_PUSH_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <LiquidTube className="w-4 h-4 text-primary" /> Liquid Tube
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {LIQUID_TUBE_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <BallSort className="w-4 h-4 text-primary" /> Ball Sort
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {BALL_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <NumberSums className="w-4 h-4 text-primary" /> Number Sums
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {NUMBER_SUMS_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Nonogram className="w-4 h-4 text-primary" /> Nonogram
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {NONOGRAM_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <FindNumber className="w-4 h-4 text-primary" /> Find the Number
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FIND_NUMBER_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Solitaire className="w-4 h-4 text-primary" /> Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {SOLITAIRE_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Spider className="w-4 h-4 text-primary" /> Spider Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {SPIDER_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Freecell className="w-4 h-4 text-primary" /> FreeCell Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FREECELL_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+            <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Pyramid className="w-4 h-4 text-primary" /> Pyramid Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PYRAMID_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+            <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Tripeaks className="w-4 h-4 text-primary" /> Tripeaks Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {TRIPEAKS_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Crescent className="w-4 h-4 text-primary" /> Crescent Solitaire
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {CRESCENT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <ColorLoops className="w-4 h-4 text-primary" /> Color Loops
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {COLOR_LOOPS_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <RingSort className="w-4 h-4 text-primary" /> Ring Sort
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {RING_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+            {BOLT_SORT_VISIBLE && (
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <BoltSort className="w-4 h-4 text-primary" /> Bolt Sort
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {BOLT_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+            )}
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <TrafficJam className="w-4 h-4 text-primary" /> Traffic Jam
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {TRAFFIC_JAM_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <AnimalEscape className="w-4 h-4 text-primary" /> Animal Escape
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ANIMAL_ESCAPE_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Images className="w-4 h-4 text-primary" /> Odd Images
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -537,7 +1253,7 @@ export default function About() {
           same board. Every other game has a shared daily challenge too —
           Memory Match offers daily and weekly challenges, Jigsaw and Word
           Search share a daily puzzle plus friend challenges, Minesweeper,
-          Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
+          Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
           board, grid, or word set, and the Science, Maths &amp; GK quizzes
           each post a shared daily quiz. Weekly,
           monthly, and all-time

@@ -31,7 +31,8 @@ export type SnakeGame = typeof snakeGamesTable.$inferSelect;
 export const snakeChallengesTable = pgTable("snake_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   foods: integer("foods").notNull().default(0),
   seed: integer("seed").notNull(),

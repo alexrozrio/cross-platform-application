@@ -37,9 +37,11 @@ only wants it at release time.
   challenges, and URLs. Display labels live in `src/lib/*` configs
   (`MINESWEEPER_LEVELS`, `WORD_SEARCH_LEVELS`, `SLIDE_PUZZLE_LEVELS`,
   `JIGSAW_SIZE_NAMES`, memory `GRID_OPTIONS`).
-- Jigsaw assist levels are Guided / Assisted / Challenging
-  (`JIGSAW_LEVELS` in `src/lib/jigsaw-session.ts`) — do not reuse
-  Easy/Medium/Hard for them.
+- Jigsaw has a single assist mode (internally `level` = 2, never shown in
+  the UI). The old Guided / Assisted / Challenging picker was removed — do
+  not reintroduce level selection. The clue button opens the reference image
+  in a modal that auto-closes after 5s (max 3 uses/game). Points, XP, and
+  gems are all based on grid size only (`lib/api-zod/src/jigsaw-scoring.ts`).
 - Sudoku keeps its own grid/difficulty naming — do not apply the canonical
   level names there.
 - Level options show the canonical name as the primary label with concrete

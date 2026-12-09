@@ -62,7 +62,7 @@ router.post("/jigsaw-challenges", async (req, res): Promise<void> => {
   };
   const challengerId = Number(body.challengerId);
   const gridSize = Number(body.gridSize);
-  const level = Number(body.level ?? 1);
+  const level = Number(body.level ?? 2);
   const imageKey = Number(body.imageKey ?? 1);
   const challengedId = body.challengedId === undefined ? null : Number(body.challengedId);
   if (!Number.isInteger(challengerId) || challengerId <= 0

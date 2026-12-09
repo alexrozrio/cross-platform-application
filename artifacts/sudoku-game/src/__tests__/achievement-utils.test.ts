@@ -37,8 +37,12 @@ describe('ACHIEVEMENT_META', () => {
   it('all game values are supported game types', () => {
     const supported = [
       'sudoku', 'memory', 'jigsaw', 'word-search', 'minesweeper',
-      'slide-puzzle', 'odd-images', 'memory-order', 'mahjong', 'snake', 'science-quiz', 'maths-quiz', 'gk-quiz',
+      'slide-puzzle', 'odd-images', 'memory-order', 'mahjong', 'snake',
+      'science-quiz', 'maths-quiz', 'gk-quiz',
       'game-2048', 'jumble',
+      'pipe-connect', 'maths-operator', 'light-connect', 'aptitude',
+      'box-push', 'liquid-tube', 'ball-sort', 'number-sums', 'nonogram', 'color-loops', 'ring-sort', 'bolt-sort',
+      'traffic-jam', 'animal-escape',
     ];
     for (const a of ACHIEVEMENT_META) {
       expect(supported).toContain(a.game);

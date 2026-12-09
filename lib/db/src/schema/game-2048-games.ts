@@ -31,7 +31,8 @@ export type Game2048Game = typeof game2048GamesTable.$inferSelect;
 export const game2048ChallengesTable = pgTable("game_2048_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   size: integer("size").notNull(),
   seed: integer("seed").notNull(),

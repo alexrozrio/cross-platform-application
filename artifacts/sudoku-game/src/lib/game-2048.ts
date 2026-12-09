@@ -17,10 +17,10 @@ export interface Game2048Level {
 }
 
 export const GAME_2048_LEVELS: Record<Game2048Difficulty, Game2048Level> = {
-  "3x3": { id: "3x3", label: "Easy", size: 3, mode: "baby", targetTile: 512, parSeconds: 600, basePoints: 150, xp: 1, gems: 1 },
-  "4x4": { id: "4x4", label: "Medium", size: 4, mode: "baby", targetTile: 1024, parSeconds: 1500, basePoints: 400, xp: 2, gems: 2 },
-  "5x5": { id: "5x5", label: "Hard", size: 5, mode: "adult", targetTile: 2048, parSeconds: 2700, basePoints: 900, xp: 3, gems: 3 },
-  "6x6": { id: "6x6", label: "Expert", size: 6, mode: "adult", targetTile: 2048, parSeconds: 4500, basePoints: 1800, xp: 4, gems: 5 },
+  "3x3": { id: "3x3", label: "Easy", size: 3, mode: "baby", targetTile: 512, parSeconds: 600, basePoints: 350, xp: 1, gems: 1 },
+  "4x4": { id: "4x4", label: "Medium", size: 4, mode: "baby", targetTile: 1024, parSeconds: 1500, basePoints: 600, xp: 2, gems: 2 },
+  "5x5": { id: "5x5", label: "Hard", size: 5, mode: "adult", targetTile: 2048, parSeconds: 2700, basePoints: 1000, xp: 3, gems: 3 },
+  "6x6": { id: "6x6", label: "Expert", size: 6, mode: "adult", targetTile: 2048, parSeconds: 4500, basePoints: 2000, xp: 4, gems: 5 },
 };
 
 export const GAME_2048_DIFFICULTIES = Object.keys(GAME_2048_LEVELS) as Game2048Difficulty[];
@@ -170,6 +170,48 @@ export function canMove2048(tiles: number[], size: number): boolean {
 
 export function isGameOver2048(state: Game2048State): boolean {
   return state.status === "over" || !canMove2048(state.tiles, state.size);
+}
+
+/** Heuristic board evaluation for move suggestions (higher is better). */
+function boardScore2048(tiles: number[], size: number): number {
+  let empty = 0;
+  let maxTile = 0;
+  let merges = 0;
+  let smooth = 0;
+  for (let i = 0; i < tiles.length; i++) {
+    const v = tiles[i];
+    if (v === 0) { empty++; continue; }
+    maxTile = Math.max(maxTile, v);
+    const r = Math.floor(i / size), c = i % size;
+    if (c + 1 < size && tiles[i + 1] === v) merges++;
+    if (r + 1 < size && tiles[i + size] === v) merges++;
+    if (c + 1 < size && tiles[i + 1] !== 0) smooth -= Math.abs(Math.log2(v) - Math.log2(tiles[i + 1]));
+    if (r + 1 < size && tiles[i + size] !== 0) smooth -= Math.abs(Math.log2(v) - Math.log2(tiles[i + size]));
+  }
+  // Corner bonus: big tiles parked in a corner keep the board orderly.
+  const corner = Math.max(tiles[0], tiles[size - 1], tiles[(size - 1) * size], tiles[size * size - 1]);
+  const cornerBonus = corner === maxTile ? Math.log2(maxTile) * 30 : 0;
+  return empty * 14 + merges * 6 + cornerBonus + smooth * 2;
+}
+
+/**
+ * Suggest the best move for the current board using a one-ply heuristic.
+ * Returns null when no move is possible. Deterministic — safe for hints.
+ */
+export function suggestMove2048(
+  state: Game2048State,
+  seed: number,
+  targetTile = GAME_2048_TARGET_TILE,
+): Game2048Direction | null {
+  if (state.status !== "playing") return null;
+  let best: { dir: Game2048Direction; score: number } | null = null;
+  for (const dir of ["up", "down", "left", "right"] as Game2048Direction[]) {
+    const next = move2048(state, dir, seed, targetTile);
+    if (!next) continue;
+    const score = boardScore2048(next.tiles, next.size);
+    if (!best || score > best.score) best = { dir, score };
+  }
+  return best?.dir ?? null;
 }
 
 /**

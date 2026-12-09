@@ -28,7 +28,8 @@ export type MinesweeperGame = typeof minesweeperGamesTable.$inferSelect;
 export const minesweeperChallengesTable = pgTable("minesweeper_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   seed: integer("seed").notNull(),
   status: text("status").notNull().default("pending"),

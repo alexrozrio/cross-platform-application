@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
-import { randomInt } from "node:crypto";
-import { and, asc, desc, eq, gte, lt, or } from "drizzle-orm";
+import { randomInt, randomBytes } from "node:crypto";
+import { and, asc, count, desc, eq, gte, isNotNull, lt, or, sum } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { db, profilesTable, slidePuzzleGamesTable, slidePuzzleChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
@@ -16,7 +17,7 @@ const THEMES = [
   "shinchan", "bluey", "tom_jerry", "superhero", "princess",
 ] as const;
 
-const BASE_POINTS = { "2x2": 120, "3x3": 300, "4x4": 700, "5x5": 1500 } as const;
+const BASE_POINTS = { "2x2": 350, "3x3": 600, "4x4": 1000, "5x5": 2000 } as const;
 const PAR_SECONDS = { "2x2": 90, "3x3": 300, "4x4": 1200, "5x5": 2700 } as const;
 const PAR_MOVES = { "2x2": 12, "3x3": 60, "4x4": 160, "5x5": 320 } as const;
 const XP_REWARDS = { "2x2": 1, "3x3": 1, "4x4": 2, "5x5": 3 } as const;
@@ -52,12 +53,12 @@ async function formatSlidePuzzleChallenge(id: number) {
   if (!challenge) return null;
   const [challenger, challenged, challengerGame, challengedGame] = await Promise.all([
     db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengerId)).then((rows) => rows[0]),
-    db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]),
+    challenge.challengedId ? db.select({ username: profilesTable.username, avatar: profilesTable.avatar, xp: profilesTable.xp }).from(profilesTable).where(eq(profilesTable.id, challenge.challengedId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengerGameId ? db.select({ points: slidePuzzleGamesTable.points, elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds }).from(slidePuzzleGamesTable).where(eq(slidePuzzleGamesTable.id, challenge.challengerGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
     challenge.challengedGameId ? db.select({ points: slidePuzzleGamesTable.points, elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds }).from(slidePuzzleGamesTable).where(eq(slidePuzzleGamesTable.id, challenge.challengedGameId)).then((rows) => rows[0]) : Promise.resolve(undefined),
   ]);
   return { ...challenge, challengerUsername: challenger?.username ?? "Player", challengerAvatar: challenger?.avatar ?? null, challengerXp: challenger?.xp ?? 0,
-    challengedUsername: challenged?.username ?? "Player", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
+    challengedUsername: challenged?.username ?? "Open Challenge", challengedAvatar: challenged?.avatar ?? null, challengedXp: challenged?.xp ?? 0,
     challengerPoints: challengerGame?.points ?? null, challengedPoints: challengedGame?.points ?? null,
     challengerElapsedSeconds: challengerGame?.elapsedSeconds ?? null, challengedElapsedSeconds: challengedGame?.elapsedSeconds ?? null };
 }
@@ -65,20 +66,20 @@ async function formatSlidePuzzleChallenge(id: number) {
 router.post("/slide-puzzle-challenges", async (req, res): Promise<void> => {
   const body = req.body as { challengerId?: unknown; challengedId?: unknown; difficulty?: unknown; tileStyle?: unknown; themeId?: unknown };
   const challengerId = Number(body.challengerId);
-  const challengedId = Number(body.challengedId);
+  const challengedId = body.challengedId === undefined || body.challengedId === null ? null : Number(body.challengedId);
   const tileStyle = normalizeStyle(body.tileStyle);
   const themeId = normalizeTheme(body.themeId, tileStyle);
-  if (!Number.isInteger(challengerId) || challengerId <= 0 || !Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId
+  if (!Number.isInteger(challengerId) || challengerId <= 0 || (challengedId !== null && (!Number.isInteger(challengedId) || challengedId <= 0 || challengerId === challengedId))
     || typeof body.difficulty !== "string" || !DIFFICULTIES.includes(body.difficulty as Difficulty)) {
     res.status(400).json({ error: "Choose another player and a valid board size." }); return;
   }
   const [challenger] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengerId));
-  const [challenged] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
-  if (!challenger || !challenged) { res.status(404).json({ error: "Player not found." }); return; }
+  const [challenged] = challengedId === null ? [] : await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, challengedId));
+  if (!challenger || (challengedId !== null && !challenged)) { res.status(404).json({ error: "Player not found." }); return; }
   const seed = randomInt(1, 2_147_483_647);
   const expiresAt = new Date(Date.now() + CHALLENGE_INVITATION_TTL_MS);
   const created = await db.transaction(async (tx) => {
-    const [challenge] = await tx.insert(slidePuzzleChallengesTable).values({ challengerId, challengedId, difficulty: body.difficulty as string, tileStyle, themeId, seed, expiresAt }).returning({ id: slidePuzzleChallengesTable.id });
+    const [challenge] = await tx.insert(slidePuzzleChallengesTable).values({ challengerId, challengedId, shareToken: randomBytes(16).toString("hex"), difficulty: body.difficulty as string, tileStyle, themeId, seed, expiresAt }).returning({ id: slidePuzzleChallengesTable.id });
     const [game] = await tx.insert(slidePuzzleGamesTable).values({ profileId: challengerId, difficulty: body.difficulty as string, tileStyle, themeId, challengeId: challenge.id, status: "active" }).returning({ id: slidePuzzleGamesTable.id });
     await tx.update(slidePuzzleChallengesTable).set({ challengerGameId: game.id }).where(eq(slidePuzzleChallengesTable.id, challenge.id));
     return { challengeId: challenge.id, gameId: game.id };
@@ -118,16 +119,17 @@ router.patch("/slide-puzzle-challenges/:id/respond", async (req, res): Promise<v
   }
   const [challenge] = await db.select().from(slidePuzzleChallengesTable).where(eq(slidePuzzleChallengesTable.id, id));
   if (!challenge) { res.status(404).json({ error: "Challenge not found." }); return; }
-  if (challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
+  if (challenge.challengerId === profileId) { res.status(403).json({ error: "You cannot accept your own challenge." }); return; }
+  if (challenge.challengedId !== null && challenge.challengedId !== profileId) { res.status(403).json({ error: "This challenge was sent to another player." }); return; }
   if (await expireChallengeIfDue(slidePuzzleChallengesTable, challenge)) { res.status(410).json({ error: "This challenge has expired." }); return; }
   if (challenge.status !== "pending") { res.status(409).json({ error: "This challenge is no longer waiting for a response." }); return; }
   if (body.action === "decline") {
-    await db.update(slidePuzzleChallengesTable).set({ status: "declined" }).where(eq(slidePuzzleChallengesTable.id, id));
+    await db.update(slidePuzzleChallengesTable).set({ status: "declined", challengedId: profileId }).where(eq(slidePuzzleChallengesTable.id, id));
     res.json(await formatSlidePuzzleChallenge(id)); return;
   }
   const [game] = await db.transaction(async (tx) => {
     const [created] = await tx.insert(slidePuzzleGamesTable).values({ profileId, difficulty: challenge.difficulty, tileStyle: challenge.tileStyle, themeId: challenge.themeId, challengeId: challenge.id, status: "active" }).returning();
-    await tx.update(slidePuzzleChallengesTable).set({ status: "accepted", challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(slidePuzzleChallengesTable.id, id));
+    await tx.update(slidePuzzleChallengesTable).set({ status: "accepted", challengedId: profileId, challengedGameId: created.id, expiresAt: new Date(challenge.createdAt.getTime() + CHALLENGE_ACTIVE_TTL_MS) }).where(eq(slidePuzzleChallengesTable.id, id));
     return [created];
   });
   res.json({ ...(await formatSlidePuzzleChallenge(id)), gameId: game.id });
@@ -153,39 +155,55 @@ async function resolveSlidePuzzleChallenge(gameId: number): Promise<void> {
     if (winnerId) await tx.update(profilesTable).set({ gems: sql`gems + 10` }).where(eq(profilesTable.id, winnerId));
     else {
       await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengerId));
-      await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
+      if (challenge.challengedId) await tx.update(profilesTable).set({ gems: sql`gems + 2` }).where(eq(profilesTable.id, challenge.challengedId));
     }
   });
 }
 
 router.get("/slide-puzzle-games/leaderboard", async (_req, res): Promise<void> => {
-  const rows = await db.select({ profileId: slidePuzzleGamesTable.profileId, username: profilesTable.username,
-    avatar: profilesTable.avatar, xp: profilesTable.xp, points: slidePuzzleGamesTable.points })
-    .from(slidePuzzleGamesTable).innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
-    .where(eq(slidePuzzleGamesTable.status, "completed"));
-  const grouped = new Map<number, { username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number }>();
-  for (const row of rows) {
-    if (!row.profileId) continue;
-    const entry = grouped.get(row.profileId) ?? { username: row.username, avatar: row.avatar ?? null, xp: row.xp ?? 0, totalPoints: 0, gamesPlayed: 0 };
-    entry.totalPoints += row.points ?? 0;
-    entry.gamesPlayed += 1;
-    grouped.set(row.profileId, entry);
-  }
-  res.json(Array.from(grouped.entries()).sort((a, b) => b[1].totalPoints - a[1].totalPoints).slice(0, 100)
-    .map(([profileId, entry], index) => ({ rank: index + 1, profileId, ...entry })));
+  const rows = await db.select({
+    profileId: slidePuzzleGamesTable.profileId,
+    username: profilesTable.username,
+    avatar: profilesTable.avatar,
+    xp: profilesTable.xp,
+    totalPoints: sum(slidePuzzleGamesTable.points),
+    gamesPlayed: count(),
+  })
+    .from(slidePuzzleGamesTable)
+    .innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
+    .where(and(eq(slidePuzzleGamesTable.status, "completed"), isNotNull(slidePuzzleGamesTable.profileId)))
+    .groupBy(slidePuzzleGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+    .orderBy(desc(sum(slidePuzzleGamesTable.points)))
+    .limit(100);
+
+  res.json(rows.map((row, index) => ({
+    rank: index + 1,
+    profileId: row.profileId,
+    username: row.username,
+    avatar: row.avatar ?? null,
+    xp: row.xp ?? 0,
+    totalPoints: Number(row.totalPoints ?? 0),
+    gamesPlayed: Number(row.gamesPlayed ?? 0),
+  })));
 });
 
-router.get("/slide-puzzle-daily-challenge", (_req, res): void => {
-  res.json(getDailyConfig(todayUtc()));
+router.get("/slide-puzzle-daily-challenge", (req, res): void => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  res.json(getDailyConfig(challengeDate));
 });
 
 router.get("/slide-puzzle-daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
   const profileId = Number.parseInt(req.params.profileId, 10);
   if (!Number.isInteger(profileId) || profileId <= 0) { res.status(400).json({ error: "Invalid profile id" }); return; }
   const games = await db.select({ points: slidePuzzleGamesTable.points, elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds })
-    .from(slidePuzzleGamesTable).where(and(eq(slidePuzzleGamesTable.profileId, profileId), eq(slidePuzzleGamesTable.dailyDate, todayUtc()), eq(slidePuzzleGamesTable.status, "completed")));
+    .from(slidePuzzleGamesTable).where(and(eq(slidePuzzleGamesTable.profileId, profileId), eq(slidePuzzleGamesTable.dailyDate, challengeDate), eq(slidePuzzleGamesTable.status, "completed")));
   const best = games.reduce<typeof games[number] | null>((current, game) => !current || (game.points ?? 0) > (current.points ?? 0) ? game : current, null);
-  res.json({ date: todayUtc(), completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
+  res.json({ date: challengeDate, completed: games.length > 0, attempts: games.length, bestPoints: best?.points ?? null });
 });
 
 router.get("/slide-puzzle-daily-challenge/history/:profileId", async (req, res): Promise<void> => {
@@ -204,8 +222,11 @@ router.get("/slide-puzzle-daily-challenge/history/:profileId", async (req, res):
   res.json({ month, completedDates: [...new Set(rows.map(({ date }) => date).filter((date): date is string => !!date))] });
 });
 
-router.get("/slide-puzzle-daily-challenge/leaderboard", async (_req, res): Promise<void> => {
-  const date = todayUtc();
+router.get("/slide-puzzle-daily-challenge/leaderboard", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  const date = challengeDate;
   const rows = await db.select({ profileId: slidePuzzleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: slidePuzzleGamesTable.points, elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds })
     .from(slidePuzzleGamesTable).innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
@@ -233,6 +254,9 @@ function calculatePoints(difficulty: Difficulty, elapsedSeconds: number, moves: 
 
 router.post("/slide-puzzle-games", async (req, res): Promise<void> => {
   const { profileId, difficulty, tileStyle, themeId, dailyDate } = req.body as { profileId?: unknown; difficulty?: unknown; tileStyle?: unknown; themeId?: unknown; dailyDate?: unknown };
+const parsedDailyDate = dailyDate === undefined ? undefined : challengeDateFrom(dailyDate);
+  if (parsedDailyDate === null) { res.status(400).json({ error: "Daily challenge date is invalid or is in the future" }); return; }
+  const challengeDate = parsedDailyDate ?? null;
   if (typeof difficulty !== "string" || !DIFFICULTIES.includes(difficulty as Difficulty)) {
     res.status(400).json({ error: "difficulty must be 2x2, 3x3, 4x4, or 5x5" });
     return;
@@ -243,9 +267,8 @@ router.post("/slide-puzzle-games", async (req, res): Promise<void> => {
   }
   const style = normalizeStyle(tileStyle);
   const theme = normalizeTheme(themeId, style);
-  if (dailyDate !== undefined && dailyDate !== todayUtc()) { res.status(400).json({ error: "Daily challenge date is not current" }); return; }
-  if (dailyDate === todayUtc()) {
-    const config = getDailyConfig(todayUtc());
+  if (challengeDate !== null) {
+    const config = getDailyConfig(challengeDate);
     if (difficulty !== config.difficulty || style !== config.tileStyle || theme !== config.themeId) {
       res.status(400).json({ error: "Daily challenge settings do not match today's puzzle" }); return;
     }
@@ -255,7 +278,7 @@ router.post("/slide-puzzle-games", async (req, res): Promise<void> => {
     difficulty,
     tileStyle: style,
     themeId: theme,
-    dailyDate: dailyDate === todayUtc() ? todayUtc() : null,
+    dailyDate: challengeDate,
     status: "active",
   }).returning();
   res.status(201).json({ id: game.id, createdAt: game.createdAt.toISOString() });
@@ -347,6 +370,26 @@ router.post("/slide-puzzle-games/:id/complete", async (req, res): Promise<void> 
 
   await resolveSlidePuzzleChallenge(game.id);
   res.json({ points, xpEarned, gemsEarned, elapsedSeconds: safeElapsed, moves: safeMoves, hintsUsed: safeHints, won, isPersonalBest, completedAt: game.completedAt?.toISOString() });
+});
+
+
+router.get("/slide-puzzle-challenges/invite/:token", async (req, res): Promise<void> => {
+  const token = String(req.params.token ?? "").slice(0, 80);
+  const [challenge] = await db.select({ id: slidePuzzleChallengesTable.id }).from(slidePuzzleChallengesTable)
+    .where(eq(slidePuzzleChallengesTable.shareToken, token));
+  if (!challenge) {
+    res.status(404).json({ error: "This challenge link is no longer available." });
+    return;
+  }
+  const detail = await formatSlidePuzzleChallenge(challenge.id);
+  if (detail && await expireChallengeIfDue(slidePuzzleChallengesTable, detail)) {
+    detail.status = "expired";
+  }
+  if (detail && isChallengeRecordHidden(detail)) {
+    res.status(410).json({ error: "This challenge link has expired." });
+    return;
+  }
+  res.json(detail);
 });
 
 export default router;

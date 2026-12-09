@@ -16,7 +16,7 @@ function getDailyConfig(date: string) {
   return {
     date,
     gridSize: GRID_SIZES[seed % GRID_SIZES.length],
-    level: LEVELS[Math.floor(seed / 7) % LEVELS.length],
+    level: 2,
     imageKey: ((seed * 7) % 32) + 1,
   };
 }
@@ -36,7 +36,7 @@ router.post("/jigsaw-games", async (req, res): Promise<void> => {
     dailyDate?: string;
   };
   const gridSize = body.gridSize ?? 2;
-  const level = body.level ?? 1;
+  const level = body.level ?? 2;
   const imageKey = body.imageKey ?? 1;
   if (!validConfig(gridSize, level, imageKey)) {
     res.status(400).json({ error: "Choose a grid size from 2 to 5, level from 1 to 3, and image from 1 to 32." });
@@ -118,8 +118,8 @@ router.post("/jigsaw-games/:id/complete", async (req, res): Promise<void> => {
     return;
   }
   const tipsUsed = Number(rawTipsUsed);
-  const points = calculateJigsawPoints(existing.gridSize, existing.level, Number(elapsedSeconds), Number(moves), tipsUsed);
-  const xpEarned = getJigsawXpEarned(existing.level);
+  const points = calculateJigsawPoints(existing.gridSize, Number(elapsedSeconds), Number(moves), tipsUsed);
+  const xpEarned = getJigsawXpEarned(existing.gridSize);
   const gemsEarned = getJigsawGemsEarned(existing.gridSize);
   const completedAt = new Date();
   const [game] = await db.update(jigsawGamesTable)

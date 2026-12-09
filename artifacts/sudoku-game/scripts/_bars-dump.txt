@@ -1,0 +1,330 @@
+
+########## about.tsx: NO shared bar
+
+########## account-deletion.tsx: NO shared bar
+
+########## animal-escape.tsx bar@833
+833:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-orange-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+834:             <GameSoundToggle sounds={sounds} />
+835:             {!game.dailyDate && !game.challengeId ? (
+836:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AnimalEscapeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-amber-800">
+837:                 {availableDifficulties.map((id) => <option key={id} value={id}>{ANIMAL_ESCAPE_LEVELS[id].label}</option>)}
+838:               </select>
+839:             ) : null}
+840:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+841:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+842:           </div>
+
+########## aptitude.tsx bar@648
+648:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 px-2 py-1.5 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+649:             <GameSoundToggle sounds={sounds} />
+650:             {!game.dailyDate && !game.challengeId ? (
+651:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AptitudeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
+652:                 {availableDifficulties.map((id) => <option key={id} value={id}>{APTITUDE_LEVELS[id].label}</option>)}
+653:               </select>
+654:             ) : null}
+655:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+656:           </div>
+
+########## badge-share.tsx: NO shared bar
+
+########## bolt-sort.tsx bar@715
+715:           <div className="mb-2 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+716:             <GameSoundToggle sounds={sounds} />
+717:             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-orange-600" />{fmt(elapsed)}</span>
+718:             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Move className="h-3.5 w-3.5 text-orange-600" />{game.state.moves} moves</span>
+719:             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:flex"><CircleDot className="h-3.5 w-3.5 text-orange-600" />{sortedCount}/{cfg?.colors ?? 0} colors sorted</span>
+720:             {!game.dailyDate && !game.challengeId ? (
+721:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoltSortDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:bolt-2 focus:bolt-orange-400 dark:border-orange-800">
+722:                 {availableDifficulties.map((id) => <option key={id} value={id}>{BOLT_SORT_LEVELS[id].label}</option>)}
+723:               </select>
+724:             ) : (
+725:               <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><LayoutGrid className="h-3.5 w-3.5 text-orange-600" />{cfg?.label}</span>
+726:             )}
+727:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+728:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset pegs"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
+729:             {paused && <span className="flex shrink-0 items-center gap-1 rounded-full bg-orange-100 px-2 py-1 font-bold text-orange-700 dark:bg-orange-950/50 dark:text-orange-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
+730:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+731:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+732:           </div>
+
+########## box-push.tsx bar@701
+701:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-blue-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+702:             <GameSoundToggle sounds={sounds} />
+703:             {!game.dailyDate && !game.challengeId ? (
+704:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoxPushDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
+705:                 {availableDifficulties.map((id) => <option key={id} value={id}>{BOX_PUSH_LEVELS[id].label}</option>)}
+706:               </select>
+707:             ) : null}
+708:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+709:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End round</span></Button>
+710:           </div>
+
+########## color-loops.tsx bar@774
+774:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-pink-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-pink-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+775:             <GameSoundToggle sounds={sounds} />
+776:             {!game.dailyDate && !game.challengeId ? (
+777:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as ColorLoopsDifficulty)} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
+778:                 {availableDifficulties.map((id) => <option key={id} value={id}>{COLOR_LOOPS_LEVELS[id].label}</option>)}
+779:               </select>
+780:             ) : null}
+781:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+782:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+783:           </div>
+
+########## game-2048.tsx bar@735
+735:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+736:             <GameSoundToggle sounds={sounds} />
+737:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={undo} disabled={!history.length} aria-label="Undo last move"><Undo2 className="h-4 w-4"/> <span className="hidden sm:inline">Undo</span></Button>
+738:             <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => startGame(game.difficulty, game.dailyDate, game.seed, undefined, undefined)} aria-label="Restart"><RotateCcw className="h-4 w-4"/></Button>
+739:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End run</span></Button>
+740:           </div>
+
+########## game.tsx: NO shared bar
+
+########## guides.tsx: NO shared bar
+
+########## home.tsx: NO shared bar
+
+########## jigsaw-invite.tsx: NO shared bar
+
+########## jigsaw.tsx: NO shared bar
+
+########## jumble.tsx bar@741
+741:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+742:             <GameSoundToggle sounds={sounds} />
+743:             {reviewing ? (
+744:               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={exitReview}><ArrowLeft className="h-4 w-4"/> <span className="hidden sm:inline">Back to round</span></Button>
+745:             ) : game.skipped.length > 0 ? (
+746:               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 border-amber-300 px-2 text-amber-600 hover:bg-amber-50 dark:border-amber-800 dark:hover:bg-amber-950/30" onClick={startReview}><RotateCcw className="h-4 w-4"/> <span className="hidden sm:inline">Skipped ({game.skipped.length})</span><span className="sm:hidden">{game.skipped.length}</span></Button>
+747:             ) : null}
+748:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+749:           </div>
+
+########## leaderboard.tsx: NO shared bar
+
+########## light-connect.tsx bar@686
+686:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+687:             <GameSoundToggle sounds={sounds} />
+688:             {!game.dailyDate && !game.challengeId ? (
+689:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as LightConnectDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
+690:                 {availableDifficulties.map((id) => <option key={id} value={id}>{LIGHT_CONNECT_LEVELS[id].label}</option>)}
+691:               </select>
+692:             ) : null}
+693:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+694:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End round</span></Button>
+695:           </div>
+
+########## liquid-tube.tsx bar@756
+756:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+757:             <GameSoundToggle sounds={sounds} />
+758:             {!game.dailyDate && !game.challengeId ? (
+759:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as LiquidTubeDifficulty)} className="h-8 shrink-0 rounded-lg border border-cyan-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
+760:                 {availableDifficulties.map((id) => <option key={id} value={id}>{LIQUID_TUBE_LEVELS[id].label}</option>)}
+761:               </select>
+762:             ) : null}
+763:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+764:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+765:           </div>
+
+########## mahjong.tsx bar@886
+886:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+887:             <GameSoundToggle sounds={sounds} />
+888:             {!game.dailyDate && !game.challengeId && (
+889:               <select aria-label="Mahjong level" title="Changing options starts a new game" value={game.level} onChange={(event) => startGame(event.target.value as MahjongLevel)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
+890:                 {levels.map((level) => <option key={level} value={level}>{MAHJONG_LEVELS[level].label}</option>)}
+891:               </select>
+892:             )}
+893:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+894:           </div>
+
+########## maths-operator.tsx bar@654
+654:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 px-2 py-1.5 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+655:             <GameSoundToggle sounds={sounds} />
+656:             {!game.dailyDate && !game.challengeId ? (
+657:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as MathsOperatorDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
+658:                 {availableDifficulties.map((id) => <option key={id} value={id}>{MATHS_OPERATOR_LEVELS[id].label}</option>)}
+659:               </select>
+660:             ) : null}
+661:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+662:           </div>
+
+########## memory-order.tsx bar@916
+916:           <div className="mb-2 flex items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
+917:             {!game.dailyDate && !game.challengeId && (
+918:               <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
+919:                 {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
+920:               </select>
+921:             )}
+922:             <div className="flex shrink-0 items-center gap-1.5">
+923:               <Button
+924:                 variant="outline"
+925:                 size="sm"
+926:                 className="h-8 shrink-0 gap-1 px-2 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950/40"
+927:                 disabled={game.phase !== "answer" || !question || game.picks.length >= question.sequence.length || (game.hintsUsed >= freeHintLimit(game.level) && !canEarnExtraHint)}
+928:                 onClick={() => (game.hintsUsed < freeHintLimit(game.level) ? issueHint() : handleRewardedHint())}
+929:                 aria-label="Hint"
+930:               >
+931:                 <Lightbulb className="h-4 w-4" />
+932:                 <span className="hidden sm:inline">
+933:                   {game.hintsUsed < freeHintLimit(game.level)
+934:                     ? `Hint (${freeHintLimit(game.level) - game.hintsUsed})`
+935:                     : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
+936:                 </span>
+937:                 <span className="sm:hidden">
+938:                   {game.hintsUsed < freeHintLimit(game.level) ? `Hint ${freeHintLimit(game.level) - game.hintsUsed}` : canShowRewardedTip ? "Hint ad" : "Hint"}
+939:                 </span>
+940:               </Button>
+
+########## memory.tsx: NO shared bar
+
+########## minesweeper.tsx bar@711
+711:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+712:             <GameSoundToggle sounds={sounds} />
+713:             <Button variant={flagMode ? "default" : "outline"} size="sm" className={`h-8 shrink-0 gap-1 px-2 ${flagMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}`} onClick={() => { sounds.click(); setFlagMode((v) => !v); }} aria-pressed={flagMode} aria-label={flagMode ? "Flag mode on" : "Flag mode"}><Flag className="h-4 w-4"/> <span className="hidden sm:inline">{flagMode ? "Flagging" : "Flag"}</span></Button>
+714:             {!game.dailyDate && !game.challengeId && (
+715:               <select aria-label="Difficulty" title="Changing difficulty starts a new board" value={game.difficulty} onChange={(event) => startGame(event.target.value as MinesweeperDifficulty)} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
+716:                 {availableDifficulties.map(({ id }) => <option key={id} value={id}>{MINESWEEPER_LEVELS[id].label}</option>)}
+717:               </select>
+718:             )}
+719:             <Button
+720:               variant="outline"
+721:               size="sm"
+722:               className="h-8 shrink-0 gap-1 px-2"
+723:               onClick={game.hintsUsed < MAX_HINTS ? () => issueHint() : handleRewardedHint}
+724:               disabled={
+725:                 isShowingRewardedTip ||
+726:                 (game.hintsUsed >= MAX_HINTS && !canEarnExtraTip)
+727:               }
+728:               aria-label={canEarnExtraTip ? "Watch an ad for one extra hint" : `Hint, ${Math.max(0, MAX_HINTS - game.hintsUsed)} left`}
+729:             >
+730:               <Lightbulb className="h-4 w-4" />
+731:               <span className="hidden sm:inline">
+732:                 {game.hintsUsed < MAX_HINTS
+733:                   ? `Hint (${MAX_HINTS - game.hintsUsed})`
+734:                   : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}
+735:               </span>
+
+########## not-found.tsx: NO shared bar
+
+########## odd-images.tsx bar@670
+670:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 px-2 py-1.5 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+671:             <GameSoundToggle sounds={sounds} />
+672:             {!game.dailyDate && !game.challengeId && (
+673:               <>
+674:                 <select aria-label="Odd Images level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as OddImageLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:w-auto sm:px-2">
+675:                   {levels.map((level) => <option key={level} value={level}>{ODD_IMAGE_LEVELS[level].label}</option>)}
+676:                 </select>
+677:                 <select aria-label="Odd Images theme" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:flex-none sm:px-2">
+678:                   {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+679:                 </select>
+680:               </>
+681:             )}
+682:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+683:           </div>
+
+########## pipe-connect.tsx bar@679
+679:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+680:             <GameSoundToggle sounds={sounds} />
+681:             {!game.dailyDate && !game.challengeId ? (
+682:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as PipeConnectDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
+683:                 {availableDifficulties.map((id) => <option key={id} value={id}>{PIPE_CONNECT_LEVELS[id].label}</option>)}
+684:               </select>
+685:             ) : null}
+686:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+687:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End round</span></Button>
+688:           </div>
+
+########## portal.tsx: NO shared bar
+
+########## privacy-policy.tsx: NO shared bar
+
+########## profile.tsx: NO shared bar
+
+########## public-profile.tsx: NO shared bar
+
+########## quiz.tsx: NO shared bar
+
+########## ring-sort.tsx bar@750
+750:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+751:             <GameSoundToggle sounds={sounds} />
+752:             {!game.dailyDate && !game.challengeId ? (
+753:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as RingSortDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+754:                 {availableDifficulties.map((id) => <option key={id} value={id}>{RING_SORT_LEVELS[id].label}</option>)}
+755:               </select>
+756:             ) : null}
+757:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+758:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+759:           </div>
+
+########## rubiks.tsx: NO shared bar
+
+########## slide-puzzle.tsx bar@717
+717:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+718:             <GameSoundToggle sounds={sounds} />
+719:             {!game.dailyDate && !game.challengeId && (
+720:               <>
+721:                 <select aria-label="Board size" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as SlidePuzzleDifficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+722:                   {availableDifficulties.map(({ id }) => <option key={id} value={id}>{SLIDE_PUZZLE_LEVELS[id].label}</option>)}
+723:                 </select>
+724:                 <select aria-label="Tile style" title="Changing options starts a new puzzle" value={game.tileStyle} onChange={(event) => switchTileStyle(event.target.value as SlidePuzzleTileStyle)} className="h-8 w-[5.25rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+725:                   {SLIDE_PUZZLE_TILE_STYLES.map((style) => <option key={style.id} value={style.id}>{style.label}</option>)}
+726:                 </select>
+727:                 {game.tileStyle === "icons" && (
+728:                   <select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+729:                     {Array.from({ length: getTheme(game.themeId ?? imageThemeId).symbols.length }, (_, i) => i + 1).map((value) => <option key={value} value={value}>Pic {value}</option>)}
+730:                   </select>
+731:                 )}
+732:               </>
+733:             )}
+734:             <Button
+735:               variant="outline"
+736:               size="sm"
+737:               className="h-8 shrink-0 gap-1 px-2"
+738:               onClick={game.hintsUsed < MAX_HINTS ? () => issueHint() : handleRewardedHint}
+739:               disabled={
+740:                 isShowingRewardedTip ||
+741:                 (game.hintsUsed >= MAX_HINTS && !canEarnExtraTip)
+
+########## snake.tsx bar@793
+793:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 px-2 py-1.5 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+794:             <GameSoundToggle sounds={sounds} />
+795:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+796:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+797:           </div>
+
+########## stats.tsx: NO shared bar
+
+########## terms-of-service.tsx: NO shared bar
+
+########## themes.tsx: NO shared bar
+
+########## traffic-jam.tsx bar@844
+844:           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-red-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-red-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+845:             <GameSoundToggle sounds={sounds} />
+846:             {!game.dailyDate && !game.challengeId ? (
+847:               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as TrafficJamDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-rose-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:border-rose-800">
+848:                 {availableDifficulties.map((id) => <option key={id} value={id}>{TRAFFIC_JAM_LEVELS[id].label}</option>)}
+849:               </select>
+850:             ) : null}
+851:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+852:             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+853:           </div>
+
+########## word-search.tsx bar@814
+814:           <div className="mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
+815:             <GameSoundToggle sounds={sounds} />
+816:             <span className="min-w-0 flex-1 truncate font-bold">{WORD_SEARCH_LEVELS[game.difficulty].label} puzzle</span>
+817:             {!game.dailyDate && !game.challengeId ? (
+818:               <>
+819:                 <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+820:                   {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
+821:                 </select>
+822:                 <select aria-label="Difficulty" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as WordSearchDifficulty, game.theme)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+823:                   {availableDifficulties.map(({ id }) => <option key={id} value={id}>{WORD_SEARCH_LEVELS[id].label}</option>)}
+824:                 </select>
+825:               </>
+826:             ) : (
+827:               <span className="shrink-0 truncate text-muted-foreground">{WORD_SEARCH_THEMES.find((theme) => theme.id === game.theme)?.emoji} fixed puzzle</span>
+828:             )}
+829:           </div>

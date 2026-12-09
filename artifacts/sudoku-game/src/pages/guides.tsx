@@ -23,6 +23,28 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
+import { PipeConnect } from "@/components/pipe-connect-icon";
+import { MathsOperator } from "@/components/maths-operator-icon";
+import { LightConnect } from "@/components/light-connect-icon";
+import { Aptitude } from "@/components/aptitude-icon";
+import { BoxPush } from "@/components/box-push-icon";
+import { LiquidTube } from "@/components/liquid-tube-icon";
+import { BallSort } from "@/components/ball-sort-icon";
+import { NumberSums } from "@/components/number-sums-icon";
+import { Nonogram } from "@/components/nonogram-icon";
+import { FindNumber } from "@/components/find-number-icon";
+import { Solitaire } from "@/components/solitaire-icon";
+import { Spider } from "@/components/spider-icon";
+import { Freecell } from "@/components/freecell-icon";
+import { Pyramid } from "@/components/pyramid-icon";
+import { Tripeaks } from "@/components/tripeaks-icon";
+import { Crescent } from "@/components/crescent-icon";
+import { ColorLoops } from "@/components/color-loops-icon";
+import { RingSort } from "@/components/ring-sort-icon";
+import { BoltSort } from "@/components/bolt-sort-icon";
+import { TrafficJam } from "@/components/traffic-jam-icon";
+import { AnimalEscape } from "@/components/animal-escape-icon";
+import { BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { usePageMeta } from "@/components/page-meta";
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
 
@@ -93,6 +115,132 @@ const THEMES: Record<string, GuideTheme> = {
     icon: "text-green-700 dark:text-green-300",
     card: "border-green-200/70 bg-green-50/60 dark:border-green-900/50 dark:bg-green-950/20",
     btn: "bg-green-700 text-white hover:bg-green-700",
+  },
+  "pipe-connect": {
+    section: "border-sky-200/70 dark:border-sky-900/50",
+    icon: "text-sky-700 dark:text-sky-300",
+    card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
+    btn: "bg-sky-700 text-white hover:bg-sky-800",
+  },
+  "maths-operator": {
+    section: "border-indigo-200/70 dark:border-indigo-900/50",
+    icon: "text-indigo-700 dark:text-indigo-300",
+    card: "border-indigo-200/70 bg-indigo-50/60 dark:border-indigo-900/50 dark:bg-indigo-950/20",
+    btn: "bg-indigo-700 text-white hover:bg-indigo-800",
+  },
+  "light-connect": {
+    section: "border-amber-200/70 dark:border-amber-900/50",
+    icon: "text-amber-700 dark:text-amber-300",
+    card: "border-amber-200/70 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
+    btn: "bg-amber-600 text-white hover:bg-amber-700",
+  },
+  aptitude: {
+    section: "border-purple-200/70 dark:border-purple-900/50",
+    icon: "text-purple-700 dark:text-purple-300",
+    card: "border-purple-200/70 bg-purple-50/60 dark:border-purple-900/50 dark:bg-purple-950/20",
+    btn: "bg-purple-700 text-white hover:bg-purple-800",
+  },
+  "box-push": {
+    section: "border-lime-200/70 dark:border-lime-900/50",
+    icon: "text-lime-700 dark:text-lime-300",
+    card: "border-lime-200/70 bg-lime-50/60 dark:border-lime-900/50 dark:bg-lime-950/20",
+    btn: "bg-lime-700 text-white hover:bg-lime-800",
+  },
+  "liquid-tube": {
+    section: "border-cyan-200/70 dark:border-cyan-900/50",
+    icon: "text-cyan-700 dark:text-cyan-300",
+    card: "border-cyan-200/70 bg-cyan-50/60 dark:border-cyan-900/50 dark:bg-cyan-950/20",
+    btn: "bg-cyan-700 text-white hover:bg-cyan-800",
+  },
+  "ball-sort": {
+    section: "border-pink-200/70 dark:border-pink-900/50",
+    icon: "text-pink-700 dark:text-pink-300",
+    card: "border-pink-200/70 bg-pink-50/60 dark:border-pink-900/50 dark:bg-pink-950/20",
+    btn: "bg-pink-700 text-white hover:bg-pink-800",
+  },
+  "number-sums": {
+    section: "border-indigo-200/70 dark:border-indigo-900/50",
+    icon: "text-indigo-700 dark:text-indigo-300",
+    card: "border-indigo-200/70 bg-indigo-50/60 dark:border-indigo-900/50 dark:bg-indigo-950/20",
+    btn: "bg-indigo-700 text-white hover:bg-indigo-800",
+  },
+  "nonogram": {
+    section: "border-teal-200/70 dark:border-teal-900/50",
+    icon: "text-teal-700 dark:text-teal-300",
+    card: "border-teal-200/70 bg-teal-50/60 dark:border-teal-900/50 dark:bg-teal-950/20",
+    btn: "bg-teal-700 text-white hover:bg-teal-800",
+  },
+  "find-number": {
+    section: "border-purple-200/70 dark:border-purple-900/50",
+    icon: "text-purple-700 dark:text-purple-300",
+    card: "border-purple-200/70 bg-purple-50/60 dark:border-purple-900/50 dark:bg-purple-950/20",
+    btn: "bg-purple-700 text-white hover:bg-purple-800",
+  },
+  "solitaire": {
+    section: "border-rose-200/70 dark:border-rose-900/50",
+    icon: "text-rose-700 dark:text-rose-300",
+    card: "border-rose-200/70 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
+    btn: "bg-rose-700 text-white hover:bg-rose-800",
+  },
+  "spider": {
+    section: "border-violet-200/70 dark:border-violet-900/50",
+    icon: "text-violet-700 dark:text-violet-300",
+    card: "border-violet-200/70 bg-violet-50/60 dark:border-violet-900/50 dark:bg-violet-950/20",
+    btn: "bg-violet-700 text-white hover:bg-violet-800",
+  },
+  "freecell": {
+    section: "border-blue-200/70 dark:border-blue-900/50",
+    icon: "text-blue-700 dark:text-blue-300",
+    card: "border-blue-200/70 bg-blue-50/60 dark:border-blue-900/50 dark:bg-blue-950/20",
+    btn: "bg-blue-700 text-white hover:bg-blue-800",
+  },
+  "pyramid": {
+    section: "border-amber-200/70 dark:border-amber-900/50",
+    icon: "text-amber-700 dark:text-amber-300",
+    card: "border-amber-200/70 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
+    btn: "bg-amber-700 text-white hover:bg-amber-800",
+  },
+  "tripeaks": {
+    section: "border-emerald-200/70 dark:border-emerald-900/50",
+    icon: "text-emerald-700 dark:text-emerald-300",
+    card: "border-emerald-200/70 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20",
+    btn: "bg-emerald-700 text-white hover:bg-emerald-800",
+  },
+  "crescent": {
+    section: "border-sky-200/70 dark:border-sky-900/50",
+    icon: "text-sky-700 dark:text-sky-300",
+    card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
+    btn: "bg-sky-700 text-white hover:bg-sky-800",
+  },
+  "color-loops": {
+    section: "border-rose-200/70 dark:border-rose-900/50",
+    icon: "text-rose-700 dark:text-rose-300",
+    card: "border-rose-200/70 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
+    btn: "bg-rose-700 text-white hover:bg-rose-800",
+  },
+  "ring-sort": {
+    section: "border-violet-200/70 dark:border-violet-900/50",
+    icon: "text-violet-700 dark:text-violet-300",
+    card: "border-violet-200/70 bg-violet-50/60 dark:border-violet-900/50 dark:bg-violet-950/20",
+    btn: "bg-violet-700 text-white hover:bg-violet-800",
+  },
+  "bolt-sort": {
+    section: "border-orange-200/70 dark:border-orange-900/50",
+    icon: "text-orange-700 dark:text-orange-300",
+    card: "border-orange-200/70 bg-orange-50/60 dark:border-orange-900/50 dark:bg-orange-950/20",
+    btn: "bg-orange-700 text-white hover:bg-orange-800",
+  },
+  "traffic-jam": {
+    section: "border-red-200/70 dark:border-red-900/50",
+    icon: "text-red-700 dark:text-red-300",
+    card: "border-red-200/70 bg-red-50/60 dark:border-red-900/50 dark:bg-red-950/20",
+    btn: "bg-red-700 text-white hover:bg-red-800",
+  },
+  "animal-escape": {
+    section: "border-amber-200/70 dark:border-amber-900/50",
+    icon: "text-amber-700 dark:text-amber-300",
+    card: "border-amber-200/70 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
+    btn: "bg-amber-700 text-white hover:bg-amber-800",
   },
   "odd-images": {
     section: "border-teal-200/70 dark:border-teal-900/50",
@@ -226,13 +374,13 @@ const QUIZ_LEVEL_CARDS: GuideCard[] = [
 ];
 
 const QUIZ_SCORING =
-  "Points combine the level's base score (150 on Easy up to 1,200 on Expert) with your accuracy and a speed bonus for finishing under the par time, so a fast, clean run ranks highest. Every completed quiz also awards XP and gems that grow with the level.";
+  "Points combine the level's base score (150 on Easy up to 1,300 on Expert) with your accuracy and a speed bonus for finishing under the par time, so a fast, clean run ranks highest. Every completed quiz also awards XP and gems that grow with the level.";
 
 export default function Guides() {
   usePageMeta({
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, Rubik's Cube, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -273,6 +421,29 @@ export default function Guides() {
           <a href="#game-2048-guide-title" className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1.5 text-sm font-semibold text-orange-700 dark:text-orange-300">2048 guide</a>
           <a href="#jumble-guide-title" className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">Jumble Words guide</a>
           <a href="#snake-guide-title" className="rounded-full border border-green-400/30 bg-green-500/10 px-3 py-1.5 text-sm font-semibold text-green-700 dark:text-green-300">Snake guide</a>
+          <a href="#pipe-connect-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Pipe Connect guide</a>
+          <a href="#maths-operator-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Maths Operator guide</a>
+          <a href="#light-connect-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Light Connect guide</a>
+          <a href="#aptitude-guide-title" className="rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1.5 text-sm font-semibold text-purple-700 dark:text-purple-300">Aptitude guide</a>
+          <a href="#box-push-guide-title" className="rounded-full border border-lime-400/30 bg-lime-500/10 px-3 py-1.5 text-sm font-semibold text-lime-700 dark:text-lime-300">Box Push guide</a>
+          <a href="#liquid-tube-guide-title" className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">Liquid Tube guide</a>
+          <a href="#ball-sort-guide-title" className="rounded-full border border-pink-400/30 bg-pink-500/10 px-3 py-1.5 text-sm font-semibold text-pink-700 dark:text-pink-300">Ball Sort guide</a>
+          <a href="#number-sums-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Number Sums guide</a>
+          <a href="#nonogram-guide-title" className="rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1.5 text-sm font-semibold text-teal-700 dark:text-teal-300">Nonogram guide</a>
+          <a href="#find-number-guide-title" className="rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1.5 text-sm font-semibold text-purple-700 dark:text-purple-300">Find the Number guide</a>
+          <a href="#solitaire-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Solitaire guide</a>
+          <a href="#spider-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Spider Solitaire guide</a>
+          <a href="#freecell-guide-title" className="rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1.5 text-sm font-semibold text-blue-700 dark:text-blue-300">FreeCell Solitaire guide</a>
+          <a href="#pyramid-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Pyramid Solitaire guide</a>
+          <a href="#tripeaks-guide-title" className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Tripeaks Solitaire guide</a>
+          <a href="#crescent-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Crescent Solitaire guide</a>
+          <a href="#color-loops-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Color Loops guide</a>
+          <a href="#ring-sort-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Ring Sort guide</a>
+          {BOLT_SORT_VISIBLE && (
+          <a href="#bolt-sort-guide-title" className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1.5 text-sm font-semibold text-orange-700 dark:text-orange-300">Bolt Sort guide</a>
+          )}
+          <a href="#traffic-jam-guide-title" className="rounded-full border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-700 dark:text-red-300">Traffic Jam guide</a>
+          <a href="#animal-escape-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Animal Escape guide</a>
           <a href="#odd-images-guide-title" className="rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1.5 text-sm font-semibold text-teal-700 dark:text-teal-300">Odd Images guide</a>
           <a href="#memory-order-guide-title" className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1.5 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">Memory Order guide</a>
           <a href="#mahjong-guide-title" className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Mahjong guide</a>
@@ -322,7 +493,7 @@ export default function Guides() {
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Puzzle games like Sudoku, Memory, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, and Memory Order each have their own formula — the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every puzzle game — Sudoku, Memory, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -341,11 +512,11 @@ export default function Guides() {
           "Leaderboards rank players on weekly, monthly, and all-time boards — per game and across every game combined. Friend challenges let you send a head-to-head duel to another player on any game.",
         ]}
         cards={[
-          { title: "Daily challenges", detail: "One shared puzzle or quiz per game per day — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, and all three quizzes each have their own." },
+          { title: "Daily challenges", detail: "One shared puzzle or quiz per game per day — every game, from Sudoku and Snake to Traffic Jam and Animal Escape, has its own. Missed a day? Open any game's challenge page and use the date arrows to replay a past daily — it still earns full points and counts on the calendar." },
           { title: "Leaderboards", detail: "Weekly, monthly, and all-time rankings per game plus an all-games board that combines your scores everywhere." },
           { title: "Friend duels", detail: "Challenge another player to the same round on any game — the higher score wins bonus gems." },
         ]}
-        details="Daily results feed the daily and all-time leaderboards, and completing challenges in a row builds streaks shown on your profile. Each game's daily challenge page also shows today's leaderboard so you can see how your run compares in real time."
+        details="Daily results feed the daily and all-time leaderboards, and completing challenges in a row builds streaks shown on your profile. Each game's daily challenge page also shows that day's leaderboard so you can see how your run compares in real time. Past dailies can be replayed from the challenge page's date picker or arrows — completions count toward your streak and calendar like any other day. Star any game to pin it to your Favorites row on the home screen (up to 3)."
         tips="Make the dailies part of your routine — they refresh at 00:00 UTC, so an evening run counts for that day. You can also challenge friends directly from the Challenges page to settle rivalries on your favourite game."
         links={[
           { href: "/daily-challenge", label: "Today's challenges", primary: true },
@@ -441,11 +612,11 @@ export default function Guides() {
           "Choose an image and a board from Easy (2×2) to Expert (5×5). Your Game Mode controls which sizes are offered: Kids mode has Easy and Medium, Adult mode has Hard and Expert, and the default 4 All mode has all four sizes. Smaller boards are a good way to learn how the pieces move; larger boards have more pieces to track. Drag a piece into an empty space or tap two pieces to swap them. Each placement or swap uses a move, so look for pieces that clearly belong before moving several around.",
         ]}
         cards={[
-          { title: "Guided", detail: "The full reference picture stays visible beside the board." },
-          { title: "Assisted", detail: "Use up to three five-second previews to check the reference." },
-          { title: "Challenging", detail: "The reference stays hidden; use piece details and memory to rebuild the image." },
+          { title: "Board sizes", detail: "Easy (2×2) up to Expert (5×5) — your Game Mode controls which sizes are offered." },
+          { title: "Picture clue", detail: "Tap the clue button to preview the full picture for five seconds, up to three times per game." },
+          { title: "Piece tips", detail: "Reveal a piece's number to match it to its home — two free tips per game." },
         ]}
-        details="Board size and level set the base points; finishing under the target time adds a bonus, while extra moves also lower points. Tips and previews count as assists and reduce the final score. Completing a puzzle awards XP based on level and gems based on board size."
+        details="Board size sets the base points; finishing under the target time adds a bonus, while extra moves and used assists lower points. Completing a puzzle awards XP and gems based on board size."
         tips="Place obvious corner and edge pieces first, then use colours and image details to group pieces that belong together. Try the daily challenge to solve the same picture as other players, or create a friend challenge to compare results on a shared puzzle."
         article={[
           {
@@ -459,7 +630,7 @@ export default function Guides() {
             heading: "A systematic approach to bigger boards",
             paragraphs: [
               "On the larger boards (Hard and Expert), random piece-hunting wastes moves and points. Instead, sort mentally by image region: sky pieces together, foreground together, and within each group look for distinctive features — a face, a sign, a horizon line — that anchors a cluster.",
-              "Use the empty spaces as staging areas. Build partial sections near their final position rather than assembling everything in the centre — when a cluster is nearly complete, slide it into place before starting the next. On Challenging mode where the reference is hidden, rely on the piece thumbnails and the few seconds of preview to lock in the overall composition early.",
+              "Use the empty spaces as staging areas. Build partial sections near their final position rather than assembling everything in the centre — when a cluster is nearly complete, slide it into place before starting the next. Save your three clue previews for the moments you're truly stuck, and use the piece-number tips to confirm where a difficult piece belongs.",
             ],
           },
         ]}
@@ -695,6 +866,807 @@ export default function Guides() {
           { href: "/snake", label: "Play Snake", primary: true },
           { href: "/snake-challenge", label: "Daily challenge" },
           { href: "/leaderboard/snake", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="pipe-connect"
+        title="Pipe Connect guide"
+        themeKey="pipe-connect"
+        icon={PipeConnect}
+        intro={[
+          "Pipe Connect is the classic Netwalk puzzle. A grid of pipe tiles sits between a fixed inlet and outlet — every tile hides a section of pipe (straight, elbow, or cross), and tapping a tile rotates it a quarter-turn. Rotate them until the openings line up into one continuous path and water reaches the outlet.",
+          "Choose a level — Easy (4×4), Medium (5×5), Hard (6×6), or Expert (7×7). Bigger boards mean more tiles to juggle. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Tap a tile (or click it) to rotate; the tiles already carrying water glow so you can see your progress.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Small boards are the best place to learn the tile shapes — straights, elbows, and crosses each need the right quarter-turn." },
+          { title: "Hard / Expert · Adult", detail: "Six-by-six and seven-by-seven boards add dead ends and loops; plan a route from inlet to outlet before you start turning." },
+        ]}
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same pipeline seed, and friend challenges compare points head-to-head."
+        tips="Work from the inlet outward — once water is flowing you can see exactly which tiles are connected, so extend the line one step at a time instead of rotating randomly. Tiles that can't possibly help (dead branches) are often best left alone. On Expert, sketch the path mentally first: inlet → outlet through the middle rows is usually the cleanest route. Try the daily challenge to race the same pipeline as other players."
+        article={[
+          {
+            heading: "From Netwalk to Pipe Connect",
+            paragraphs: [
+              "Netwalk shipped with GNOME 2 in 2001 and became the definitive 'rotate the pipes' puzzle — its name is a pun on network and walk, since the goal is literally to walk a path from one socket to another. Variants have appeared in every puzzle collection since, from Windows XP-era downloads to mobile app stores.",
+              "What makes it enduring is that the puzzle is always solvable but never obvious: every tile is legal, yet only one arrangement (or a few) connects the endpoints. The solver's skill is reading the pipe shapes and predicting how each quarter-turn changes the network.",
+            ],
+          },
+          {
+            heading: "Reading pipe tiles like a plumber",
+            paragraphs: [
+              "Learn the four shapes first: straight (two opposite openings), elbow (two adjacent openings), cross/T (three openings), and end caps. A tile is 'correct' only when its openings face neighbors that also have matching openings — a pipe opening facing a wall or a closed side is a leak.",
+              "The efficient solving order is inlet → outlet along the connected frontier. Rotate only tiles adjacent to the live path; everything upstream is already fixed. When you reach a junction, prefer the branch that keeps options open — dead-ending yourself early forces extra rotations later.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/pipe-connect", label: "Play Pipe Connect", primary: true },
+          { href: "/pipe-connect-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/pipe-connect", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="maths-operator"
+        title="Maths Operator guide"
+        themeKey="maths-operator"
+        icon={MathsOperator}
+        intro={[
+          "Maths Operator is a mental arithmetic sprint. Every question shows two numbers and their answer — but the operator between them is hidden. Your job is to pick +, −, × or ÷ to make the equation true before moving on.",
+          "Choose a level — Easy (10 questions), Medium (12), Hard (15), or Expert (20). Easy uses only + and − with small numbers; Medium adds ×; Hard and Expert bring all four operators with bigger operands, including exact division. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Single-digit sums, differences, and small products — quick mental math without pressure." },
+          { title: "Hard / Expert · Adult", detail: "Two- and three-digit operands plus exact division — check each operator against the answer before you tap." },
+        ]}
+        details="Points scale with the level base, accuracy (correct answers out of the round), a speed bonus for finishing under par time, and a clean-round bonus for few wrong guesses. Rounds award XP and gems scaled by level. Daily challenges give every player the same seeded equations, and friend challenges compare points head-to-head."
+        tips="Don't guess randomly — test each operator mentally: does a + b equal the answer? Does a − b? For division questions the dividend is always an exact multiple, so if nothing else fits, ÷ is the answer. On Expert, watch for subtraction traps where a − b looks like a + b at a glance. Try the daily challenge to race the same equations as other players."
+        article={[
+          {
+            heading: "The missing-operator puzzle",
+            paragraphs: [
+              "Hiding the operator turns ordinary arithmetic into a deduction problem: the answer is given, so you work backwards. '7 ? 5 = 12' could be addition, but '7 ? 5 = 2' could only be subtraction — the puzzle generator only serves questions where exactly one operator produces the shown answer, so there is always a unique correct pick.",
+              "This format is a staple of mental-math drills and IQ tests because it exercises inverse reasoning — you can't just compute forward, you have to test hypotheses. It's also why the game stays fair at every level: bigger numbers change the difficulty, not the rules.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Check the biggest clue first: is the answer larger or smaller than the first number? Larger suggests + or ×; smaller suggests − or ÷. Then compare magnitudes — if the answer is much bigger, multiplication or addition; if it's a clean small quotient, division.",
+              "For division, remember the dividend is always an exact multiple of the divisor in these puzzles, so a non-integer result rules ÷ out instantly. Build speed by recognising common products and sums rather than computing every candidate — pattern recognition is what separates Expert players from everyone else.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/maths-operator", label: "Play Maths Operator", primary: true },
+          { href: "/maths-operator-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/maths-operator", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="light-connect"
+        title="Light Connect guide"
+        themeKey="light-connect"
+        icon={LightConnect}
+        intro={[
+          "Light Connect is an electrical twist on the classic wire puzzle. A grid of wire tiles sits around a power source in the center of the board — every tile hides a section of wire, and tapping a tile rotates it a quarter-turn. Rotate them until every bulb on the board glows.",
+          "Choose a level — Easy (4×4, 2 bulbs), Medium (5×5, 3 bulbs), Hard (6×6, 4 bulbs), or Expert (7×7, 5 bulbs). Bigger boards mean more wires to juggle. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Lit bulbs glow gold so you can watch the circuit come alive.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Small boards with a couple of bulbs — learn the wire shapes and grow the lit area one tile at a time." },
+          { title: "Hard / Expert · Adult", detail: "Larger grids with extra branches mean dead ends and loops; plan routes from the center power to each bulb first." },
+        ]}
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Grow the circuit outward from the power source — lit tiles show exactly where electricity reaches, so extend one wire at a time instead of rotating randomly. Bulbs that can't possibly be reached are often best left dark until the path to them opens. On Expert, sketch a route from the center to each bulb before you start turning. Try the daily challenge to race the same board as other players."
+        article={[
+          {
+            heading: "From pipes to power",
+            paragraphs: [
+              "Light Connect borrows the Netwalk mechanic — rotate wire tiles until openings line up — but changes the goal entirely. Instead of one inlet and one outlet, a single power source sits at the center and several bulbs wait around the edges. Every bulb needs its own path back to the center, which turns one puzzle into several overlapping ones.",
+              "That difference matters: a board is only solved when the last bulb lights up, so a circuit that looks great in one corner can still be useless if it never reaches a bulb. The satisfying moment is watching the lit region spread tile by tile until the whole board glows.",
+            ],
+          },
+          {
+            heading: "Wiring a board like an electrician",
+            paragraphs: [
+              "Learn the wire shapes first: straight (two opposite ends), elbow (two adjacent ends), T (three ends), and cross (four ends). A wire is 'connected' only when its openings face neighbors with matching openings — an opening facing a wall or a closed side is a break in the circuit.",
+              "Solve outward from the power tile: rotate only wires adjacent to the lit frontier, because everything upstream is already carrying current. When two bulbs share part of a route, wire them in sequence — the first bulb's branch often becomes the second bulb's highway. On Expert, branch wires mean the board has more than one correct-ish layout, so prioritize bulbs that are hardest to reach first.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/light-connect", label: "Play Light Connect", primary: true },
+          { href: "/light-connect-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/light-connect", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="aptitude"
+        title="Aptitude guide"
+        themeKey="aptitude"
+        icon={Aptitude}
+        intro={[
+          "Aptitude is a rapid-fire exam-style quiz. Each round mixes questions from six classic topics — Mental Math, Word Problems, Analogies, Number Series, Coding-Decoding, and Logic — the same mental toolkit used in competitive exams and job placements.",
+          "Choose a level — Easy (8 questions), Medium (10), Hard (12), or Expert (15). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every question shows a category label so you know what kind of problem you're facing.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Friendly mental math, simple analogies, and short logic puzzles — a gentle way to build exam confidence." },
+          { title: "Hard / Expert · Adult", detail: "Bigger numbers, trickier series, word problems with percentages and ratios, and deeper reasoning questions." },
+        ]}
+        details="Points scale with the level base, accuracy (correct answers), completion speed against par time, and clean rounds — a wrong guess costs an attempt but doesn't end the round. Solved rounds award XP and gems scaled by level. Daily challenges give every player the same seeded question set, and friend challenges compare points head-to-head."
+        tips="Read the category label first — each topic has its own trick. Number series reward spotting the pattern (add, multiply, squares); coding-decoding is almost always a fixed letter shift, so check the example before answering. Eliminate implausible options before committing: a rough estimate usually removes two of four choices. Try the daily challenge to race the same questions as other players."
+        article={[
+          {
+            heading: "What aptitude tests actually measure",
+            paragraphs: [
+              "Competitive exams — bank PO, SSC, CAT, GRE-style assessments — all draw from the same six topics this game uses. They are not trivia questions; they are speed drills for pattern recognition, estimation, and rule-following under time pressure.",
+              "The reason they work as brain training is that each topic isolates one mental skill: mental math tests computation fluency, number series tests pattern detection, analogies test relationship reasoning, coding-decoding tests rule abstraction, word problems test translation of language into math, and logic questions test structured deduction.",
+            ],
+          },
+          {
+            heading: "A strategy per topic",
+            paragraphs: [
+              "For number series, write down the differences between terms before guessing — constant differences mean addition, growing differences mean a changing step, and perfect squares or cubes are common disguises. For coding-decoding, compare the example word letter by letter to find the shift, then apply it mechanically to the target word.",
+              "For analogies, name the relationship in plain words first (\"a doctor works in a hospital\" → place of work; \"a seed becomes a tree\" → grows into). The correct answer almost always completes the same relationship for the second pair. For word problems, underline the numbers and the question before computing — most errors come from solving the wrong thing. And for logic, eliminate answers that contradict any given fact rather than hunting for the 'best' one.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/aptitude", label: "Play Aptitude", primary: true },
+          { href: "/aptitude-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/aptitude", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="box-push"
+        title="Box Push guide"
+        themeKey="box-push"
+        icon={BoxPush}
+        intro={[
+          "Box Push is a Sokoban-style warehouse puzzle. You play the keeper: push every crate onto its glowing target marker to clear the floor. The catch — you can only push, never pull — means every move has to be planned before you make it.",
+          "Choose a level — Easy (8×8, 2 boxes), Medium (9×9, 3), Hard (10×10, 4), or Expert (11×11, 5). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Roomy floors with a couple of crates and obvious pushes — learn the push-only rule without pressure." },
+          { title: "Hard / Expert · Adult", detail: "Tighter warehouses with interior walls, corner deadlocks, and routes that demand real planning." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded warehouse puzzle, and friend challenges compare points head-to-head."
+        tips="Plan backward from the target: a crate can only be pushed onto a marker if you can stand behind it, so ask 'where do I need to be?' before pushing. Never push a crate into a corner or against a wall unless that wall side is its target — those are deadlocks. Use undo freely; it costs nothing. On bigger boards, clear one crate at a time instead of shuffling the whole floor."
+        article={[
+          {
+            heading: "Why push-only changes everything",
+            paragraphs: [
+              "Most movement puzzles let you walk anywhere. Sokoban removes that freedom on purpose: a crate moves only when you walk into it from the opposite side, and there is no pulling it back. That single rule turns a warehouse into a planning problem — the order of pushes matters as much as the pushes themselves.",
+              "The classic deadlock is the corner: once a crate sits in an inside corner with no target, it can never leave, because you can never get behind it to push it out. Good players scan for these traps before committing, and the game's undo button exists precisely because even experts misjudge a push.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start by mapping the floor: find each target, then for each crate ask which direction it must travel. A crate that needs to go left must at some point have open floor to its right — if that space is walled off, the puzzle needs a different order of operations first.",
+              "Push the most constrained crate first — the one with the fewest valid routes — while the floor is still open. Crates parked on or near their targets early tend to block the lanes other crates need. When stuck, undo the last few pushes rather than resetting; the solution is usually only a couple of moves away.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/box-push", label: "Play Box Push", primary: true },
+          { href: "/box-push-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/box-push", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="liquid-tube"
+        title="Liquid Tube guide"
+        themeKey="liquid-tube"
+        icon={LiquidTube}
+        intro={[
+          "Liquid Tube is a water-sort puzzle. Colored liquid fills a row of test tubes, and your job is to pour between tubes until every tube holds a single color. Tap a tube to pick it up, then tap another to pour — the liquid only flows onto a matching color or into an empty tube.",
+          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few colors and spare empty tubes — learn the pour rules and basic sorting strategy." },
+          { title: "Hard / Expert · Adult", detail: "Six colors across eight tubes with tight space — every pour order has to be planned." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and pour efficiency — finishing under the par pour count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded tube layout, and friend challenges compare points head-to-head."
+        tips="Keep one empty tube in reserve — it is your escape hatch when a pour goes wrong. Pour from the fullest tube first, and always pour the largest possible run so you never split a color across tubes. Before pouring, check that the destination's top color matches (or is empty) — illegal pours are blocked anyway, so plan two or three moves ahead. When a tube is already sorted, leave it alone."
+        article={[
+          {
+            heading: "How the pour rules shape the puzzle",
+            paragraphs: [
+              "Liquid Tube looks simple — tap two tubes and liquid flows — but the rules are strict: you can only pour onto a matching top color or an empty tube, and only the contiguous run of that color on top moves. That means a tube's contents are a stack, and every pour either extends a color's run or wastes space.",
+              "The empty tubes are the puzzle's lifeline. With only one or two spare tubes, wrong pours can trap a color under another with no way to reach it. Experienced players treat empty space as a resource: never fill the last empty tube unless the pour is clearly productive.",
+            ],
+          },
+          {
+            heading: "A reliable sorting routine",
+            paragraphs: [
+              "Scan for 'free' colors first — colors whose tube has nothing mixed in, or colors sitting entirely on top of another tube. Consolidating a color that is already exposed is almost always safe and frees up tubes for harder moves.",
+              "Work one color at a time toward its home tube. When you need to move liquid out of the way, pour onto the matching color rather than into an empty tube whenever possible — empty tubes should hold 'buffer' liquid that has no legal destination yet. If you get stuck, undo a few pours; the fix is usually earlier than it looks.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/liquid-tube", label: "Play Liquid Tube", primary: true },
+          { href: "/liquid-tube-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/liquid-tube", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="ball-sort"
+        title="Ball Sort guide"
+        themeKey="ball-sort"
+        icon={BallSort}
+        intro={[
+          "Ball Sort is a water-sort puzzle with balls instead of liquid. Colored balls fill a row of tubes, and your job is to move them between tubes until every tube holds a single color. Tap a tube to pick it up, then tap another to move its top same-color run — balls only land on a matching color or into an empty tube.",
+          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few colors and spare empty tubes — learn the move rules and basic sorting strategy." },
+          { title: "Hard / Expert · Adult", detail: "Six colors across eight tubes with tight space — every move order has to be planned." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded tube layout, and friend challenges compare points head-to-head."
+        tips="Keep one empty tube in reserve — it is your escape hatch when a move goes wrong. Move from the fullest tube first, and always move the largest possible run so you never split a color across tubes. Before moving, check that the destination's top color matches (or is empty) — illegal moves are blocked anyway, so plan two or three moves ahead. When a tube is already sorted, leave it alone."
+        article={[
+          {
+            heading: "How the move rules shape the puzzle",
+            paragraphs: [
+              "Ball Sort looks simple — tap two tubes and balls jump across — but the rules are strict: you can only move onto a matching top color or an empty tube, and only the contiguous run of that color on top moves. That means a tube's contents are a stack, and every move either extends a color's run or wastes space.",
+              "The empty tubes are the puzzle's lifeline. With only one or two spare tubes, wrong moves can trap a color under another with no way to reach it. Experienced players treat empty space as a resource: never fill the last empty tube unless the move is clearly productive.",
+            ],
+          },
+          {
+            heading: "A reliable sorting routine",
+            paragraphs: [
+              "Scan for 'free' colors first — colors whose tube has nothing mixed in, or colors sitting entirely on top of another tube. Consolidating a color that is already exposed is almost always safe and frees up tubes for harder moves.",
+              "Work one color at a time toward its home tube. When you need to move balls out of the way, move onto the matching color rather than into an empty tube whenever possible — empty tubes should hold 'buffer' balls that have no legal destination yet. If you get stuck, undo a few moves; the fix is usually earlier than it looks.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/ball-sort", label: "Play Ball Sort", primary: true },
+          { href: "/ball-sort-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/ball-sort", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="number-sums"
+        title="Number Sums guide"
+        themeKey="number-sums"
+        icon={NumberSums}
+        intro={[
+          "Number Sums is a logic and mental-math puzzle. A grid of numbers sits between target clues — one per row on the left and one per column on top. Tap a cell to select it (green, counts toward the sums) or tap again to unselect it.",
+          "You win when every row's selected numbers add up to its clue and every column's selected numbers add up to its clue. Every cell holds a number from 1 to 9 — any of them can be selected. Choose a level — Easy (4×4 grid), Medium (5×5), Hard (6×6), or Expert (7×7). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every puzzle has a single unique solution and no time limit.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Small grids and small numbers — learn the select/unselect tap and basic sum reasoning." },
+          { title: "Hard / Expert · Adult", detail: "Six- and seven-by-seven grids with bigger numbers — every row and column has to be reasoned out." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and tap efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded grid, and friend challenges compare points head-to-head."
+        tips="Work from the clues that are hardest to satisfy — a row or column with a very small or very large target limits which cells can be green. Remember green cells count toward BOTH their row and column sums, so a cell that fixes one clue can break another. When stuck, undo a few taps; the contradiction is usually a few moves back."
+        article={[
+          {
+            heading: "Why the clues constrain the grid",
+            paragraphs: [
+              "Each clue is a budget: the green cells in that row or column must spend exactly that much. A clue of 3 on a row containing 7 and 5 tells you both of those cells must be red — there is no other way to stay under budget. Reading the extreme clues first collapses whole rows or columns before you touch anything else.",
+              "Because every cell feeds two budgets at once, the puzzle is really a system of equations. A cell that looks necessary for its row may be impossible because its column is already overspent. The unique-solution guarantee means there is exactly one consistent assignment — your job is to find it without breaking a clue along the way.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start with forced cells: any cell bigger than its row or column clue's remaining budget must stay unselected, and a line whose remaining sum equals a single remaining cell's value forces that cell green. Mark those first — they shrink the problem immediately.",
+              "Then alternate between rows and columns: find the line where remaining green candidates can only sum to the clue one way, commit to it, and propagate. Whenever a line's remaining sum equals a single remaining cell's value, that cell is forced green. Small grids forgive guessing; big grids punish it — trust the clues, not intuition.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/number-sums", label: "Play Number Sums", primary: true },
+          { href: "/number-sums-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/number-sums", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="nonogram"
+        title="Nonogram guide"
+        themeKey="nonogram"
+        icon={Nonogram}
+        intro={[
+          "Nonogram is a classic picture-logic puzzle. Every row and column is annotated with clues that list the lengths of its filled runs in order — for example, a clue of 3 1 means three filled cells, at least one gap, then one more filled cell.",
+          "Tap a cell to fill it or mark it empty until every row and column's runs match its clues exactly. Choose a level — Easy (5×5 grid), Medium (10×10), Hard (15×15), or Expert (20×20). Easy suits Kids mode; the bigger grids are the Adult challenges. Points reward fast, efficient solves.",
+        ]}
+        cards={[
+          { title: "Easy · Kids", detail: "A 5×5 grid with chunky clues — learn how run-length clues constrain a row." },
+          { title: "Medium / Hard / Expert · Adult", detail: "10×10 up to 20×20 grids — long clue chains and tight overlaps make every deduction count." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and tap efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded puzzle, and friend challenges compare points head-to-head."
+        tips="Start with the clues that are nearly full — a row whose clue lengths nearly cover the grid leaves almost no room for gaps. Cross off cells that are forced by a column clue, then check which row clues become easier. When a run is ambiguous, mark the cells that can never be filled first — eliminating is often faster than filling."
+        article={[
+          {
+            heading: "Reading run-length clues",
+            paragraphs: [
+              "A clue like 4 2 on an 8-cell row tells you there is a run of four filled cells, a gap of one or more empty cells, then a run of two. The minimum space that clue needs is 4 + 1 + 2 = 7 cells, so exactly one cell of slack remains — that slack can only go before the first run, between the runs, or after the last run.",
+              "When a clue's minimum length equals the row length, the pattern is completely determined. On bigger grids, look for clues whose minimum length is close to the grid size — those lines resolve almost entirely from the clue alone, and their filled cells become anchors for the perpendicular lines.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Work line by line, but alternate directions: finish reasoning about a row's possible placements, then let those deductions feed the columns. Any cell that is filled in every possible placement of a row must be filled; any cell empty in every placement must be marked empty.",
+              "On the 15×15 and 20×20 grids the clues get long — resist the urge to track every run mentally. Focus on the first and last cells of each line and the gaps between runs; the middle usually resolves itself once the edges are pinned down.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/nonogram", label: "Play Nonogram", primary: true },
+          { href: "/nonogram-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/nonogram", label: "Leaderboard" },
+        ]}
+      />
+
+
+      <GuideSection
+        id="find-number"
+        title="Find the Number guide"
+        themeKey="find-number"
+        icon={FindNumber}
+        intro={[
+          "Find the Number scatters numbers 1 through N at random across the board. Tap 1 first, then 2, then 3 — keep going until every number is found.",
+          "Wrong taps count as mistakes and slow your score. On Hard and Expert the remaining numbers reshuffle to new cells after every correct pick, so you must re-scan the board each step. Choose a level — Easy (6×6, 20 numbers), Medium (7×7, 30), Hard (9×9, 50), or Expert (10×10, 100).",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "20–30 numbers without reshuffling — learn the scan pattern at your own pace." },
+          { title: "Hard / Expert · Adult", detail: "50–100 numbers that reshuffle after every correct pick — each number is a fresh search." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and a clean-tap factor — every wrong tap trims the score. Finishing all numbers awards XP and gems scaled by level. Daily challenges deal the same seeded board (and reshuffle sequence) to every player, and friend challenges compare points head-to-head."
+        tips="Scan in rows or a spiral rather than randomly — once you find a number, remember where the next likely spots are. On reshuffle levels, find the smallest visible number fast; the board changes the moment you tap, so hesitation costs time. The banner above the board always shows the next number to find — keep it in mind while you scan."
+        article={[
+          {
+            heading: "Building a scan pattern",
+            paragraphs: [
+              "The board packs dozens of numbers into a small grid — a consistent scan pattern is the difference between a smooth run and a string of mistakes. Pick a route (left-to-right rows, or a clockwise spiral) and stick to it; returning to the same spots each time trains your eye to spot the next number quickly.",
+              "Because numbers 1 through N are unique, you only ever need to find one target at a time. Once you tap a number, immediately look for the next one — do not re-scan cells you have already cleared in your head.",
+            ],
+          },
+          {
+            heading: "Surviving the reshuffle",
+            paragraphs: [
+              "On Hard and Expert, every correct pick moves the remaining numbers to new cells. There is no memorizing positions — instead, after each tap take a beat to re-orient: pick a corner, sweep one row, then sweep the rest. Speed comes from a fast, repeatable sweep, not from guessing.",
+              "Wrong taps are doubly costly on reshuffle levels: they add a mistake and burn seconds while the board waits. When unsure between two candidates, prefer the one whose neighbors you have already visually cleared.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/find-number", label: "Play Find the Number", primary: true },
+          { href: "/find-number-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/find-number", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="solitaire"
+        title="Solitaire guide"
+        themeKey="solitaire"
+        icon={Solitaire}
+        intro={[
+          "Solitaire is the classic Klondike card game. The goal is simple: build all four foundations from Ace up to King, one suit per foundation.",
+          "Tap the stock to draw cards onto the waste — Easy draws 1 card per click, the other levels draw 3. Tap a card to pick it up, then tap a valid destination to play it. Tableau columns build down in alternating colors and only Kings can fill an empty column.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Draw 1 with unlimited redeals, or Draw 3 with unlimited redeals — learn the rules with room to experiment." },
+          { title: "Hard / Expert · Adult", detail: "Draw 3 with only 3 or even 1 redeals — every pass through the stock counts, so plan ahead." },
+        ]}
+        details="Scoring follows classic Klondike rules: moving a card from waste to tableau pays 5, to a foundation pays 10, tableau to tableau pays 5, and tableau to foundation pays 10. Each recycle costs 20 and pulling a card back off a foundation costs 15 — the score clamps at zero, and winning adds a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        tips="Always move Aces and Twos to the foundations immediately — they unlock buried cards. Before recycling the stock, scan every tableau column for safe plays; an empty column is precious, so only send a King there when it truly helps. When several moves are possible, prefer ones that flip a face-down card."
+        article={[
+          {
+            heading: "Reading the tableau",
+            paragraphs: [
+              "Face-down cards are the real puzzle — every card you uncover multiplies your options. Prioritize moves that reveal a hidden card, even over moves that score points. A run of face-up cards can often be moved as a stack, so check whether the bottom card of a sequence fits elsewhere.",
+              "Empty tableau columns are your most powerful resource. Keep at least one free unless a King move clearly advances a foundation or flips a card. On Hard and Expert, where redeals are limited, never recycle while a productive move remains.",
+            ],
+          },
+          {
+            heading: "When the deal looks stuck",
+            paragraphs: [
+              "Not every deal is winnable — that's part of Klondike's charm. Before giving up, try the hint button: it highlights a productive move if one exists. Sometimes the winning line requires temporarily moving a card backward from a foundation.",
+              "On Draw 1 levels every card passes through the waste, so patience wins. On Draw 3 levels the waste buries cards quickly — watch for sequences where the card you need is only two or three draws away, and time your tableau moves around it.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/solitaire", label: "Play Solitaire", primary: true },
+          { href: "/solitaire-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/solitaire", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="spider"
+        title="Spider Solitaire guide"
+        themeKey="spider"
+        icon={Spider}
+        intro={[
+          "Spider Solitaire is the two-deck patience classic. Ten tableau columns hold 104 cards, and the goal is to clear eight complete same-suit King-to-Ace runs — they collect automatically once all thirteen cards are face up.",
+          "Tap a card or stack to pick it up, then tap a destination column to play it. Only same-suit descending sequences move as a unit, and any card can start a new empty column. Tap the stock to deal ten fresh cards — but only when every column has at least one card.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "One suit or two suits in play — learn the sequences with room to experiment." },
+          { title: "Hard / Expert · Adult", detail: "Four suits at the deep end; Expert also deepens the tableau and deals only four stock packets." },
+        ]}
+        details="Every tableau move scores 5 points and each automatically cleared run pays 500 — eight runs clear the board, and winning adds a +700 bonus. Face-down cards flip automatically when uncovered. Daily challenges deal the same seeded shuffle to every player."
+        tips="Empty columns are precious — don't fill one with a random card when a same-suit move is available. On Hard and Expert, plan moves that flip face-down cards early; buried cards decide most games. Keep same-suit runs together whenever possible — mixed sequences are much harder to place."
+        article={[
+          {
+            heading: "Building same-suit sequences",
+            paragraphs: [
+              "Unlike Klondike, Spider only moves same-suit descending runs — a 9 of hearts can only sit on a 10 of hearts. When suits are mixed in a column, look for the lowest same-suit card you can peel off to start a clean run elsewhere.",
+              "Any card can fill an empty column, but sending a low card there often strands it. Prefer Kings or long same-suit tails for empty columns, and never deal the stock while a column sits empty — the deal is blocked until you fill it.",
+            ],
+          },
+          {
+            heading: "When the stock runs dry",
+            paragraphs: [
+              "Each stock packet deals ten cards, one onto each column — plan so no column overflows awkwardly. On Expert there are only four packets, so early moves matter more than on the five-deal levels.",
+              "A completed run only collects when all thirteen cards are face up, so a run hiding under face-down cards is not safe yet. Prioritize moves that uncover the bottom of tall columns before chasing points.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/spider", label: "Play Spider Solitaire", primary: true },
+          { href: "/spider-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/spider", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="freecell"
+        title="FreeCell Solitaire guide"
+        themeKey="freecell"
+        icon={Freecell}
+        intro={[
+          "FreeCell Solitaire is the patience classic where every deal is winnable. One deck deals face-up across eight tableau columns, with four foundations to build Ace to King by suit — and a few free cells to park cards in between.",
+          "Tap a card to pick it up, then tap a destination — a free cell, a tableau column, or a foundation. Tableau piles build down in rank with alternating colors, and a stack only moves as a unit when your free cells and empty columns give you enough reach.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Six or five free cells — generous parking for learning the ropes." },
+          { title: "Hard / Expert · Adult", detail: "Four or three free cells — every parked card counts and long moves get scarce." },
+        ]}
+        details="Every move scores 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, and winning adds a +700 bonus. Moving a foundation card back to the tableau costs 15 points. Daily challenges deal the same seeded shuffle to every player."
+        tips="Free cells are fuel — each empty one doubles how many cards you can move as a stack, so keep them open. Empty columns double it again. Foundations can wait: only send a card up when it's truly stuck, because pulling it back costs points."
+        article={[
+          {
+            heading: "Stretching your reach",
+            paragraphs: [
+              "A stack of cards moves as one unit only when it's a clean descending alternating-color run — and only if (empty free cells + 1) × 2^(empty columns) is at least as long as the stack. Six free cells and one empty column lets you carry 14 cards; three free cells and none lets you carry 4.",
+              "That formula is the whole game. Before a big move, count your free cells and empty columns — and ask whether parking one card temporarily unlocks a much longer carry.",
+            ],
+          },
+          {
+            heading: "Playing it safe",
+            paragraphs: [
+              "Every card is face up, so nothing is hidden — but the order you free cards still matters. Work backwards from the foundations: whichever card blocks the next Ace is the one to chase.",
+              "Don't rush cards onto foundations just because they fit. A card on a foundation can come back, but at a 15-point cost — and it often strands the tableau card it was supporting.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/freecell", label: "Play FreeCell Solitaire", primary: true },
+          { href: "/freecell-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/freecell", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="pyramid"
+        title="Pyramid Solitaire guide"
+        themeKey="pyramid"
+        icon={Pyramid}
+        intro={[
+          "Pyramid Solitaire is one of the oldest patience games — a single deck dealt face-up into a seven-tier triangle, with the remaining 24 cards stacked as the stock. Remove exposed pairs whose values add to 13, spend your stock passes carefully, and clear all 28 pyramid cards to win.",
+          "Click an exposed pyramid card to pick it up, then click a second card that pairs with it — Ace with Queen, deuce with Jack, and so on. Kings remove themselves alone. The waste top card can pair with any exposed pyramid card, and the stock button draws one card at a time.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Unlimited or five stock passes — room to experiment with the deal." },
+          { title: "Hard / Expert · Adult", detail: "Three or a single pass — every flip of the stock counts." },
+        ]}
+        details="Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        tips="Work from the bottom row upward — only uncovered cards can be played, so clearing the base is what unlocks the pyramid. Remove exposed Kings immediately, and save the most flexible cards for when the waste turns up a partner."
+        article={[
+          {
+            heading: "Reading the pyramid",
+            paragraphs: [
+              "A card is exposed when nothing covers it: the entire bottom row always is, and removing the two cards directly below uncovers the card above. Think of the pyramid as a lock that only opens from the base — each pair you clear can cascade new plays upward.",
+              "Because all 28 cards are face-up, the puzzle is pure arithmetic and ordering: which pairs to take now, which to save for a waste card that hasn't been drawn yet.",
+            ],
+          },
+          {
+            heading: "Managing the stock",
+            paragraphs: [
+              "Only 24 cards sit in the stock, and each time you flip the waste back over you spend one of your passes — Unlimited on Easy, down to a single pass on Expert. Pair pyramid cards eagerly so you need fewer stock cards overall.",
+              "The waste top pairs with any exposed card summing to 13, so when two pyramid pairs are both legal, prefer the line that keeps your most flexible ranks in play.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/pyramid", label: "Play Pyramid Solitaire", primary: true },
+          { href: "/pyramid-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/pyramid", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="tripeaks"
+        title="Tripeaks Solitaire guide"
+        themeKey="tripeaks"
+        icon={Tripeaks}
+        intro={[
+          "TriPeaks Solitaire is the fast cousin of Pyramid — one deck dealt into three overlapping peaks (28 cards), with 23 cards left as the stock. Play exposed tableau cards one rank higher or lower than the waste top, and clear all 28 cards before the stock runs out.",
+          "Only the bottom row starts face-up — a card flips over once both cards covering it are cleared. The card you play becomes the new waste top, so every move sets up the next; draw from the stock when no tableau card fits.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Unlimited or five stock passes — room to experiment with the deal." },
+          { title: "Hard / Expert · Adult", detail: "Three or a single pass — every flip of the stock counts." },
+        ]}
+        details="Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        tips="Chain plays whenever you can — each card you send to the waste becomes the next target, and long streaks are how you clear a peak without touching the stock. Work the bottom row first to flip the cards above."
+        article={[
+          {
+            heading: "Reading the peaks",
+            paragraphs: [
+              "The tableau is three peaks of three cards each, sitting on a ten-card bottom row — 28 cards total. A card is face-down until both cards covering it are cleared, so the bottom row is your only starting point.",
+              "A card is playable when it is face-up and its rank is exactly one higher or one lower than the waste top — suits never matter, and ranks wrap so an Ace plays on a King and a King on an Ace.",
+            ],
+          },
+          {
+            heading: "Managing the stock",
+            paragraphs: [
+              "Only 23 cards sit in the stock, and each time you flip the waste back over you spend one of your passes — Unlimited on Easy, down to a single pass on Expert. Chain tableau plays eagerly so you need fewer stock cards overall.",
+              "Every card you play becomes the new waste top, so the order matters: when several cards are playable, prefer the one that keeps a peak's chain alive or exposes a face-down card above.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/tripeaks", label: "Play Tripeaks Solitaire", primary: true },
+          { href: "/tripeaks-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/tripeaks", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="crescent"
+        title="Crescent Solitaire guide"
+        themeKey="crescent"
+        icon={Crescent}
+        intro={[
+          "Crescent Solitaire is played with two full decks — 96 cards dealt into sixteen tableau piles of six, arranged in a crescent arc, plus eight foundations. Move each pile's top card to a foundation or onto a matching pile one rank away, and clear all 96 cards.",
+          "Each suit has two foundations: one builds up from Ace to King, the other down from King to Ace. Tableau builds need the same suit and a rank exactly one step away — Kings wrap to Aces — and empty piles can never be refilled.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "All cards face-up or five redeals — room to plan every chain." },
+          { title: "Hard / Expert · Adult", detail: "Hidden cards and four or three redeals — every rotation counts." },
+        ]}
+        details="Foundation cards earn 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        tips="Send cards to foundations whenever they fit — permanent progress beats tableau shuffling. When stuck, a redeal rotates every pile at once; save them for when no foundation or tableau move exists."
+        article={[
+          {
+            heading: "Reading the crescent",
+            paragraphs: [
+              "The tableau is sixteen piles of six cards in a crescent arc — 96 cards total, with the remaining eight cards seeding the foundations. On Medium and above only each pile's top card is visible until the cards above it are cleared.",
+              "A card can move to a foundation of its suit — up foundations build Ace to King, down foundations King to Ace — or onto another pile whose top card shares its suit and sits one rank away, wrapping K↔A.",
+            ],
+          },
+          {
+            heading: "Spending redeals",
+            paragraphs: [
+              "When no foundation or tableau move exists, a redeal rotates the bottom card of every pile to the top — a completely fresh set of playable cards. Easy allows six, down to the classic three on Expert.",
+              "Because empty piles can't be refilled, avoid stripping a pile to zero unless its top card has a clear destination. Foundation transfers between a suit's up and down piles are free points when the ranks line up.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/crescent", label: "Play Crescent Solitaire", primary: true },
+          { href: "/crescent-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/crescent", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="color-loops"
+        title="Color Loops guide"
+        themeKey="color-loops"
+        icon={ColorLoops}
+        intro={[
+          "Color Loops is the Flow Free / Numberlink classic. Colored dot pairs sit on a grid — drag a path from each dot to its twin until every pair is connected and every single cell is filled.",
+          "Choose a level — Easy (5×5 board, 3 color pairs), Medium (6×6, 4 pairs), Hard (7×7, 5 pairs), or Expert (8×8, 6 pairs). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few color pairs on a small board — learn the path rules and fill-every-cell strategy." },
+          { title: "Hard / Expert · Adult", detail: "Six colors on an 8×8 grid with no room to spare — every path has to be planned." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and stroke efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Cover every cell — leaving even one empty cell means you have not won, no matter how many pairs you connected. When a path blocks the only route another color needs, drag from the stuck color instead of starting over. Work one color at a time, keep paths short, and if you corner yourself, undo a few strokes — the fix is usually earlier than it looks."
+        article={[
+          {
+            heading: "Why filling the board is the hard part",
+            paragraphs: [
+              "Color Loops looks like 'connect the dots', but the real rule is harsher: every cell on the board must be covered by exactly one color's path. A path that snakes the long way around looks impressive and usually strands a lonely cell somewhere — which instantly makes the board unsolvable.",
+              "Paths cannot cross, and once a color claims a cell no other color can use it. That makes early paths commitments: the first color you draw quietly decides where every other color must go. Treat the first few strokes as the puzzle's skeleton and the rest as filling the gaps.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start with the color pair that has the most constrained route — dots trapped in corners or against walls have only one or two sensible paths. Lock those in first while the board is still open.",
+              "Then work inward: connect pairs that sit near each other with short, direct paths, and let the flexible colors weave through whatever space remains. Before finishing a stroke, scan the board for cells no remaining color can still reach — if you see a stranded pocket, backtrack immediately rather than completing the path.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/color-loops", label: "Play Color Loops", primary: true },
+          { href: "/color-loops-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/color-loops", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="ring-sort"
+        title="Ring Sort guide"
+        themeKey="ring-sort"
+        icon={RingSort}
+        intro={[
+          "Ring Sort is the classic peg puzzle. Colored rings are stacked on vertical pegs — slide the top ring of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
+          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few colors on a small set of pegs — learn the match-or-empty rule and the empty-peg strategy." },
+          { title: "Hard / Expert · Adult", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Never bury a color under a different one — once a ring sits on the wrong color, you need an empty peg to dig it out. Keep at least one peg empty whenever possible, and when you must use the last empty peg, move the blocking color somewhere useful rather than randomly. Undo is free, so experiment — but try to see which color needs to surface next before you slide."
+        article={[
+          {
+            heading: "Why the empty pegs matter most",
+            paragraphs: [
+              "Ring Sort's rule is simple — slide the top ring onto a matching color or an empty peg — but the puzzle lives in the exceptions. Every time you spend an empty peg, you lose your only buffer against a bad position. Two careless slides can leave a color trapped under two others with nowhere to go.",
+              "The solved state is easy to picture: each color gathered on its own peg. The hard part is that rings can only move from the top, so a color buried at the bottom of a mixed peg is locked until everything above it moves. Think of each peg as a stack of commitments — the bottom ring is the hardest to free.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start by spotting near-solved pegs: a peg that is almost one color needs only its odd rings relocated, so clear those first while the board is still forgiving. Each ring you free is one less thing to juggle later.",
+              "When the board gets tangled, work backwards from the goal: pick the color you want to consolidate and ask 'what is sitting on top of it?' Free that blocker first — usually onto a matching color or the emptiest peg available. If you ever fill the last empty peg and still cannot move, undo a few slides; the mistake is almost always in the last two or three moves, not the whole game.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/ring-sort", label: "Play Ring Sort", primary: true },
+          { href: "/ring-sort-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/ring-sort", label: "Leaderboard" },
+        ]}
+      />
+
+      {BOLT_SORT_VISIBLE && (
+      <GuideSection
+        id="bolt-sort"
+        title="Bolt Sort guide"
+        themeKey="bolt-sort"
+        icon={BoltSort}
+        intro={[
+          "Bolt Sort is the workshop cousin of the classic peg puzzle. Colored bolts and nuts are stacked on vertical pegs — slide the top fastener of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
+          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few colors on a small set of pegs — learn the match-or-empty rule and the empty-peg strategy." },
+          { title: "Hard / Expert · Adult", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Bolts and nuts alternate up each stack, so the top fastener is not always the one you planned around — check what is threaded on top before you commit. Never bury a color under a different one, keep at least one peg empty whenever possible, and when you must spend the last empty peg, move the blocker somewhere useful. Undo is free, so experiment."
+        article={[
+          {
+            heading: "Fasteners, not rings",
+            paragraphs: [
+              "Bolt Sort plays exactly like the ring puzzle — same match-or-empty rule, same spare pegs, same 'every peg one color' goal — but the pieces are bolts and nuts stacked on a workshop board. Because fasteners alternate up each peg, the item you lift is rarely the one you expected, which adds a small layer of attention on top of the usual planning.",
+              "The strategic core is unchanged: a fastener can only move from the top of its peg, so a color trapped at the bottom of a mixed stack is locked until everything above it clears. Every empty peg is precious — spend one carelessly and a bad position can become unsalvageable.",
+            ],
+          },
+          {
+            heading: "A reliable sorting routine",
+            paragraphs: [
+              "Start with the pegs closest to solved — a stack that is almost one color needs only its odd fasteners relocated, so clear those first while the board is forgiving. Each fastener you free is one less thing to juggle.",
+              "When the board tangles, work backwards from the goal: pick the color you want to consolidate and ask what is sitting on top of it. Free that blocker first — usually onto a matching color or the emptiest peg available. If you ever fill the last empty peg and still cannot move, undo a few slides; the mistake is almost always in the last two or three moves, not the whole game.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/bolt-sort", label: "Play Bolt Sort", primary: true },
+          { href: "/bolt-sort-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/bolt-sort", label: "Leaderboard" },
+        ]}
+      />
+      )}
+
+      <GuideSection
+        id="traffic-jam"
+        title="Traffic Jam guide"
+        themeKey="traffic-jam"
+        icon={TrafficJam}
+        intro={[
+          "Traffic Jam is a one-way driving puzzle on a city map. Black roads run through green blocks, and every car wears an arrow — it can only slide the way its arrow points, never backwards. Tap a car and, if the lane ahead is clear all the way to the edge, it drives straight out; otherwise tap a highlighted cell to slide it forward. Clear every car to win.",
+          "Choose a level — Easy (6×6, 8 cars), Medium (7×7, 10 cars), Hard (8×8, 13 cars), or Expert (10×10, 16 cars). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A small lot with a handful of cars — learn the slide-along-lane rule and spot which car blocks the exit." },
+          { title: "Hard / Expert · Adult", detail: "Up to 16 cars weaving through a 10×10 street map — every slide has to be planned several moves deep." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Cleared lots award XP and gems scaled by level. Daily challenges give every player the same seeded traffic, and friend challenges compare points head-to-head."
+        tips="Never park a car sideways across a lane it will need later — a vehicle blocking two exits is the classic deadlock. Work backwards from the exits: figure out which car must leave first, then clear whatever is blocking its lane. If the board looks hopeless, undo a few moves; the mistake is almost always recent, not the whole game."
+        article={[
+          {
+            heading: "Read the lanes before you slide",
+            paragraphs: [
+              "A car can only move along its own road in the direction of its arrow, so the board is really a set of one-way streets. Before touching anything, scan for the cars whose lane ahead is already clear — those drive out on the first tap, and clearing them shrinks the problem.",
+              "The cars that matter most are the blockers: the ones sitting in another car's exit lane. Every puzzle is a dependency chain — car A cannot leave until car B moves, and B cannot move until C does. Find the end of the chain and work backwards.",
+            ],
+          },
+          {
+            heading: "A reliable clearing routine",
+            paragraphs: [
+              "Start by finding cars that can already drive out — a clear lane to the edge means a single tap sends them off the map. Each car that leaves frees the road it was sitting on, which often unblocks two or three others.",
+              "When the lot tangles, resist the urge to shuffle randomly. Each slide should have a reason: freeing a lane, repositioning a blocker, or creating space. If you have made several moves without any car getting closer to an exit, undo back to the last position where a car actually left the board or a lane visibly opened — the tangle almost always starts there.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/traffic-jam", label: "Play Traffic Jam", primary: true },
+          { href: "/traffic-jam-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/traffic-jam", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="animal-escape"
+        title="Animal Escape guide"
+        themeKey="animal-escape"
+        icon={AnimalEscape}
+        intro={[
+          "Animal Escape is a one-way sliding puzzle. Animals are parked on a grid and each wears an arrow — it can only slide in that direction, never backwards or sideways. Tap an animal, then tap a highlighted cell to move it. The moment the lane ahead is clear, a single tap sends the animal straight out of the pen — it does not need to reach the edge first.",
+          "Choose a level — Easy (5×5, 8 animals), Medium (6×6, 13 animals), Hard (6×6, 15 animals), or Expert (7×7, 20 animals). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A small pen with a handful of animals — learn the one-way arrow rule and spot which animal blocks the exit." },
+          { title: "Hard / Expert · Adult", detail: "Up to 20 animals on a 7×7 grid — every slide has to be planned several moves deep." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Cleared pens award XP and gems scaled by level. Daily challenges give every player the same seeded animals, and friend challenges compare points head-to-head."
+        tips="An animal can only ever move toward its arrow, so its escape edge is fixed — plan around that. When the pen tangles, free the animals whose lane is already clear first; each escape shrinks the problem. If a move looks forced, check what it blocks before committing — undo is cheap, a deadlocked pen is not."
+        article={[
+          {
+            heading: "Respect the arrows",
+            paragraphs: [
+              "Every animal points the only way it can go — there are no sideways shuffles and no reversing. That makes each animal's escape edge fixed: a right-facing arrow can only leave through the right edge. When reading the board, trace each arrow to its edge first, then check whether anything sits in that lane.",
+              "Because movement is one-way, an animal can never be repositioned backwards to unblock a lane. Every slide is permanent progress or a carefully chosen reposition — there is no nudge-it-back. Plan the chain of escapes before the first move.",
+            ],
+          },
+          {
+            heading: "A reliable freeing routine",
+            paragraphs: [
+              "Start by finding animals whose escape lane is already clear — they can leave on the very first tap. Each animal that escapes frees the cells it was parked on, which often opens lanes for two or three others.",
+              "When the pen tangles, work backwards from the exits: figure out which animal must leave first, then clear whatever is blocking its arrow lane. If you have slid several times without an escape, undo back to the last position where an animal actually got out — the tangle almost always starts there.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/animal-escape", label: "Play Animal Escape", primary: true },
+          { href: "/animal-escape-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/animal-escape", label: "Leaderboard" },
         ]}
       />
 

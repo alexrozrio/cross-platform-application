@@ -155,7 +155,7 @@ export default function Themes() {
   usePageMeta({
     title: "Game Themes | Play Brain Games . Online",
     description:
-      "Personalise your games with curated colour palettes, system-provided backgrounds, fonts, and image-symbol sets used across Sudoku, Memory Match, Jigsaw, Word Search, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, Memory Order, Mahjong Solitaire, and the quizzes. Preview styles and unlock selected themes with gems.",
+      "Personalise your games with curated colour palettes, system-provided backgrounds, fonts, and image-symbol sets used across Sudoku, Memory Match, Jigsaw, Word Search, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes. Preview styles and unlock selected themes with gems.",
     path: "/themes",
   });
   const { profileId } = useAuth();

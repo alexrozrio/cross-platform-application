@@ -19,26 +19,21 @@ import {
   puzzlesTable,
   memoryGamesTable,
 } from "@workspace/db";
+import { CHALLENGE_TABLES, type ChallengeInviteType } from "../utils/challenge-expiry";
 
 const router: IRouter = Router();
 
 // ─── Helper: find a challenge or duel by shareToken ─────────────────────────
 
-async function findByToken(token: string) {
-  const [c] = await db
-    .select()
-    .from(challengesTable)
-    .where(eq(challengesTable.shareToken, token))
-    .limit(1);
-  if (c) return { type: "sudoku" as const, record: c };
-
-  const [d] = await db
-    .select()
-    .from(memoryDuelsTable)
-    .where(eq(memoryDuelsTable.shareToken, token))
-    .limit(1);
-  if (d) return { type: "memory" as const, record: d };
-
+async function findByToken(token: string): Promise<{ type: ChallengeInviteType; record: any } | null> {
+  for (const [type, table] of Object.entries(CHALLENGE_TABLES) as [ChallengeInviteType, any][]) {
+    const [record] = await db
+      .select()
+      .from(table)
+      .where(eq(table.shareToken, token))
+      .limit(1);
+    if (record) return { type, record };
+  }
   return null;
 }
 
@@ -81,9 +76,13 @@ router.get("/invite/:token", async (req, res): Promise<void> => {
       .from(puzzlesTable)
       .where(eq(puzzlesTable.id, c.puzzleId));
     res.json({ ...base, difficulty: puzzle?.difficulty ?? "medium", gridSize: puzzle?.gridSize ?? 9 });
-  } else {
+  } else if (type === "memory") {
     const d = record as typeof memoryDuelsTable.$inferSelect;
     res.json({ ...base, gridSize: d.gridSize });
+  } else {
+    // Generic challenge types — spread the raw record so the client gets every
+    // config field (difficulty, level, seed, theme, subject, puzzle, …).
+    res.json({ ...record, ...base });
   }
 });
 
@@ -100,6 +99,11 @@ router.post("/invite/:token/accept", async (req, res): Promise<void> => {
   if (!found) { res.status(404).json({ error: "Invite not found" }); return; }
 
   const { type, record } = found;
+  if (type !== "sudoku" && type !== "memory") {
+    // Other games accept/decline through their own challenge respond endpoints.
+    res.status(400).json({ error: "unsupported_type", type, id: record.id });
+    return;
+  }
   if (await expireInvitationIfDue(found)) {
     res.status(410).json({ error: "Challenge invite has expired" });
     return;
@@ -173,6 +177,10 @@ router.post("/invite/:token/decline", async (req, res): Promise<void> => {
   if (!found) { res.status(404).json({ error: "Invite not found" }); return; }
 
   const { type, record } = found;
+  if (type !== "sudoku" && type !== "memory") {
+    res.status(400).json({ error: "unsupported_type", type, id: record.id });
+    return;
+  }
   if (await expireInvitationIfDue(found)) {
     res.status(410).json({ error: "Challenge invite has expired" });
     return;

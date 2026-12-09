@@ -14,12 +14,12 @@ export const ODD_IMAGE_LEVELS: Record<OddImageLevel, {
   gems: number;
 }> = {
   easy: { label: "Easy", detail: "3×3 grid · 5 questions", gridSize: 3, questions: 5, mode: "baby", parSeconds: 120, basePoints: 150, xp: 1, gems: 1 },
-  medium: { label: "Medium", detail: "4×4 grid · 8 questions", gridSize: 4, questions: 8, mode: "baby", parSeconds: 180, basePoints: 300, xp: 1, gems: 2 },
+  medium: { label: "Medium", detail: "4×4 grid · 8 questions", gridSize: 4, questions: 8, mode: "baby", parSeconds: 180, basePoints: 250, xp: 1, gems: 2 },
   hard: { label: "Hard", detail: "5×5 grid · 10 questions", gridSize: 5, questions: 10, mode: "adult", parSeconds: 300, basePoints: 600, xp: 2, gems: 3 },
-  expert: { label: "Expert", detail: "6×6 grid · 12 questions", gridSize: 6, questions: 12, mode: "adult", parSeconds: 420, basePoints: 1200, xp: 3, gems: 4 },
+  expert: { label: "Expert", detail: "6×6 grid · 12 questions", gridSize: 6, questions: 12, mode: "adult", parSeconds: 420, basePoints: 1300, xp: 3, gems: 4 },
 };
 
-export type OddImageVariant = "color" | "flip-horizontal" | "flip-vertical" | "rotate-left" | "rotate-right" | "missing-part";
+export type OddImageVariant = "color" | "flip-horizontal" | "flip-vertical" | "rotate-left" | "rotate-right" | "missing-part" | "tilt" | "tint" | "zoom";
 
 export interface OddImageQuestion {
   values: number[];
@@ -31,8 +31,8 @@ export interface OddImageQuestion {
 }
 
 const IMAGE_VALUE_COUNT = 32;
-const HARD_VARIANTS: OddImageVariant[] = ["flip-horizontal", "flip-vertical", "rotate-left", "rotate-right", "missing-part"];
-const EXPERT_VARIANTS: OddImageVariant[] = ["flip-horizontal", "flip-vertical", "rotate-left", "rotate-right", "missing-part", "missing-part"];
+const HARD_VARIANTS: OddImageVariant[] = ["flip-horizontal", "flip-vertical", "tilt", "missing-part", "tint"];
+const EXPERT_VARIANTS: OddImageVariant[] = ["tilt", "tint", "zoom", "missing-part", "missing-part"];
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;

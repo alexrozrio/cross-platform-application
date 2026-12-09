@@ -30,6 +30,7 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
+  Calculator,
 } from "lucide-react";
 import { LevelBadge } from "@/components/level-badge";
 import { getLevelFromXp } from "@/lib/levels";
@@ -38,24 +39,47 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/hooks/use-auth";
 import { showEventModal } from "@/hooks/use-event-modal";
-import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubject, quizSubjectForGameId, type QuizGameId, type QuizSubject } from "@/lib/quiz";
-import { WORD_SEARCH_LEVELS, type WordSearchDifficulty } from "@/lib/word-search";
+import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubject, type QuizSubject } from "@/lib/quiz";
 import { MINESWEEPER_LEVELS, type MinesweeperDifficulty } from "@/lib/minesweeper";
 import { SLIDE_PUZZLE_LEVELS, type SlidePuzzleDifficulty } from "@/lib/slide-puzzle";
 import { GAME_2048_LEVELS } from "@/lib/game-2048";
 import { JUMBLE_LEVELS } from "@/lib/jumble-words";
 import { SNAKE_LEVELS } from "@/lib/snake";
+import { PIPE_CONNECT_LEVELS } from "@/lib/pipe-connect";
+import { MATHS_OPERATOR_LEVELS } from "@/lib/maths-operator";
+import { LIGHT_CONNECT_LEVELS } from "@/lib/light-connect";
+import { APTITUDE_LEVELS } from "@/lib/aptitude";
+import { BOX_PUSH_LEVELS } from "@/lib/box-push";
+import { LIQUID_TUBE_LEVELS } from "@/lib/liquid-tube";
+import { BALL_SORT_LEVELS } from "@/lib/ball-sort";
+import { NUMBER_SUMS_LEVELS } from "@/lib/number-sums";
+import { NONOGRAM_LEVELS } from "@/lib/nonogram";
+import { FIND_NUMBER_LEVELS } from "@/lib/find-number";
+import { SOLITAIRE_LEVELS } from "@/lib/solitaire";
+import { SPIDER_LEVELS } from "@/lib/spider";
+import { FREECELL_LEVELS } from "@/lib/freecell";
+import { PYRAMID_LEVELS } from "@/lib/pyramid";
+import { TRIPEAKS_LEVELS } from "@/lib/tripeaks";
+import { CRESCENT_LEVELS } from "@/lib/crescent";
+import { COLOR_LOOPS_LEVELS } from "@/lib/color-loops";
+import { RING_SORT_LEVELS } from "@/lib/ring-sort";
+import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
+import { TRAFFIC_JAM_LEVELS } from "@/lib/traffic-jam";
+import { ANIMAL_ESCAPE_LEVELS } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
 import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
 import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
+import { GAME_CATEGORY_LABELS, GAME_CATEGORY_ORDER, gameCategoryFor } from "@/lib/game-categories";
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
 import { GameCover } from "@/components/game-cover";
 
@@ -126,208 +150,110 @@ const diffColor: Record<string, string> = {
   expert: "bg-red-100 text-red-700 border-red-200",
 };
 
-function RankBadge({ rank }: { rank: number }) {
+function RankNumber({ rank }: { rank: number }) {
   if (rank === 1)
     return (
-      <div className="w-9 h-9 rounded-full flex items-center justify-center bg-yellow-100 text-yellow-700 ring-1 ring-yellow-300 shrink-0">
-        <Trophy className="w-4 h-4" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-yellow-600 ring-1 ring-yellow-300 dark:bg-yellow-950/40 dark:text-yellow-400 dark:ring-yellow-800">
+        <Trophy className="h-4 w-4" />
       </div>
     );
   if (rank === 2)
     return (
-      <div className="w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 ring-1 ring-slate-300 shrink-0">
-        <Medal className="w-4 h-4" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-slate-300 dark:bg-slate-800/60 dark:text-slate-300 dark:ring-slate-600">
+        <Medal className="h-4 w-4" />
       </div>
     );
   if (rank === 3)
     return (
-      <div className="w-9 h-9 rounded-full flex items-center justify-center bg-orange-100 text-orange-700 ring-1 ring-orange-300 shrink-0">
-        <Award className="w-4 h-4" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600 ring-1 ring-orange-300 dark:bg-orange-950/40 dark:text-orange-400 dark:ring-orange-800">
+        <Award className="h-4 w-4" />
       </div>
     );
-  return (
-    <div className="w-9 h-9 rounded-full flex items-center justify-center bg-secondary text-secondary-foreground font-bold text-sm shrink-0">
-      {rank}
-    </div>
-  );
+  return <span className="w-7 shrink-0 text-center text-sm font-black tabular-nums text-muted-foreground">{rank}</span>;
 }
 
-// ─── Collapsible XP guide (all-time tab) ──────────────────────────────────────
-
-function XpGuide() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="rounded-2xl border border-border overflow-hidden">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-4 bg-card hover:bg-muted/40 transition-colors text-left"
-      >
-        <div>
-          <p className="font-semibold text-sm">How XP is earned</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            XP builds your rank — earned by completing puzzles
-          </p>
-        </div>
-        {open ? (
-          <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
-        )}
-      </button>
-      {open && (
-        <div className="border-t border-border px-5 py-4 bg-muted space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            XP per completed puzzle
-          </p>
-          <div className="grid grid-cols-4 gap-2">
-            {(
-              [
-                {
-                  diff: "easy",
-                  label: "Easy",
-                  xp: "1 XP",
-                  cls: "bg-green-100 text-green-700",
-                },
-                {
-                  diff: "medium",
-                  label: "Medium",
-                  xp: "2 XP",
-                  cls: "bg-yellow-100 text-yellow-700",
-                },
-                {
-                  diff: "hard",
-                  label: "Hard",
-                  xp: "3 XP",
-                  cls: "bg-orange-100 text-orange-700",
-                },
-                {
-                  diff: "expert",
-                  label: "Expert",
-                  xp: "5 XP",
-                  cls: "bg-red-100 text-red-700",
-                },
-              ] as const
-            ).map(({ diff, label, xp, cls }) => (
-              <div key={diff} className="text-center">
-                <div
-                  className={`text-xs font-bold rounded-full px-2 py-1 mb-1 ${cls}`}
-                >
-                  {label}
-                </div>
-                <p className="text-xs font-bold text-foreground">{xp}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            XP is added to your total after every completed game, regardless of
-            speed or mistakes. Harder puzzles reward more XP.
-          </p>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Applies to all grid sizes — 3×3, 4×4, <span className="font-semibold text-foreground">6×6</span>, 9×9, and 16×16.
-          </p>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Jigsaw XP by assist level</p>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              {[{ level: "Guided", xp: 1 }, { level: "Assisted", xp: 2 }, { level: "Challenging", xp: 3 }].map((item) => (
-                <div key={item.level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{item.level}</p>
-                  <p className="text-xs font-bold text-amber-600">{item.xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Jigsaw XP is awarded for each completed picture puzzle and increases with the selected level.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Word Search XP by difficulty</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[{ level: "Easy", xp: 1 }, { level: "Medium", xp: 1 }, { level: "Hard", xp: 2 }, { level: "Expert", xp: 3 }].map((item) => (
-                <div key={item.level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{item.level}</p>
-                  <p className="text-xs font-bold text-violet-600">{item.xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Word Search XP is awarded for each completed puzzle and increases with the selected difficulty.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Minesweeper XP by difficulty</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[{ level: "Easy", xp: 1 }, { level: "Medium", xp: 1 }, { level: "Hard", xp: 2 }, { level: "Expert", xp: 3 }].map((item) => (
-                <div key={item.level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{item.level}</p>
-                  <p className="text-xs font-bold text-emerald-600">{item.xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Minesweeper XP is awarded for each cleared minefield and increases with the selected difficulty. Only wins earn XP.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Slide Puzzle XP by level</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[{ level: "Easy", xp: 1 }, { level: "Medium", xp: 1 }, { level: "Hard", xp: 2 }, { level: "Expert", xp: 3 }].map((item) => (
-                <div key={item.level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{item.level}</p>
-                  <p className="text-xs font-bold text-sky-600">{item.xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Slide Puzzle XP is awarded for each solved board and increases with the selected size. Only wins earn XP.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Odd Images XP by level</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {ODD_IMAGE_LEVEL_ORDER.map((level) => (
-                <div key={level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{ODD_IMAGE_LEVELS[level].label}</p>
-                  <p className="text-xs font-bold text-teal-600">{ODD_IMAGE_LEVELS[level].xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Odd Images XP is awarded for each completed grid set and increases with the selected level.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Memory Order XP by level</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {MEMORY_ORDER_LEVEL_ORDER.map((level) => (
-                <div key={level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{MEMORY_ORDER_LEVELS[level].label}</p>
-                  <p className="text-xs font-bold text-fuchsia-600">{MEMORY_ORDER_LEVELS[level].xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Memory Order XP is awarded for each completed sequence set and increases with the selected level.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Mahjong XP by level</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {MAHJONG_LEVEL_ORDER.map((level) => (
-                <div key={level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{MAHJONG_LEVELS[level].label}</p>
-                  <p className="text-xs font-bold text-emerald-600">{MAHJONG_LEVELS[level].xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Mahjong XP is awarded for each cleared tile board and increases with the selected layout.</p>
-          </div>
-          <div className="border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold text-foreground">Quiz XP by level (Science, Maths & GK)</p>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[{ level: "Easy", xp: 1 }, { level: "Medium", xp: 1 }, { level: "Hard", xp: 2 }, { level: "Expert", xp: 3 }].map((item) => (
-                <div key={item.level} className="rounded-lg border border-border bg-background px-2 py-2">
-                  <p className="text-[10px] font-semibold text-muted-foreground">{item.level}</p>
-                  <p className="text-xs font-bold text-amber-600">{item.xp} XP</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">Quiz XP is awarded for each completed quiz round with at least one correct answer and increases with the level. All three subjects award the same XP.</p>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── Collapsible points guide (tournament tabs) ────────────────────────────────
+
+// Base points per level, pulled from the same configs the games score with —
+// keeps this table in sync automatically. Object.values preserves the
+// easy → expert declaration order in every LEVELS record.
+const levelBases = (levels: Record<string, { basePoints: number }>) =>
+  Object.values(levels).map((l) => l.basePoints);
+
+const QUIZ_BASES = QUIZ_LEVELS.map(
+  (level) => quizSubject("science").levels[level].basePoints,
+);
+
+const QUIZ_LEVELS_XP = QUIZ_LEVELS.map(
+  (level) => quizSubject("science").levels[level].xp,
+);
+
+const levelXps = (levels: Record<string, { xp: number }>) =>
+  Object.values(levels).map((l) => l.xp);
+
+const SCORE_TIER_ROWS: {
+  game: string;
+  tier: "quick" | "standard" | "long";
+  bases: number[];
+  /** XP per level, aligned with `bases`. Omit when XP uses a different axis (Jigsaw). */
+  xps?: number[];
+}[] = [
+  { game: "Quiz (Science · Maths · GK)", tier: "quick", bases: QUIZ_BASES, xps: QUIZ_LEVELS_XP },
+  { game: "Odd Images", tier: "quick", bases: ODD_IMAGE_LEVEL_ORDER.map((l) => ODD_IMAGE_LEVELS[l].basePoints), xps: ODD_IMAGE_LEVEL_ORDER.map((l) => ODD_IMAGE_LEVELS[l].xp) },
+  { game: "Memory Order", tier: "quick", bases: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].basePoints), xps: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].xp) },
+  { game: "Memory Match", tier: "quick", bases: [150, 250, 600, 1300], xps: [1, 1, 2, 3] },
+  { game: "Snake", tier: "standard", bases: levelBases(SNAKE_LEVELS), xps: levelXps(SNAKE_LEVELS) },
+  { game: "Pipe Connect", tier: "standard", bases: levelBases(PIPE_CONNECT_LEVELS), xps: levelXps(PIPE_CONNECT_LEVELS) },
+  { game: "Light Connect", tier: "standard", bases: levelBases(LIGHT_CONNECT_LEVELS), xps: levelXps(LIGHT_CONNECT_LEVELS) },
+  { game: "Aptitude", tier: "standard", bases: levelBases(APTITUDE_LEVELS), xps: levelXps(APTITUDE_LEVELS) },
+  { game: "Jumble Words", tier: "standard", bases: levelBases(JUMBLE_LEVELS), xps: levelXps(JUMBLE_LEVELS) },
+  { game: "Maths Operator", tier: "standard", bases: levelBases(MATHS_OPERATOR_LEVELS), xps: levelXps(MATHS_OPERATOR_LEVELS) },
+  { game: "Box Push", tier: "standard", bases: levelBases(BOX_PUSH_LEVELS), xps: levelXps(BOX_PUSH_LEVELS) },
+  { game: "Liquid Tube", tier: "standard", bases: levelBases(LIQUID_TUBE_LEVELS), xps: levelXps(LIQUID_TUBE_LEVELS) },
+  { game: "Ball Sort", tier: "standard", bases: levelBases(BALL_SORT_LEVELS), xps: levelXps(BALL_SORT_LEVELS) },
+  { game: "Number Sums", tier: "standard", bases: levelBases(NUMBER_SUMS_LEVELS), xps: levelXps(NUMBER_SUMS_LEVELS) },
+  { game: "Nonogram", tier: "standard", bases: levelBases(NONOGRAM_LEVELS), xps: levelXps(NONOGRAM_LEVELS) },
+  { game: "Find the Number", tier: "standard", bases: levelBases(FIND_NUMBER_LEVELS), xps: levelXps(FIND_NUMBER_LEVELS) },
+  { game: "Solitaire", tier: "standard", bases: levelBases(SOLITAIRE_LEVELS), xps: levelXps(SOLITAIRE_LEVELS) },
+  { game: "Spider Solitaire", tier: "standard", bases: levelBases(SPIDER_LEVELS), xps: levelXps(SPIDER_LEVELS) },
+  { game: "FreeCell Solitaire", tier: "standard", bases: levelBases(FREECELL_LEVELS), xps: levelXps(FREECELL_LEVELS) },
+  { game: "Color Loops", tier: "standard", bases: levelBases(COLOR_LOOPS_LEVELS), xps: levelXps(COLOR_LOOPS_LEVELS) },
+  { game: "Ring Sort", tier: "standard", bases: levelBases(RING_SORT_LEVELS), xps: levelXps(RING_SORT_LEVELS) },
+  ...(BOLT_SORT_VISIBLE ? [{ game: "Bolt Sort", tier: "standard" as const, bases: levelBases(BOLT_SORT_LEVELS), xps: levelXps(BOLT_SORT_LEVELS) }] : []),
+  { game: "Traffic Jam", tier: "standard", bases: levelBases(TRAFFIC_JAM_LEVELS), xps: levelXps(TRAFFIC_JAM_LEVELS) },
+  { game: "Animal Escape", tier: "standard", bases: levelBases(ANIMAL_ESCAPE_LEVELS), xps: levelXps(ANIMAL_ESCAPE_LEVELS) },
+  { game: "Word Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
+  { game: "Minesweeper", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
+  { game: "Mahjong", tier: "long", bases: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].basePoints), xps: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].xp) },
+  { game: "2048", tier: "long", bases: levelBases(GAME_2048_LEVELS), xps: levelXps(GAME_2048_LEVELS) },
+  { game: "Slide Puzzle", tier: "long", bases: levelBases(SLIDE_PUZZLE_LEVELS), xps: levelXps(SLIDE_PUZZLE_LEVELS) },
+  { game: "Jigsaw", tier: "long", bases: [350, 600, 1000, 2000] },
+  ...(RUBIKS_VISIBLE ? [{ game: "Rubik's Cube", tier: "long" as const, bases: [350, 600, 1000, 2000], xps: [1, 2, 3, 4] }] : []),
+];
+
+const TIER_META = {
+  quick: { label: "Quick", cls: "text-green-700" },
+  standard: { label: "Standard", cls: "text-blue-700" },
+  long: { label: "Long", cls: "text-orange-700" },
+} as const;
+
+const SCORE_FORMULAS: { game: string; formula: string }[] = [
+  { game: "Quiz · Odd Images · Memory Order", formula: "base × (0.5 + 0.5 × accuracy) × (1 + time bonus ≤ +50%)" },
+  { game: "Board puzzles (Box Push · Liquid Tube · Color Loops · Ring Sort · Traffic Jam · Animal Escape · Bolt Sort)", formula: "base × time factor × move factor · win ×1, give-up ×0.25" },
+  { game: "Pipe Connect · Light Connect", formula: "base × time factor (1.0× under par → 0.5×) × move factor · solved boards only" },
+  { game: "Snake", formula: "base × food factor × (1 + time bonus) × move efficiency · endless run" },
+  { game: "Jumble · Maths Operator · Aptitude", formula: "base × accuracy factor × speed factor × attempt factor" },
+  { game: "Word Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
+  { game: "Minesweeper", formula: "base × (1 + time bonus) × mistake factor × hint factor · wins only" },
+  { game: "Slide Puzzle", formula: "base × (1 + time bonus) × move factor × hint factor · wins only" },
+  { game: "2048", formula: "base × tile factor (≤1.5×) × (1 + time bonus) × move factor" },
+  { game: "Mahjong", formula: "base × (1 + speed bonus ≤ +50%) × efficiency · full clear only" },
+  { game: "Jigsaw", formula: "base(board size) × (1 + time bonus) × move × tip" },
+  { game: "Memory Match", formula: "base × (1 + speed bonus ≤ +50%) × flip factor" },
+  { game: "Rubik's Cube", formula: "base × (1 + speed bonus ≤ +50%) × move factor (0.6–1.0×)" },
+  { game: "Sudoku", formula: "base(grid) × difficulty mult (Easy ×1 · Med ×1.5 · Hard ×2 · Expert ×3) × (1 + time bonus) × mistake × hint" },
+];
 
 function PointsGuide() {
   const [open, setOpen] = useState(false);
@@ -387,6 +313,12 @@ function PointsGuide() {
       all: "All four levels",
     },
     {
+      game: "Pipe Connect",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four boards",
+    },
+    {
       game: "Memory Order",
       kids: "Easy · Medium",
       adult: "Hard · Expert",
@@ -404,6 +336,72 @@ function PointsGuide() {
       adult: "Hard · Expert",
       all: "All four levels",
     },
+    {
+      game: "Maths Operator",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Light Connect",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Aptitude",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Box Push",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Liquid Tube",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Color Loops",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Ring Sort",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Traffic Jam",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Animal Escape",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    ...(BOLT_SORT_VISIBLE ? [{
+      game: "Bolt Sort",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    }] : []),
+    ...(RUBIKS_VISIBLE ? [{
+      game: "Rubik's Cube",
+      kids: "All four puzzles",
+      adult: "All four puzzles",
+      all: "All four puzzles",
+    }] : []),
     {
       game: "Quizzes",
       kids: "Easy · Medium",
@@ -457,475 +455,106 @@ function PointsGuide() {
           </div>
           <div>
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🧩 Jigsaw — base points by board size
+              Base point tiers
+            </p>
+            <p className="text-xs text-muted-foreground mb-2">
+              Every game's base points scale with expected effort — quick games
+              pay less, longer games pay more. Easy → Expert base points:
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div className="rounded-lg border px-2 py-1.5">
+                <p className="font-semibold text-green-700">Quick</p>
+                <p className="font-mono text-muted-foreground">150 · 250 · 600 · 1300</p>
+                <p className="text-[9px] text-muted-foreground">≤ ~7 min · quizzes, Odd Images, Memory Order, Memory Match</p>
+              </div>
+              <div className="rounded-lg border px-2 py-1.5">
+                <p className="font-semibold text-blue-700">Standard</p>
+                <p className="font-mono text-muted-foreground">250 · 450 · 800 · 1600</p>
+                <p className="text-[9px] text-muted-foreground">~10 min · board puzzles, Pipe/Light Connect, quiz games, Word Search, Minesweeper</p>
+              </div>
+              <div className="rounded-lg border px-2 py-1.5">
+                <p className="font-semibold text-orange-700">Long</p>
+                <p className="font-mono text-muted-foreground">350 · 600 · 1000 · 2000</p>
+                <p className="text-[9px] text-muted-foreground">15–75 min · Mahjong, 2048, Slide Puzzle, Jigsaw, Rubik's</p>
+              </div>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2 italic">
+              Sudoku keeps its own grid×difficulty scale (its 16×16 Expert is
+              the app's hardest content). Within each tier, faster finishes,
+              fewer mistakes/hints and better efficiency still multiply the
+              base — see each game's formula below.
+            </p>
+          </div>
+          {/* Base points & XP — every game, grouped by tier */}
+          <div>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              Base points &amp; XP — every game
+            </p>
+            <p className="text-xs text-muted-foreground mb-2">
+              Each cell shows base points with the XP awarded per win below.
+              XP builds your rank — it's added after every completed game
+              regardless of speed or mistakes, and harder levels reward more.
+              ①–④ = progression order (Easy → Expert, or size order for games
+              with custom level names). Full formulas are in each game's
+              leaderboard tab.
             </p>
             <div className="rounded-xl border overflow-x-auto text-xs">
-              <div className="min-w-[340px]">
-                <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                  <span>Board</span><span className="text-center">Base</span><span className="text-center">Guided par</span><span className="text-center">Assisted</span><span className="text-center">Challenging</span>
+              <div className="min-w-[560px]">
+                <div className="grid grid-cols-[1.4fr_0.8fr_repeat(4,1fr)] bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
+                  <span>Game</span>
+                  <span className="text-center">Tier</span>
+                  <span className="text-center">①</span>
+                  <span className="text-center">②</span>
+                  <span className="text-center">③</span>
+                  <span className="text-center">④</span>
                 </div>
-                {[
-                  { size: 2, base: 100, par: "0:45", gems: 1 },
-                  { size: 3, base: 250, par: "1:30", gems: 2 },
-                  { size: 4, base: 500, par: "2:30", gems: 3 },
-                  { size: 5, base: 1000, par: "4:00", gems: 3 },
-                ].map((row, i) => (
-                  <div key={row.size} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                    <span className="font-semibold">{JIGSAW_SIZE_NAMES[row.size as keyof typeof JIGSAW_SIZE_NAMES]} · {row.size}×{row.size}<span className="block text-[9px] font-normal text-muted-foreground">{row.gems} gem{row.gems === 1 ? "" : "s"} on win</span></span>
-                    <span className="text-center font-mono">{row.base}</span><span className="text-center font-mono">{row.par}</span><span className="text-center font-mono">×1.5</span><span className="text-center font-mono">×2</span>
+                {SCORE_TIER_ROWS.map((row, i) => (
+                  <div key={row.game} className={`grid grid-cols-[1.4fr_0.8fr_repeat(4,1fr)] px-3 py-1.5 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
+                    <span className="font-semibold text-foreground">{row.game}</span>
+                    <span className={`text-center font-semibold ${TIER_META[row.tier].cls}`}>{TIER_META[row.tier].label}</span>
+                    {row.bases.map((b, j) => (
+                      <span key={j} className="text-center font-mono leading-tight">
+                        {b.toLocaleString()}
+                        {row.xps?.[j] != null && (
+                          <span className="block text-[9px] font-semibold text-amber-600">
+                            +{row.xps[j]} XP
+                          </span>
+                        )}
+                      </span>
+                    ))}
                   </div>
                 ))}
               </div>
             </div>
             <p className="text-[10px] text-muted-foreground mt-2">
-              Assisted and Challenging multiply base points by 1.5× and 2×. Finish under par for up to +50%; each extra move costs 2% and each tip costs 10% (each penalty has a 50% floor). XP per win: Guided 1, Assisted 2, Challenging 3.
+              ①–④ = Easy → Expert for most games; board/grid/puzzle size order
+              for the rest. Exceptions: <span className="font-semibold text-foreground">Sudoku</span> XP is per
+              difficulty (Easy 1 · Med 2 · Hard 3 · Expert 5) on every grid;
+              <span className="font-semibold text-foreground"> Jigsaw</span> XP is per board size
+              (2×2 → 1 XP · 3×3 → 2 XP · 4×4 → 3 XP · 5×5 → 4 XP); Memory Match, Word
+              Search &amp; Minesweeper only award XP on wins.
             </p>
           </div>
-          {/* Sudoku base points table */}
+
+          {/* Formulas at a glance */}
           <div>
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🔢 Sudoku — base points × difficulty
+              Formulas at a glance
             </p>
-            <div className="rounded-xl border overflow-x-auto text-xs">
-              <div className="min-w-[280px]">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Grid</span>
-                <span className="text-center text-green-700">Easy</span>
-                <span className="text-center text-yellow-700">Med</span>
-                <span className="text-center text-orange-700">Hard</span>
-                <span className="text-center text-red-700">Expert</span>
-              </div>
-              {[
-                { label: "3×3", base: 100, par: "2:00" },
-                { label: "4×4", base: 250, par: "5:00" },
-                { label: "6×6", base: 500, par: "10:00" },
-                { label: "9×9", base: 1000, par: "15:00" },
-                { label: "16×16", base: 2500, par: "45:00" },
-              ].map((row, i) => (
-                <div
-                  key={row.label}
-                  className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}
-                >
-                  <span className="font-semibold">
-                    {row.label}
-                    <span className="text-[9px] text-muted-foreground font-normal block">
-                      par {row.par}
-                    </span>
-                  </span>
-                  <span className="text-center font-mono text-green-700">
-                    {row.base}
-                  </span>
-                  <span className="text-center font-mono text-yellow-700">
-                    {Math.round(row.base * 1.5)}
-                  </span>
-                  <span className="text-center font-mono text-orange-700">
-                    {row.base * 2}
-                  </span>
-                  <span className="text-center font-mono text-red-700">
-                    {row.base * 3}
-                  </span>
-                </div>
+            <div className="rounded-xl border px-4 py-3 space-y-1.5">
+              {SCORE_FORMULAS.map((f) => (
+                <p key={f.game} className="text-[11px] text-muted-foreground leading-relaxed">
+                  <span className="font-semibold text-foreground">{f.game}</span>
+                  {" — "}
+                  <span className="font-mono">{f.formula}</span>
+                </p>
               ))}
-              </div>{/* close min-w-[280px] */}
+              <p className="text-[10px] text-muted-foreground italic pt-1">
+                Every formula ends with a 10-point minimum. Time bonus = up to
+                +50% for finishing under par. Daily &amp; friend challenges use
+                the same formulas with shared seeds.
+              </p>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              Final score = base × (1 + time bonus) × mistake factor × hint
-              factor. Min 10 pts.
-            </p>
-          </div>
-
-          {/* Memory Match base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🃏 Memory Match — base points (All tab only)
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-4 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Max pts</span>
-              </div>
-              {[
-                {
-                  label: "Easy · 2×4",
-                  base: 150,
-                  par: "0:25",
-                  max: 225,
-                  cls: "text-green-700",
-                },
-                {
-                  label: "Medium · 4×4",
-                  base: 500,
-                  par: "1:00",
-                  max: 750,
-                  cls: "text-blue-700",
-                },
-                {
-                  label: "Hard · 8×4",
-                  base: 1600,
-                  par: "2:00",
-                  max: 2400,
-                  cls: "text-yellow-700",
-                },
-                {
-                  label: "Expert · 8×8",
-                  base: 5000,
-                  par: "5:00",
-                  max: 7500,
-                  cls: "text-orange-700",
-                },
-              ].map((row, i) => (
-                <div
-                  key={row.label}
-                  className={`grid grid-cols-4 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}
-                >
-                  <span className={`font-semibold ${row.cls}`}>
-                    {row.label}
-                  </span>
-                  <span className="text-center font-mono">{row.base}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono text-green-600">
-                    ~{row.max}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × (1 + speed bonus) × flip factor &nbsp;·&nbsp; speed
-              bonus up to +50%, −2% per extra flip, floor 50%. Hard always
-              beats Medium at every skill level.
-            </p>
-          </div>
-
-          {/* Word Search base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🔎 Word Search — base points × difficulty
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Min tries</span>
-                <span className="text-center">Gems</span>
-              </div>
-              {[
-                { label: "Easy · 6×6", base: 120, par: "2:00", tries: 6, gems: 1, cls: "text-green-700" },
-                { label: "Medium · 8×8", base: 280, par: "4:00", tries: 8, gems: 2, cls: "text-blue-700" },
-                { label: "Hard · 12×12", base: 650, par: "7:00", tries: 10, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert · 14×14", base: 1300, par: "12:00", tries: 12, gems: 4, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono">{row.tries}</span>
-                  <span className="text-center font-mono">{row.gems} 💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × (1 + time bonus up to +50%) × try factor × tip factor &nbsp;·&nbsp; −2.5% per try beyond the word count (floor 45%), −20% per hint (floor 60%), min 10 pts. XP: Easy/Medium 1, Hard 2, Expert 3.
-            </p>
-          </div>
-
-          {/* Minesweeper base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              💣 Minesweeper — base points × difficulty
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Board</span>
-                <span className="text-center">Gems</span>
-              </div>
-              {[
-                { label: "Easy", base: 150, par: "1:30", board: "6×6 · 5 mines", gems: 1, cls: "text-green-700" },
-                { label: "Medium", base: 350, par: "3:00", board: "8×8 · 12 mines", gems: 2, cls: "text-blue-700" },
-                { label: "Hard", base: 800, par: "6:00", board: "12×12 · 24 mines", gems: 3, cls: "text-yellow-700" },
-                { label: "Expert", base: 1600, par: "10:00", board: "14×14 · 34 mines", gems: 4, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono text-[10px]">{row.board}</span>
-                  <span className="text-center font-mono">{row.gems} 💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              Only wins score. score = base × (1 + time bonus up to +50%) × mistake factor × hint factor &nbsp;·&nbsp; −15% per mine hit (floor 40%), −20% per hint (floor 60%), min 10 pts. Three mine hits ends the game. XP: Easy/Medium 1, Hard 2, Expert 3.
-            </p>
-          </div>
-
-          {/* Slide Puzzle base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🧩 Slide Puzzle — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Par moves</span>
-                <span className="text-center">Gems</span>
-              </div>
-              {[
-                { label: "Easy · 2×2", base: 120, par: "1:30", moves: 12, gems: 1, cls: "text-green-700" },
-                { label: "Medium · 3×3", base: 300, par: "5:00", moves: 60, gems: 2, cls: "text-blue-700" },
-                { label: "Hard · 4×4", base: 700, par: "20:00", moves: 160, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert · 5×5", base: 1500, par: "45:00", moves: 320, gems: 4, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono">{row.moves}</span>
-                  <span className="text-center font-mono">{row.gems} 💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              Only wins score. score = base × (1 + time bonus up to +50%) × move factor × hint factor &nbsp;·&nbsp; move factor scales 60–100% toward the par move count, −15% per hint (floor 70%), min 10 pts. XP: Easy/Medium = 1, Hard = 2, Expert = 3.
-            </p>
-          </div>
-
-          {/* 2048 base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🔢 2048 — base points × board size
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-6 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Mode</span>
-                <span className="text-center">Target tile</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {[
-                { label: "Easy · 3×3", mode: "Kids", target: 512, par: "10:00", base: 150, xp: 1, gems: 1, cls: "text-green-700" },
-                { label: "Medium · 4×4", mode: "Kids", target: 1024, par: "25:00", base: 400, xp: 2, gems: 2, cls: "text-blue-700" },
-                { label: "Hard · 5×5", mode: "Adult", target: 2048, par: "45:00", base: 900, xp: 3, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert · 6×6", mode: "Adult", target: 2048, par: "75:00", base: 1800, xp: 4, gems: 5, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-6 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-semibold text-muted-foreground">{row.mode}</span>
-                  <span className="text-center font-mono">{row.target}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.xp} XP · {row.gems}💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × tile factor (log-scaled to the target tile, up to 1.5×) × (1 + time bonus up to +50%) × move factor &nbsp;·&nbsp; move factor scales 70–100% toward the par move count, min 10 pts. Higher max tiles always score more.
-            </p>
-          </div>
-
-          {/* Jumble Words base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🔤 Jumble Words — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-6 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Mode</span>
-                <span className="text-center">Words</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {[
-                { label: "Easy", mode: "Kids", words: 5, par: "3:00", base: 300, xp: 1, gems: 1, cls: "text-green-700" },
-                { label: "Medium", mode: "Kids", words: 8, par: "5:00", base: 650, xp: 2, gems: 2, cls: "text-blue-700" },
-                { label: "Hard", mode: "Adult", words: 10, par: "7:00", base: 1300, xp: 3, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert", mode: "Adult", words: 12, par: "10:00", base: 2400, xp: 4, gems: 5, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-6 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-semibold text-muted-foreground">{row.mode}</span>
-                  <span className="text-center font-mono">{row.words}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.xp} XP · {row.gems}💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × accuracy factor (0.3 + 0.7 × correct ÷ questions) × (1 + time bonus up to +50%) × attempt factor &nbsp;·&nbsp; attempt factor scales 70–100% with fewer wrong guesses, min 10 pts.
-            </p>
-          </div>
-
-          {/* Snake base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🐍 Snake — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-6 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Mode</span>
-                <span className="text-center">Grid</span>
-                <span className="text-center">Goal</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {[
-                { label: "Easy", mode: "Kids", grid: "12×12", foods: 8, par: "3:00", base: 300, xp: 1, gems: 1, cls: "text-green-700" },
-                { label: "Medium", mode: "Kids", grid: "14×14", foods: 12, par: "5:00", base: 650, xp: 2, gems: 2, cls: "text-blue-700" },
-                { label: "Hard", mode: "Adult", grid: "16×16", foods: 16, par: "7:00", base: 1300, xp: 3, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert", mode: "Adult", grid: "18×18", foods: 20, par: "10:00", base: 2400, xp: 4, gems: 5, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-6 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-semibold text-muted-foreground">{row.mode}</span>
-                  <span className="text-center font-mono">{row.grid}</span>
-                  <span className="text-center font-mono">{row.foods}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.xp} XP · {row.gems}💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × food factor (0.3 + 0.7 × apples eaten ÷ goal, capped) × (1 + time bonus up to +50%) × move-efficiency factor (70–100%) &nbsp;·&nbsp; endless run, min 10 pts.
-            </p>
-          </div>
-
-          {/* Odd Images base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🖼️ Odd Images — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Grid</span>
-                <span className="text-center">Questions</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {ODD_IMAGE_LEVEL_ORDER.map((level, i) => {
-                const item = ODD_IMAGE_LEVELS[level];
-                return (
-                  <div key={level} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                    <span className={`font-semibold ${level === "easy" ? "text-green-700" : level === "medium" ? "text-blue-700" : level === "hard" ? "text-yellow-700" : "text-orange-700"}`}>{item.label}</span>
-                    <span className="text-center font-mono">{item.gridSize}×{item.gridSize}</span>
-                    <span className="text-center font-mono">{item.questions}</span>
-                    <span className="text-center font-mono">{item.basePoints.toLocaleString()}</span>
-                    <span className="text-center font-mono">{item.xp} XP · {item.gems}💎</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × (0.5 + 0.5 × accuracy) × (1 + time bonus up to +50%) &nbsp;·&nbsp; accuracy = correct ÷ questions, speed bonus for finishing under par, min 10 pts. XP: Easy/Medium 1, Hard 2, Expert 3.
-            </p>
-          </div>
-
-          {/* Memory Order base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🧠 Memory Order — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Sequence</span>
-                <span className="text-center">Rounds</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {MEMORY_ORDER_LEVEL_ORDER.map((level, i) => {
-                const item = MEMORY_ORDER_LEVELS[level];
-                return (
-                  <div key={level} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                    <span className={`font-semibold ${level === "easy" ? "text-green-700" : level === "medium" ? "text-blue-700" : level === "hard" ? "text-yellow-700" : "text-orange-700"}`}>{item.label}</span>
-                    <span className="text-center font-mono">{item.sequenceLength} imgs</span>
-                    <span className="text-center font-mono">{item.questions}</span>
-                    <span className="text-center font-mono">{item.basePoints.toLocaleString()}</span>
-                    <span className="text-center font-mono">{item.xp} XP · {item.gems}💎</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × (0.5 + 0.5 × accuracy) × (1 + time bonus up to +50%) &nbsp;·&nbsp; accuracy = correct sequences ÷ rounds, speed bonus for finishing under par, min 10 pts.
-            </p>
-          </div>
-
-          {/* Mahjong base points table */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🀄 Mahjong Solitaire — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Mode</span>
-                <span className="text-center">Tiles</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {MAHJONG_LEVEL_ORDER.map((level, i) => {
-                const item = MAHJONG_LEVELS[level];
-                return (
-                  <div key={level} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                    <span className={`font-semibold ${level === "easy" ? "text-green-700" : level === "medium" ? "text-blue-700" : level === "hard" ? "text-yellow-700" : "text-orange-700"}`}>{item.label}</span>
-                    <span className="text-center font-mono">{item.mode === "baby" ? "Kids" : "Adult"}</span>
-                    <span className="text-center font-mono">{item.tileCount}</span>
-                    <span className="text-center font-mono">{item.basePoints.toLocaleString()}</span>
-                    <span className="text-center font-mono">{item.xp} XP · {item.gems}💎</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              score = base × (1 + speed bonus up to +50%) × efficiency &nbsp;·&nbsp; speed bonus for clearing under par, efficiency = 1 − 0.04×hints − 0.01×undos (floor 0.6×), min 10 pts. Only a fully cleared board scores.
-            </p>
-          </div>
-
-          {/* Quiz base points table (Science, Maths & GK share the same scoring) */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🧠 Science / Maths / GK Quiz — base points × level
-            </p>
-            <div className="rounded-xl border overflow-hidden text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                <span>Level</span>
-                <span className="text-center">Questions</span>
-                <span className="text-center">Par time</span>
-                <span className="text-center">Base pts</span>
-                <span className="text-center">XP · Gems</span>
-              </div>
-              {[
-                { label: "Easy", questions: 5, par: "2:00", base: 150, xp: 1, gems: 1, cls: "text-green-700" },
-                { label: "Medium", questions: 8, par: "3:00", base: 300, xp: 1, gems: 2, cls: "text-blue-700" },
-                { label: "Hard", questions: 10, par: "4:00", base: 600, xp: 2, gems: 3, cls: "text-yellow-700" },
-                { label: "Expert", questions: 12, par: "5:00", base: 1200, xp: 3, gems: 4, cls: "text-orange-700" },
-              ].map((row, i) => (
-                <div key={row.label} className={`grid grid-cols-5 px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                  <span className={`font-semibold ${row.cls}`}>{row.label}</span>
-                  <span className="text-center font-mono">{row.questions}</span>
-                  <span className="text-center font-mono">{row.par}</span>
-                  <span className="text-center font-mono">{row.base.toLocaleString()}</span>
-                  <span className="text-center font-mono">{row.xp} XP · {row.gems}💎</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              All three quiz games (Science 🔬, Maths 🔢, GK 🌍) score identically. score = base × (0.5 + 0.5 × accuracy) × (1 + time bonus up to +50%) &nbsp;·&nbsp; accuracy = correct ÷ questions answered, speed bonus for finishing under par, min 10 pts. No points for a round with zero correct answers. Each quiz has its own leaderboard.
-            </p>
           </div>
 
           {/* Game Modes */}
@@ -980,7 +609,6 @@ const GRID_LABELS: Record<string, string> = {
 };
 
 function AlltimeBoard({ myProfileId }: { myProfileId?: number }) {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading } = useGetLeaderboard({ limit: 50 } as any);
 
   return (
@@ -1009,28 +637,24 @@ function AlltimeBoard({ myProfileId }: { myProfileId?: number }) {
             <div className="divide-y">
               {data.map((entry) => {
                 const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-                const isExpanded = expandedId === entry.profileId;
                 return (
                   <div key={`${entry.profileId}-${entry.rank}`}>
-                    <button
+                    <div
                       data-testid={`leaderboard-sudoku-row-${entry.profileId}`}
-                      onClick={() => setExpandedId((p) => p === entry.profileId ? null : entry.profileId)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors text-left ${isMe ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}
+                      className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors text-left ${isMe ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted/40"}`}
                     >
                       <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-4">
-                        <RankBadge rank={entry.rank} />
+                        <RankNumber rank={entry.rank} />
                         <div className="min-w-0 flex-1">
-                          <div className="min-w-0 flex items-center gap-2 flex-wrap">
-                            <p title={entry.username} className={`min-w-0 flex-1 font-semibold truncate ${isMe ? "text-primary" : ""}`}>
-                              {entry.username}
-                            </p>
-                            {isMe && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full px-2 py-0.5">You</span>
-                            )}
+                          <p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-primary" : ""}`}>
+                            {entry.username}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                             {entry.xp !== undefined && <LevelBadge xp={entry.xp} size="xs" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {(entry as any).gamesPlayed ?? 0} game{((entry as any).gamesPlayed ?? 0) !== 1 ? "s" : ""} across all grids
+                            {isMe && (
+                              <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-primary-foreground">You</span>
+                            )}
+                            <span>{(entry as any).gamesPlayed ?? 0} game{((entry as any).gamesPlayed ?? 0) !== 1 ? "s" : ""}</span>
                           </p>
                         </div>
                       </div>
@@ -1041,12 +665,8 @@ function AlltimeBoard({ myProfileId }: { myProfileId?: number }) {
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">pts</p>
                         </div>
-                        {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                       </div>
-                    </button>
-                    {isExpanded && (
-                      <PlayerDetailsPanel profileId={entry.profileId} game="sudoku" myProfileId={myProfileId} />
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -1055,7 +675,6 @@ function AlltimeBoard({ myProfileId }: { myProfileId?: number }) {
         </CardContent>
       </Card>
 
-      <XpGuide />
       <PointsGuide />
     </div>
   );
@@ -1073,329 +692,31 @@ interface BreakdownData {
   game2048: { difficulty: string; points: number; games: number }[];
   jumble: { difficulty: string; points: number; games: number }[];
   snake: { difficulty: string; points: number; games: number }[];
+  pipeConnect: { difficulty: string; points: number; games: number }[];
+  mathsOperator: { difficulty: string; points: number; games: number }[];
+  lightConnect: { difficulty: string; points: number; games: number }[];
+  aptitude: { difficulty: string; points: number; games: number }[];
+  boxPush: { difficulty: string; points: number; games: number }[];
+  liquidTube: { difficulty: string; points: number; games: number }[];
+  ballSort: { difficulty: string; points: number; games: number }[];
+  numberSums: { difficulty: string; points: number; games: number }[];
+  nonogram: { difficulty: string; points: number; games: number }[];
+  findNumber: { difficulty: string; points: number; games: number }[];
+  solitaire: { difficulty: string; points: number; games: number }[];
+  spider: { difficulty: string; points: number; games: number }[];
+  freecell: { difficulty: string; points: number; games: number }[];
+  pyramid: { difficulty: string; points: number; games: number }[];
+  tripeaks: { difficulty: string; points: number; games: number }[];
+  crescent: { difficulty: string; points: number; games: number }[];
+  colorLoops: { difficulty: string; points: number; games: number }[];
+  ringSort: { difficulty: string; points: number; games: number }[];
+  boltSort: { difficulty: string; points: number; games: number }[];
+  trafficJam: { difficulty: string; points: number; games: number }[];
+  animalEscape: { difficulty: string; points: number; games: number }[];
   oddImages: { level: OddImageLevel; points: number; games: number }[];
   memoryOrder: { level: MemoryOrderLevel; points: number; games: number }[];
   mahjong: { level: MahjongLevel; points: number; games: number }[];
   quiz?: { subject: string; level: string; points: number; games: number }[];
-}
-
-const SUDOKU_GRID_NAMES: Record<number, string> = {
-  3: "3×3",
-  4: "4×4",
-  6: "6×6",
-  9: "9×9",
-  16: "16×16",
-};
-const MEMORY_LEVEL_NAMES: Record<number, string> = {
-  2: "Easy · 2×4",
-  4: "Medium · 4×4",
-  6: "Hard · 8×4",
-  8: "Expert · 8×8",
-};
-const MINESWEEPER_DIFFICULTY_NAMES: Record<string, string> = {
-  beginner: "6×6 · 5 mines",
-  easy: "8×8 · 12 mines",
-  medium: "12×12 · 24 mines",
-  hard: "14×14 · 34 mines",
-};
-const SLIDE_PUZZLE_DIFFICULTY_NAMES: Record<string, string> = {
-  "2x2": "3 tiles",
-  "3x3": "8 tiles",
-  "4x4": "15 tiles",
-  "5x5": "24 tiles",
-};
-type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
-
-function BreakdownPanel({
-  profileId,
-  type,
-  period,
-  defaultGame,
-  onlyGame,
-}: {
-  profileId: number;
-  type: "weekly" | "monthly" | "alltime";
-  period: string;
-  defaultGame?: GameTab;
-  onlyGame?: GameTab;
-}) {
-  const [bdTab, setBdTab] = useState<GameTab>(onlyGame ?? defaultGame ?? "sudoku");
-  const { data, isLoading } = useQuery<BreakdownData>({
-    queryKey: ["tournament-breakdown", profileId, type, period],
-    queryFn: () =>
-      customFetch<BreakdownData>(
-        `/api/tournaments/breakdown?profileId=${profileId}&type=${type}&period=${encodeURIComponent(period)}`,
-      ),
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchInterval: type === "alltime" ? 60_000 : 30_000,
-  });
-
-  if (isLoading) {
-    return (
-      <div className="px-5 pb-4 pt-2 space-y-2">
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-16 w-full" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="px-5 pb-4 pt-1 border-t bg-muted/20">
-      {/* mini tabs — hidden when a specific game is locked in */}
-      {!onlyGame && (
-        <div className="flex gap-1 mt-2 mb-3">
-          <button
-            onClick={() => setBdTab("sudoku")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${bdTab === "sudoku" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
-          >
-            🔢 Sudoku
-          </button>
-          <button
-            onClick={() => setBdTab("memory")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${bdTab === "memory" ? "bg-violet-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
-          >
-            🃏 Memory
-          </button>
-          <button
-            onClick={() => setBdTab("jigsaw")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${bdTab === "jigsaw" ? "bg-amber-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
-          >
-            🧩 Jigsaw
-          </button>
-          <button onClick={() => setBdTab("word-search")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "word-search" ? "bg-violet-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🔎 Word Search
-          </button>
-          <button onClick={() => setBdTab("minesweeper")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "minesweeper" ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            💣 Minesweeper
-          </button>
-          <button onClick={() => setBdTab("slide-puzzle")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "slide-puzzle" ? "bg-sky-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🧩 Slide Puzzle
-          </button>
-          <button onClick={() => setBdTab("game-2048")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "game-2048" ? "bg-orange-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🔢 2048
-          </button>
-          <button onClick={() => setBdTab("jumble")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "jumble" ? "bg-cyan-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🔤 Jumble
-          </button>
-          <button onClick={() => setBdTab("snake")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "snake" ? "bg-green-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🐍 Snake
-          </button>
-          <button onClick={() => setBdTab("odd-images")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "odd-images" ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🖼️ Odd Images
-          </button>
-          <button onClick={() => setBdTab("memory-order")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "memory-order" ? "bg-fuchsia-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🧠 Memory Order
-          </button>
-          <button onClick={() => setBdTab("mahjong")} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === "mahjong" ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-            🀄 Mahjong
-          </button>
-          {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
-            const subject = QUIZ_SUBJECTS[id];
-            const tab = quizGameId(id);
-            return <button key={id} onClick={() => setBdTab(tab)} className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${bdTab === tab ? subject.theme.btn : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-              {subject.emoji} {subject.shortName}
-            </button>;
-          })}
-        </div>
-      )}
-      {onlyGame && <div className="mt-2" />}
-
-      {bdTab === "sudoku" && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {(
-            data?.sudoku ??
-            [3, 4, 6, 9, 16].map((gs) => ({ gridSize: gs, points: 0, games: 0 }))
-          ).map((item) => (
-            <div
-              key={item.gridSize}
-              className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "bg-background border-primary/20" : "bg-muted/30 border-border opacity-50"}`}
-            >
-              <p className="text-xs font-bold text-foreground">
-                {SUDOKU_GRID_NAMES[item.gridSize]}
-              </p>
-              <p className="text-lg font-black text-primary mt-0.5 tabular-nums leading-tight">
-                {item.points > 0 ? item.points.toLocaleString() : "—"}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                {item.games > 0
-                  ? `${item.games} game${item.games !== 1 ? "s" : ""}`
-                  : "no games"}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {bdTab === "memory" && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {(
-            data?.memory ??
-            [2, 4, 6, 8].map((gs) => ({ gridSize: gs, points: 0, games: 0 }))
-          ).map((item) => (
-            <div
-              key={item.gridSize}
-              className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "bg-background border-violet-300" : "bg-muted/30 border-border opacity-50"}`}
-            >
-              <p className="text-xs font-bold text-foreground">
-                {MEMORY_LEVEL_NAMES[item.gridSize]}
-              </p>
-              <p className="text-lg font-black text-violet-600 mt-0.5 tabular-nums leading-tight">
-                {item.points > 0 ? item.points.toLocaleString() : "—"}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                {item.games > 0
-                  ? `${item.games} game${item.games !== 1 ? "s" : ""}`
-                  : "no games"}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "jigsaw" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.jigsaw ?? [2, 3, 4, 5].map((gridSize) => ({ gridSize, points: 0, games: 0 }))).map((item) => (
-            <div key={item.gridSize} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-amber-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{JIGSAW_SIZE_NAMES[item.gridSize as keyof typeof JIGSAW_SIZE_NAMES] ?? `${item.gridSize}×${item.gridSize}`} · {item.gridSize}×{item.gridSize}</p>
-              <p className="mt-0.5 text-lg font-black leading-tight tabular-nums text-amber-700 dark:text-amber-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "word-search" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.wordSearch ?? ["beginner", "easy", "medium", "hard"].map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-violet-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{WORD_SEARCH_LEVELS[item.difficulty as WordSearchDifficulty]?.label ?? item.difficulty} · {WORD_SEARCH_LEVELS[item.difficulty as WordSearchDifficulty]?.size ?? ""}×{WORD_SEARCH_LEVELS[item.difficulty as WordSearchDifficulty]?.size ?? ""}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-violet-700 dark:text-violet-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{WORD_SEARCH_LEVELS[item.difficulty as WordSearchDifficulty] ? `${WORD_SEARCH_LEVELS[item.difficulty as WordSearchDifficulty].wordCount} words` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "minesweeper" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.minesweeper ?? ["beginner", "easy", "medium", "hard"].map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-emerald-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{MINESWEEPER_LEVELS[item.difficulty as MinesweeperDifficulty]?.label ?? item.difficulty}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-emerald-700 dark:text-emerald-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{MINESWEEPER_DIFFICULTY_NAMES[item.difficulty]}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "slide-puzzle" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.slidePuzzle ?? ["2x2", "3x3", "4x4", "5x5"].map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-sky-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{SLIDE_PUZZLE_LEVELS[item.difficulty as SlidePuzzleDifficulty]?.label ?? item.difficulty} · {item.difficulty.replace("x", "×")}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-sky-700 dark:text-sky-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{SLIDE_PUZZLE_DIFFICULTY_NAMES[item.difficulty]}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "game-2048" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.game2048 ?? (["3x3", "4x4", "5x5", "6x6"] as const).map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-orange-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{GAME_2048_LEVELS[item.difficulty as keyof typeof GAME_2048_LEVELS]?.label ?? item.difficulty} · {item.difficulty.replace("x", "×")}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-orange-700 dark:text-orange-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{item.difficulty.replace("x", "×")} board</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "jumble" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.jumble ?? (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-cyan-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{JUMBLE_LEVELS[item.difficulty as keyof typeof JUMBLE_LEVELS]?.label ?? item.difficulty}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-cyan-700 dark:text-cyan-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{JUMBLE_LEVELS[item.difficulty as keyof typeof JUMBLE_LEVELS] ? `${JUMBLE_LEVELS[item.difficulty as keyof typeof JUMBLE_LEVELS].questions} words` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "snake" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.snake ?? (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({ difficulty, points: 0, games: 0 }))).map((item) => (
-            <div key={item.difficulty} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-green-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{SNAKE_LEVELS[item.difficulty as keyof typeof SNAKE_LEVELS]?.label ?? item.difficulty}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-green-700 dark:text-green-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{SNAKE_LEVELS[item.difficulty as keyof typeof SNAKE_LEVELS] ? `${SNAKE_LEVELS[item.difficulty as keyof typeof SNAKE_LEVELS].gridSize}×${SNAKE_LEVELS[item.difficulty as keyof typeof SNAKE_LEVELS].gridSize} · ${SNAKE_LEVELS[item.difficulty as keyof typeof SNAKE_LEVELS].foods} apples` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "odd-images" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.oddImages ?? ODD_IMAGE_LEVEL_ORDER.map((level) => ({ level, points: 0, games: 0 }))).map((item) => (
-            <div key={item.level} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-teal-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{ODD_IMAGE_LEVELS[item.level]?.label ?? item.level}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-teal-700 dark:text-teal-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{ODD_IMAGE_LEVELS[item.level] ? `${ODD_IMAGE_LEVELS[item.level].gridSize}×${ODD_IMAGE_LEVELS[item.level].gridSize} · ${ODD_IMAGE_LEVELS[item.level].questions} questions` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "memory-order" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.memoryOrder ?? MEMORY_ORDER_LEVEL_ORDER.map((level) => ({ level, points: 0, games: 0 }))).map((item) => (
-            <div key={item.level} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-fuchsia-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{MEMORY_ORDER_LEVELS[item.level]?.label ?? item.level}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-fuchsia-700 dark:text-fuchsia-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{MEMORY_ORDER_LEVELS[item.level] ? `${MEMORY_ORDER_LEVELS[item.level].sequenceLength} images · ${MEMORY_ORDER_LEVELS[item.level].questions} rounds` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {bdTab === "mahjong" && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(data?.mahjong ?? MAHJONG_LEVEL_ORDER.map((level) => ({ level, points: 0, games: 0 }))).map((item) => (
-            <div key={item.level} className={`rounded-xl border p-2.5 text-center transition-colors ${item.games > 0 ? "border-emerald-300 bg-background" : "border-border bg-muted/30 opacity-50"}`}>
-              <p className="text-xs font-bold text-foreground">{MAHJONG_LEVELS[item.level]?.label ?? item.level}</p>
-              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight text-emerald-700 dark:text-emerald-300">{item.points > 0 ? item.points.toLocaleString() : "—"}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{item.games > 0 ? `${item.games} game${item.games !== 1 ? "s" : ""}` : "no games"}</p>
-              <p className="mt-0.5 text-[9px] text-muted-foreground/80">{MAHJONG_LEVELS[item.level] ? `${MAHJONG_LEVELS[item.level].tileCount} tiles · ${MAHJONG_LEVELS[item.level].mode === "baby" ? "Kids" : "Adult"}` : ""}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {(() => {
-        const subjectId = quizSubjectForGameId(bdTab);
-        if (!subjectId) return null;
-        const subject = QUIZ_SUBJECTS[subjectId];
-        const rows = data?.quiz ?? [];
-        return (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {QUIZ_LEVELS.map((level) => {
-              const item = rows.find((row) => row.subject === subjectId && row.level === level);
-              const points = item?.points ?? 0;
-              const games = item?.games ?? 0;
-              return (
-                <div key={level} className={`rounded-xl border p-2.5 text-center transition-colors ${games > 0 ? `${subject.theme.border} bg-background` : "border-border bg-muted/30 opacity-50"}`}>
-                  <p className="text-xs font-bold text-foreground">{subject.levels[level].label}</p>
-                  <p className={`mt-0.5 text-lg font-black tabular-nums leading-tight ${subject.theme.strong}`}>{points > 0 ? points.toLocaleString() : "—"}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">{games > 0 ? `${games} game${games !== 1 ? "s" : ""}` : "no games"}</p>
-                  <p className="mt-0.5 text-[9px] text-muted-foreground/80">{subject.levels[level].detail}</p>
-                </div>
-              );
-            })}
-          </div>
-        );
-      })()}
-    </div>
-  );
 }
 
 // ─── All-games per-player summary (game-level totals, no option breakdown) ──
@@ -1444,6 +765,27 @@ function GameSummaryPanel({
     { id: "game-2048", label: "2048", icon: GAME_ICONS["game-2048"], ...sum(data?.game2048) },
     { id: "jumble", label: "Jumble Words", icon: GAME_ICONS.jumble, ...sum(data?.jumble) },
     { id: "snake", label: "Snake", icon: GAME_ICONS.snake, ...sum(data?.snake) },
+    { id: "pipe-connect", label: "Pipe Connect", icon: GAME_ICONS["pipe-connect"], ...sum(data?.pipeConnect) },
+    { id: "maths-operator", label: "Maths Operator", icon: GAME_ICONS["maths-operator"], ...sum(data?.mathsOperator) },
+    { id: "light-connect", label: "Light Connect", icon: GAME_ICONS["light-connect"], ...sum(data?.lightConnect) },
+    { id: "aptitude", label: "Aptitude", icon: GAME_ICONS.aptitude, ...sum(data?.aptitude) },
+    { id: "box-push", label: "Box Push", icon: GAME_ICONS["box-push"], ...sum(data?.boxPush) },
+    { id: "liquid-tube", label: "Liquid Tube", icon: GAME_ICONS["liquid-tube"], ...sum(data?.liquidTube) },
+    { id: "ball-sort", label: "Ball Sort", icon: GAME_ICONS["ball-sort"], ...sum(data?.ballSort) },
+    { id: "number-sums", label: "Number Sums", icon: GAME_ICONS["number-sums"], ...sum(data?.numberSums) },
+    { id: "nonogram", label: "Nonogram", icon: GAME_ICONS["nonogram"], ...sum(data?.nonogram) },
+    { id: "find-number", label: "Find the Number", icon: GAME_ICONS["find-number"], ...sum(data?.findNumber) },
+    { id: "solitaire", label: "Solitaire", icon: GAME_ICONS["solitaire"], ...sum(data?.solitaire) },
+    { id: "spider", label: "Spider Solitaire", icon: GAME_ICONS["spider"], ...sum(data?.spider) },
+    { id: "freecell", label: "FreeCell Solitaire", icon: GAME_ICONS["freecell"], ...sum(data?.freecell) },
+    { id: "pyramid", label: "Pyramid Solitaire", icon: GAME_ICONS["pyramid"], ...sum(data?.pyramid) },
+    { id: "tripeaks", label: "Tripeaks Solitaire", icon: GAME_ICONS["tripeaks"], ...sum(data?.tripeaks) },
+    { id: "crescent", label: "Crescent Solitaire", icon: GAME_ICONS["crescent"], ...sum(data?.crescent) },
+    { id: "color-loops", label: "Color Loops", icon: GAME_ICONS["color-loops"], ...sum(data?.colorLoops) },
+    { id: "ring-sort", label: "Ring Sort", icon: GAME_ICONS["ring-sort"], ...sum(data?.ringSort) },
+    { id: "bolt-sort", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"], ...sum(data?.boltSort) },
+    { id: "traffic-jam", label: "Traffic Jam", icon: GAME_ICONS["traffic-jam"], ...sum(data?.trafficJam) },
+    { id: "animal-escape", label: "Animal Escape", icon: GAME_ICONS["animal-escape"], ...sum(data?.animalEscape) },
     { id: "odd-images", label: "Odd Images", icon: GAME_ICONS["odd-images"], ...sum(data?.oddImages) },
     { id: "memory-order", label: "Memory Order", icon: GAME_ICONS["memory-order"], ...sum(data?.memoryOrder) },
     { id: "mahjong", label: "Mahjong Solitaire", icon: GAME_ICONS.mahjong, ...sum(data?.mahjong) },
@@ -1470,37 +812,6 @@ function GameSummaryPanel({
               <p className="shrink-0 text-sm font-black tabular-nums text-primary">{row.points.toLocaleString()}</p>
             </div>
           ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Per-player details panel (used in all-time game boards) ────────────────
-
-function PlayerDetailsPanel({
-  profileId,
-  game,
-  myProfileId,
-}: {
-  profileId: number;
-  game: GameTab;
-  myProfileId?: number;
-}) {
-  const isMe = myProfileId === profileId;
-
-  return (
-    <div className="border-t bg-muted/10">
-      <BreakdownPanel profileId={profileId} type="alltime" period="all-time" onlyGame={game} />
-
-      {isMe && (
-        <div className="px-5 pb-3">
-          <Link
-            href={`/profile?tab=${game}`}
-            className="flex items-center justify-center gap-1 text-xs font-semibold text-primary hover:underline"
-          >
-            View your full stats →
-          </Link>
         </div>
       )}
     </div>
@@ -1650,7 +961,7 @@ function TournamentBoard({
                   : `No games yet this ${type === "weekly" ? "week" : "month"}.`}
               </p>
               <p className="text-sm mt-1">
-                Complete games in any title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Odd Images, or the quizzes — to earn points and climb the rankings!
+                Complete games in any title — from Sudoku and Snake to Traffic Jam and Animal Escape — to earn points and climb the rankings!
               </p>
             </div>
           ) : (
@@ -1667,7 +978,7 @@ function TournamentBoard({
                       className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors text-left ${isMe ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}
                     >
                       <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-4">
-                        <RankBadge rank={entry.rank} />
+                        <RankNumber rank={entry.rank} />
                         <div className="min-w-0 flex-1">
                           <div className="min-w-0 flex items-center gap-2 flex-wrap">
                             <p
@@ -1676,14 +987,6 @@ function TournamentBoard({
                             >
                               {entry.username}
                             </p>
-                            {(entry as any).xp !== undefined && (
-                              <LevelBadge xp={(entry as any).xp} size="xs" />
-                            )}
-                            {isMe && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full px-2 py-0.5">
-                                You
-                              </span>
-                            )}
                             {isMe && rankDelta !== null && (
                               <span
                                 className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 border flex items-center gap-0.5 animate-in fade-in duration-300 ${
@@ -1723,22 +1026,30 @@ function TournamentBoard({
                               </span>
                             )}
                           </div>
-                          {typeof (entry as any).xp === "number" && (() => {
-                            const lvl = getLevelFromXp((entry as any).xp);
-                            return (
-                              <div className="mt-1.5 flex items-center gap-2">
-                                <div className="h-1 w-16 overflow-hidden rounded-full bg-muted sm:w-24">
-                                  <div
-                                    className="h-full rounded-full transition-all"
-                                    style={{ width: `${lvl.progress}%`, backgroundColor: lvl.color }}
-                                  />
-                                </div>
-                                <span className="text-[10px] font-medium text-muted-foreground tabular-nums whitespace-nowrap">
-                                  {lvl.name} · {(entry as any).xp.toLocaleString()} XP
-                                </span>
-                              </div>
-                            );
-                          })()}
+                          <div className="mt-1.5 flex items-center gap-2">
+                            {(entry as any).xp !== undefined && (
+                              <LevelBadge xp={(entry as any).xp} size="xs" />
+                            )}
+                            {typeof (entry as any).xp === "number" && (() => {
+                              const lvl = getLevelFromXp((entry as any).xp);
+                              return (
+                                <>
+                                  <div className="h-1 w-16 overflow-hidden rounded-full bg-muted sm:w-24">
+                                    <div
+                                      className="h-full rounded-full transition-all"
+                                      style={{ width: `${lvl.progress}%`, backgroundColor: lvl.color }}
+                                    />
+                                  </div>
+                                  <span className="text-[10px] font-medium text-muted-foreground tabular-nums whitespace-nowrap">
+                                    {lvl.name} · {(entry as any).xp.toLocaleString()} XP
+                                  </span>
+                                </>
+                              );
+                            })()}
+                            {isMe && (
+                              <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-primary-foreground">You</span>
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 ml-1 sm:ml-4">
@@ -1827,21 +1138,21 @@ function MemoryScoringGuide() {
                 {
                   label: "Medium · 4×4",
                   cls: "text-blue-700",
-                  base: "500",
+                  base: "250",
                   par: "1:00",
                   xp: "1 XP",
                 },
                 {
                   label: "Hard · 8×4",
                   cls: "text-yellow-700",
-                  base: "1,600",
+                  base: "600",
                   par: "2:00",
                   xp: "2 XP",
                 },
                 {
                   label: "Expert · 8×8",
                   cls: "text-orange-700",
-                  base: "5,000",
+                  base: "1,300",
                   par: "5:00",
                   xp: "3 XP",
                 },
@@ -1960,7 +1271,6 @@ interface MemoryEntry {
 function MemoryBoard({ myProfileId }: { myProfileId?: number }) {
   const [data, setData] = useState<MemoryEntry[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -1997,28 +1307,24 @@ function MemoryBoard({ myProfileId }: { myProfileId?: number }) {
               {data.map((entry, i) => {
                 const rank = i + 1;
                 const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-                const isExpanded = expandedId === entry.profileId;
                 return (
                   <div key={`${entry.profileId}-${i}`}>
-                    <button
+                    <div
                       data-testid={`leaderboard-memory-row-${entry.profileId}`}
-                      onClick={() => setExpandedId((p) => p === entry.profileId ? null : entry.profileId)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors text-left ${isMe ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}
+                      className={`w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors text-left ${isMe ? "bg-primary/8 hover:bg-primary/12" : "hover:bg-muted/40"}`}
                     >
                       <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-4">
-                        <RankBadge rank={rank} />
+                        <RankNumber rank={rank} />
                         <div className="min-w-0 flex-1">
-                          <div className="min-w-0 flex items-center gap-2 flex-wrap">
-                            <p title={entry.username} className={`min-w-0 flex-1 font-semibold truncate ${isMe ? "text-primary" : ""}`}>
-                              {entry.username}
-                            </p>
-                            {isMe && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full px-2 py-0.5">You</span>
-                            )}
+                          <p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-primary" : ""}`}>
+                            {entry.username}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                             {entry.profileXp != null && <LevelBadge xp={entry.profileXp} size="xs" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {(entry as any).gamesPlayed ?? 0} game{((entry as any).gamesPlayed ?? 0) !== 1 ? "s" : ""} across all levels
+                            {isMe && (
+                              <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-primary-foreground">You</span>
+                            )}
+                            <span>{(entry as any).gamesPlayed ?? 0} game{((entry as any).gamesPlayed ?? 0) !== 1 ? "s" : ""}</span>
                           </p>
                         </div>
                       </div>
@@ -2029,12 +1335,8 @@ function MemoryBoard({ myProfileId }: { myProfileId?: number }) {
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">pts</p>
                         </div>
-                        {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                       </div>
-                    </button>
-                    {isExpanded && (
-                      <PlayerDetailsPanel profileId={entry.profileId} game="memory" myProfileId={myProfileId} />
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -2066,37 +1368,26 @@ function JigsawScoringGuide() {
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
         <div>
           <p className="text-sm font-semibold">How Jigsaw points are calculated</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">Board size, level, time, moves, and tips all count.</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Board size, time, moves, and assists all count.</p>
         </div>
         {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
       </button>
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ size: 2, base: 100, par: 45, gems: 1 }, { size: 3, base: 250, par: 90, gems: 2 }, { size: 4, base: 500, par: 150, gems: 3 }, { size: 5, base: 1_000, par: 240, gems: 3 }].map((item) => (
+            {[{ size: 2, base: 350, par: 45, xp: 1, gems: 1 }, { size: 3, base: 600, par: 90, xp: 2, gems: 2 }, { size: 4, base: 1_000, par: 150, xp: 3, gems: 3 }, { size: 5, base: 2_000, par: 240, xp: 4, gems: 3 }].map((item) => (
               <div key={item.size} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{JIGSAW_SIZE_NAMES[item.size as keyof typeof JIGSAW_SIZE_NAMES]} · {item.size}×{item.size}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
-                <p className="text-xs text-muted-foreground">Guided par {formatTime(item.par)}</p>
-                <p className="text-xs text-muted-foreground">{item.gems} 💎 per win</p>
+                <p className="text-xs text-muted-foreground">Par {formatTime(item.par)}</p>
+                <p className="text-xs text-muted-foreground">+{item.xp} XP · {item.gems} 💎 per win</p>
               </div>
             ))}
           </div>
-          <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Level multipliers and XP</p>
-            <div className="overflow-hidden rounded-xl border border-border text-xs">
-              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">Multiplier</span><span className="text-center">XP</span><span className="text-center">Par time</span></div>
-              {[
-                { label: "Guided", multiplier: "×1", xp: "1 XP", par: "Base" },
-                { label: "Assisted", multiplier: "×1.5", xp: "2 XP", par: "+35%" },
-                { label: "Challenging", multiplier: "×2", xp: "3 XP", par: "+70%" },
-              ].map((row, index) => <div key={row.label} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}><span className="font-semibold">{row.label}</span><span className="text-center font-mono">{row.multiplier}</span><span className="text-center font-semibold text-amber-600">{row.xp}</span><span className="text-center font-mono">{row.par}</span></div>)}
-            </div>
-          </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × level multiplier × (1 + time bonus) × move factor × tip factor</p>
-            <p className="mt-1 leading-relaxed">Finish under par for up to +50%. Each move beyond one placement per piece reduces points by 2%, and each tip or preview reduces points by 10%; both penalties stop at a 50% factor. Minimum score: 10 points. Gems: 1 for 2×2, 2 for 3×3, and 3 for 4×4 or 5×5.</p>
+            <p className="mt-1 font-mono leading-relaxed">base(board size) × (1 + time bonus) × move factor × assist factor</p>
+            <p className="mt-1 leading-relaxed">Finish under par for up to +50%. Each move beyond one placement per piece reduces points by 2%, and each clue preview or piece-number tip reduces points by 10%; both penalties stop at a 50% factor. Minimum score: 10 points. XP and gems are awarded by board size: 1–4 XP and 1–3 gems.</p>
           </div>
         </div>
       )}
@@ -2105,7 +1396,6 @@ function JigsawScoringGuide() {
 }
 
 function JigsawBoard({ myProfileId }: { myProfileId?: number }) {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/jigsaw-games/leaderboard", "all"],
     queryFn: () => customFetch<{ gridSize: number | "all"; entries: JigsawLeaderboardEntry[] }>("/api/jigsaw-games/leaderboard?gridSize=all"),
@@ -2135,18 +1425,14 @@ function JigsawBoard({ myProfileId }: { myProfileId?: number }) {
             <div className="divide-y">
               {data.entries.map((entry) => {
                 const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-                const isExpanded = expandedId === entry.profileId;
                 return (
                   <div key={entry.profileId}>
-                    <button onClick={() => setExpandedId((current) => current === entry.profileId ? null : entry.profileId)} className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-amber-50/70 hover:bg-amber-50 dark:bg-amber-950/20" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}>
+                    <div className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-amber-50/70 hover:bg-amber-50 dark:bg-amber-950/20" : "hover:bg-muted/40"}`}>
                       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
-                        <RankBadge rank={entry.rank} />
+                        <RankNumber rank={entry.rank} />
                         <div className="min-w-0 flex-1">
-                          <div className="flex min-w-0 flex-wrap items-center gap-2">
-                            <p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p>
-                            {isMe && <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}
-                          </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""} · best time {formatTime(entry.bestTime)}</p>
+                          <p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p>
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-amber-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
@@ -2154,10 +1440,8 @@ function JigsawBoard({ myProfileId }: { myProfileId?: number }) {
                           <p className="whitespace-nowrap text-lg font-black tabular-nums text-amber-700 dark:text-amber-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p>
                           <p className="mt-0.5 text-xs text-muted-foreground">pts</p>
                         </div>
-                        {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                       </div>
-                    </button>
-                    {isExpanded && <PlayerDetailsPanel profileId={entry.profileId} game="jigsaw" myProfileId={myProfileId} />}
+                    </div>
                   </div>
                 );
               })}
@@ -2184,7 +1468,7 @@ function WordSearchScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 6×6", base: 120, par: "2:00", tries: 6, gems: 1 }, { level: "Medium · 8×8", base: 280, par: "4:00", tries: 8, gems: 2 }, { level: "Hard · 12×12", base: 650, par: "7:00", tries: 10, gems: 3 }, { level: "Expert · 14×14", base: 1300, par: "12:00", tries: 12, gems: 4 }].map((item) => (
+            {[{ level: "Easy · 6×6", base: 250, par: "2:00", tries: 6, gems: 1 }, { level: "Medium · 8×8", base: 450, par: "4:00", tries: 8, gems: 2 }, { level: "Hard · 12×12", base: 800, par: "7:00", tries: 10, gems: 3 }, { level: "Expert · 14×14", base: 1600, par: "12:00", tries: 12, gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -2219,7 +1503,6 @@ function WordSearchScoringGuide() {
 type WordSearchLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
 
 function WordSearchBoard({ myProfileId }: { myProfileId?: number }) {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/word-search-games/leaderboard"],
     queryFn: () => customFetch<WordSearchLeaderboardEntry[]>("/api/word-search-games/leaderboard"),
@@ -2234,13 +1517,11 @@ function WordSearchBoard({ myProfileId }: { myProfileId?: number }) {
           : !data?.length ? <div className="p-12 text-center text-muted-foreground"><WholeWord className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Word Search games yet.</p><p className="mt-1 text-sm">Complete a puzzle to claim the top spot.</p></div>
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-            const isExpanded = expandedId === entry.profileId;
             return <div key={entry.profileId}>
-              <button onClick={() => setExpandedId((current) => current === entry.profileId ? null : entry.profileId)} className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-violet-50/70 hover:bg-violet-50 dark:bg-violet-950/20" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankBadge rank={entry.rank} /><div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-violet-800 dark:text-violet-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
-                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-violet-700 dark:text-violet-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div>{isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}</div>
-              </button>
-              {isExpanded && <PlayerDetailsPanel profileId={entry.profileId} game="word-search" myProfileId={myProfileId} />}
+              <div className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-violet-50/70 hover:bg-violet-50 dark:bg-violet-950/20" : "hover:bg-muted/40"}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankNumber rank={entry.rank} /><div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-violet-800 dark:text-violet-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-violet-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-violet-700 dark:text-violet-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
             </div>;
           })}</div>}
       </CardContent>
@@ -2263,7 +1544,7 @@ function MinesweeperScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", base: 150, par: "1:30", board: "6×6 · 5", gems: 1 }, { level: "Medium", base: 350, par: "3:00", board: "8×8 · 12", gems: 2 }, { level: "Hard", base: 800, par: "6:00", board: "12×12 · 24", gems: 3 }, { level: "Expert", base: 1600, par: "10:00", board: "14×14 · 34", gems: 4 }].map((item) => (
+            {[{ level: "Easy", base: 250, par: "1:30", board: "6×6 · 5", gems: 1 }, { level: "Medium", base: 450, par: "3:00", board: "8×8 · 12", gems: 2 }, { level: "Hard", base: 800, par: "6:00", board: "12×12 · 24", gems: 3 }, { level: "Expert", base: 1600, par: "10:00", board: "14×14 · 34", gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -2298,7 +1579,6 @@ function MinesweeperScoringGuide() {
 type MinesweeperLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
 
 function MinesweeperBoard({ myProfileId }: { myProfileId?: number }) {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/minesweeper-games/leaderboard"],
     queryFn: () => customFetch<MinesweeperLeaderboardEntry[]>("/api/minesweeper-games/leaderboard"),
@@ -2313,13 +1593,11 @@ function MinesweeperBoard({ myProfileId }: { myProfileId?: number }) {
           : !data?.length ? <div className="p-12 text-center text-muted-foreground"><Bomb className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Minesweeper games yet.</p><p className="mt-1 text-sm">Clear a minefield to claim the top spot.</p></div>
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-            const isExpanded = expandedId === entry.profileId;
             return <div key={entry.profileId}>
-              <button onClick={() => setExpandedId((current) => current === entry.profileId ? null : entry.profileId)} className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-emerald-50/70 hover:bg-emerald-50 dark:bg-emerald-950/20" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankBadge rank={entry.rank} /><div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
-                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div>{isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}</div>
-              </button>
-              {isExpanded && <PlayerDetailsPanel profileId={entry.profileId} game="minesweeper" myProfileId={myProfileId} />}
+              <div className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-emerald-50/70 hover:bg-emerald-50 dark:bg-emerald-950/20" : "hover:bg-muted/40"}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankNumber rank={entry.rank} /><div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-emerald-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
             </div>;
           })}</div>}
       </CardContent>
@@ -2342,7 +1620,7 @@ function SlidePuzzleScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 2×2", base: 120, par: "1:30", moves: 12, gems: 1 }, { level: "Medium · 3×3", base: 300, par: "5:00", moves: 60, gems: 2 }, { level: "Hard · 4×4", base: 700, par: "20:00", moves: 160, gems: 3 }, { level: "Expert · 5×5", base: 1500, par: "45:00", moves: 320, gems: 4 }].map((item) => (
+            {[{ level: "Easy · 2×2", base: 350, par: "1:30", moves: 12, gems: 1 }, { level: "Medium · 3×3", base: 600, par: "5:00", moves: 60, gems: 2 }, { level: "Hard · 4×4", base: 1000, par: "20:00", moves: 160, gems: 3 }, { level: "Expert · 5×5", base: 2000, par: "45:00", moves: 320, gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -2381,7 +1659,6 @@ type QuizLeaderboardEntry = { rank: number; profileId: number; username: string;
 
 function QuizBoard({ myProfileId, subjectId }: { myProfileId?: number; subjectId: QuizSubject }) {
   const subject = quizSubject(subjectId);
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/quiz-games/leaderboard", subjectId],
     queryFn: () => customFetch<QuizLeaderboardEntry[]>(`/api/quiz-games/leaderboard?subject=${subjectId}`),
@@ -2396,13 +1673,11 @@ function QuizBoard({ myProfileId, subjectId }: { myProfileId?: number; subjectId
           : !data?.length ? <div className="p-12 text-center text-muted-foreground"><GameCover game={quizGameId(subjectId)} className="mx-auto mb-3 h-12 w-12 rounded-xl object-cover opacity-60" /><p className="font-medium">No completed quizzes yet.</p><p className="mt-1 text-sm">Answer a few questions to claim the top spot.</p></div>
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-            const isExpanded = expandedId === entry.profileId;
             return <div key={entry.profileId}>
-              <button onClick={() => setExpandedId((current) => current === entry.profileId ? null : entry.profileId)} className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? subject.theme.row : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankBadge rank={entry.rank} /><div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? subject.theme.strong : ""}`}>{entry.username}</p>{isMe && <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white ${subject.theme.btn.split(" ")[0]}`}>You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} quiz{entry.gamesPlayed !== 1 ? "zes" : ""}</p></div></div>
-                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className={`whitespace-nowrap text-lg font-black tabular-nums sm:text-xl ${subject.theme.strong}`}>{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div>{isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}</div>
-              </button>
-              {isExpanded && <PlayerDetailsPanel profileId={entry.profileId} game={quizGameId(subjectId)} myProfileId={myProfileId} />}
+              <div className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? subject.theme.row : "hover:bg-muted/40"}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankNumber rank={entry.rank} /><div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? subject.theme.strong : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className={`rounded-full px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white ${subject.theme.btn.split(" ")[0]}`}>You</span>}{entry.gamesPlayed} quiz{entry.gamesPlayed !== 1 ? "zes" : ""}</p></div></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className={`whitespace-nowrap text-lg font-black tabular-nums sm:text-xl ${subject.theme.strong}`}>{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
             </div>;
           })}</div>}
       </CardContent>
@@ -2462,7 +1737,6 @@ function QuizScoringGuide({ subject }: { subject: ReturnType<typeof quizSubject>
 }
 
 function SlidePuzzleBoard({ myProfileId }: { myProfileId?: number }) {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["/api/slide-puzzle-games/leaderboard"],
     queryFn: () => customFetch<SlidePuzzleLeaderboardEntry[]>("/api/slide-puzzle-games/leaderboard"),
@@ -2477,13 +1751,11 @@ function SlidePuzzleBoard({ myProfileId }: { myProfileId?: number }) {
           : !data?.length ? <div className="p-12 text-center text-muted-foreground"><Grid2x2 className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Slide Puzzles yet.</p><p className="mt-1 text-sm">Solve a board to claim the top spot.</p></div>
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
-            const isExpanded = expandedId === entry.profileId;
             return <div key={entry.profileId}>
-              <button onClick={() => setExpandedId((current) => current === entry.profileId ? null : entry.profileId)} className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-sky-50/70 hover:bg-sky-50 dark:bg-sky-950/20" : "hover:bg-muted/40"} ${isExpanded ? "bg-muted/30" : ""}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankBadge rank={entry.rank} /><div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-sky-800 dark:text-sky-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-sky-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
-                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-sky-700 dark:text-sky-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div>{isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}</div>
-              </button>
-              {isExpanded && <PlayerDetailsPanel profileId={entry.profileId} game="slide-puzzle" myProfileId={myProfileId} />}
+              <div className={`flex w-full items-center justify-between gap-2 px-3 py-4 text-left transition-colors sm:px-5 ${isMe ? "bg-sky-50/70 hover:bg-sky-50 dark:bg-sky-950/20" : "hover:bg-muted/40"}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankNumber rank={entry.rank} /><div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-sky-800 dark:text-sky-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-sky-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-sky-700 dark:text-sky-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
             </div>;
           })}</div>}
       </CardContent>
@@ -2559,8 +1831,8 @@ function OddImagesBoard({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-teal-50/70 dark:bg-teal-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-teal-800 dark:text-teal-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-teal-800 dark:text-teal-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-teal-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-teal-700 dark:text-teal-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2638,8 +1910,8 @@ function MemoryOrderBoard({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-fuchsia-50/70 dark:bg-fuchsia-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-fuchsia-800 dark:text-fuchsia-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-fuchsia-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-fuchsia-800 dark:text-fuchsia-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-fuchsia-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-fuchsia-700 dark:text-fuchsia-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2718,8 +1990,8 @@ function MahjongBoard({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-emerald-50/70 dark:bg-emerald-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-emerald-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2747,7 +2019,7 @@ function RubiksBoard({ myProfileId }: { myProfileId?: number }) {
           : <div className="divide-y">{data.map((entry) => {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-rose-50/70 dark:bg-rose-950/20" : ""}>
-              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankBadge rank={entry.rank} /><div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={isMe ? "text-rose-800 dark:text-rose-300" : ""}>{entry.username}</p>{isMe && <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} solve{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"><RankNumber rank={entry.rank} /><div className="min-w-0 flex-1"><p title={entry.username} className={`truncate font-semibold ${isMe ? "text-rose-800 dark:text-rose-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-rose-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} solve{entry.gamesPlayed !== 1 ? "s" : ""}</p></div></div>
               <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-rose-700 dark:text-rose-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
             </div>;
           })}</div>}
@@ -2770,7 +2042,7 @@ function Game2048ScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 3×3", mode: "Kids", base: 150, par: "10:00", target: 512, gems: 1 }, { level: "Medium · 4×4", mode: "Kids", base: 400, par: "25:00", target: 1024, gems: 2 }, { level: "Hard · 5×5", mode: "Adult", base: 900, par: "45:00", target: 2048, gems: 3 }, { level: "Expert · 6×6", mode: "Adult", base: 1800, par: "75:00", target: 2048, gems: 5 }].map((item) => (
+            {[{ level: "Easy · 3×3", mode: "Kids", base: 350, par: "10:00", target: 512, gems: 1 }, { level: "Medium · 4×4", mode: "Kids", base: 600, par: "25:00", target: 1024, gems: 2 }, { level: "Hard · 5×5", mode: "Adult", base: 1000, par: "45:00", target: 2048, gems: 3 }, { level: "Expert · 6×6", mode: "Adult", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2824,8 +2096,8 @@ function Game2048Board({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-orange-50/70 dark:bg-orange-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-orange-800 dark:text-orange-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-orange-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-orange-800 dark:text-orange-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-orange-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-orange-700 dark:text-orange-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2904,8 +2176,8 @@ function JumbleBoard({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-cyan-50/70 dark:bg-cyan-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-cyan-800 dark:text-cyan-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-cyan-800 dark:text-cyan-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-cyan-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-cyan-700 dark:text-cyan-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2984,8 +2256,8 @@ function SnakeBoard({ myProfileId }: { myProfileId?: number }) {
             const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
             return <div key={entry.profileId} className={isMe ? "bg-green-50/70 dark:bg-green-950/20" : ""}>
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
-                <RankBadge rank={entry.rank} />
-                <div className="min-w-0 flex-1"><div className="flex min-w-0 flex-wrap items-center gap-2"><p title={entry.username} className={`min-w-0 flex-1 truncate font-semibold ${isMe ? "text-green-800 dark:text-green-300" : ""}`}>{entry.username}</p>{isMe && <span className="rounded-full bg-green-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">You</span>}</div><p className="mt-0.5 text-xs text-muted-foreground">{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-green-800 dark:text-green-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-green-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-green-700 dark:text-green-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
               </div>
             </div>;
@@ -2996,12 +2268,1693 @@ function SnakeBoard({ myProfileId }: { myProfileId?: number }) {
   </div>;
 }
 
+function PipeConnectScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-sky-200/70 dark:border-sky-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Pipe Connect points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and rotation efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", grid: "4×4", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", grid: "5×5", par: "3:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "6×6", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "7×7", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.grid} board</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(PIPE_CONNECT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size}</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A board only counts once water reaches the outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per tile on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared pipeline seed.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type PipeConnectLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function PipeConnectBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/pipe-connect-games/leaderboard"],
+    queryFn: () => customFetch<PipeConnectLeaderboardEntry[]>("/api/pipe-connect-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-sky-200/60 dark:border-sky-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="pipe-connect" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Pipe Connect — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Pipe Connect leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Pipe Connect boards yet.</p><p className="mt-1 text-sm">Connect the pipes to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-sky-50/70 dark:bg-sky-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-sky-800 dark:text-sky-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-sky-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-sky-700 dark:text-sky-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <PipeConnectScoringGuide />
+  </div>;
+}
+
+function BoxPushScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-lime-200/70 dark:border-lime-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Box Push points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and move efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", grid: "8×8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", grid: "9×9", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "10×10", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "11×11", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.grid} board</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(BOX_PUSH_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.width}×{level.height}</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A board only counts once water reaches the outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par scales with warehouse size and box count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared warehouse puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type BoxPushLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function BoxPushBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/box-push-games/leaderboard"],
+    queryFn: () => customFetch<BoxPushLeaderboardEntry[]>("/api/box-push-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-lime-200/60 dark:border-lime-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="box-push" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Box Push — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Box Push leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Box Push puzzles yet.</p><p className="mt-1 text-sm">Push every box onto its target to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-lime-50/70 dark:bg-lime-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-lime-800 dark:text-lime-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-lime-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-lime-700 dark:text-lime-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <BoxPushScoringGuide />
+  </div>;
+}
+
+function LiquidTubeScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-cyan-200/70 dark:border-cyan-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Liquid Tube points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and pour efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.tubes}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(LIQUID_TUBE_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.colors} colors</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with color count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type LiquidTubeLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function LiquidTubeBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/liquid-tube-games/leaderboard"],
+    queryFn: () => customFetch<LiquidTubeLeaderboardEntry[]>("/api/liquid-tube-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-cyan-200/60 dark:border-cyan-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="liquid-tube" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Liquid Tube — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Liquid Tube leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Liquid Tube puzzles yet.</p><p className="mt-1 text-sm">Sort every color into its own tube to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-cyan-50/70 dark:bg-cyan-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-cyan-800 dark:text-cyan-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-cyan-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-cyan-700 dark:text-cyan-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <LiquidTubeScoringGuide />
+  </div>;
+}
+
+function BallSortScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-pink-200/70 dark:border-pink-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Ball Sort points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and pour efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.tubes}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(BALL_SORT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.colors} colors</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with color count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type BallSortLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function BallSortBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/ball-sort-games/leaderboard"],
+    queryFn: () => customFetch<BallSortLeaderboardEntry[]>("/api/ball-sort-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-pink-200/60 dark:border-pink-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="ball-sort" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Ball Sort — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Ball Sort leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Ball Sort puzzles yet.</p><p className="mt-1 text-sm">Sort every color into its own tube to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-pink-50/70 dark:bg-pink-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-pink-800 dark:text-pink-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-pink-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-pink-700 dark:text-pink-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <BallSortScoringGuide />
+  </div>;
+}
+
+function NumberSumsScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-indigo-200/70 dark:border-indigo-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Number Sums points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and tap efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", tubes: "4×4 grid", par: "2:30", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "5×5 grid", par: "5:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "6×6 grid", par: "9:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "7×7 grid", par: "15:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.tubes}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(NUMBER_SUMS_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} grid</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column sum matches its clue and all zero cells are crossed out. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type NumberSumsLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function NumberSumsBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/number-sums-games/leaderboard"],
+    queryFn: () => customFetch<NumberSumsLeaderboardEntry[]>("/api/number-sums-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-indigo-200/60 dark:border-indigo-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="number-sums" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Number Sums — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Number Sums leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Number Sums puzzles yet.</p><p className="mt-1 text-sm">Mark cells to match every row and column clue to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-indigo-50/70 dark:bg-indigo-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-indigo-800 dark:text-indigo-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-indigo-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-indigo-700 dark:text-indigo-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <NumberSumsScoringGuide />
+  </div>;
+}
+
+function NonogramScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-indigo-200/70 dark:border-indigo-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Nonogram points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and tap efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", tubes: "5×5 grid", par: "4:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "10×10 grid", par: "10:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "15×15 grid", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "20×20 grid", par: "30:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.tubes}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(NONOGRAM_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} grid</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column clue is matched. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FindNumberScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-purple-200/70 dark:border-purple-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Find the Number points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Speed and clean taps both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", tubes: "6×6 · 20 numbers", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "7×7 · 30 numbers", par: "2:30", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "9×9 · 50 numbers", par: "5:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "10×10 · 100 numbers", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.tubes}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(FIND_NUMBER_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} grid</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column clue is matched. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type NonogramLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function NonogramBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/nonogram-games/leaderboard"],
+    queryFn: () => customFetch<NonogramLeaderboardEntry[]>("/api/nonogram-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-indigo-200/60 dark:border-indigo-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="nonogram" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Nonogram — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Nonogram leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Nonogram puzzles yet.</p><p className="mt-1 text-sm">Fill cells to match every row and column clue to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-indigo-50/70 dark:bg-indigo-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-indigo-800 dark:text-indigo-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-indigo-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-indigo-700 dark:text-indigo-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <NonogramScoringGuide />
+  </div>;
+}
+
+type FindNumberLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function FindNumberBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/find-number-games/leaderboard"],
+    queryFn: () => customFetch<FindNumberLeaderboardEntry[]>("/api/find-number-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-purple-200/60 dark:border-purple-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="find-number" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Find the Number — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Find the Number leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Find the Number boards yet.</p><p className="mt-1 text-sm">Find every number in order to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-purple-50/70 dark:bg-purple-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-purple-800 dark:text-purple-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-purple-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-purple-700 dark:text-purple-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <FindNumberScoringGuide />
+  </div>;
+}
+
+function SolitaireScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-rose-200/70 dark:border-rose-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Classic Klondike scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "Draw 1 · unlimited redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "Draw 3 · unlimited redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "Draw 3 · 3 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "Draw 3 · 1 redeal", par: "25:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(SOLITAIRE_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · Draw {level.drawCount}{level.maxRedeals === -1 ? " · ∞ redeals" : ` · ${level.maxRedeals} redeals`}</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">Klondike move points + win bonus, clamped at 0</p>
+            <p className="mt-1 leading-relaxed">Waste → tableau pays 5, waste → foundation pays 10, tableau → tableau pays 5, and tableau → foundation pays 10. Recycles cost 20 each and pulling a card back off a foundation costs 15. Winning adds a +700 bonus. Score never drops below zero. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type SolitaireLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function SolitaireBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/solitaire-games/leaderboard"],
+    queryFn: () => customFetch<SolitaireLeaderboardEntry[]>("/api/solitaire-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-rose-200/60 dark:border-rose-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="solitaire" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Solitaire leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Solitaire games yet.</p><p className="mt-1 text-sm">Build all four foundations from Ace to King to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-rose-50/70 dark:bg-rose-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-rose-800 dark:text-rose-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-rose-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-rose-700 dark:text-rose-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <SolitaireScoringGuide />
+  </div>;
+}
+
+function SpiderScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-violet-200/70 dark:border-violet-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Spider Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Spider scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "1 suit · 5 stock deals", par: "15:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "2 suits · 5 stock deals", par: "20:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 suits · 5 stock deals", par: "25:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "4 suits · deep tableau · 4 stock deals", par: "30:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(SPIDER_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.suitCount} suit{level.suitCount === 1 ? "" : "s"} · {level.stockDeals} stock deals</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">Spider move points + run bonuses + win bonus</p>
+            <p className="mt-1 leading-relaxed">Every tableau move earns 5 points and each automatically cleared same-suit King-to-Ace run earns 500 — eight runs clear the board. Winning adds a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type SpiderLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function SpiderBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/spider-games/leaderboard"],
+    queryFn: () => customFetch<SpiderLeaderboardEntry[]>("/api/spider-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-violet-200/60 dark:border-violet-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="spider" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Spider Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Spider leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Spider games yet.</p><p className="mt-1 text-sm">Clear all eight same-suit runs to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-violet-50/70 dark:bg-violet-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-violet-800 dark:text-violet-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-violet-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-violet-700 dark:text-violet-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <SpiderScoringGuide />
+  </div>;
+}
+
+function FreecellScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-violet-200/70 dark:border-violet-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How FreeCell Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">FreeCell scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "6 free cells", par: "15:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 free cells", par: "20:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 free cells", par: "25:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "3 free cells", par: "30:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(FREECELL_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.freeCells} free cells</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">FreeCell move points + foundation bonuses + win bonus</p>
+            <p className="mt-1 leading-relaxed">Every move earns 1 point and each card sent to a foundation earns 10 — all 52 cards win the game. Moving a foundation card back to the tableau costs 15 points. Winning adds a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type FreecellLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function FreecellBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/freecell-games/leaderboard"],
+    queryFn: () => customFetch<FreecellLeaderboardEntry[]>("/api/freecell-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-violet-200/60 dark:border-violet-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="freecell" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Pyramid Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">FreeCell leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Pyramid games yet.</p><p className="mt-1 text-sm">Fill all four foundations to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-violet-50/70 dark:bg-violet-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-violet-800 dark:text-violet-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-violet-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-violet-700 dark:text-violet-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <FreecellScoringGuide />
+  </div>;
+}
+
+function PyramidScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-amber-200/70 dark:border-amber-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Pyramid Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Pyramid scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(PYRAMID_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.maxPasses === -1 ? "Unlimited passes" : `${level.maxPasses} pass${level.maxPasses === 1 ? "" : "es"}`}</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">Pyramid pair points + waste-King bonuses + win bonus</p>
+            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type PyramidLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function PyramidBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/pyramid-games/leaderboard"],
+    queryFn: () => customFetch<PyramidLeaderboardEntry[]>("/api/pyramid-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-amber-200/60 dark:border-amber-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="pyramid" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Pyramid Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Pyramid leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Pyramid games yet.</p><p className="mt-1 text-sm">Clear the pyramid to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-amber-50/70 dark:bg-amber-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-amber-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-amber-700 dark:text-amber-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <PyramidScoringGuide />
+  </div>;
+}
+
+function TripeaksScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Tripeaks Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Tripeaks scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(TRIPEAKS_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.maxPasses === -1 ? "Unlimited passes" : `${level.maxPasses} pass${level.maxPasses === 1 ? "" : "es"}`}</span>
+                  <span className="text-center font-semibold text-emerald-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">Tripeaks play points + recycle penalty + win bonus</p>
+            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type TripeaksLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function TripeaksBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/tripeaks-games/leaderboard"],
+    queryFn: () => customFetch<TripeaksLeaderboardEntry[]>("/api/tripeaks-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-emerald-200/60 dark:border-emerald-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="pyramid" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Tripeaks Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Pyramid leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Pyramid games yet.</p><p className="mt-1 text-sm">Clear the peaks to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-emerald-50/70 dark:bg-emerald-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-emerald-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <TripeaksScoringGuide />
+  </div>;
+}
+
+function CrescentScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-sky-200/70 dark:border-sky-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Crescent Solitaire points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Crescent scoring — every deal starts fresh.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", deal: "6 redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "3 redeals", par: "25:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.deal}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(CRESCENT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {`${level.redeals} redeal${level.redeals === 1 ? "" : "s"}`}</span>
+                  <span className="text-center font-semibold text-sky-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">Crescent foundation points + tableau moves + redeal penalty + win bonus</p>
+            <p className="mt-1 leading-relaxed">Every card sent to a foundation earns 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type CrescentLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function CrescentBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/crescent-games/leaderboard"],
+    queryFn: () => customFetch<CrescentLeaderboardEntry[]>("/api/crescent-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-sky-200/60 dark:border-sky-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="crescent" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Crescent Solitaire — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Crescent leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Crescent games yet.</p><p className="mt-1 text-sm">Clear the crescent to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-sky-50/70 dark:bg-sky-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-sky-800 dark:text-sky-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-sky-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-sky-700 dark:text-sky-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <CrescentScoringGuide />
+  </div>;
+}
+
+function ColorLoopsScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-rose-200/70 dark:border-rose-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Color Loops points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and stroke efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", board: "5×5 · 3 pairs", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6×6 · 4 pairs", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7×7 · 5 pairs", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8×8 · 6 pairs", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(COLOR_LOOPS_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.pairs} pairs</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every cell is filled. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ColorLoopsLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function ColorLoopsBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/color-loops-games/leaderboard"],
+    queryFn: () => customFetch<ColorLoopsLeaderboardEntry[]>("/api/color-loops-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-rose-200/60 dark:border-rose-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="color-loops" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Color Loops — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Color Loops leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Color Loops puzzles yet.</p><p className="mt-1 text-sm">Connect every dot pair and fill the grid to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-rose-50/70 dark:bg-rose-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-rose-800 dark:text-rose-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-rose-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-rose-700 dark:text-rose-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <ColorLoopsScoringGuide />
+  </div>;
+}
+
+function RingSortScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-violet-200/70 dark:border-violet-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Ring Sort points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and stroke efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(RING_SORT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.colors} colors · {level.pegs} pegs</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BoltSortScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-orange-200/70 dark:border-orange-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Bolt Sort points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and stroke efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(BOLT_SORT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.colors} colors · {level.pegs} pegs</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type RingSortLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function RingSortBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/ring-sort-games/leaderboard"],
+    queryFn: () => customFetch<RingSortLeaderboardEntry[]>("/api/ring-sort-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-violet-200/60 dark:border-violet-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="ring-sort" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Ring Sort — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Ring Sort leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Ring Sort puzzles yet.</p><p className="mt-1 text-sm">Sort every color onto its own peg to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-violet-50/70 dark:bg-violet-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-violet-800 dark:text-violet-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-violet-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-violet-700 dark:text-violet-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <RingSortScoringGuide />
+  </div>;
+}
+
+type BoltSortLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function BoltSortBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/bolt-sort-games/leaderboard"],
+    queryFn: () => customFetch<BoltSortLeaderboardEntry[]>("/api/bolt-sort-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-orange-200/60 dark:border-orange-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="bolt-sort" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Bolt Sort — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Bolt Sort leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Bolt Sort puzzles yet.</p><p className="mt-1 text-sm">Sort every color onto its own peg to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-orange-50/70 dark:bg-orange-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-orange-800 dark:text-orange-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-orange-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-orange-700 dark:text-orange-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <BoltSortScoringGuide />
+  </div>;
+}
+
+function TrafficJamScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-red-200/70 dark:border-red-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Traffic Jam points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Slide efficiency and speed both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", board: "6×6 · 8 cars", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "7×7 · 10 cars", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "8×8 · 13 cars", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "10×10 · 16 cars", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(TRAFFIC_JAM_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.cars} cars</span>
+                  <span className="text-center font-semibold text-orange-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every car has driven off the board. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type TrafficJamLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function TrafficJamBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/traffic-jam-games/leaderboard"],
+    queryFn: () => customFetch<TrafficJamLeaderboardEntry[]>("/api/traffic-jam-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-red-200/60 dark:border-red-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="traffic-jam" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Traffic Jam — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Traffic Jam leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Traffic Jam puzzles yet.</p><p className="mt-1 text-sm">Drive every car off the board to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-red-50/70 dark:bg-red-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-red-800 dark:text-red-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-red-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-red-700 dark:text-red-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <TrafficJamScoringGuide />
+  </div>;
+}
+
+
+function AnimalEscapeScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-amber-200/70 dark:border-amber-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Animal Escape points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Slide efficiency and speed both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", board: "5×5 · 8 animals", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6×6 · 13 animals", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "6×6 · 15 animals", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "7×7 · 20 animals", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(ANIMAL_ESCAPE_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.animals} animals</span>
+                  <span className="text-center font-semibold text-orange-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every animal has escaped. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type AnimalEscapeLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function AnimalEscapeBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/animal-escape-games/leaderboard"],
+    queryFn: () => customFetch<AnimalEscapeLeaderboardEntry[]>("/api/animal-escape-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-amber-200/60 dark:border-amber-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="animal-escape" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Animal Escape — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Animal Escape leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Animal Escape puzzles yet.</p><p className="mt-1 text-sm">Free every animal to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-amber-50/70 dark:bg-amber-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-amber-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-amber-700 dark:text-amber-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <AnimalEscapeScoringGuide />
+  </div>;
+}
+
+function MathsOperatorScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-indigo-200/70 dark:border-indigo-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Maths Operator points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Accuracy, speed, and clean guesses all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", questions: "10", par: "2:30", gems: 1 }, { level: "Medium", mode: "Kids", questions: "12", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", questions: "15", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", questions: "20", par: "8:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.questions} questions</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(MATHS_OPERATOR_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.questions} questions</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × accuracy factor × performance factor</p>
+            <p className="mt-1 leading-relaxed">Accuracy scales from 0.3× to 1.0× based on correct answers out of the round&apos;s questions. The performance factor adds up to a 1.5× speed bonus for finishing under par time and rewards clean rounds with fewer wrong guesses. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared equations.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type MathsOperatorLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function MathsOperatorBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/maths-operator-games/leaderboard"],
+    queryFn: () => customFetch<MathsOperatorLeaderboardEntry[]>("/api/maths-operator-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-indigo-200/60 dark:border-indigo-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="maths-operator" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Maths Operator — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Maths Operator leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><Calculator className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Maths Operator rounds yet.</p><p className="mt-1 text-sm">Find the missing operators to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-indigo-50/70 dark:bg-indigo-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-indigo-800 dark:text-indigo-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-indigo-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-indigo-700 dark:text-indigo-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <MathsOperatorScoringGuide />
+  </div>;
+}
+
+function LightConnectScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-amber-200/70 dark:border-amber-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Light Connect points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed and rotation efficiency both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", grid: "4×4", bulbs: "2 💡", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", grid: "5×5", bulbs: "3 💡", par: "3:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "6×6", bulbs: "4 💡", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "7×7", bulbs: "5 💡", par: "10:00", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.grid} board</p>
+                <p className="text-xs text-muted-foreground">{item.bulbs} · Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(LIGHT_CONNECT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.lights}💡</span>
+                  <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every bulb is lit. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per wire on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared wiring seed.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type LightConnectLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function LightConnectBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/light-connect-games/leaderboard"],
+    queryFn: () => customFetch<LightConnectLeaderboardEntry[]>("/api/light-connect-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-amber-200/60 dark:border-amber-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="light-connect" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Light Connect — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Light Connect leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Light Connect boards yet.</p><p className="mt-1 text-sm">Light every bulb to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-amber-50/70 dark:bg-amber-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-amber-500 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-amber-600 dark:text-amber-400 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <LightConnectScoringGuide />
+  </div>;
+}
+
+function AptitudeScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-purple-200/70 dark:border-purple-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Aptitude points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Accuracy, speed, and clean guesses all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[{ level: "Easy", mode: "Kids", questions: "8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", questions: "10", par: "3:20", gems: 2 }, { level: "Hard", mode: "Adult", questions: "12", par: "5:20", gems: 3 }, { level: "Expert", mode: "Adult", questions: "15", par: "7:40", gems: 5 }].map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.questions} questions</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(APTITUDE_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.questions} questions</span>
+                  <span className="text-center font-semibold text-purple-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × accuracy × time factor × clean bonus</p>
+            <p className="mt-1 leading-relaxed">Accuracy scales with correct answers, and finishing under par time boosts the score — slow runs decay toward half value. A clean run with no wrong guesses earns a 15% bonus (5% with up to two). Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared question seed.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type AptitudeLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function AptitudeBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/aptitude-games/leaderboard"],
+    queryFn: () => customFetch<AptitudeLeaderboardEntry[]>("/api/aptitude-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-purple-200/60 dark:border-purple-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="aptitude" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Aptitude — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Aptitude leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><Brain className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Aptitude rounds yet.</p><p className="mt-1 text-sm">Answer the questions to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-purple-50/70 dark:bg-purple-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-purple-800 dark:text-purple-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-purple-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-purple-600 dark:text-purple-400 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <AptitudeScoringGuide />
+  </div>;
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 function LeaderboardScopeLinks({
   active,
 }: {
-  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 }) {
   const [, setLocation] = useLocation();
   const links = ([
@@ -3015,6 +3968,27 @@ function LeaderboardScopeLinks({
     { id: "game-2048", href: "/leaderboard/game-2048/", label: "2048", icon: GAME_ICONS["game-2048"] },
     { id: "jumble", href: "/leaderboard/jumble/", label: "Jumble Words", icon: GAME_ICONS.jumble },
     { id: "snake", href: "/leaderboard/snake/", label: "Snake", icon: GAME_ICONS.snake },
+    { id: "pipe-connect", href: "/leaderboard/pipe-connect/", label: "Pipe Connect", icon: GAME_ICONS["pipe-connect"] },
+    { id: "maths-operator", href: "/leaderboard/maths-operator/", label: "Maths Operator", icon: GAME_ICONS["maths-operator"] },
+    { id: "light-connect", href: "/leaderboard/light-connect/", label: "Light Connect", icon: GAME_ICONS["light-connect"] },
+    { id: "aptitude", href: "/leaderboard/aptitude/", label: "Aptitude", icon: GAME_ICONS.aptitude },
+    { id: "box-push", href: "/leaderboard/box-push/", label: "Box Push", icon: GAME_ICONS["box-push"] },
+    { id: "liquid-tube", href: "/leaderboard/liquid-tube/", label: "Liquid Tube", icon: GAME_ICONS["liquid-tube"] },
+    { id: "ball-sort", href: "/leaderboard/ball-sort/", label: "Ball Sort", icon: GAME_ICONS["ball-sort"] },
+    { id: "number-sums", href: "/leaderboard/number-sums/", label: "Number Sums", icon: GAME_ICONS["number-sums"] },
+    { id: "nonogram", href: "/leaderboard/nonogram/", label: "Nonogram", icon: GAME_ICONS["nonogram"] },
+    { id: "find-number", href: "/leaderboard/find-number/", label: "Find the Number", icon: GAME_ICONS["find-number"] },
+    { id: "solitaire", href: "/leaderboard/solitaire/", label: "Solitaire", icon: GAME_ICONS["solitaire"] },
+  { id: "spider", href: "/leaderboard/spider/", label: "Spider Solitaire", icon: GAME_ICONS["spider"] },
+  { id: "freecell", href: "/leaderboard/freecell/", label: "FreeCell Solitaire", icon: GAME_ICONS["freecell"] },
+  { id: "pyramid", href: "/leaderboard/pyramid/", label: "Pyramid Solitaire", icon: GAME_ICONS["pyramid"] },
+  { id: "tripeaks", href: "/leaderboard/tripeaks/", label: "Tripeaks Solitaire", icon: GAME_ICONS["tripeaks"] },
+  { id: "crescent", href: "/leaderboard/crescent/", label: "Crescent Solitaire", icon: GAME_ICONS["crescent"] },
+    { id: "color-loops", href: "/leaderboard/color-loops/", label: "Color Loops", icon: GAME_ICONS["color-loops"] },
+    { id: "ring-sort", href: "/leaderboard/ring-sort/", label: "Ring Sort", icon: GAME_ICONS["ring-sort"] },
+    { id: "bolt-sort", href: "/leaderboard/bolt-sort/", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"] },
+    { id: "traffic-jam", href: "/leaderboard/traffic-jam/", label: "Traffic Jam", icon: GAME_ICONS["traffic-jam"] },
+    { id: "animal-escape", href: "/leaderboard/animal-escape/", label: "Animal Escape", icon: GAME_ICONS["animal-escape"] },
     { id: "odd-images", href: "/leaderboard/odd-images/", label: "Odd Images", icon: GAME_ICONS["odd-images"] },
     { id: "memory-order", href: "/leaderboard/memory-order/", label: "Memory Order", icon: GAME_ICONS["memory-order"] },
     { id: "mahjong", href: "/leaderboard/mahjong/", label: "Mahjong Solitaire", icon: GAME_ICONS.mahjong },
@@ -3022,9 +3996,15 @@ function LeaderboardScopeLinks({
     { id: "science-quiz", href: "/leaderboard/science-quiz/", label: "Science Quiz", icon: GAME_ICONS["science-quiz"] },
     { id: "maths-quiz", href: "/leaderboard/maths-quiz/", label: "Maths Quiz", icon: GAME_ICONS["maths-quiz"] },
     { id: "gk-quiz", href: "/leaderboard/gk-quiz/", label: "GK Quiz", icon: GAME_ICONS["gk-quiz"] },
-  ] as const).filter((link) => RUBIKS_VISIBLE || link.id !== "rubiks");
+  ] as const).filter((link) => (RUBIKS_VISIBLE || link.id !== "rubiks") && (BOLT_SORT_VISIBLE || link.id !== "bolt-sort"));
   const selected = links.find((link) => link.id === active) ?? links[0];
   const SelectedIcon = selected.icon;
+  const groupedLinks = GAME_CATEGORY_ORDER
+    .map((category) => ({
+      category,
+      items: links.filter((link) => gameCategoryFor(link.id) === category),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
@@ -3043,14 +4023,27 @@ function LeaderboardScopeLinks({
             </span>
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
-          {links.map(({ id, label, icon: Icon }) => (
+        <SelectContent className="max-h-80 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+          {links.filter((link) => link.id === "all").map(({ id, label, icon: Icon }) => (
             <SelectItem key={id} value={id}>
               <span className="flex items-center gap-2">
                 <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} />
                 {label}
               </span>
             </SelectItem>
+          ))}
+          {groupedLinks.map((group) => (
+            <SelectGroup key={group.category}>
+              <SelectLabel>{GAME_CATEGORY_LABELS[group.category]}</SelectLabel>
+              {group.items.map(({ id, label, icon: Icon }) => (
+                <SelectItem key={id} value={id}>
+                  <span className="flex items-center gap-2">
+                    <Icon className={`h-4 w-4 shrink-0 ${gameIconColor(id)}`} />
+                    {label}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           ))}
         </SelectContent>
       </Select>
@@ -3059,7 +4052,7 @@ function LeaderboardScopeLinks({
 }
 
 const PLAY_LINKS: Record<
-  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
+  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
   { href: string; label: string; ariaLabel: string; icon: typeof Zap; borderClass: string; iconClass: string }
 > = {
   sudoku: { href: "/sudoku", label: "Play Sudoku", ariaLabel: "Play Sudoku", icon: GAME_ICONS.sudoku, borderClass: "border-border", iconClass: "text-primary" },
@@ -3071,6 +4064,27 @@ const PLAY_LINKS: Record<
   "game-2048": { href: "/game-2048", label: "2048", ariaLabel: "Play 2048", icon: GAME_ICONS["game-2048"], borderClass: "border-orange-200 dark:border-orange-800", iconClass: "text-orange-600" },
   jumble: { href: "/jumble", label: "Jumble Words", ariaLabel: "Play Jumble Words", icon: GAME_ICONS.jumble, borderClass: "border-cyan-200 dark:border-cyan-800", iconClass: "text-cyan-600" },
   snake: { href: "/snake", label: "Snake", ariaLabel: "Play Snake", icon: GAME_ICONS.snake, borderClass: "border-green-200 dark:border-green-800", iconClass: "text-green-600" },
+  "pipe-connect": { href: "/pipe-connect", label: "Pipe Connect", ariaLabel: "Play Pipe Connect", icon: GAME_ICONS["pipe-connect"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
+  "maths-operator": { href: "/maths-operator", label: "Maths Operator", ariaLabel: "Play Maths Operator", icon: GAME_ICONS["maths-operator"], borderClass: "border-indigo-200 dark:border-indigo-800", iconClass: "text-indigo-600" },
+  "light-connect": { href: "/light-connect", label: "Light Connect", ariaLabel: "Play Light Connect", icon: GAME_ICONS["light-connect"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-500" },
+  aptitude: { href: "/aptitude", label: "Aptitude", ariaLabel: "Play Aptitude", icon: GAME_ICONS.aptitude, borderClass: "border-purple-200 dark:border-purple-800", iconClass: "text-purple-600" },
+  "box-push": { href: "/box-push", label: "Box Push", ariaLabel: "Play Box Push", icon: GAME_ICONS["box-push"], borderClass: "border-lime-200 dark:border-lime-800", iconClass: "text-lime-600" },
+  "liquid-tube": { href: "/liquid-tube", label: "Liquid Tube", ariaLabel: "Play Liquid Tube", icon: GAME_ICONS["liquid-tube"], borderClass: "border-cyan-200 dark:border-cyan-800", iconClass: "text-cyan-600" },
+  "ball-sort": { href: "/ball-sort", label: "Ball Sort", ariaLabel: "Play Ball Sort", icon: GAME_ICONS["ball-sort"], borderClass: "border-pink-200 dark:border-pink-800", iconClass: "text-pink-600" },
+  "number-sums": { href: "/number-sums", label: "Number Sums", ariaLabel: "Play Number Sums", icon: GAME_ICONS["number-sums"], borderClass: "border-indigo-200 dark:border-indigo-800", iconClass: "text-indigo-600" },
+  "nonogram": { href: "/nonogram", label: "Nonogram", ariaLabel: "Play Nonogram", icon: GAME_ICONS["nonogram"], borderClass: "border-teal-200 dark:border-teal-800", iconClass: "text-teal-600" },
+  "find-number": { href: "/find-number", label: "Find the Number", ariaLabel: "Play Find the Number", icon: GAME_ICONS["find-number"], borderClass: "border-purple-200 dark:border-purple-800", iconClass: "text-purple-600" },
+  "solitaire": { href: "/solitaire", label: "Solitaire", ariaLabel: "Play Solitaire", icon: GAME_ICONS["solitaire"], borderClass: "border-rose-200 dark:border-rose-800", iconClass: "text-rose-600" },
+  "spider": { href: "/spider", label: "Spider Solitaire", ariaLabel: "Play Spider Solitaire", icon: GAME_ICONS["spider"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
+  "freecell": { href: "/freecell", label: "FreeCell Solitaire", ariaLabel: "Play FreeCell Solitaire", icon: GAME_ICONS["freecell"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
+  "pyramid": { href: "/pyramid", label: "Pyramid Solitaire", ariaLabel: "Play Pyramid Solitaire", icon: GAME_ICONS["pyramid"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-600" },
+  "tripeaks": { href: "/tripeaks", label: "Tripeaks Solitaire", ariaLabel: "Play Tripeaks Solitaire", icon: GAME_ICONS["tripeaks"], borderClass: "border-emerald-200 dark:border-emerald-800", iconClass: "text-emerald-600" },
+  "crescent": { href: "/crescent", label: "Crescent Solitaire", ariaLabel: "Play Crescent Solitaire", icon: GAME_ICONS["crescent"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
+  "color-loops": { href: "/color-loops", label: "Color Loops", ariaLabel: "Play Color Loops", icon: GAME_ICONS["color-loops"], borderClass: "border-rose-200 dark:border-rose-800", iconClass: "text-rose-600" },
+  "ring-sort": { href: "/ring-sort", label: "Ring Sort", ariaLabel: "Play Ring Sort", icon: GAME_ICONS["ring-sort"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
+  "bolt-sort": { href: "/bolt-sort", label: "Bolt Sort", ariaLabel: "Play Bolt Sort", icon: GAME_ICONS["bolt-sort"], borderClass: "border-orange-200 dark:border-orange-800", iconClass: "text-orange-600" },
+  "traffic-jam": { href: "/traffic-jam", label: "Traffic Jam", ariaLabel: "Play Traffic Jam", icon: GAME_ICONS["traffic-jam"], borderClass: "border-red-200 dark:border-red-800", iconClass: "text-red-600" },
+  "animal-escape": { href: "/animal-escape", label: "Animal Escape", ariaLabel: "Play Animal Escape", icon: GAME_ICONS["animal-escape"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-500" },
   "odd-images": { href: "/odd-images", label: "Odd Images", ariaLabel: "Play Odd Images", icon: GAME_ICONS["odd-images"], borderClass: "border-teal-200 dark:border-teal-800", iconClass: "text-teal-600" },
   "memory-order": { href: "/memory-order", label: "Memory Order", ariaLabel: "Play Memory Order", icon: GAME_ICONS["memory-order"], borderClass: "border-fuchsia-200 dark:border-fuchsia-800", iconClass: "text-fuchsia-600" },
   mahjong: { href: "/mahjong", label: "Mahjong", ariaLabel: "Play Mahjong Solitaire", icon: GAME_ICONS.mahjong, borderClass: "border-emerald-200 dark:border-emerald-800", iconClass: "text-emerald-600" },
@@ -3083,13 +4097,13 @@ const PLAY_LINKS: Record<
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
-  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 } = {}) {
   const search = useSearch();
   const requestedTab = new URLSearchParams(search).get("tab");
   const gamePage =
     routeGamePage ??
-    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
+    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
   const initialTab: MainTab =
     requestedTab === "monthly" || requestedTab === "alltime"
       ? requestedTab
@@ -3114,6 +4128,48 @@ export default function Leaderboard({
                   ? "Jumble Words Leaderboard | Play Brain Games . Online"
                 : gamePage === "snake"
                   ? "Snake Leaderboard | Play Brain Games . Online"
+                : gamePage === "pipe-connect"
+                  ? "Pipe Connect Leaderboard | Play Brain Games . Online"
+                : gamePage === "maths-operator"
+                  ? "Maths Operator Leaderboard | Play Brain Games . Online"
+                : gamePage === "light-connect"
+                  ? "Light Connect Leaderboard | Play Brain Games . Online"
+                : gamePage === "aptitude"
+                  ? "Aptitude Leaderboard | Play Brain Games . Online"
+                : gamePage === "box-push"
+                  ? "Box Push Leaderboard | Play Brain Games . Online"
+                : gamePage === "liquid-tube"
+                  ? "Liquid Tube Leaderboard | Play Brain Games . Online"
+                : gamePage === "ball-sort"
+                  ? "Ball Sort Leaderboard | Play Brain Games . Online"
+                : gamePage === "number-sums"
+                  ? "Number Sums Leaderboard | Play Brain Games . Online"
+                : gamePage === "nonogram"
+                  ? "Nonogram Leaderboard | Play Brain Games . Online"
+                  : gamePage === "find-number"
+                    ? "Find the Number Leaderboard | Play Brain Games . Online"
+                : gamePage === "solitaire"
+                  ? "Solitaire Leaderboard | Play Brain Games . Online"
+                : gamePage === "spider"
+                  ? "Spider Solitaire Leaderboard | Play Brain Games . Online"
+                  : gamePage === "freecell"
+                  ? "FreeCell Solitaire Leaderboard | Play Brain Games . Online"
+                  : gamePage === "pyramid"
+                  ? "Pyramid Solitaire Leaderboard | Play Brain Games . Online"
+                  : gamePage === "tripeaks"
+                  ? "Tripeaks Solitaire Leaderboard | Play Brain Games . Online"
+                  : gamePage === "crescent"
+                  ? "Crescent Solitaire Leaderboard | Play Brain Games . Online"
+                : gamePage === "color-loops"
+                  ? "Color Loops Leaderboard | Play Brain Games . Online"
+                : gamePage === "ring-sort"
+                  ? "Ring Sort Leaderboard | Play Brain Games . Online"
+                : gamePage === "bolt-sort"
+                  ? "Bolt Sort Leaderboard | Play Brain Games . Online"
+                : gamePage === "traffic-jam"
+                  ? "Traffic Jam Leaderboard | Play Brain Games . Online"
+                : gamePage === "animal-escape"
+                  ? "Animal Escape Leaderboard | Play Brain Games . Online"
                 : gamePage === "odd-images"
                   ? "Odd Images Leaderboard | Play Brain Games . Online"
                 : gamePage === "memory-order"
@@ -3148,6 +4204,48 @@ export default function Leaderboard({
                   ? "Compare all-time Jumble Words points across every level on Play Brain Games . Online."
                 : gamePage === "snake"
                   ? "Compare all-time Snake points across every level on Play Brain Games . Online."
+                : gamePage === "pipe-connect"
+                  ? "Compare all-time Pipe Connect points across every level on Play Brain Games . Online."
+                : gamePage === "maths-operator"
+                  ? "Compare all-time Maths Operator points across every level on Play Brain Games . Online."
+                : gamePage === "light-connect"
+                  ? "Compare all-time Light Connect points across every level on Play Brain Games . Online."
+                : gamePage === "aptitude"
+                  ? "Compare all-time Aptitude points across every level on Play Brain Games . Online."
+                : gamePage === "box-push"
+                  ? "Compare all-time Box Push points across every level on Play Brain Games . Online."
+                : gamePage === "liquid-tube"
+                  ? "Compare all-time Liquid Tube points across every level on Play Brain Games . Online."
+                : gamePage === "ball-sort"
+                  ? "Compare all-time Ball Sort points across every level on Play Brain Games . Online."
+                : gamePage === "number-sums"
+                  ? "Compare all-time Number Sums points across every level on Play Brain Games . Online."
+                : gamePage === "nonogram"
+                  ? "Compare all-time Nonogram points across every level on Play Brain Games . Online."
+                  : gamePage === "find-number"
+                    ? "Compare all-time Find the Number points across every level on Play Brain Games . Online."
+                : gamePage === "solitaire"
+                  ? "Compare all-time Solitaire points across every level on Play Brain Games . Online."
+                : gamePage === "spider"
+                  ? "Compare all-time Spider Solitaire points across every level on Play Brain Games . Online."
+                  : gamePage === "freecell"
+                  ? "Compare all-time FreeCell Solitaire points across every level on Play Brain Games . Online."
+                  : gamePage === "pyramid"
+                  ? "Compare all-time Pyramid Solitaire points across every level on Play Brain Games . Online."
+                  : gamePage === "tripeaks"
+                  ? "Compare all-time Tripeaks Solitaire points across every level on Play Brain Games . Online."
+                  : gamePage === "crescent"
+                  ? "Compare all-time Crescent Solitaire points across every level on Play Brain Games . Online."
+                : gamePage === "color-loops"
+                  ? "Compare all-time Color Loops points across every level on Play Brain Games . Online."
+                : gamePage === "ring-sort"
+                  ? "Compare all-time Ring Sort points across every level on Play Brain Games . Online."
+                : gamePage === "bolt-sort"
+                  ? "Compare all-time Bolt Sort points across every level on Play Brain Games . Online."
+                : gamePage === "traffic-jam"
+                  ? "Compare all-time Traffic Jam points across every level on Play Brain Games . Online."
+                : gamePage === "animal-escape"
+                  ? "Compare all-time Animal Escape points across every level on Play Brain Games . Online."
                 : gamePage === "odd-images"
                   ? "Compare all-time Odd Images points across every level on Play Brain Games . Online."
                 : gamePage === "memory-order"
@@ -3187,6 +4285,48 @@ export default function Leaderboard({
                 ? "Jumble Words Leaderboard"
               : gamePage === "snake"
                 ? "Snake Leaderboard"
+              : gamePage === "pipe-connect"
+                ? "Pipe Connect Leaderboard"
+              : gamePage === "maths-operator"
+                ? "Maths Operator Leaderboard"
+              : gamePage === "light-connect"
+                ? "Light Connect Leaderboard"
+              : gamePage === "aptitude"
+                ? "Aptitude Leaderboard"
+              : gamePage === "box-push"
+                ? "Box Push Leaderboard"
+              : gamePage === "liquid-tube"
+                ? "Liquid Tube Leaderboard"
+              : gamePage === "ball-sort"
+                ? "Ball Sort Leaderboard"
+              : gamePage === "number-sums"
+                ? "Number Sums Leaderboard"
+              : gamePage === "nonogram"
+                ? "Nonogram Leaderboard"
+                : gamePage === "find-number"
+                  ? "Find the Number Leaderboard"
+              : gamePage === "solitaire"
+                ? "Solitaire Leaderboard"
+              : gamePage === "spider"
+                ? "Spider Solitaire Leaderboard"
+                : gamePage === "freecell"
+                ? "FreeCell Solitaire Leaderboard"
+                : gamePage === "pyramid"
+                ? "Pyramid Solitaire Leaderboard"
+                : gamePage === "tripeaks"
+                ? "Tripeaks Solitaire Leaderboard"
+                : gamePage === "crescent"
+                ? "Crescent Solitaire Leaderboard"
+              : gamePage === "color-loops"
+                ? "Color Loops Leaderboard"
+              : gamePage === "ring-sort"
+                ? "Ring Sort Leaderboard"
+              : gamePage === "bolt-sort"
+                ? "Bolt Sort Leaderboard"
+              : gamePage === "traffic-jam"
+                ? "Traffic Jam Leaderboard"
+              : gamePage === "animal-escape"
+                ? "Animal Escape Leaderboard"
               : gamePage === "odd-images"
                 ? "Odd Images Leaderboard"
               : gamePage === "memory-order"
@@ -3221,6 +4361,48 @@ export default function Leaderboard({
                 ? "All-time points across every Jumble Words level."
               : gamePage === "snake"
                 ? "All-time points across every Snake level."
+              : gamePage === "pipe-connect"
+                ? "All-time points across every Pipe Connect level."
+              : gamePage === "maths-operator"
+                ? "All-time points across every Maths Operator level."
+              : gamePage === "light-connect"
+                ? "All-time points across every Light Connect level."
+              : gamePage === "aptitude"
+                ? "All-time points across every Aptitude level."
+              : gamePage === "box-push"
+                ? "All-time points across every Box Push level."
+              : gamePage === "liquid-tube"
+                ? "All-time points across every Liquid Tube level."
+              : gamePage === "ball-sort"
+                ? "All-time points across every Ball Sort level."
+              : gamePage === "number-sums"
+                ? "All-time points across every Number Sums level."
+              : gamePage === "nonogram"
+                ? "All-time points across every Nonogram level."
+                : gamePage === "find-number"
+                  ? "All-time points across every Find the Number level."
+              : gamePage === "solitaire"
+                ? "All-time points across every Solitaire level."
+              : gamePage === "spider"
+                ? "All-time points across every Spider Solitaire level."
+                : gamePage === "freecell"
+                ? "All-time points across every FreeCell Solitaire level."
+                : gamePage === "pyramid"
+                ? "All-time points across every Pyramid Solitaire level."
+                : gamePage === "tripeaks"
+                ? "All-time points across every Tripeaks Solitaire level."
+                : gamePage === "crescent"
+                ? "All-time points across every Crescent Solitaire level."
+              : gamePage === "color-loops"
+                ? "All-time points across every Color Loops level."
+              : gamePage === "ring-sort"
+                ? "All-time points across every Ring Sort level."
+              : gamePage === "bolt-sort"
+                ? "All-time points across every Bolt Sort level."
+              : gamePage === "traffic-jam"
+                ? "All-time points across every Traffic Jam level."
+              : gamePage === "animal-escape"
+                ? "All-time points across every Animal Escape level."
               : gamePage === "odd-images"
                 ? "All-time points across every Odd Images level."
               : gamePage === "memory-order"
@@ -3288,6 +4470,48 @@ export default function Leaderboard({
         <JumbleBoard myProfileId={myProfileId} />
       ) : gamePage === "snake" ? (
         <SnakeBoard myProfileId={myProfileId} />
+      ) : gamePage === "pipe-connect" ? (
+        <PipeConnectBoard myProfileId={myProfileId} />
+      ) : gamePage === "maths-operator" ? (
+        <MathsOperatorBoard myProfileId={myProfileId} />
+      ) : gamePage === "light-connect" ? (
+        <LightConnectBoard myProfileId={myProfileId} />
+      ) : gamePage === "aptitude" ? (
+        <AptitudeBoard myProfileId={myProfileId} />
+      ) : gamePage === "box-push" ? (
+        <BoxPushBoard myProfileId={myProfileId} />
+      ) : gamePage === "liquid-tube" ? (
+        <LiquidTubeBoard myProfileId={myProfileId} />
+      ) : gamePage === "ball-sort" ? (
+        <BallSortBoard myProfileId={myProfileId} />
+      ) : gamePage === "number-sums" ? (
+        <NumberSumsBoard myProfileId={myProfileId} />
+      ) : gamePage === "nonogram" ? (
+        <NonogramBoard myProfileId={myProfileId} />
+      ) : gamePage === "find-number" ? (
+        <FindNumberBoard myProfileId={myProfileId} />
+      ) : gamePage === "solitaire" ? (
+        <SolitaireBoard myProfileId={myProfileId} />
+      ) : gamePage === "spider" ? (
+        <SpiderBoard myProfileId={myProfileId} />
+      ) : gamePage === "freecell" ? (
+        <FreecellBoard myProfileId={myProfileId} />
+      ) : gamePage === "pyramid" ? (
+        <PyramidBoard myProfileId={myProfileId} />
+      ) : gamePage === "tripeaks" ? (
+        <TripeaksBoard myProfileId={myProfileId} />
+      ) : gamePage === "crescent" ? (
+        <CrescentBoard myProfileId={myProfileId} />
+      ) : gamePage === "color-loops" ? (
+        <ColorLoopsBoard myProfileId={myProfileId} />
+      ) : gamePage === "ring-sort" ? (
+        <RingSortBoard myProfileId={myProfileId} />
+      ) : gamePage === "bolt-sort" ? (
+        <BoltSortBoard myProfileId={myProfileId} />
+      ) : gamePage === "traffic-jam" ? (
+        <TrafficJamBoard myProfileId={myProfileId} />
+      ) : gamePage === "animal-escape" ? (
+        <AnimalEscapeBoard myProfileId={myProfileId} />
       ) : gamePage === "odd-images" ? (
         <OddImagesBoard myProfileId={myProfileId} />
       ) : gamePage === "memory-order" ? (

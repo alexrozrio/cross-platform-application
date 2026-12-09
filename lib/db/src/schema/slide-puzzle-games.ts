@@ -30,7 +30,8 @@ export type SlidePuzzleGame = typeof slidePuzzleGamesTable.$inferSelect;
 export const slidePuzzleChallengesTable = pgTable("slide_puzzle_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   tileStyle: text("tile_style").notNull().default("numbers"),
   themeId: text("theme_id"),

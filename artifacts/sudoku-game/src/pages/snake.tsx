@@ -1,12 +1,14 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -15,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  createSnakeGame, isSnakeRoundOver, parseSnakeGame, reviveSnake, serializeSnakeGame, stepSnake,
+  createSnakeGame, isOpposite, isSnakeRoundOver, parseSnakeGame, reviveSnake, serializeSnakeGame, stepSnake,
   SNAKE_LEVELS, type SnakeDifficulty, type SnakeDirection, type SnakeGameState,
 } from "@/lib/snake";
 import { recordSnakeCompletion } from "@/lib/snake-stats";
@@ -23,6 +25,14 @@ import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { useRewardedInterstitialTip } from "@/lib/rewarded-interstitial-tips";
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
+
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { HintButton } from "@/components/hint-button";
+import { useGameHint } from "@/lib/game-hints";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-snake-session";
 
@@ -38,6 +48,8 @@ type SavedGame = {
   gameId?: number;
   dailyDate?: string;
   challengeId?: number;
+  /** Hints used this run (free + ad-earned). */
+  hintsUsed?: number;
 };
 
 function loadSaved(): SavedGame | null {
@@ -50,6 +62,7 @@ function loadSaved(): SavedGame | null {
       ...raw,
       state,
       elapsed: Number.isFinite(raw.elapsed) ? raw.elapsed : 0,
+      hintsUsed: Number.isFinite(raw.hintsUsed) ? Math.max(0, Math.floor(raw.hintsUsed ?? 0)) : 0,
     };
   } catch { return null; }
 }
@@ -158,6 +171,7 @@ export default function SnakePage() {
   elapsedRef.current = elapsed;
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const touchRef = React.useRef<{ x: number; y: number; handled: boolean } | null>(null);
+  const [hintDirs, setHintDirs] = React.useState<SnakeDirection[]>([]);
 
   usePageMeta({
     title: "Snake Game | Play Brain Games",
@@ -193,6 +207,34 @@ export default function SnakePage() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...game, state: serializeSnakeGame(game.state), elapsed })); setHasSavedGame(true); } catch { /* Storage is optional. */ }
     }
   }, [game, elapsed]);
+
+  // Hint: pulse the D-pad directions that won't crash on the next step.
+  const DIR_DELTAS: Record<SnakeDirection, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  const applyHint = React.useCallback(() => {
+    const s = stateRef.current;
+    if (!s || !s.alive) return;
+    const head = s.snake[0];
+    const safe: SnakeDirection[] = [];
+    for (const dir of ["up", "down", "left", "right"] as SnakeDirection[]) {
+      if (isOpposite(dir, s.direction)) continue;
+      const d = DIR_DELTAS[dir];
+      const nx = head.x + d.x;
+      const ny = head.y + d.y;
+      if (nx < 0 || ny < 0 || nx >= s.gridSize || ny >= s.gridSize) continue;
+      const willEat = nx === s.food.x && ny === s.food.y;
+      const body = willEat ? s.snake : s.snake.slice(0, -1);
+      if (body.some((c) => c.x === nx && c.y === ny)) continue;
+      safe.push(dir);
+    }
+    if (safe.length === 0) { toast.info("Every direction crashes — you're cornered!"); return; }
+    setHintDirs(safe);
+    window.setTimeout(() => setHintDirs((h) => (h.length === safe.length && h.every((d, i) => d === safe[i]) ? [] : h)), 2200);
+    sounds.click();
+    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
 
   const queueDirection = (dir: SnakeDirection) => {
     setStarted(true);
@@ -410,6 +452,7 @@ export default function SnakePage() {
 
   const startGame = (level: SnakeDifficulty, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     const savedAt = Date.now();
     const boardSeed = seed ?? Math.floor(Math.random() * 2_147_483_647) + 1;
     const nextGame: SavedGame = {
@@ -426,7 +469,7 @@ export default function SnakePage() {
       ? `/snake?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
       : challengeId
         ? `/snake?play=1&challengeId=${challengeId}&gameId=${existingGameId}&difficulty=${level}&seed=${boardSeed}`
-        : "/snake?play=1");
+        : `/snake?play=1&difficulty=${level}&seed=${boardSeed}`);
     if (existingGameId) {
       pendingGameRef.current = { savedAt, promise: Promise.resolve(existingGameId) };
       return;
@@ -515,7 +558,7 @@ export default function SnakePage() {
         accent: "#16a34a",
         filename: "snake-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
@@ -544,6 +587,7 @@ export default function SnakePage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily run</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1 text-white" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -562,12 +606,13 @@ export default function SnakePage() {
             </button>;
           })}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/snake-daily-challenge" hrefFor={(c) => `/snake?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/snake-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/snake")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=snake")}><LayoutGrid className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -579,14 +624,6 @@ export default function SnakePage() {
           { icon: X, label: "Moves", value: game.state.moves.toLocaleString() },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-green-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
-
-      <section className="rounded-2xl border-2 border-green-200/70 bg-gradient-to-r from-green-50 via-emerald-50 to-teal-50 p-4 shadow-sm dark:border-green-800/50 dark:from-green-950/30 dark:via-emerald-950/20 dark:to-teal-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-green-900 dark:text-green-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-green-800 dark:text-green-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-green-300/70 px-2 dark:border-green-700/60"><p className="text-2xl font-black text-emerald-700 dark:text-emerald-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-teal-700 dark:text-teal-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Points scale with apples eaten, completion time, and move efficiency.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-green-200 bg-card p-4 text-center dark:border-green-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -606,14 +643,14 @@ export default function SnakePage() {
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
     {showConfetti && <Confetti />}
-    <div className="relative isolate mb-3 flex items-center sm:mb-4 justify-between gap-3 overflow-hidden rounded-2xl border-2 border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-50 px-3 py-2 shadow-lg shadow-green-500/10 sm:px-4 sm:py-3 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60">
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Snake</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Eat, grow, survive"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Snake"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Eat, grow, survive"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"snake"}
+      className="border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-50 shadow-green-500/10 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60"
+    />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
@@ -631,9 +668,8 @@ export default function SnakePage() {
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
               {(Object.keys(SNAKE_LEVELS) as SnakeDifficulty[]).filter((id) => availableDifficulties.includes(id)).map((id) => {
                 const level = SNAKE_LEVELS[id];
-                const meta = { easy: "🌱", medium: "🐍", hard: "🔥", expert: "🏔️" }[id];
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-green-200/80 bg-gradient-to-br from-green-50 to-emerald-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-green-400 hover:shadow-md active:scale-[0.98] dark:border-green-800/60 dark:from-green-950/45 dark:to-emerald-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-green-500/10 text-xl group-hover:bg-green-500/20">{meta}</span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-green-500/10 text-green-600 group-hover:bg-green-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{level.gridSize}×{level.gridSize} · endless apples</span>
                 </button>;
@@ -644,11 +680,16 @@ export default function SnakePage() {
             <button onClick={() => setLocation("/profile?tab=snake")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-green-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-green-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/snake")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-green-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-green-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
-          <button onClick={() => setLocation("/snake-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-green-200 bg-green-50/60 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-green-50 dark:border-green-800/40 dark:bg-green-950/20 dark:hover:bg-green-950/30">
+          <button onClick={() => setLocation("/snake-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-green-100 dark:border-green-800/40 dark:bg-green-950/40 dark:hover:bg-green-950/30">
             <span className="text-lg leading-none">🔥</span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Snake</span><span className="block text-xs text-muted-foreground">One shared board seed for everyone each day</span></span>
             <span className="text-green-500">→</span>
           </button>
+          <ChallengeFriendButton
+            gameType={"snake"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -731,7 +772,7 @@ export default function SnakePage() {
                       ["Swipe on the board", "Steers the snake that direction"],
                       ["Arrow buttons", "Tap to turn — works on touch and desktop"],
                       ["Pause button", "Freezes the snake while you think"],
-                      ["End round button", "Finishes the run and saves your score"],
+                      ["End round button", "Finishes the run — progress points only, no XP/gems or achievements"],
                     ].map(([action, result]) => (
                       <div key={action} className="flex justify-between gap-4">
                         <span>{action}</span>
@@ -786,13 +827,15 @@ export default function SnakePage() {
           </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Check className="h-3.5 w-3.5 text-green-600"/>🍎 {game.state.foodsEaten}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-green-600"/>{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><LayoutGrid className="h-3.5 w-3.5 text-green-600"/>{game.state.score.toLocaleString()}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><LayoutGrid className="h-3.5 w-3.5 text-green-600"/>{cfg?.label}</span>
-            {paused && <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5"/>Paused</span>}
-            <Button variant="outline" size="sm" className="ml-auto h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 px-2 py-1.5 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SnakeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-green-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-green-400 dark:border-green-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{SNAKE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
           </div>
 
@@ -818,14 +861,27 @@ export default function SnakePage() {
             {paused && started && <div className="absolute inset-0 grid place-items-center rounded-2xl bg-slate-950/50 backdrop-blur-[2px]"><span className="rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-slate-800 shadow">Paused — press Space to resume</span></div>}
           </div>
 
+          <GameStatsBar
+            accent="emerald"
+            className="mt-2 flex-wrap justify-center"
+            stats={[
+              { key: "foods", icon: Check, value: game.state.foodsEaten, suffix: "foods" },
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+              { key: "score", icon: Trophy, value: game.state.score.toLocaleString(), suffix: "pts" },
+              { key: "level", icon: LayoutGrid, value: cfg?.label },
+            ]}
+          >
+            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5"/>Paused</span>}
+          </GameStatsBar>
+
           {/* D-pad */}
           <div className="mx-auto mt-3 grid w-44 grid-cols-3 place-items-center gap-1.5">
             <span />
-            <button type="button" aria-label="Turn up" onClick={() => { sounds.click(); queueDirection("up"); }} className="grid h-11 w-11 place-items-center rounded-full bg-green-600 text-white shadow-md transition hover:bg-green-500 active:scale-95"><ArrowUp className="h-5 w-5"/></button>
+            <button type="button" aria-label="Turn up" onClick={() => { sounds.click(); queueDirection("up"); }} className={`grid h-11 w-11 place-items-center rounded-full text-white shadow-md transition hover:bg-green-500 active:scale-95 ${hintDirs.includes("up") ? "bg-amber-500 ring-2 ring-amber-300 animate-pulse" : "bg-green-600"}`}><ArrowUp className="h-5 w-5"/></button>
             <span />
-            <button type="button" aria-label="Turn left" onClick={() => { sounds.click(); queueDirection("left"); }} className="grid h-11 w-11 place-items-center rounded-full bg-green-600 text-white shadow-md transition hover:bg-green-500 active:scale-95"><ArrowLeft className="h-5 w-5"/></button>
-            <button type="button" aria-label="Turn down" onClick={() => { sounds.click(); queueDirection("down"); }} className="grid h-11 w-11 place-items-center rounded-full bg-green-600 text-white shadow-md transition hover:bg-green-500 active:scale-95"><ArrowDown className="h-5 w-5"/></button>
-            <button type="button" aria-label="Turn right" onClick={() => { sounds.click(); queueDirection("right"); }} className="grid h-11 w-11 place-items-center rounded-full bg-green-600 text-white shadow-md transition hover:bg-green-500 active:scale-95"><ArrowRight className="h-5 w-5"/></button>
+            <button type="button" aria-label="Turn left" onClick={() => { sounds.click(); queueDirection("left"); }} className={`grid h-11 w-11 place-items-center rounded-full text-white shadow-md transition hover:bg-green-500 active:scale-95 ${hintDirs.includes("left") ? "bg-amber-500 ring-2 ring-amber-300 animate-pulse" : "bg-green-600"}`}><ArrowLeft className="h-5 w-5"/></button>
+            <button type="button" aria-label="Turn down" onClick={() => { sounds.click(); queueDirection("down"); }} className={`grid h-11 w-11 place-items-center rounded-full text-white shadow-md transition hover:bg-green-500 active:scale-95 ${hintDirs.includes("down") ? "bg-amber-500 ring-2 ring-amber-300 animate-pulse" : "bg-green-600"}`}><ArrowDown className="h-5 w-5"/></button>
+            <button type="button" aria-label="Turn right" onClick={() => { sounds.click(); queueDirection("right"); }} className={`grid h-11 w-11 place-items-center rounded-full text-white shadow-md transition hover:bg-green-500 active:scale-95 ${hintDirs.includes("right") ? "bg-amber-500 ring-2 ring-amber-300 animate-pulse" : "bg-green-600"}`}><ArrowRight className="h-5 w-5"/></button>
           </div>
           <p className="mt-2 text-center text-[11px] text-muted-foreground">Arrows / WASD / swipe / pad · Space pauses</p>
         </section>}
@@ -835,7 +891,7 @@ export default function SnakePage() {
     <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
-        <p className="text-sm text-muted-foreground">Your progress ({game?.state.foodsEaten ?? 0} apples) will be saved now.</p>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.state.foodsEaten ?? 0} apples) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
         <div className="flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End round</Button>

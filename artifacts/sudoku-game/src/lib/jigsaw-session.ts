@@ -1,7 +1,7 @@
 export const JIGSAW_SESSION_STORAGE_KEY = "brain-games-jigsaw-session";
 export const JIGSAW_SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 export const JIGSAW_MAX_REFERENCE_PEEKS = 3;
-export const JIGSAW_MAX_PIECE_NUMBER_HINTS = 3;
+export const JIGSAW_MAX_PIECE_NUMBER_HINTS = 2;
 
 export type JigsawGridSize = 2 | 3 | 4 | 5;
 export type JigsawLevel = 1 | 2 | 3;
@@ -18,11 +18,7 @@ export function jigsawSizeLabel(size: number): string {
   return name ? `${name} · ${size}×${size}` : `${size}×${size}`;
 }
 
-export const JIGSAW_LEVELS: { value: JigsawLevel; title: string; copy: string }[] = [
-  { value: 1, title: "Guided", copy: "Reference stays beside your puzzle" },
-  { value: 2, title: "Assisted", copy: "5-second preview, up to 3 times" },
-  { value: 3, title: "Challenging", copy: "No reference image during play" },
-];
+export const JIGSAW_ASSISTED_LEVEL = 2;
 
 export interface SavedJigsawSession {
   gridSize: JigsawGridSize;

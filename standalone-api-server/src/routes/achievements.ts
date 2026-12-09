@@ -90,6 +90,7 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
       level: jigsawGamesTable.level,
       elapsedSeconds: jigsawGamesTable.elapsedSeconds,
       dailyDate: jigsawGamesTable.dailyDate,
+      tipsUsed: jigsawGamesTable.tipsUsed,
     })
     .from(jigsawGamesTable)
     .where(and(eq(jigsawGamesTable.profileId, profileId), eq(jigsawGamesTable.status, "completed")));
@@ -97,8 +98,8 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const jigsawSizes = new Set(completedJigsaw.map((game) => game.gridSize));
   const jigsawDailyDates = new Set(completedJigsaw.flatMap((game) => game.dailyDate ? [game.dailyDate] : []));
   const hasJigsawSpeedWin = completedJigsaw.some((game) => game.gridSize === 2 && game.elapsedSeconds <= 30);
-  const hasJigsawMaster = completedJigsaw.some((game) => game.gridSize === 5 && game.level === 3);
-  const hasJigsawNoReference = completedJigsaw.some((game) => game.level === 3);
+  const hasJigsawMaster = completedJigsaw.some((game) => game.gridSize === 5);
+  const hasJigsawNoReference = completedJigsaw.some((game) => (game.tipsUsed ?? 1) === 0);
 
   res.json({
     // ── Sudoku achievements ──────────────────────────────────────────────────

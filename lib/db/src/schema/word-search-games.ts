@@ -29,7 +29,8 @@ export type WordSearchGame = typeof wordSearchGamesTable.$inferSelect;
 export const wordSearchChallengesTable = pgTable("word_search_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   difficulty: text("difficulty").notNull(),
   theme: text("theme").notNull(),
   seed: integer("seed").notNull(),

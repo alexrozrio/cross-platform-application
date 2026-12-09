@@ -1,10 +1,22 @@
 import React from "react";
-import { ThemeIcon, useThemeImageSrc } from "@/components/theme-icons";
+import { ThemeIcon, getThemeImageSrc, useThemeImageSrc } from "@/components/theme-icons";
 import type { OddImageVariant } from "@/lib/odd-images";
 
 type ResolvedOddImage = { src: string; variant: OddImageVariant };
 
 const mutationCache = new Map<string, Promise<ResolvedOddImage>>();
+
+// CanvasRenderingContext2D.filter is unsupported in some Android WebViews —
+// assignments are silently ignored there, which made hue-based mutations
+// render identically to the original. Detected once; recolor fallbacks below
+// use composite operations that work everywhere.
+const CANVAS_FILTER = (() => {
+  try {
+    return typeof document.createElement("canvas").getContext("2d")?.filter === "string";
+  } catch {
+    return false;
+  }
+})();
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -51,11 +63,20 @@ function drawVariant(
   context.clearRect(0, 0, width, height);
 
   if (variant === "color") {
-    context.filter = "hue-rotate(145deg) saturate(1.75) brightness(1.14)";
-    context.drawImage(image, x, y, imageWidth, imageHeight);
-    context.globalCompositeOperation = "source-atop";
-    context.fillStyle = "rgba(14, 165, 233, 0.30)";
-    context.fillRect(0, 0, width, height);
+    if (CANVAS_FILTER) {
+      context.filter = "hue-rotate(145deg) saturate(1.75) brightness(1.14)";
+      context.drawImage(image, x, y, imageWidth, imageHeight);
+      context.globalCompositeOperation = "source-atop";
+      context.fillStyle = "rgba(14, 165, 233, 0.30)";
+      context.fillRect(0, 0, width, height);
+    } else {
+      // No ctx.filter: recolor the silhouette directly — clipped to the image
+      // by source-atop so transparent areas stay transparent.
+      context.drawImage(image, x, y, imageWidth, imageHeight);
+      context.globalCompositeOperation = "source-atop";
+      context.fillStyle = "#0284c7";
+      context.fillRect(0, 0, width, height);
+    }
   } else if (variant === "flip-horizontal") {
     context.translate(width, 0);
     context.scale(-1, 1);
@@ -67,6 +88,29 @@ function drawVariant(
   } else if (variant === "rotate-left" || variant === "rotate-right") {
     context.translate(width / 2, height / 2);
     context.rotate(variant === "rotate-left" ? -Math.PI / 2 : Math.PI / 2);
+    context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
+  } else if (variant === "tilt") {
+    context.translate(width / 2, height / 2);
+    context.rotate(((hashSeed(seed) & 1) === 0 ? 1 : -1) * Math.PI / 6);
+    context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
+  } else if (variant === "tint") {
+    context.drawImage(image, x, y, imageWidth, imageHeight);
+    context.globalCompositeOperation = "source-atop";
+    if (CANVAS_FILTER) {
+      // Recolor first, then a light violet wash for extra separation.
+      context.filter = "hue-rotate(140deg) saturate(1.9) brightness(1.08)";
+      context.drawImage(image, x, y, imageWidth, imageHeight);
+      context.filter = "none";
+      context.fillStyle = "rgba(139, 92, 246, 0.34)";
+    } else {
+      // No ctx.filter: flat teal recolor — guaranteed to differ from any
+      // typical icon hue, including purples the old violet wash matched.
+      context.fillStyle = "#0d9488";
+    }
+    context.fillRect(0, 0, width, height);
+  } else if (variant === "zoom") {
+    context.translate(width / 2, height / 2);
+    context.scale(1.32, 1.32);
     context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
   } else if (variant === "missing-part") {
     context.drawImage(image, x, y, imageWidth, imageHeight);
@@ -120,9 +164,11 @@ function imageDiffers(a: HTMLCanvasElement, b: HTMLCanvasElement): boolean {
 function renderCandidate(image: HTMLImageElement, variant: OddImageVariant, seed: number): ResolvedOddImage | null {
   const imageWidth = image.naturalWidth || image.width;
   const imageHeight = image.naturalHeight || image.height;
-  const isRotation = variant === "rotate-left" || variant === "rotate-right";
-  const width = isRotation ? Math.max(imageWidth, imageHeight) : imageWidth;
-  const height = isRotation ? width : imageHeight;
+  const isTilt = variant === "tilt";
+  const isRotation = variant === "rotate-left" || variant === "rotate-right" || isTilt;
+  const side = Math.max(imageWidth, imageHeight);
+  const width = isTilt ? Math.ceil(side * 1.45) : isRotation ? side : imageWidth;
+  const height = isTilt ? width : isRotation ? width : imageHeight;
   const mutated = makeCanvas(width, height);
   drawVariant(mutated.context, image, variant, width, height, seed);
 
@@ -147,6 +193,17 @@ async function resolveOddImage(src: string, variants: OddImageVariant[], seed: n
   const fallback = makeCanvas(image.naturalWidth || image.width, image.naturalHeight || image.height);
   drawVariant(fallback.context, image, "color", fallback.canvas.width, fallback.canvas.height, seed);
   return { src: fallback.canvas.toDataURL("image/png"), variant: "color" };
+}
+
+/** Warm the mutation cache for a question's odd cell before it renders, so
+ *  the mutated image is ready (or nearly) when the grid appears. */
+export function prefetchOddImage(themeId: string, value: number, variants: OddImageVariant[], seed: number) {
+  if (!variants?.length) return;
+  void getThemeImageSrc(themeId, value).then((src) => {
+    if (!src) return;
+    const key = `${src}|${variants.join(",")}|${seed}`;
+    if (!mutationCache.has(key)) mutationCache.set(key, resolveOddImage(src, variants, seed));
+  });
 }
 
 function useResolvedOddImage(src: string, variants: OddImageVariant[], seed: number): ResolvedOddImage | null {
@@ -178,6 +235,9 @@ function fallbackStyle(variant: OddImageVariant): React.CSSProperties {
   if (variant === "flip-vertical") return { transform: "scaleY(-1)" };
   if (variant === "rotate-left") return { transform: "rotate(-90deg)" };
   if (variant === "rotate-right") return { transform: "rotate(90deg)" };
+  if (variant === "tilt") return { transform: "rotate(30deg)" };
+  if (variant === "tint") return { filter: "hue-rotate(140deg) saturate(1.9) brightness(1.08)" };
+  if (variant === "zoom") return { transform: "scale(1.32)" };
   return { filter: "hue-rotate(145deg) saturate(1.75) brightness(1.14)" };
 }
 
@@ -216,6 +276,15 @@ export function OddImageTile({
     );
   }
 
+  // While the source image is still probing or the canvas mutation is still
+  // rendering, show the plain icon — the styled fallback would reveal which
+  // cell is odd a few seconds before the real mutation appears.
+  if (imageSrc !== null) {
+    return <ThemeIcon themeId={themeId} value={value} size={size} />;
+  }
+
+  // No raster image exists for this theme/value — the CSS mutation is the
+  // only way to differentiate the odd cell.
   const fallbackVariant = variants.includes("color") ? "color" : variants.find((variant) => variant !== "missing-part") ?? "color";
   return (
     <span style={{ display: "inline-flex", ...fallbackStyle(fallbackVariant) }}>

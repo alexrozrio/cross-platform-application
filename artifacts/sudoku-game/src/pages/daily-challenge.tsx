@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation } from 'wouter';
+import { useLocation, useSearch } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { usePageMeta } from '@/components/page-meta';
@@ -7,6 +7,7 @@ import { useCreateGame, customFetch } from '@workspace/api-client-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ChallengeDateNav } from '@/components/challenge-date-nav';
 import { Trophy, Medal, Award, CalendarDays, Play, Clock, Flame, Zap, Star, ArrowLeft } from 'lucide-react';
 
 interface DailyChallenge {
@@ -96,16 +97,22 @@ export default function DailyChallenge() {
   const [, setLocation] = useLocation();
   const { profileId } = useAuth();
   const createGame = useCreateGame();
+  const search = useSearch();
+  const [challengeDate, setChallengeDate] = React.useState(() => {
+    const d = new URLSearchParams(search).get('date');
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+  });
+  const dateQuery = challengeDate ? `?date=${challengeDate}` : '';
 
   const { data: challenge, isLoading: challengeLoading } = useQuery<DailyChallenge>({
-    queryKey: ['daily-challenge'],
-    queryFn: () => customFetch<DailyChallenge>('/api/daily-challenge'),
+    queryKey: ['daily-challenge', challengeDate],
+    queryFn: () => customFetch<DailyChallenge>(`/api/daily-challenge${dateQuery}`),
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: rawLeaderboard, isLoading: lbLoading } = useQuery<LeaderboardEntry[]>({
-    queryKey: ['daily-challenge-leaderboard'],
-    queryFn: () => customFetch<LeaderboardEntry[]>('/api/daily-challenge/leaderboard'),
+    queryKey: ['daily-challenge-leaderboard', challengeDate],
+    queryFn: () => customFetch<LeaderboardEntry[]>(`/api/daily-challenge/leaderboard${dateQuery}`),
     refetchInterval: 30_000,
   });
   const leaderboard: LeaderboardEntry[] = Array.isArray(rawLeaderboard) ? rawLeaderboard : [];
@@ -139,6 +146,9 @@ export default function DailyChallenge() {
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays className="w-4 h-4" />
           {challenge ? formatDate(challenge.date) : <Skeleton className="h-4 w-40" />}
+          <input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" />
+          {challengeDate && <button type="button" onClick={() => setChallengeDate('')} className="text-xs font-medium text-primary hover:underline">Today</button>}
+          <ChallengeDateNav value={challengeDate} onChange={setChallengeDate} />
         </div>
         <h1 className="text-3xl font-serif font-bold tracking-tight flex items-center gap-2">
           <Flame className="w-7 h-7 text-orange-500" />

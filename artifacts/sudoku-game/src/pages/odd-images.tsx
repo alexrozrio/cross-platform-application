@@ -1,11 +1,12 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, CalendarDays, Check, Clock3, Flame, Home, Images, Keyboard, LayoutGrid, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, CalendarDays, Check, Clock3, Flame, Home, Images, Keyboard, LayoutGrid, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -18,12 +19,21 @@ import { getOddImageHistory, recordOddImageCompletion, summarizeOddImageStats } 
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { getTheme, IMAGE_THEMES, type ThemeId } from "@/lib/themes";
 import { ThemeIcon } from "@/components/theme-icons";
-import { OddImageTile } from "@/components/odd-image-tile";
+import { OddImageTile, prefetchOddImage } from "@/components/odd-image-tile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { HintButton } from "@/components/hint-button";
+import { useGameHint } from "@/lib/game-hints";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-odd-images-session";
 
@@ -41,6 +51,7 @@ type SavedGame = {
   gameId?: number;
   dailyDate?: string;
   challengeId?: number;
+  hintsUsed?: number;
 };
 
 type OddImageReward = { points: number; xpEarned: number; gemsEarned: number; elapsedSeconds: number; questions: number; correct: number; isPersonalBest?: boolean; offline?: boolean };
@@ -62,6 +73,7 @@ function loadSaved(): SavedGame | null {
       value.correct = Number.isFinite(value.correct) ? Math.max(0, value.correct) : 0;
       value.status = value.status === "done" ? "done" : "playing";
       value.themeId = IMAGE_THEMES.some((theme) => theme.id === value.themeId) ? value.themeId : "shapes";
+      value.hintsUsed = Number.isFinite(value.hintsUsed) ? Math.max(0, Math.floor(value.hintsUsed as number)) : 0;
       return value;
     }
   } catch { /* Ignore an unavailable or invalid save. */ }
@@ -95,7 +107,9 @@ export default function OddImagesPage() {
   const [rewardError, setRewardError] = React.useState<string | null>(null);
   const [challengeResult, setChallengeResult] = React.useState<OddImageChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
+  const [endConfirm, setEndConfirm] = React.useState(false);
   const [picked, setPicked] = React.useState<number | null>(null);
+  const [eliminated, setEliminated] = React.useState<ReadonlySet<number>>(new Set());
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
@@ -203,8 +217,15 @@ export default function OddImagesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
 
+  const endRunEarly = () => {
+    if (!game || game.status !== "playing") return;
+    setEndConfirm(false);
+    finishRound({ ...game, answers: Array.from(game.answers, (a) => a ?? -1) }, elapsed);
+  };
+
   const startGame = (level: OddImageLevel, themeId: string = imageThemeId, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     const gameSeed = seed ?? (Math.floor(Math.random() * 2_147_483_646) + 1);
     const savedAt = Date.now();
     const nextGame: SavedGame = {
@@ -281,8 +302,31 @@ export default function OddImagesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileLoading, profile?.gameMode, search, imageThemeId]);
 
-  const answerCell = (cellIndex: number) => {
+  // Hint eliminations are per-question — reset whenever the question changes.
+  React.useEffect(() => { setEliminated(new Set()); }, [game?.index, game?.savedAt]);
+  React.useEffect(() => () => { if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current); }, []);
+
+  const applyHint = React.useCallback((earnedViaAd: boolean) => {
+    void earnedViaAd;
     if (!game || game.status !== "playing" || picked !== null) return;
+    const question = game.questions[game.index];
+    if (!question) return;
+    const wrong = question.values.map((_, i) => i).filter((i) => i !== question.oddIndex && !eliminated.has(i));
+    if (!wrong.length) return;
+    // Deterministic shuffle seeded by game seed + question + hint count.
+    const rand = (() => { let s = (game.seed ^ (game.index * 7919) ^ ((game.hintsUsed ?? 0) * 104729)) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })();
+    for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [wrong[i], wrong[j]] = [wrong[j], wrong[i]]; }
+    const count = Math.min(wrong.length, Math.max(1, Math.floor((question.values.length - 1) / 2)));
+    const next = new Set(eliminated);
+    for (let i = 0; i < count; i++) next.add(wrong[i]);
+    sounds.click();
+    setEliminated(next);
+    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
+  }, [game, picked, eliminated, sounds]);
+  const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
+
+  const answerCell = (cellIndex: number) => {
+    if (!game || game.status !== "playing" || picked !== null || eliminated.has(cellIndex)) return;
     const question = game.questions[game.index];
     if (!question) return;
     const correct = cellIndex === question.oddIndex;
@@ -335,25 +379,13 @@ export default function OddImagesPage() {
         accent: "#0d9488",
         filename: "odd-images-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
         toast.success("Sharing didn't complete. Text copied — paste it into your message.", { duration: 3500 });
       } catch { /* silent */ }
     }
-  };
-
-  const shareGame = async () => {
-    const url = appShareUrlForPath("/odd-images");
-    const lines = ["🖼️ Find the odd image in grids from Easy to Expert!", "🧠 Play Brain Games . Online", `🔗 ${url}`];
-    try {
-      await navigator.share?.({ title: "Odd Images", text: lines.join("\n"), url }).catch(() => undefined);
-    } catch { /* native share unavailable */ }
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      toast.success("Invite link copied!", { duration: 2500 });
-    } catch { /* silent */ }
   };
 
   React.useEffect(() => {
@@ -375,16 +407,26 @@ export default function OddImagesPage() {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [game?.status, game?.challengeId]);
 
+  // Warm the odd-cell mutation cache for the current and next question so the
+  // mutated image is ready before the grid renders — otherwise the plain icon
+  // shows first and the swap itself reveals which cell is odd.
+  React.useEffect(() => {
+    if (!game) return;
+    for (const q of [game.questions[game.index], game.questions[game.index + 1]]) {
+      if (!q?.variants?.length) continue;
+      prefetchOddImage(game.themeId, q.values[q.oddIndex], q.variants, q.mutationSeed ?? 1);
+    }
+  }, [game?.index, game?.themeId, game?.questions]);
+
   const header = (
-    <div className="relative isolate mb-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 px-3 py-2 shadow-lg shadow-teal-500/10 sm:mb-4 sm:px-4 sm:py-3 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-cyan-300/30 blur-2xl dark:bg-cyan-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Odd Images</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Find the one different image"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Odd Images"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Find the one different image"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"odd-images"}
+      className="border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 shadow-teal-500/10 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60"
+    />
   );
 
   // ---------- Result screen ----------
@@ -395,6 +437,7 @@ export default function OddImagesPage() {
     void finished;
     return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
+      <div className="flex justify-end"><FavoriteButton gameId={"odd-images"} /></div>
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-teal-600 via-cyan-600 to-sky-500 p-5 text-center text-white shadow-xl shadow-teal-500/20 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
@@ -406,6 +449,7 @@ export default function OddImagesPage() {
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -430,12 +474,13 @@ export default function OddImagesPage() {
             {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
           </select>
         </label>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/odd-image-games/daily-challenge" hrefFor={(c) => `/odd-images?play=1&dailyDate=${c.date}&level=${c.level}&theme=${encodeURIComponent(c.theme)}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/odd-images-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/odd-images")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=odd-images")}><Images className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -448,13 +493,6 @@ export default function OddImagesPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-teal-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects level, correct answers, and completion time.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-teal-200 bg-card p-4 text-center dark:border-teal-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -500,20 +538,24 @@ export default function OddImagesPage() {
               {levels.map((level) => {
                 const option = ODD_IMAGE_LEVELS[level];
                 return <button key={level} onClick={() => startGame(level)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-teal-200/80 bg-gradient-to-br from-teal-50 to-cyan-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md active:scale-[0.98] dark:border-teal-800/60 dark:from-teal-950/45 dark:to-cyan-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-teal-500/10 text-teal-600 group-hover:bg-teal-500/20"><Images className="h-5 w-5" /></span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-teal-500/10 text-teal-600 group-hover:bg-teal-500/20"><LevelTierIcon label={option.label} /></span>
                   <span className="text-sm font-bold leading-tight">{option.label}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{option.detail}</span>
                 </button>;
               })}
             </div>
           </div>
-          <button onClick={() => setLocation("/odd-images-challenge")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-gradient-to-r from-orange-50 to-amber-50 px-3 py-2.5 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:from-orange-950/30 dark:to-amber-950/20 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-orange-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Daily Odd Images</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-orange-500">→</span></button>
+          <button onClick={() => setLocation("/odd-images-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-left transition hover:bg-teal-50 dark:border-teal-800/40 dark:bg-teal-950/40 dark:hover:bg-teal-950/30 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-teal-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-teal-700 dark:text-teal-300">Daily Odd Images</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-teal-500">→</span></button>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <button onClick={() => setLocation("/profile?tab=odd-images")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-teal-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-teal-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/odd-images")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-teal-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-teal-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top odd-image hunters</span></span></button>
-            <button onClick={() => void shareGame()} className="col-span-2 flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-teal-300 hover:bg-muted/50 sm:p-3"><Share2 className="h-5 w-5 shrink-0 text-teal-600"/><span><span className="block text-sm font-semibold">Share Game</span><span className="hidden text-xs text-muted-foreground sm:block">Invite someone to play</span></span></button>
           </div>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"odd-images"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -655,16 +697,8 @@ export default function OddImagesPage() {
             </DialogContent>
           </Dialog>
         </> : game && config && question ? <>
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Timer className="h-3.5 w-3.5 text-teal-600" />{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Check className="h-3.5 w-3.5 text-emerald-600" />{game.correct}/{game.questions.length}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><MousePointerClick className="h-3.5 w-3.5 text-sky-600" />{game.index + 1}/{game.questions.length}</span>
-            {(game.dailyDate || game.challengeId) && (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-semibold text-muted-foreground">
-                {game.dailyDate ? <CalendarDays className="h-3.5 w-3.5 text-orange-500" /> : <Trophy className="h-3.5 w-3.5 text-teal-600" />}
-                {game.dailyDate ? "Daily" : "Challenge"}
-              </span>
-            )}
+          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 px-2 py-1.5 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId && (
               <>
                 <select aria-label="Odd Images level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as OddImageLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:w-auto sm:px-2">
@@ -675,6 +709,8 @@ export default function OddImagesPage() {
                 </select>
               </>
             )}
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
           <Card className="border-teal-200/70 shadow-sm dark:border-teal-800/50">
             <CardContent className="p-2 sm:p-5">
@@ -683,9 +719,10 @@ export default function OddImagesPage() {
                   const isPicked = picked === cellIndex;
                   const wasCorrectPick = picked !== null && cellIndex === question.oddIndex;
                   const missedOdd = picked !== null && cellIndex === question.oddIndex && picked !== cellIndex;
-                  return <button key={cellIndex} type="button" onClick={() => answerCell(cellIndex)} disabled={picked !== null}
-                    className={`flex aspect-square items-center justify-center rounded-xl border-2 transition ${isPicked ? cellIndex === question.oddIndex ? "border-emerald-500 bg-emerald-50 shadow-md dark:bg-emerald-950/40" : "border-rose-500 bg-rose-50 shadow-md dark:bg-rose-950/40" : wasCorrectPick || missedOdd ? "border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30" : "border-border bg-white hover:border-teal-400 hover:bg-teal-50/70 dark:bg-slate-950/50 dark:hover:border-teal-600 dark:hover:bg-teal-950/30"} ${picked !== null ? "cursor-default" : "cursor-pointer"}`}
-                    aria-label={`Image ${cellIndex + 1}`}>
+                  const isEliminated = eliminated.has(cellIndex);
+                  return <button key={cellIndex} type="button" onClick={() => answerCell(cellIndex)} disabled={picked !== null || isEliminated}
+                    className={`flex aspect-square items-center justify-center rounded-xl border-2 transition ${isEliminated ? "border-border/50 bg-muted/40 opacity-30 grayscale dark:border-slate-800" : isPicked ? cellIndex === question.oddIndex ? "border-emerald-500 bg-emerald-50 shadow-md dark:bg-emerald-950/40" : "border-rose-500 bg-rose-50 shadow-md dark:bg-rose-950/40" : wasCorrectPick || missedOdd ? "border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30" : "border-border bg-white hover:border-teal-400 hover:bg-teal-50/70 dark:bg-slate-950/50 dark:hover:border-teal-600 dark:hover:bg-teal-950/30"} ${picked !== null || isEliminated ? "cursor-default" : "cursor-pointer"}`}
+                    aria-label={`Image ${cellIndex + 1}${isEliminated ? " (eliminated)" : ""}`}>
                     <OddImageTile themeId={game.themeId} value={value} size={iconSize} variants={cellIndex === question.oddIndex ? question.variants : undefined} mutationSeed={question.mutationSeed} />
                   </button>;
                 })}
@@ -693,6 +730,16 @@ export default function OddImagesPage() {
               <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground"><Clock3 className="h-4 w-4" /> Tap the image that does not belong.</div>
             </CardContent>
           </Card>
+          <GameStatsBar
+            accent="teal"
+            className="mt-2 flex-wrap justify-center"
+            stats={[
+              ...(game.dailyDate || game.challengeId ? [{ key: "mode", icon: game.dailyDate ? CalendarDays : Trophy, value: game.dailyDate ? "Daily" : "Challenge" }] : []),
+              { key: "time", icon: Timer, value: fmt(elapsed) },
+              { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
+              { key: "question", icon: MousePointerClick, value: `${game.index + 1}/${game.questions.length}`, suffix: "question" },
+            ]}
+          />
         </> : null}
       </section>
 
@@ -734,5 +781,16 @@ export default function OddImagesPage() {
         </aside>
       )}
     </div>
+
+    <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.correct ?? 0}/{game?.questions.length ?? 0} correct so far) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
+        <div className="flex gap-2 pt-2">
+          <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
+          <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </main>;
 }

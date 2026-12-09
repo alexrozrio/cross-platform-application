@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import { ArrowLeft, CalendarDays, Clock3, Flame, HelpCircle, Trophy } from "lucide-react";
@@ -8,6 +8,7 @@ import { usePageMeta } from "@/components/page-meta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChallengeDateNav } from "@/components/challenge-date-nav";
 import { QUIZ_SUBJECTS, quizSubject, type QuizLevel, type QuizSubject } from "@/lib/quiz";
 
 type DailyConfig = { date: string; subject: QuizSubject; level: QuizLevel; questions: number; seed: number };
@@ -17,7 +18,7 @@ function QuizDailyChallengeHub() {
   return (
     <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
       <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Portal</Link>
+        <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
         <h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><Flame className="h-7 w-7 text-violet-600" /> Daily Quiz Challenges</h1>
         <p className="text-sm text-muted-foreground">Choose Science, Maths, or GK — one shared quiz for everyone, refreshed at 00:00 UTC.</p>
       </div>
@@ -53,9 +54,11 @@ export default function QuizDailyChallengePage({ subject: subjectSlug }: { subje
     ? "Choose today's shared Science, Maths, or GK quiz challenge. Everyone gets the same questions and level each day."
     : `Answer today's shared ${subject.name.toLowerCase()} quiz and compare your score with other players.`;
   usePageMeta({ title, description, path: canonicalPath });
-  const configQuery = useQuery({ queryKey: ["/api/quiz-daily-challenge", subject.id], queryFn: () => customFetch<DailyConfig>(`/api/quiz-daily-challenge?subject=${subject.id}`), staleTime: 60_000, enabled: !isHub });
-  const leaderboardQuery = useQuery({ queryKey: ["/api/quiz-daily-challenge/leaderboard", subject.id], queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>(`/api/quiz-daily-challenge/leaderboard?subject=${subject.id}`), staleTime: 30_000, enabled: !isHub });
-  const statusQuery = useQuery({ queryKey: [`/api/quiz-daily-challenge/status/${profileId}`, subject.id], queryFn: () => customFetch<{ completed: boolean; attempts: number; bestPoints: number | null }>(`/api/quiz-daily-challenge/status/${profileId}?subject=${subject.id}`), enabled: !isHub && Boolean(profileId) });
+  const [challengeDate, setChallengeDate] = useState("");
+  const dateQuery = challengeDate ? `&date=${challengeDate}` : "";
+  const configQuery = useQuery({ queryKey: ["/api/quiz-daily-challenge", subject.id, challengeDate], queryFn: () => customFetch<DailyConfig>(`/api/quiz-daily-challenge?subject=${subject.id}${dateQuery}`), staleTime: 60_000, enabled: !isHub });
+  const leaderboardQuery = useQuery({ queryKey: ["/api/quiz-daily-challenge/leaderboard", subject.id, challengeDate], queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>(`/api/quiz-daily-challenge/leaderboard?subject=${subject.id}${dateQuery}`), staleTime: 30_000, enabled: !isHub });
+  const statusQuery = useQuery({ queryKey: [`/api/quiz-daily-challenge/status/${profileId}`, subject.id, challengeDate], queryFn: () => customFetch<{ completed: boolean; attempts: number; bestPoints: number | null }>(`/api/quiz-daily-challenge/status/${profileId}?subject=${subject.id}${dateQuery}`), enabled: !isHub && Boolean(profileId) });
   useEffect(() => {
     if (subjectSlug === undefined && querySubject) {
       setLocation(`/quiz-challenge/${subject.id}`);
@@ -74,7 +77,7 @@ export default function QuizDailyChallengePage({ subject: subjectSlug }: { subje
   return <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
     <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
       <Link href={`/quiz/${subject.id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> {subject.name}</Link>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}</div>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}<input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" />{challengeDate && <button type="button" onClick={() => setChallengeDate("")} className="text-xs font-medium text-primary hover:underline">Today</button>}<ChallengeDateNav value={challengeDate} onChange={setChallengeDate} /></div>
       <h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><Flame className={`h-7 w-7 ${subject.theme.text}`} /> Daily {subject.name}</h1>
       <p className="text-sm text-muted-foreground">One shared quiz for everyone, refreshed at 00:00 UTC.</p>
     </div>

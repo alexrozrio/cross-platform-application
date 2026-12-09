@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowLeft, CalendarDays, Clock3, Flame, Puzzle, Share2, Trophy } from "lucide-react";
@@ -7,8 +8,9 @@ import { usePageMeta } from "@/components/page-meta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChallengeDateNav } from "@/components/challenge-date-nav";
 import { appShareUrlForPath } from "@/lib/app-links";
-import { JIGSAW_LEVELS, JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
+import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { toast } from "sonner";
 
 type DailyConfig = { date: string; gridSize: 2 | 3 | 4 | 5; level: 1 | 2 | 3; imageKey: number };
@@ -26,19 +28,21 @@ export default function JigsawDailyChallengePage() {
     description: "Play today's shared picture puzzle, earn points, and compare your time on the daily Jigsaw leaderboard.",
     path: "/jigsaw-challenge",
   });
+  const [challengeDate, setChallengeDate] = useState("");
+  const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
   const configQuery = useQuery({
-    queryKey: ["/api/jigsaw-daily-challenge"],
-    queryFn: () => customFetch<DailyConfig>("/api/jigsaw-daily-challenge"),
+    queryKey: ["/api/jigsaw-daily-challenge", challengeDate],
+    queryFn: () => customFetch<DailyConfig>(`/api/jigsaw-daily-challenge${dateQuery}`),
     staleTime: 60_000,
   });
   const leaderboardQuery = useQuery({
-    queryKey: ["/api/jigsaw-daily-challenge/leaderboard"],
-    queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>("/api/jigsaw-daily-challenge/leaderboard"),
+    queryKey: ["/api/jigsaw-daily-challenge/leaderboard", challengeDate],
+    queryFn: () => customFetch<{ date: string; entries: DailyEntry[] }>(`/api/jigsaw-daily-challenge/leaderboard${dateQuery}`),
     staleTime: 30_000,
   });
   const statusQuery = useQuery({
-    queryKey: [`/api/jigsaw-daily-challenge/status/${profileId}`],
-    queryFn: () => customFetch<DailyStatus>(`/api/jigsaw-daily-challenge/status/${profileId}`),
+    queryKey: [`/api/jigsaw-daily-challenge/status/${profileId}`, challengeDate],
+    queryFn: () => customFetch<DailyStatus>(`/api/jigsaw-daily-challenge/status/${profileId}${dateQuery}`),
     enabled: Boolean(profileId),
   });
 
@@ -77,6 +81,9 @@ export default function JigsawDailyChallengePage() {
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays size={16} />
           {config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}
+          <input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" />
+          {challengeDate && <button type="button" onClick={() => setChallengeDate("")} className="text-xs font-medium text-primary hover:underline">Today</button>}
+          <ChallengeDateNav value={challengeDate} onChange={setChallengeDate} />
         </div>
         <h1 className="flex items-center gap-2 font-serif text-3xl font-bold tracking-tight">
           <Flame className="h-7 w-7 text-amber-500" /> Daily Challenge
@@ -95,7 +102,7 @@ export default function JigsawDailyChallengePage() {
                   <p className="text-sm font-medium text-muted-foreground">Today's picture puzzle</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-900/40 dark:text-amber-200">{JIGSAW_SIZE_NAMES[config.gridSize]} · {config.gridSize}×{config.gridSize}</span>
-                    <span className="text-sm text-muted-foreground">{JIGSAW_LEVELS[config.level - 1]?.title} · Picture #{config.imageKey}</span>
+                    <span className="text-sm text-muted-foreground">Picture #{config.imageKey}</span>
                   </div>
                   {completedToday && <div className="mt-1 flex items-center gap-1 text-xs font-medium text-green-600"><Trophy size={13} /> You've completed today's challenge!</div>}
                   {statusQuery.data?.bestPoints != null && <p className="text-xs text-muted-foreground">Your best: {statusQuery.data.bestPoints.toLocaleString()} points</p>}

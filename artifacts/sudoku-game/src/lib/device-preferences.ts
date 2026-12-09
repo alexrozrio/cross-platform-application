@@ -9,9 +9,9 @@ export function portalViewStorageKey(profileId: number | null | undefined): stri
 export function getPortalView(profileId: number | null | undefined): PortalGameView {
   try {
     const saved = localStorage.getItem(portalViewStorageKey(profileId));
-    return PORTAL_VIEWS.includes(saved as PortalGameView) ? (saved as PortalGameView) : "box";
+    return PORTAL_VIEWS.includes(saved as PortalGameView) ? (saved as PortalGameView) : "grid";
   } catch {
-    return "box";
+    return "grid";
   }
 }
 

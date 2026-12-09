@@ -32,7 +32,8 @@ export type QuizGame = typeof quizGamesTable.$inferSelect;
 export const quizChallengesTable = pgTable("quiz_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   subject: text("subject").notNull().default("science"),
   level: text("level").notNull(),
   seed: integer("seed").notNull(),

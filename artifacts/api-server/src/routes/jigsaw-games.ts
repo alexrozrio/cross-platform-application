@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
-import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, lt, min, sql, sum } from "drizzle-orm";
 import { db, jigsawGamesTable, profilesTable } from "@workspace/db";
 import { calculateJigsawPoints, getJigsawGemsEarned, getJigsawXpEarned } from "@workspace/api-zod";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 const GRID_SIZES = [2, 3, 4, 5] as const;
@@ -16,7 +17,7 @@ function getDailyConfig(date: string) {
   return {
     date,
     gridSize: GRID_SIZES[seed % GRID_SIZES.length],
-    level: LEVELS[Math.floor(seed / 7) % LEVELS.length],
+    level: 2,
     imageKey: ((seed * 7) % 32) + 1,
   };
 }
@@ -36,7 +37,7 @@ router.post("/jigsaw-games", async (req, res): Promise<void> => {
     dailyDate?: string;
   };
   const gridSize = body.gridSize ?? 2;
-  const level = body.level ?? 1;
+  const level = body.level ?? 2;
   const imageKey = body.imageKey ?? 1;
   if (!validConfig(gridSize, level, imageKey)) {
     res.status(400).json({ error: "Choose a grid size from 2 to 5, level from 1 to 3, and image from 1 to 32." });
@@ -45,13 +46,17 @@ router.post("/jigsaw-games", async (req, res): Promise<void> => {
 
   let dailyDate: string | null = null;
   if (body.dailyDate !== undefined) {
-    const today = todayUtc();
-    const daily = getDailyConfig(today);
-    if (body.dailyDate !== today || daily.gridSize !== gridSize || daily.level !== level || daily.imageKey !== imageKey) {
-      res.status(400).json({ error: "Daily challenge settings do not match today's puzzle." });
+    const parsed = challengeDateFrom(body.dailyDate);
+    if (parsed === null || parsed === undefined) {
+      res.status(400).json({ error: "Daily challenge date is invalid or is in the future" });
       return;
     }
-    dailyDate = today;
+    const daily = getDailyConfig(parsed);
+    if (daily.gridSize !== gridSize || daily.level !== level || daily.imageKey !== imageKey) {
+      res.status(400).json({ error: "Daily challenge settings do not match the puzzle for that date." });
+      return;
+    }
+    dailyDate = parsed;
   }
 
   const profileId = Number.isInteger(body.profileId) && Number(body.profileId) > 0 ? Number(body.profileId) : null;
@@ -157,8 +162,8 @@ router.post("/jigsaw-games/:id/complete", async (req, res): Promise<void> => {
     return;
   }
   const tipsUsed = Number(rawTipsUsed);
-  const points = calculateJigsawPoints(existing.gridSize, existing.level, Number(elapsedSeconds), Number(moves), tipsUsed);
-  const xpEarned = getJigsawXpEarned(existing.level);
+  const points = calculateJigsawPoints(existing.gridSize, Number(elapsedSeconds), Number(moves), tipsUsed);
+  const xpEarned = getJigsawXpEarned(existing.gridSize);
   const gemsEarned = getJigsawGemsEarned(existing.gridSize);
   const completedAt = new Date();
   const [game] = await db.update(jigsawGamesTable)
@@ -204,17 +209,23 @@ router.post("/jigsaw-games/:id/complete", async (req, res): Promise<void> => {
   res.json({ id: game.id, points, xpEarned, gemsEarned, tipsUsed, isPersonalBest, completedAt: completedAt.toISOString() });
 });
 
-router.get("/jigsaw-daily-challenge", (_req, res): void => {
-  res.json(getDailyConfig(todayUtc()));
+router.get("/jigsaw-daily-challenge", (req, res): void => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  res.json(getDailyConfig(challengeDate));
 });
 
 router.get("/jigsaw-daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
   const profileId = Number.parseInt(req.params.profileId, 10);
   if (!Number.isInteger(profileId) || profileId <= 0) {
     res.status(400).json({ error: "Invalid profile id." });
     return;
   }
-  const date = todayUtc();
+  const date = challengeDate;
   const games = await db.select({
     points: jigsawGamesTable.points,
     elapsedSeconds: jigsawGamesTable.elapsedSeconds,
@@ -260,8 +271,11 @@ router.get("/jigsaw-daily-challenge/history/:profileId", async (req, res): Promi
   res.json({ month, completedDates: [...new Set(rows.map((row) => row.date).filter((date): date is string => !!date))] });
 });
 
-router.get("/jigsaw-daily-challenge/leaderboard", async (_req, res): Promise<void> => {
-  const date = todayUtc();
+router.get("/jigsaw-daily-challenge/leaderboard", async (req, res): Promise<void> => {
+  const parsedChallengeDate = challengeDateFrom(req.query.date);
+  if (parsedChallengeDate === null) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+  const challengeDate = parsedChallengeDate ?? todayUtc();
+  const date = challengeDate;
   const rows = await db.select({
     profileId: jigsawGamesTable.profileId,
     username: profilesTable.username,
@@ -294,44 +308,50 @@ router.get("/jigsaw-games/leaderboard", async (req, res): Promise<void> => {
     res.status(400).json({ error: "gridSize must be 2, 3, 4, 5, or all." });
     return;
   }
-  const conditions = [eq(jigsawGamesTable.status, "completed")];
+  const conditions = [eq(jigsawGamesTable.status, "completed"), isNotNull(jigsawGamesTable.profileId)];
   if (gridSize !== undefined) conditions.push(eq(jigsawGamesTable.gridSize, gridSize));
+
   const rows = await db.select({
     profileId: jigsawGamesTable.profileId,
     username: profilesTable.username,
     avatar: profilesTable.avatar,
-    gridSize: jigsawGamesTable.gridSize,
-    level: jigsawGamesTable.level,
-    points: jigsawGamesTable.points,
-    elapsedSeconds: jigsawGamesTable.elapsedSeconds,
+    totalPoints: sum(jigsawGamesTable.points),
+    gamesPlayed: count(),
+    bestTime: min(jigsawGamesTable.elapsedSeconds),
   }).from(jigsawGamesTable)
     .innerJoin(profilesTable, eq(jigsawGamesTable.profileId, profilesTable.id))
     .where(and(...conditions))
-    .orderBy(desc(jigsawGamesTable.points));
+    .groupBy(jigsawGamesTable.profileId, profilesTable.username, profilesTable.avatar)
+    .orderBy(desc(sum(jigsawGamesTable.points)))
+    .limit(100);
 
-  const grouped = new Map<number, {
-    profileId: number; username: string; avatar: string | null; totalPoints: number;
-    gamesPlayed: number; bestTime: number; sizes: Record<number, { points: number; games: number }>;
-  }>();
-  for (const row of rows) {
+  const sizeRows = await db.select({
+    profileId: jigsawGamesTable.profileId,
+    gridSize: jigsawGamesTable.gridSize,
+    points: sum(jigsawGamesTable.points),
+    games: count(),
+  }).from(jigsawGamesTable)
+    .where(and(...conditions))
+    .groupBy(jigsawGamesTable.profileId, jigsawGamesTable.gridSize);
+
+  const sizesByProfile = new Map<number, Record<number, { points: number; games: number }>>();
+  for (const row of sizeRows) {
     if (!row.profileId) continue;
-    const entry = grouped.get(row.profileId) ?? {
-      profileId: row.profileId, username: row.username, avatar: row.avatar ?? null,
-      totalPoints: 0, gamesPlayed: 0, bestTime: row.elapsedSeconds, sizes: {},
-    };
-    entry.totalPoints += row.points ?? 0;
-    entry.gamesPlayed += 1;
-    entry.bestTime = Math.min(entry.bestTime, row.elapsedSeconds);
-    const size = entry.sizes[row.gridSize] ?? { points: 0, games: 0 };
-    size.points += row.points ?? 0;
-    size.games += 1;
-    entry.sizes[row.gridSize] = size;
-    grouped.set(row.profileId, entry);
+    const sizes = sizesByProfile.get(row.profileId) ?? {};
+    sizes[row.gridSize] = { points: Number(row.points ?? 0), games: Number(row.games ?? 0) };
+    sizesByProfile.set(row.profileId, sizes);
   }
-  const entries = Array.from(grouped.values())
-    .sort((a, b) => b.totalPoints - a.totalPoints)
-    .slice(0, 100)
-    .map((entry, index) => ({ rank: index + 1, ...entry }));
+
+  const entries = rows.map((row, index) => ({
+    rank: index + 1,
+    profileId: row.profileId,
+    username: row.username,
+    avatar: row.avatar ?? null,
+    totalPoints: Number(row.totalPoints ?? 0),
+    gamesPlayed: Number(row.gamesPlayed ?? 0),
+    bestTime: row.bestTime ?? 0,
+    sizes: row.profileId != null ? sizesByProfile.get(row.profileId) ?? {} : {},
+  }));
   res.json({ gridSize: gridSize ?? "all", entries });
 });
 

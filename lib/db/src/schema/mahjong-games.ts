@@ -14,6 +14,8 @@ export const mahjongGamesTable = pgTable("mahjong_games", {
   pairs: integer("pairs").notNull().default(0),
   hintsUsed: integer("hints_used").notNull().default(0),
   undos: integer("undos").notNull().default(0),
+  /** 1 when the board was fully cleared; 0 for runs ended early. */
+  won: integer("won").notNull().default(0),
   points: integer("points"),
   xpEarned: integer("xp_earned"),
   gemsEarned: integer("gems_earned"),
@@ -32,7 +34,8 @@ export type MahjongGame = typeof mahjongGamesTable.$inferSelect;
 export const mahjongChallengesTable = pgTable("mahjong_challenges", {
   id: serial("id").primaryKey(),
   challengerId: integer("challenger_id").notNull().references(() => profilesTable.id),
-  challengedId: integer("challenged_id").notNull().references(() => profilesTable.id),
+  challengedId: integer("challenged_id").references(() => profilesTable.id),
+  shareToken: text("share_token").unique(),
   level: text("level").notNull(),
   seed: integer("seed").notNull(),
   status: text("status").notNull().default("pending"),

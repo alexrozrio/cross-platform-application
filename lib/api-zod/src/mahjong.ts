@@ -45,10 +45,10 @@ function buildConfig(
 }
 
 export const MAHJONG_LEVELS: Record<MahjongLevel, MahjongLevelConfig> = {
-  easy: buildConfig("Easy", [{ w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 300, 400, 1, 1),
-  medium: buildConfig("Medium", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 600, 800, 2, 2),
-  hard: buildConfig("Hard", [{ w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }], 2, "adult", 900, 1600, 3, 3),
-  expert: buildConfig("Expert", [{ w: 12, h: 14 }, { w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 1500, 2800, 4, 4),
+  easy: buildConfig("Easy", [{ w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 300, 350, 1, 1),
+  medium: buildConfig("Medium", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 600, 600, 2, 2),
+  hard: buildConfig("Hard", [{ w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }], 2, "adult", 900, 1000, 3, 3),
+  expert: buildConfig("Expert", [{ w: 12, h: 14 }, { w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 1500, 2000, 4, 4),
 };
 
 export interface MahjongTile {

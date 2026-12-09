@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, and, asc, gte, lt } from "drizzle-orm";
 import { db, puzzlesTable, gamesTable, profilesTable, dailyChallengesTable } from "@workspace/db";
 import { generatePuzzle } from "../lib/sudoku";
+import { challengeDateFrom } from "../utils/daily-date";
 
 const router: IRouter = Router();
 
@@ -9,11 +10,15 @@ function todayDateString(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function resolveChallengeDate(req: { query: Record<string, unknown> }): string | null {
+  const parsed = challengeDateFrom(req.query.date);
+  return parsed === null ? null : parsed ?? todayDateString();
+}
+
 let dailyChallengeCache: { date: string; value: Promise<{ challenge: typeof dailyChallengesTable.$inferSelect; puzzle: typeof puzzlesTable.$inferSelect }> } | null = null;
 
-function getOrCreateTodaysChallenge() {
-  const today = todayDateString();
-  if (dailyChallengeCache?.date === today) {
+function getOrCreateChallenge(date: string) {
+  if (dailyChallengeCache?.date === date) {
     return dailyChallengeCache.value;
   }
 
@@ -21,7 +26,7 @@ function getOrCreateTodaysChallenge() {
     const [existing] = await db
       .select()
       .from(dailyChallengesTable)
-      .where(eq(dailyChallengesTable.date, today));
+      .where(eq(dailyChallengesTable.date, date));
 
     if (existing) {
       const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, existing.puzzleId));
@@ -36,13 +41,13 @@ function getOrCreateTodaysChallenge() {
 
     const [challenge] = await db
       .insert(dailyChallengesTable)
-      .values({ date: today, puzzleId: puzzle.id })
+      .values({ date, puzzleId: puzzle.id })
       .returning();
 
     return { challenge, puzzle };
   })();
 
-  dailyChallengeCache = { date: today, value };
+  dailyChallengeCache = { date, value };
   value.catch(() => {
     if (dailyChallengeCache?.value === value) {
       dailyChallengeCache = null;
@@ -53,7 +58,9 @@ function getOrCreateTodaysChallenge() {
 
 router.get("/daily-challenge", async (req, res): Promise<void> => {
   try {
-    const { challenge, puzzle } = await getOrCreateTodaysChallenge();
+    const date = resolveChallengeDate(req);
+    if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+    const { challenge, puzzle } = await getOrCreateChallenge(date);
     res.json({
       puzzleId: puzzle.id,
       date: challenge.date,
@@ -69,8 +76,9 @@ router.get("/daily-challenge", async (req, res): Promise<void> => {
 
 router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
   try {
-    const { puzzle } = await getOrCreateTodaysChallenge();
-    const today = todayDateString();
+    const date = resolveChallengeDate(req);
+    if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+    const { puzzle } = await getOrCreateChallenge(date);
 
     const entries = await db
       .select({
@@ -94,7 +102,7 @@ router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
 
     const filtered = entries.filter((e) => {
       if (!e.completedAt) return false;
-      return e.completedAt.toISOString().slice(0, 10) === today;
+      return e.completedAt.toISOString().slice(0, 10) === date;
     });
 
     res.json(

@@ -18,6 +18,27 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Snake as SnakeIcon } from "@/components/snake-icon";
+import { PipeConnect as PipeConnectIcon } from "@/components/pipe-connect-icon";
+import { MathsOperator as MathsOperatorIcon } from "@/components/maths-operator-icon";
+import { LightConnect as LightConnectIcon } from "@/components/light-connect-icon";
+import { Aptitude as AptitudeIcon } from "@/components/aptitude-icon";
+import { BoxPush as BoxPushIcon } from "@/components/box-push-icon";
+import { LiquidTube as LiquidTubeIcon } from "@/components/liquid-tube-icon";
+import { BallSort as BallSortIcon } from "@/components/ball-sort-icon";
+import { NumberSums as NumberSumsIcon } from "@/components/number-sums-icon";
+import { Nonogram as NonogramIcon } from "@/components/nonogram-icon";
+import { FindNumber as FindNumberIcon } from "@/components/find-number-icon";
+import { Solitaire as SolitaireIcon } from "@/components/solitaire-icon";
+import { Spider as SpiderIcon } from "@/components/spider-icon";
+import { Freecell as FreecellIcon } from "@/components/freecell-icon";
+import { Pyramid as PyramidIcon } from "@/components/pyramid-icon";
+import { Tripeaks as TripeaksIcon } from "@/components/tripeaks-icon";
+import { Crescent as CrescentIcon } from "@/components/crescent-icon";
+import { ColorLoops as ColorLoopsIcon } from "@/components/color-loops-icon";
+import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
+import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
+import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
+import { AnimalEscape as AnimalEscapeIcon } from "@/components/animal-escape-icon";
 
 /**
  * Shared game icons used across the app (challenges, leaderboards, home).
@@ -33,6 +54,27 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   "game-2048": LayoutGrid,
   jumble: LetterText,
   snake: SnakeIcon,
+  "pipe-connect": PipeConnectIcon,
+  "maths-operator": MathsOperatorIcon,
+  "light-connect": LightConnectIcon,
+  aptitude: AptitudeIcon,
+  "box-push": BoxPushIcon,
+  "liquid-tube": LiquidTubeIcon,
+  "ball-sort": BallSortIcon,
+  "number-sums": NumberSumsIcon,
+  "nonogram": NonogramIcon,
+  "find-number": FindNumberIcon,
+  solitaire: SolitaireIcon,
+  spider: SpiderIcon,
+  freecell: FreecellIcon,
+  pyramid: PyramidIcon,
+  tripeaks: TripeaksIcon,
+  crescent: CrescentIcon,
+  "color-loops": ColorLoopsIcon,
+  "ring-sort": RingSortIcon,
+  "bolt-sort": BoltSortIcon,
+  "traffic-jam": TrafficJamIcon,
+  "animal-escape": AnimalEscapeIcon,
   rubiks: Box,
   "science-quiz": FlaskConical,
   "maths-quiz": Calculator,
@@ -49,16 +91,37 @@ export function gameIcon(id: string | null | undefined): LucideIcon {
 /** Accent text color per game, matching each game's theme across the app. */
 export const GAME_ICON_COLORS: Record<string, string> = {
   sudoku: "text-primary",
-  memory: "text-violet-500",
+  memory: "text-indigo-500",
   jigsaw: "text-amber-500",
-  "word-search": "text-violet-600",
+  "word-search": "text-indigo-600",
   minesweeper: "text-emerald-600",
   "slide-puzzle": "text-sky-600",
   "game-2048": "text-orange-600",
   jumble: "text-cyan-600",
   snake: "text-green-600",
+  "pipe-connect": "text-blue-600",
+  "maths-operator": "text-indigo-600",
+  "light-connect": "text-amber-500",
+  aptitude: "text-purple-600",
+  "box-push": "text-lime-600",
+  "liquid-tube": "text-cyan-600",
+  "ball-sort": "text-pink-600",
+  "number-sums": "text-indigo-600",
+  "nonogram": "text-teal-600",
+  "find-number": "text-purple-600",
+  solitaire: "text-rose-600",
+  spider: "text-violet-600",
+  freecell: "text-violet-600",
+  pyramid: "text-amber-600",
+  tripeaks: "text-emerald-600",
+  crescent: "text-sky-600",
+  "color-loops": "text-rose-600",
+  "ring-sort": "text-indigo-600",
+  "bolt-sort": "text-orange-600",
+  "traffic-jam": "text-red-600",
+  "animal-escape": "text-amber-500",
   rubiks: "text-rose-600",
-  "science-quiz": "text-violet-600",
+  "science-quiz": "text-indigo-600",
   "maths-quiz": "text-sky-600",
   "gk-quiz": "text-amber-600",
   "odd-images": "text-teal-600",

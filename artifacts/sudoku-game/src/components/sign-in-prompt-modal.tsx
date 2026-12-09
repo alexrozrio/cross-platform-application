@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Loader as Loader2 } from "lucide-react";
 
 const HAS_SIGNED_IN_KEY = "sudoku-has-signed-in";
-const PROMPT_DISMISSED_KEY = "sudoku-sign-in-prompt-dismissed";
+const SNOOZE_KEY = "sudoku-sign-in-prompt-snoozed-until";
+const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function SignInPromptModal() {
   const { isReady, isAuthLoaded, isSignedIn } = useAuth();
@@ -26,14 +27,18 @@ export function SignInPromptModal() {
     if (isSignedIn) { setOpen(false); return; }
     if (!isReady || !isAuthLoaded) return;
     const hasSignedInBefore = localStorage.getItem(HAS_SIGNED_IN_KEY) === "true";
-    const dismissed = sessionStorage.getItem(PROMPT_DISMISSED_KEY) === "true";
-    if (hasSignedInBefore && !dismissed) {
-      sessionStorage.setItem(PROMPT_DISMISSED_KEY, "true");
+    const snoozedUntil = Number(localStorage.getItem(SNOOZE_KEY) ?? 0);
+    if (hasSignedInBefore && Date.now() >= snoozedUntil) {
       setOpen(true);
     }
   }, [isReady, isAuthLoaded, isSignedIn]);
 
-  const handleContinueWithout = () => setOpen(false);
+  const snooze = () => localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
+
+  const handleContinueWithout = () => {
+    snooze();
+    setOpen(false);
+  };
 
   const handleSignIn = async () => {
     setSigningIn(true);
@@ -48,7 +53,9 @@ export function SignInPromptModal() {
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        if (!signingIn) setOpen(o);
+        if (signingIn) return;
+        if (!o) snooze();
+        setOpen(o);
       }}
     >
       <DialogContent className="max-w-sm">

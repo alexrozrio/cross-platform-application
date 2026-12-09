@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, BarChart2, BookOpen, CalendarDays, Check, Eye, EyeOff, Flame, Gem, Grip, Hash, Image as ImageIcon, Keyboard, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
+import { BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useThemeImageSrc } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { Confetti } from "@/components/confetti";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/components/page-meta";
 import { getTheme } from "@/lib/themes";
 import { useGetProfile, customFetch } from "@workspace/api-client-react";
@@ -17,7 +22,7 @@ import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  JIGSAW_LEVELS,
+  JIGSAW_ASSISTED_LEVEL,
   JIGSAW_MAX_PIECE_NUMBER_HINTS,
   JIGSAW_MAX_REFERENCE_PEEKS,
   JIGSAW_SESSION_STORAGE_KEY,
@@ -35,6 +40,8 @@ import { getLevelFromXp } from "@/lib/levels";
 import { useSound } from "@/hooks/use-sound";
 import { toast } from "sonner";
 import { GameCover } from "@/components/game-cover";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 type GridSize = 2 | 3 | 4 | 5;
 type Phase = "setup" | "playing" | "complete";
@@ -57,7 +64,6 @@ type Config = { gridSize: GridSize; level: 1 | 2 | 3; imageKey: number; dailyDat
 
 const SIZES: GridSize[] = [2, 3, 4, 5];
 const REFERENCE_PEEK_DURATION_MS = 5000;
-const LEVELS = JIGSAW_LEVELS;
 
 function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
@@ -80,44 +86,30 @@ function PuzzlePiece({ themeId, imageKey, piece, gridSize, className = "", isPla
   const row = Math.floor(piece / gridSize);
   const col = piece % gridSize;
   const clipId = `jigsaw-piece-${useId().replaceAll(":", "")}`;
-  if (gridSize >= 4) {
-    const path = getJigsawPiecePath(gridSize, piece);
-    return (
-      <div aria-hidden="true" className={`relative h-full w-full overflow-visible ${className}`}>
-        <svg className="absolute -inset-[12%] h-[124%] w-[124%] overflow-visible" viewBox="-12 -12 124 124" preserveAspectRatio="none">
-          <defs>
-            <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-              <path d={path} />
-            </clipPath>
-          </defs>
-          <path d={path} fill="hsl(var(--card))" stroke={isPlacedCorrectly ? "hsl(var(--border) / 0.4)" : "hsl(var(--border))"} strokeWidth={isPlacedCorrectly ? "1" : "3"} strokeLinejoin="round" />
-          {src && (
-            <image
-              href={src}
-              x={-col * 100}
-              y={-row * 100}
-              width={gridSize * 100}
-              height={gridSize * 100}
-              preserveAspectRatio="none"
-              clipPath={`url(#${clipId})`}
-            />
-          )}
-          <path d={path} fill="none" stroke={isPlacedCorrectly ? "hsl(var(--border) / 0.4)" : "hsl(var(--border))"} strokeWidth={isPlacedCorrectly ? "1" : "3"} strokeLinejoin="round" />
-        </svg>
-      </div>
-    );
-  }
+  const path = getJigsawPiecePath(gridSize, piece);
   return (
-    <div
-      aria-hidden="true"
-      className={`h-full w-full ${className}`}
-      style={{
-        backgroundImage: src ? `url("${src}")` : undefined,
-        backgroundSize: `${gridSize * 100}% ${gridSize * 100}%`,
-        backgroundPosition: `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`,
-         backgroundColor: "hsl(var(--muted))",
-      }}
-    />
+    <div aria-hidden="true" className={`relative h-full w-full overflow-visible ${className}`}>
+      <svg className="absolute -inset-[12%] h-[124%] w-[124%] overflow-visible" viewBox="-12 -12 124 124" preserveAspectRatio="none">
+        <defs>
+          <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+            <path d={path} />
+          </clipPath>
+        </defs>
+        <path d={path} fill="hsl(var(--card))" stroke={isPlacedCorrectly ? "hsl(var(--border) / 0.4)" : "hsl(var(--border))"} strokeWidth={isPlacedCorrectly ? "1" : "3"} strokeLinejoin="round" />
+        {src && (
+          <image
+            href={src}
+            x={-col * 100}
+            y={-row * 100}
+            width={gridSize * 100}
+            height={gridSize * 100}
+            preserveAspectRatio="none"
+            clipPath={`url(#${clipId})`}
+          />
+        )}
+        <path d={path} fill="none" stroke={isPlacedCorrectly ? "hsl(var(--border) / 0.4)" : "hsl(var(--border))"} strokeWidth={isPlacedCorrectly ? "1" : "3"} strokeLinejoin="round" />
+      </svg>
+    </div>
   );
 }
 
@@ -128,11 +120,14 @@ function ReferenceImage({ themeId, imageKey, className = "" }: { themeId: string
     : <div aria-label="Puzzle artwork loading" className={`${className} bg-muted`} />;
 }
 
-function Tile({ piece, index, gridSize, themeId, imageKey, selected, showNumber, onClick, onDragStart, onDragEnd, label }: {
+function Tile({ piece, index, gridSize, themeId, imageKey, selected, showNumber, onClick, onDragStart, onDragEnd, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, label }: {
   piece: number; index: number; gridSize: GridSize; themeId: string; imageKey: number; selected: boolean; showNumber: boolean;
   onClick: () => void; onDragStart: (event: DragEvent) => void; onDragEnd: () => void; label: string;
+  onPointerDown?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerMove?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerUp?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  onPointerCancel?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
 }) {
-  const isInterlocking = gridSize >= 4;
   return (
     <button
       type="button"
@@ -140,10 +135,14 @@ function Tile({ piece, index, gridSize, themeId, imageKey, selected, showNumber,
       onClick={onClick}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
       aria-label={label}
       aria-pressed={selected}
       data-testid={`tile-piece-${piece}`}
-      className={`group relative aspect-square ${isInterlocking ? "overflow-visible rounded-lg border border-border bg-card shadow-sm" : "overflow-hidden rounded-lg border-2 bg-background shadow-sm"} transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${selected ? "border-primary ring-2 ring-primary/25" : isInterlocking ? "" : "border-border"}`}
+      className={`group relative aspect-square h-full w-full overflow-visible rounded-lg border border-border bg-card shadow-sm [touch-action:pan-x] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${selected ? "border-primary ring-2 ring-primary/25" : ""}`}
     >
       <PuzzlePiece themeId={themeId} imageKey={imageKey} piece={piece} gridSize={gridSize} />
       {showNumber && <span className="absolute bottom-1 right-1 z-20 grid h-5 w-5 place-items-center rounded-full bg-foreground/85 text-[10px] font-semibold text-background">{index + 1}</span>}
@@ -176,13 +175,12 @@ export default function JigsawPage() {
   const availableSizes = SIZES.filter((size) => gameMode === "children" ? size <= 3 : gameMode === "adult" ? size >= 4 : true);
   const themeLength = getTheme(themeId as never).symbols.length;
   const requestedSize = Number(params.get("gridSize") ?? params.get("size"));
-  const requestedLevel = Number(params.get("level"));
   const requestedImage = Number(params.get("imageKey"));
   const requestedDailyDate = params.get("dailyDate");
   const shouldStartDailyChallenge = params.get("start") === "1" && Boolean(requestedDailyDate);
   const [config, setConfig] = useState<Config>({
     gridSize: SIZES.includes(requestedSize as GridSize) ? requestedSize as GridSize : availableSizes[0] ?? 2,
-    level: LEVELS.some((level) => level.value === requestedLevel) ? requestedLevel as 1 | 2 | 3 : 1,
+    level: JIGSAW_ASSISTED_LEVEL,
     imageKey: Number.isInteger(requestedImage) && requestedImage > 0 ? requestedImage : 1,
     dailyDate: requestedDailyDate ?? undefined,
   });
@@ -196,7 +194,6 @@ export default function JigsawPage() {
       : null,
   );
   const [shareToken, setShareToken] = useState<string | null>(params.get("shareToken"));
-  const [isCreatingChallenge, setIsCreatingChallenge] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const hasLinkedChallenge = challengeId !== null;
   const [phase, setPhase] = useState<Phase>("setup");
@@ -206,13 +203,15 @@ export default function JigsawPage() {
   const [selected, setSelected] = useState<{ piece: number; from: "tray" | "board"; slot?: number } | null>(null);
   const [moves, setMoves] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [showReference, setShowReference] = useState(false);
+  const [clueOpen, setClueOpen] = useState(false);
   const [referencePeeksUsed, setReferencePeeksUsed] = useState(0);
   const [revealedPieceNumbers, setRevealedPieceNumbers] = useState<number[]>([]);
   const [result, setResult] = useState<Result | null>(null);
   useInterstitialAfterGame(phase === "complete" && Boolean(result), phase === "playing");
   const [challengeResult, setChallengeResult] = useState<JigsawChallengeResult | null>(null);
   const [dragged, setDragged] = useState<{ piece: number; from: "tray" | "board"; slot?: number } | null>(null);
+  const touchDrag = useRef<{ source: { piece: number; from: "tray" | "board"; slot?: number }; pointerId: number; startX: number; startY: number; dragging: boolean } | null>(null);
+  const suppressPieceClick = useRef(false);
   const [savedSession, setSavedSession] = useState<SavedJigsawSession | null>(null);
   const [sessionThemeId, setSessionThemeId] = useState<string | null>(null);
   const startedAt = useRef<number | null>(null);
@@ -240,9 +239,8 @@ export default function JigsawPage() {
     }
   }, []);
 
-  const startReferencePeek = () => {
+  const openCluePreview = () => {
     if (
-      config.level !== 2 ||
       referencePeeksUsedRef.current >= JIGSAW_MAX_REFERENCE_PEEKS ||
       referencePeekTimeoutRef.current !== null
     ) return;
@@ -251,11 +249,16 @@ export default function JigsawPage() {
     const nextPeeksUsed = referencePeeksUsedRef.current + 1;
     referencePeeksUsedRef.current = nextPeeksUsed;
     setReferencePeeksUsed(nextPeeksUsed);
-    setShowReference(true);
+    setClueOpen(true);
     referencePeekTimeoutRef.current = window.setTimeout(() => {
       referencePeekTimeoutRef.current = null;
-      setShowReference(false);
+      setClueOpen(false);
     }, REFERENCE_PEEK_DURATION_MS);
+  };
+
+  const closeCluePreview = () => {
+    clearReferencePeekTimer();
+    setClueOpen(false);
   };
 
   useEffect(() => () => clearReferencePeekTimer(), [clearReferencePeekTimer]);
@@ -290,8 +293,8 @@ export default function JigsawPage() {
   }, [challengeId, phase]);
 
   const pointsFor = useCallback((seconds: number, moveCount: number, tipsUsed: number) =>
-    calculateJigsawPoints(config.gridSize, config.level, seconds, moveCount, tipsUsed),
-  [config.gridSize, config.level]);
+    calculateJigsawPoints(config.gridSize, seconds, moveCount, tipsUsed),
+  [config.gridSize]);
 
   const submitCompletion = useCallback((id: number, elapsedSeconds: number, moveCount: number, tipsUsed: number) => {
     void customFetch<{ id: number; points: number; xpEarned: number; gemsEarned: number; tipsUsed: number; isPersonalBest?: boolean; completedAt: string }>(
@@ -375,7 +378,7 @@ export default function JigsawPage() {
       revealedPieceNumbersRef.current = [];
       setRevealedPieceNumbers([]);
     }
-    setShowReference(gameConfig.level === 1);
+    setClueOpen(false);
     if (forceNewGame) {
       setChallengeId(null);
       setShareToken(null);
@@ -454,7 +457,7 @@ export default function JigsawPage() {
     setReferencePeeksUsed(session.referencePeeksUsed);
     revealedPieceNumbersRef.current = session.revealedPieceNumbers;
     setRevealedPieceNumbers(session.revealedPieceNumbers);
-    setShowReference(session.level === 1);
+    setClueOpen(false);
     setResult(null);
     setChallengeId(session.challengeId);
     setShareToken(session.shareToken);
@@ -560,7 +563,7 @@ export default function JigsawPage() {
       tray,
       moves,
       elapsed,
-      showReference,
+      showReference: false,
       referencePeeksUsed,
       revealedPieceNumbers,
       gameId: gameIdRef.current,
@@ -573,56 +576,8 @@ export default function JigsawPage() {
     try {
       localStorage.setItem(JIGSAW_SESSION_STORAGE_KEY, JSON.stringify(session));
     } catch {}
-  }, [board, challengeId, config, elapsed, moves, phase, puzzleThemeId, referencePeeksUsed, revealedPieceNumbers, shareToken, showReference, tileCount, tray]);
+  }, [board, challengeId, config, elapsed, moves, phase, puzzleThemeId, referencePeeksUsed, revealedPieceNumbers, shareToken, tileCount, tray]);
 
-  const createChallengeAndPlay = async () => {
-    if (!profileId) {
-      toast.error("A player profile is needed to create a friend challenge.");
-      return;
-    }
-    setIsCreatingChallenge(true);
-    try {
-      const created = await customFetch<{ challengeId: number; gameId: number; shareToken: string }>(
-        "/api/jigsaw-challenges",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            challengerId: profileId,
-            gridSize: config.gridSize,
-            level: config.level,
-            imageKey: config.imageKey,
-          }),
-        },
-      );
-      setChallengeId(created.challengeId);
-      setShareToken(created.shareToken);
-      const inviteUrl = appShareUrlForPath(`/jigsaw-invite/${created.shareToken}`);
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "Jigsaw friend challenge",
-            text: `I challenge you to a ${jigsawSizeLabel(config.gridSize)} Jigsaw puzzle.`,
-            url: inviteUrl,
-          });
-        } else {
-          await navigator.clipboard.writeText(inviteUrl);
-          toast.success("Challenge link copied.");
-        }
-      } catch {
-        try {
-          await navigator.clipboard.writeText(inviteUrl);
-          toast.success("Challenge link copied.");
-        } catch {
-          toast.error("The challenge was created, but its link could not be shared.");
-        }
-      }
-      startGame(created.gameId, { challengeId: created.challengeId, shareToken: created.shareToken });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not create a Jigsaw challenge.");
-    } finally {
-      setIsCreatingChallenge(false);
-    }
-  };
 
   const finishGame = useCallback((finalElapsed: number, finalMoves: number) => {
     if (completedRef.current) return;
@@ -632,7 +587,7 @@ export default function JigsawPage() {
     const tipsUsed = revealedPieceNumbersRef.current.length + referencePeeksUsedRef.current;
     const offline: Result = {
       points: pointsFor(finalElapsed, finalMoves, tipsUsed),
-      xpEarned: getJigsawXpEarned(config.level),
+      xpEarned: getJigsawXpEarned(config.gridSize),
       gemsEarned: getJigsawGemsEarned(config.gridSize),
       elapsedSeconds: finalElapsed, moves: finalMoves, tipsUsed, gridSize: config.gridSize, level: config.level, imageKey: config.imageKey,
     };
@@ -702,7 +657,7 @@ export default function JigsawPage() {
     const url = appShareUrlForPath(inviteToken ? `/jigsaw-invite/${inviteToken}` : "/jigsaw");
     const rank = profile ? getLevelFromXp(profile.xp ?? 0).name : null;
     const lines = [
-      `🧩 Finished a ${jigsawSizeLabel(result.gridSize)} picture puzzle on level ${result.level}.`,
+      `🧩 Finished a ${jigsawSizeLabel(result.gridSize)} picture puzzle.`,
       `🔄 ${result.moves} moves · 💡 ${result.tipsUsed} assists · ⏱ ${formatTime(result.elapsedSeconds)}`,
       `+${result.points.toLocaleString()} points · +${result.xpEarned} XP · +${result.gemsEarned} gems`,
       rank ? `🏅 ${rank} · Play Brain Games . Online` : "🧠 Play Brain Games . Online",
@@ -740,35 +695,16 @@ export default function JigsawPage() {
 
   if (phase === "setup") {
     return (
-      <main className="mx-auto min-h-0 w-full min-w-0 max-w-lg px-3 pb-6 pt-3 text-foreground sm:px-5 sm:pt-5">
+      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-5">
         {/* Top bar */}
-        <div className="relative isolate overflow-hidden flex items-center justify-between gap-3 rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 px-4 py-3 shadow-lg shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/15" />
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={sounds.toggle}
-              aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"}
-              title={sounds.enabled ? "Mute sounds" : "Enable sounds"}
-              data-testid="button-jigsaw-sound"
-              className="flex items-center justify-center rounded-lg border border-border bg-card/60 p-1.5 text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
-            <button
-              onClick={() => setLocation("/")}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Home
-            </button>
-          </div>
-          <div className="text-right">
-            <h1 className="text-xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">Jigsaw Puzzle</h1>
-            {profile && (
-              <p className="text-xs text-muted-foreground hidden sm:block">Welcome back, {profile.username}</p>
-            )}
-          </div>
-        </div>
+        <GamePageHeader
+          title="Jigsaw Puzzle"
+          subtitle={profile ? `Welcome back, ${profile.username}` : null}
+          backLabel="Home"
+          onBack={() => setLocation("/")}
+          gameId="jigsaw"
+          className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60"
+        />
 
         {/* Resume session */}
         {savedSession && !config.dailyDate && (
@@ -791,121 +727,38 @@ export default function JigsawPage() {
           </button>
         )}
 
-        {/* Mobile quick launch */}
-        <div className="relative isolate overflow-hidden sm:hidden rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 p-4 space-y-3 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-amber-950/70 dark:via-orange-950/65 dark:to-yellow-950/70">
+        {/* Hero card — board size + picture pickers, same pattern as other games */}
+        <div className="relative isolate overflow-hidden rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 p-3 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-amber-950/70 dark:via-orange-950/65 dark:to-yellow-950/70 sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
-          <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Board Size</p>
-            <div className={`grid gap-1.5 ${availableSizes.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
-              {availableSizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => startGame(undefined, undefined, true, { ...config, gridSize: size, dailyDate: undefined }, true)}
-                  data-testid={`select-grid-${size}`}
-                  className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-amber-400/35 bg-white/75 px-2 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"
-                >
-                  <span className="font-bold text-base leading-none text-amber-700">{JIGSAW_SIZE_NAMES[size]}</span>
-                  <span className="mt-1 text-xs leading-none text-muted-foreground">{size}×{size} · {size * size} pieces</span>
-                </button>
-              ))}
+          <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-amber-200/70 bg-white/65 px-3 py-3 dark:border-amber-800/50 dark:bg-slate-950/20 sm:flex">
+            <GameCover game="jigsaw" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-serif text-lg font-bold">Choose your puzzle</h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">Pick a board size and picture, then start placing pieces.</p>
             </div>
           </div>
-          <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Level</p>
-            <div className="flex gap-2 flex-wrap">
-              {LEVELS.map((level) => (
-                <button
-                  key={level.value}
-                  type="button"
-                  onClick={() => setConfig((old) => ({ ...old, level: level.value }))}
-                  data-testid={`select-level-${level.value}`}
-                  className={[
-                    'flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all',
-                    config.level === level.value ? 'border-amber-600 bg-amber-600 text-white' : 'border-amber-200/80 bg-white/50 hover:border-amber-400 dark:border-amber-800/60 dark:bg-slate-950/20',
-                  ].join(' ')}
-                >
-                  <span className="grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold">{level.value}</span>
-                  {level.title}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Picture</p>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {Array.from({ length: themeLength }, (_, index) => index + 1).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setConfig((old) => ({ ...old, imageKey: key }))}
-                  aria-label={`Choose picture ${key}`}
-                  aria-pressed={config.imageKey === key}
-                  data-testid={`select-image-${key}`}
-                  className={[
-                    'h-10 w-10 shrink-0 overflow-hidden rounded-lg border-2 transition',
-                    config.imageKey === key ? 'border-amber-600 bg-amber-600 text-white' : 'border-border bg-background hover:border-amber-400 text-muted-foreground',
-                  ].join(' ')}
-                >
-                  <ReferenceImage themeId={themeId} imageKey={key} className="h-full w-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop layout */}
-        <div className="hidden sm:block rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-amber-950/70 dark:via-orange-950/65 dark:to-yellow-950/70 p-6">
-          <div className="mb-2 flex items-center gap-3">
-            <GameCover game="jigsaw" className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
+          <div className="relative z-10 space-y-4">
             <div>
-              <h2 className="text-2xl font-serif font-bold">Choose your puzzle</h2>
-              <p className="text-sm text-muted-foreground">Select a board size to start playing</p>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Board Size</label>
-              <div className={`grid gap-2 ${availableSizes.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Board Size</p>
+              <div className={`grid gap-2 ${availableSizes.length <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
                 {availableSizes.map((size) => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => startGame(undefined, undefined, true, { ...config, gridSize: size, dailyDate: undefined }, true)}
                     data-testid={`select-grid-${size}`}
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-amber-400/35 bg-white/75 px-2 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"
+                    className="flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-amber-300/50 bg-white/75 px-2 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/70 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"
                   >
-                    <span className="font-bold text-lg leading-none text-amber-700">{JIGSAW_SIZE_NAMES[size]}</span>
+                    <span className="font-bold text-base leading-none text-amber-700">{JIGSAW_SIZE_NAMES[size]}</span>
                     <span className="mt-1 text-xs leading-none text-muted-foreground">{size}×{size} · {size * size} pieces</span>
                   </button>
                 ))}
               </div>
             </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Level</label>
-              <div className="space-y-2">
-                {LEVELS.map((level) => (
-                  <button
-                    key={level.value}
-                    type="button"
-                    onClick={() => setConfig((old) => ({ ...old, level: level.value }))}
-                    data-testid={`select-level-${level.value}`}
-                    className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${config.level === level.value ? "border-amber-600 bg-amber-50 dark:bg-amber-950/30" : "border-border bg-background hover:border-amber-400"}`}
-                  >
-                    <span className={`grid h-8 w-8 place-items-center rounded-full text-sm font-bold ${config.level === level.value ? "bg-amber-600 text-white" : "bg-muted text-muted-foreground"}`}>{level.value}</span>
-                    <span className="flex-1"><span className="block text-sm font-semibold">{level.title}</span><span className="block text-xs text-muted-foreground">{level.copy}</span></span>
-                    {config.level === level.value && <Check size={17} className="text-amber-600" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Picture</label>
-              <div className="flex gap-2 overflow-x-auto pb-2">
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Picture</p>
+              <div className="flex gap-2 overflow-x-auto pb-1">
                 {Array.from({ length: themeLength }, (_, index) => index + 1).map((key) => (
                   <button
                     key={key}
@@ -915,7 +768,7 @@ export default function JigsawPage() {
                     aria-pressed={config.imageKey === key}
                     data-testid={`select-image-${key}`}
                     className={[
-                      'h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition',
+                      'h-10 w-10 shrink-0 overflow-hidden rounded-lg border-2 transition sm:h-12 sm:w-12',
                       config.imageKey === key ? 'border-amber-600 bg-amber-600 text-white' : 'border-border bg-background hover:border-amber-400 text-muted-foreground',
                     ].join(' ')}
                   >
@@ -927,66 +780,51 @@ export default function JigsawPage() {
           </div>
         </div>
 
-        {/* Additional options */}
-        <div className="mt-6 space-y-3">
-          <button
-            type="button"
-            onClick={() => void createChallengeAndPlay()}
-            disabled={isCreatingChallenge}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600 disabled:opacity-60"
-          >
-            <Share2 size={16} /> {isCreatingChallenge ? "Preparing challenge…" : "Challenge a friend"}
-          </button>
+        {/* Quick links — Stats & Leaderboard */}
+        <div className="grid grid-cols-2 gap-3">
           <Link
-            href="/jigsaw-challenge"
-            data-testid="link-daily-jigsaw"
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-orange-300/50 bg-white/75 px-5 py-3 text-sm font-semibold text-orange-600 transition hover:border-orange-400/70 hover:bg-white dark:bg-slate-950/35 dark:hover:bg-slate-950/55"
+            href="/profile?tab=jigsaw"
+            className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"
           >
-            <Flame size={16} /> Daily Challenge
+            <BarChart2 className="h-5 w-5 shrink-0 text-amber-600" />
+            <span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Wins &amp; best times</span></span>
           </Link>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/profile?tab=jigsaw"
-              className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600"
-            >
-              <BarChart2 size={14} /> My Stats
-            </Link>
-            <Link
-              href="/leaderboard/jigsaw"
-              className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600"
-            >
-              <Trophy size={14} /> Leaderboard
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setInfoModal("rules")}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600"
-            >
-              <Scroll size={14} /> Rules
-            </button>
-            <button
-              type="button"
-              onClick={() => setInfoModal("backstory")}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600"
-            >
-              <BookOpen size={14} /> Backstory
-            </button>
-            <button
-              type="button"
-              onClick={() => setInfoModal("controls")}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition hover:border-amber-600 hover:text-amber-600"
-            >
-              <Keyboard size={14} /> Controls
-            </button>
-          </div>
-
-          <Link href="/jigsaw-challenges" className="block text-center text-xs font-semibold text-muted-foreground hover:text-foreground">View your Jigsaw challenges</Link>
-          <p className="text-center text-[11px] text-muted-foreground">Plays offline. Your score syncs when available.</p>
+          <Link
+            href="/leaderboard/jigsaw"
+            className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"
+          >
+            <Trophy className="h-5 w-5 shrink-0 text-amber-600" />
+            <span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top puzzle times</span></span>
+          </Link>
         </div>
+
+        {/* Daily challenge banner */}
+        <Link
+          href="/jigsaw-challenge"
+          data-testid="link-daily-jigsaw"
+          className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-100 dark:border-orange-800/40 dark:bg-orange-950/40 dark:hover:bg-orange-950/30"
+        >
+          <span className="text-lg leading-none"><Flame size={18} className="text-orange-500" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Challenge</span><span className="block text-xs text-muted-foreground">Same picture &amp; board for everyone each day</span></span>
+          <span className="text-orange-500">→</span>
+        </Link>
+
+        <ChallengeFriendButton
+          gameType="jigsaw"
+          gameMode={gameMode}
+          profileId={profileId}
+          settings={{ jigsawGridSize: config.gridSize, jigsawImageKey: config.imageKey }}
+        />
+
+        {/* Info links */}
+        <div className="home-info-links flex items-center justify-center gap-6 rounded-xl border border-border bg-card px-4 py-2.5">
+          <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
+          <span className="text-border">·</span>
+          <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
+          <span className="text-border">·</span>
+          <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
+        </div>
+
 
         <MobileContentDisclosure
           id="jigsaw-guidance"
@@ -997,7 +835,7 @@ export default function JigsawPage() {
             <div>
               <h2 className="text-xl font-serif font-bold text-foreground">How to solve picture puzzles</h2>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                Each tile is a square crop from the finished picture. Rebuild the image by placing every tile in its original board position. Look for distinctive colors, shapes, and neighboring details, then use the reference image when your selected level allows it.
+                Each tile is a square crop from the finished picture. Rebuild the image by placing every tile in its original board position. Look for distinctive colors, shapes, and neighboring details, then use the picture clue whenever you need a quick reminder.
               </p>
             </div>
             <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
@@ -1008,9 +846,9 @@ export default function JigsawPage() {
                 </p>
               </article>
               <article>
-                <h3 className="font-semibold text-foreground">Set your reference level</h3>
+                <h3 className="font-semibold text-foreground">Use the picture clue</h3>
                 <p className="mt-1">
-                  Easy keeps the full picture visible. Medium offers three five-second previews per game. Hard removes the reference, so solve from the tile details and your memory of the image.
+                  Tap the clue button in the top bar to pop open the full picture for five seconds — up to three times per game. Clues and piece-number tips both count as assists and reduce your score.
                 </p>
               </article>
               <article>
@@ -1022,7 +860,7 @@ export default function JigsawPage() {
               <article>
                 <h3 className="font-semibold text-foreground">Build a personal best</h3>
                 <p className="mt-1">
-                  Board size and level set the base score. Faster times add a bonus, while extra moves and used tips reduce it. Finishing earns XP based on level and gems based on board size.
+                  Board size sets the base score. Faster times add a bonus, while extra moves and used assists reduce it. Finishing earns XP and gems based on board size.
                 </p>
               </article>
             </div>
@@ -1061,7 +899,7 @@ export default function JigsawPage() {
                   "Move tiles from the loose-piece tray onto the matching board positions.",
                   "A tile placed on an occupied position sends the displaced tile back to the tray; board tiles can be swapped.",
                   "Finish when every tile is in its correct position and the full image is restored.",
-                  "Easy keeps the reference visible, Medium allows three five-second previews, and Hard hides the reference.",
+                  "Tap the clue button to preview the picture for five seconds — up to three times per game.",
                 ].map((rule, index) => (
                   <li key={rule} className="flex gap-2">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">{index + 1}</span>
@@ -1069,7 +907,7 @@ export default function JigsawPage() {
                   </li>
                 ))}
               </ul>
-              <p className="pt-1">Board size and level set the base points. Finish under par for a time bonus; extra moves and used tips reduce the score. Wins award 1–3 XP by level and 1–3 gems by board size.</p>
+              <p className="pt-1">Board size sets the base points. Finish under par for a time bonus; extra moves and used assists reduce the score. Wins award XP and gems based on board size.</p>
             </div>
           </DialogContent>
         </Dialog>
@@ -1089,7 +927,7 @@ export default function JigsawPage() {
                     ["Tap or click a loose piece", "Select it"],
                     ["Tap or click a board position", "Place the selected piece"],
                     ["Drag a tile", "Move it to a board position"],
-                    ["Preview button (Medium)", "Show the picture for 5 seconds (3 uses)"],
+                    ["Clue button", "Preview the picture for 5 seconds (3 uses)"],
                     ["Restart", "Shuffle and restart this puzzle"],
                   ].map(([action, result]) => (
                     <div key={action} className="flex justify-between gap-4">
@@ -1144,12 +982,13 @@ export default function JigsawPage() {
     return (
       <main className="mx-auto min-h-0 w-full max-w-lg px-3 pb-6 pt-3 text-foreground animate-in fade-in duration-500 sm:px-5 sm:pt-5">
         <Confetti />
+        <div className="mb-2 flex justify-end"><FavoriteButton gameId={"jigsaw"} /></div>
         <section className="relative overflow-hidden rounded-2xl bg-primary p-3 text-center text-primary-foreground shadow-lg sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 hidden h-40 w-40 rounded-full border border-white/15 sm:block" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 hidden h-40 w-40 rounded-full border border-white/10 sm:block" />
           <div className="relative z-10 space-y-1.5 sm:space-y-2">
             <h1 className="font-serif text-xl font-bold leading-tight sm:text-3xl">Every piece, in place!</h1>
-            <p className="text-xs text-primary-foreground/80">{jigsawSizeLabel(result.gridSize)} · {LEVELS[result.level - 1]?.title} · {formatTime(result.elapsedSeconds)} · {result.moves} moves · {result.tipsUsed} assists</p>
+            <p className="text-xs text-primary-foreground/80">{jigsawSizeLabel(result.gridSize)} · {formatTime(result.elapsedSeconds)} · {result.moves} moves · {result.tipsUsed} assists</p>
             {config.dailyDate && <p className="text-xs font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
             <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-sm font-black sm:text-base" data-testid="result-rewards">
               <span data-testid="result-points">+{result.points.toLocaleString()} pts</span>
@@ -1173,6 +1012,7 @@ export default function JigsawPage() {
           <button type="button" onClick={() => startWithResultOptions()} data-testid="button-play-again" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:opacity-90">
             <RotateCcw size={16} /> Play again ({jigsawSizeLabel(result.gridSize)})
           </button>
+          {config.dailyDate && <DailyChallengePlayNav dailyDate={config.dailyDate} endpoint="/api/jigsaw-daily-challenge" hrefFor={(c) => `/jigsaw?gridSize=${c.gridSize}&level=${c.level}&imageKey=${c.imageKey}&dailyDate=${c.date}&start=1`} />}
           <div className="min-w-0 space-y-4 rounded-xl border border-border bg-background p-3 sm:p-4">
             <div>
               <h2 className="text-center text-sm font-bold">Choose your next Jigsaw</h2>
@@ -1192,25 +1032,6 @@ export default function JigsawPage() {
                     className={`min-h-11 rounded-lg border-2 px-2 py-2 text-sm font-bold transition ${result.gridSize === size ? "border-amber-600 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border hover:border-amber-400"}`}
                   >
                     {JIGSAW_SIZE_NAMES[size]}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Level</legend>
-              <div className="grid grid-cols-3 gap-2">
-                {LEVELS.map((level) => (
-                  <button
-                    key={level.value}
-                    type="button"
-                    onClick={() => startWithResultOptions({ level: level.value })}
-                    aria-label={`Start a ${level.title} Jigsaw`}
-                    aria-pressed={result.level === level.value}
-                    data-testid={`result-select-level-${level.value}`}
-                    className={`min-h-11 rounded-lg border-2 px-2 py-2 text-sm font-semibold transition ${result.level === level.value ? "border-amber-600 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border hover:border-amber-400"}`}
-                  >
-                    {level.title}
                   </button>
                 ))}
               </div>
@@ -1276,19 +1097,16 @@ export default function JigsawPage() {
           <div className="flex items-center gap-2"><Gem className="h-5 w-5 text-cyan-500" /><span className="font-black text-lg">+{result.gemsEarned} 💎</span></div>
         </section>
 
-        <button
-          type="button"
-          onClick={() => setLocation("/")}
-          className="mt-4 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-center text-sm text-foreground transition-colors hover:bg-muted"
-        >
-          ← Back to Play Brain Games . Online
-        </button>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/jigsaw")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/jigsaw")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=jigsaw")}><BarChart2 className="h-4 w-4" /> My stats</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+        </div>
       </main>
     );
   }
 
-  const canSeeReference = config.level === 1 || (config.level === 2 && showReference);
-  const interlockingPieces = config.gridSize >= 4;
   const hintablePieces = [
     ...tray,
     ...board.flatMap((piece, slot) => piece !== null && piece !== slot ? [piece] : []),
@@ -1326,18 +1144,69 @@ export default function JigsawPage() {
     setDragged(null);
   };
 
+  // Touch drag-and-drop: HTML5 drag events don't fire on mobile, so track
+  // pointer events on tray pieces and resolve the drop target on release.
+  const TOUCH_DRAG_THRESHOLD = 10;
+  const handlePiecePointerDown = (source: { piece: number; from: "tray" | "board"; slot?: number }) => (event: ReactPointerEvent<HTMLElement>) => {
+    suppressPieceClick.current = false;
+    if (event.pointerType === "mouse") return;
+    touchDrag.current = { source, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dragging: false };
+  };
+  const handlePiecePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = touchDrag.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.dragging && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > TOUCH_DRAG_THRESHOLD) drag.dragging = true;
+  };
+  const handlePiecePointerUp = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = touchDrag.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    touchDrag.current = null;
+    if (!drag.dragging) return;
+    suppressPieceClick.current = true;
+    const slotEl = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-testid^='board-slot-']");
+    const slotMatch = slotEl?.getAttribute("data-testid")?.match(/^board-slot-(\d+)$/);
+    if (slotMatch) placePiece(drag.source, Number(slotMatch[1]));
+  };
+  const handlePiecePointerCancel = (event: ReactPointerEvent<HTMLElement>) => {
+    if (touchDrag.current?.pointerId === event.pointerId) touchDrag.current = null;
+  };
+
   return (
     <main className="mx-auto min-h-0 w-full max-w-7xl px-2 pb-4 pt-2 text-foreground sm:px-4 sm:pt-3">
-      {/* Top options bar */}
-      <header className="mb-3 flex flex-nowrap items-center justify-between gap-1.5 rounded-xl border border-border bg-card px-2 py-1.5 shadow-sm sm:mb-4 sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
-        <button type="button" onClick={exitToSetup} aria-label="Back to setup" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition hover:border-primary sm:h-auto sm:w-auto sm:gap-2 sm:rounded-full sm:px-4 sm:py-2 sm:text-sm" data-testid="link-exit-jigsaw"><ArrowLeft size={14} /><span className="hidden sm:inline">Setup</span></button>
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2">
-          {!hasLinkedChallenge && (
+      <GamePageHeader
+        title="Jigsaw Puzzle"
+        subtitle={profile ? `Welcome back, ${profile.username}` : `${jigsawSizeLabel(config.gridSize)} · ${tileCount} pieces`}
+        backLabel="Back"
+        onBack={exitToSetup}
+        gameId="jigsaw"
+        backTestId="link-exit-jigsaw"
+        className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60"
+      />
+
+      {/* Top controls — single line */}
+      <div className="mb-3 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-4 sm:gap-2 sm:px-3 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
+        <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
+
+        {!hasLinkedChallenge && availableSizes.length > 1 && (
+          <select
+            aria-label="Board size"
+            title="Changing board size starts a new game"
+            value={config.gridSize}
+            onChange={(e) => startNewGameWithOptions({ gridSize: Number(e.target.value) as GridSize })}
+            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800 sm:w-auto sm:px-2"
+          >
+            {availableSizes.map((size) => (
+              <option key={size} value={size}>{JIGSAW_SIZE_NAMES[size]}</option>
+            ))}
+          </select>
+        )}
+
+        {!hasLinkedChallenge && (
             <Popover open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Change puzzle picture, level, or size"
+                  aria-label="Change puzzle picture or size"
                   title="Change puzzle options"
                   data-testid="button-jigsaw-options"
                   className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9"
@@ -1365,53 +1234,24 @@ export default function JigsawPage() {
                     ))}
                   </div>
                 </section>
-                <section>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Board size</p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {availableSizes.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => startNewGameWithOptions({ gridSize: size })}
-                        aria-pressed={config.gridSize === size}
-                        className={`rounded-md border px-2 py-2 text-xs font-semibold transition ${config.gridSize === size ? "border-amber-600 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border hover:border-amber-400"}`}
-                      >
-                        {JIGSAW_SIZE_NAMES[size]}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-                <section>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Level</p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {LEVELS.map((level) => (
-                      <button
-                        key={level.value}
-                        type="button"
-                        onClick={() => startNewGameWithOptions({ level: level.value })}
-                        aria-pressed={config.level === level.value}
-                        title={level.copy}
-                        className={`rounded-md border px-2 py-2 text-xs font-semibold transition ${config.level === level.value ? "border-amber-600 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border hover:border-amber-400"}`}
-                      >
-                        {level.title}
-                      </button>
-                    ))}
-                  </div>
-                </section>
               </PopoverContent>
             </Popover>
           )}
-          <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] font-bold uppercase tracking-[.08em] text-muted-foreground sm:gap-1.5 sm:px-4 sm:py-2 sm:text-xs sm:tracking-[.12em]">
-            <span>L{config.level}</span>
-            <span className="text-border">/</span>
-            <span>{tileCount}pc</span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-1 font-mono text-[11px] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm" data-testid="status-timer">
-            <Timer size={12} className="text-primary sm:size-[13px]" />{formatTime(elapsed)}
-          </div>
-          <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-1 font-mono text-[11px] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm" data-testid="status-moves">
-            <span className="text-primary">{moves}</span><span className="hidden sm:inline">moves</span>
-          </div>
+          {!hasLinkedChallenge && (
+            <button
+              type="button"
+              onClick={openCluePreview}
+              disabled={referencePeeksUsed >= JIGSAW_MAX_REFERENCE_PEEKS || clueOpen}
+              aria-label={`Show picture clue, ${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining`}
+              title={`${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining · 5s preview`}
+              data-testid="button-jigsaw-clue"
+              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-1.5 text-[11px] font-semibold text-sky-800 transition hover:border-sky-500 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-2 sm:text-xs dark:bg-sky-950/30 dark:text-sky-200"
+            >
+              <Eye size={13} className="sm:size-[14px]" />
+              <span className="hidden sm:inline">Clue</span>
+              <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed)}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS ? () => revealPieceNumber() : handleRewardedTip}
@@ -1433,33 +1273,44 @@ export default function JigsawPage() {
             </span>
             <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)}</span>
           </button>
-          <button
-            type="button"
-            onClick={sounds.toggle}
-            aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"}
-            title={sounds.enabled ? "Mute sounds" : "Enable sounds"}
-            data-testid="button-jigsaw-sound"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition hover:border-primary sm:h-9 sm:w-9"
-          >
-            {sounds.enabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
           {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
-        </div>
-      </header>
+      </div>
 
-      {/* Game board and pieces */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <section className="rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4">
+      {/* Loose pieces tray — compact strip above the board */}
+      <section className="mb-3 rounded-2xl border border-border bg-card px-3 py-2">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">Loose pieces · On the table</p>
+          <span className="shrink-0 font-mono text-sm text-primary" data-testid="status-pieces-left">{tray.length} left</span>
+        </div>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tray.map((piece) => (
+            <div key={piece} className="h-11 w-11 shrink-0 sm:h-14 sm:w-14">
+              <Tile piece={piece} index={piece} gridSize={config.gridSize} themeId={puzzleThemeId} imageKey={config.imageKey} selected={selected?.from === "tray" && selected.piece === piece} showNumber={revealedPieceNumbers.includes(piece)}
+                onClick={() => { if (suppressPieceClick.current) { suppressPieceClick.current = false; return; } soundsRef.current.click(); setSelected((current) => current?.from === "tray" && current.piece === piece ? null : { piece, from: "tray" }); }}
+                onDragStart={dragStart({ piece, from: "tray" })} onDragEnd={() => setDragged(null)}
+                onPointerDown={handlePiecePointerDown({ piece, from: "tray" })}
+                onPointerMove={handlePiecePointerMove}
+                onPointerUp={handlePiecePointerUp}
+                onPointerCancel={handlePiecePointerCancel}
+                label={`Piece ${piece + 1}, select to place`} />
+            </div>
+          ))}
+          {tray.length === 0 && <p className="py-2 text-xs text-muted-foreground">All pieces are on the board. Adjust any that need a new home.</p>}
+        </div>
+      </section>
+
+      {/* Game board */}
+      <section className="rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4">
           <div className="mb-3 px-1">
             <h1 className="font-serif text-xl font-bold sm:text-2xl">Find the picture.</h1>
           </div>
-          <div className={`mx-auto grid aspect-square w-full max-w-[min(90vw,660px)] ${interlockingPieces ? "gap-0" : "gap-1 sm:gap-2"} rounded-xl bg-muted p-1 sm:rounded-2xl sm:p-2`} style={{ gridTemplateColumns: `repeat(${config.gridSize}, minmax(0, 1fr))` }} role="grid" aria-label={`${config.gridSize} by ${config.gridSize} puzzle board`}>
+          <div className="mx-auto grid aspect-square w-full max-w-[min(90vw,660px)] gap-0 rounded-xl bg-muted p-1 sm:rounded-2xl sm:p-2" style={{ gridTemplateColumns: `repeat(${config.gridSize}, minmax(0, 1fr))` }} role="grid" aria-label={`${config.gridSize} by ${config.gridSize} puzzle board`}>
             {board.map((piece, slot) => (
-              <button key={slot} type="button" role="gridcell" onClick={() => chooseSlot(slot)} onDragOver={(event) => event.preventDefault()} onDrop={dropOnSlot(slot)}
+              <button key={slot} type="button" role="gridcell" onClick={() => { if (suppressPieceClick.current) { suppressPieceClick.current = false; return; } chooseSlot(slot); }} onDragOver={(event) => event.preventDefault()} onDrop={dropOnSlot(slot)}
                 draggable={piece !== null} onDragStart={piece === null ? undefined : dragStart({ piece, from: "board", slot })} onDragEnd={() => setDragged(null)}
                 aria-label={`Puzzle position ${slot + 1}${piece !== null ? `, piece ${piece + 1}` : ", empty"}`} aria-pressed={selected?.from === "board" && selected.slot === slot}
                 data-testid={`board-slot-${slot}`}
-                className={`relative min-h-0 transition ${piece === null ? "z-20 overflow-hidden rounded-md border-2 border-dashed border-amber-500/70 bg-amber-100/70 shadow-inner dark:border-amber-600/70 dark:bg-amber-950/40" : interlockingPieces ? (piece === slot ? "z-10 overflow-visible rounded-md border-border/30 bg-transparent shadow-none" : "z-10 overflow-visible rounded-md border border-border bg-card shadow-sm") : piece === slot ? "overflow-hidden rounded-md border border-transparent bg-transparent shadow-none" : "overflow-hidden rounded-md border-2 border-background shadow-sm"} ${selected?.from === "board" && selected.slot === slot ? "ring-4 ring-primary/40" : ""} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring`}>
+                className={`relative min-h-0 transition ${piece === null ? "z-20 overflow-hidden rounded-md border-2 border-dashed border-amber-500/70 bg-amber-100/70 shadow-inner dark:border-amber-600/70 dark:bg-amber-950/40" : piece === slot ? "z-10 overflow-visible rounded-md border-border/30 bg-transparent shadow-none" : "z-10 overflow-visible rounded-md border border-border bg-card shadow-sm"} ${selected?.from === "board" && selected.slot === slot ? "ring-4 ring-primary/40" : ""} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring`}>
                 {piece !== null && <PuzzlePiece themeId={puzzleThemeId} imageKey={config.imageKey} piece={piece} gridSize={config.gridSize} isPlacedCorrectly={piece === slot} />}
                 {piece !== null && piece !== slot && revealedPieceNumbers.includes(piece) && <span className="absolute bottom-1 right-1 z-20 grid h-5 w-5 place-items-center rounded-full bg-foreground/85 text-[10px] font-semibold text-background">{piece + 1}</span>}
                 {piece === null && <span className="absolute inset-0 grid place-items-center"><span className="grid h-7 w-7 place-items-center rounded-full border border-dashed border-amber-500/70 bg-background/90 text-xs font-bold tabular-nums text-amber-800 shadow-sm dark:border-amber-500/60 dark:bg-background/90 dark:text-amber-300">{String(slot + 1).padStart(2, "0")}</span></span>}
@@ -1467,68 +1318,39 @@ export default function JigsawPage() {
             ))}
           </div>
           <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><Move size={14} /> Select a piece, then its home. You can also drag it into place.</p>
-        </section>
-
-        {/* Loose pieces tray */}
-        <aside className="flex flex-col gap-4 lg:w-64">
-          <section className="rounded-2xl border border-border bg-card p-3">
-            <div className="mb-2 flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">Loose pieces</p><p className="font-serif text-lg font-semibold">On the table</p></div><span className="font-mono text-sm text-primary" data-testid="status-pieces-left">{tray.length} left</span></div>
-            <div className={`grid max-h-[40vh] grid-cols-4 ${interlockingPieces ? "gap-3 p-2" : "gap-1.5 pr-1"} overflow-y-auto sm:grid-cols-4 lg:grid-cols-3`}>
-              {tray.map((piece) => (
-                <Tile key={piece} piece={piece} index={piece} gridSize={config.gridSize} themeId={puzzleThemeId} imageKey={config.imageKey} selected={selected?.from === "tray" && selected.piece === piece} showNumber={revealedPieceNumbers.includes(piece)}
-                  onClick={() => { soundsRef.current.click(); setSelected((current) => current?.from === "tray" && current.piece === piece ? null : { piece, from: "tray" }); }}
-                  onDragStart={dragStart({ piece, from: "tray" })} onDragEnd={() => setDragged(null)} label={`Piece ${piece + 1}, select to place`} />
-              ))}
-              {tray.length === 0 && <div className="col-span-full rounded-lg bg-muted px-3 py-4 text-center text-xs text-muted-foreground">All pieces are on the board. Adjust any that need a new home.</div>}
-            </div>
-          </section>
-        </aside>
-      </div>
-
-      {/* Reference preview at bottom */}
-      {config.level === 3 ? (
-        <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><EyeOff size={14} /> Picture memory — the reference stays hidden on this level.</p>
-      ) : (
-      <section className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground">Reference</p><p className="font-serif text-lg font-semibold">{config.level === 2 ? "Limited previews" : "Keep it in view"}</p></div>
-          <div className="flex items-center gap-2">
-            {config.level === 2 && (
-              <button
-                type="button"
-                onClick={startReferencePeek}
-                disabled={showReference || referencePeeksUsed >= JIGSAW_MAX_REFERENCE_PEEKS}
-                aria-label={`Preview reference picture, ${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} previews remaining`}
-                title={`${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} previews remaining`}
-                data-testid="button-toggle-reference"
-                className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-background px-2.5 text-xs font-semibold text-foreground transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 sm:h-9"
-              >
-                <Eye size={15} />
-                <span className="tabular-nums">{JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed}</span>
-              </button>
-            )}
-            <p className="text-right text-xs text-muted-foreground">{config.level === 2 ? `${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} of ${JIGSAW_MAX_REFERENCE_PEEKS} previews left` : LEVELS[config.level - 1].copy}</p>
-          </div>
-        </div>
-        {canSeeReference ? (
-          <div className="mx-auto aspect-square max-w-[min(90vw,400px)] overflow-hidden rounded-xl border-4 border-background">
-            <ReferenceImage themeId={puzzleThemeId} imageKey={config.imageKey} className="h-full w-full object-cover" />
-          </div>
-        ) : (
-          <div className="mx-auto grid aspect-square max-w-[min(90vw,400px)] place-items-center rounded-xl border border-dashed border-border bg-muted p-6 text-center">
-            <div>
-              <EyeOff size={23} className="mx-auto mb-2 text-muted-foreground" />
-              <p className="font-serif text-xl">Reference hidden</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {referencePeeksUsed >= JIGSAW_MAX_REFERENCE_PEEKS
-                  ? "You have used all 3 previews for this game."
-                  : "Use the eye button above for a five-second preview."}
-              </p>
-            </div>
-          </div>
-        )}
       </section>
-      )}
+
+      <GameStatsBar
+        accent="amber"
+        className="mt-3 flex-wrap justify-center"
+        progress={tileCount > 0 ? ((tileCount - tray.length) / tileCount) * 100 : 0}
+        progressLabel="Pieces placed"
+        stats={[
+          { key: "board", icon: Hash, value: `${config.gridSize}×${config.gridSize}` },
+          { key: "time", icon: Timer, value: formatTime(elapsed) },
+          { key: "moves", icon: Move, value: moves, suffix: "moves" },
+          { key: "left", icon: Grip, value: tray.length, suffix: "loose" },
+        ]}
+      />
+
+      {/* Picture clue modal — auto-closes after a short preview */}
+      <Dialog open={clueOpen} onOpenChange={(open) => { if (!open) closeCluePreview(); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5 text-sky-600" /> Picture clue
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="mx-auto aspect-square w-full max-w-[320px] overflow-hidden rounded-xl border-4 border-background">
+              <ReferenceImage themeId={puzzleThemeId} imageKey={config.imageKey} className="h-full w-full object-cover" />
+            </div>
+            <p className="text-center text-xs text-muted-foreground">
+              This preview closes automatically — {JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} of {JIGSAW_MAX_REFERENCE_PEEKS} clues left.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

@@ -1,10 +1,11 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, CalendarDays, Check, Clock3, Flame, Home, Keyboard, Layers, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, CalendarDays, Check, Clock3, Flame, Home, Keyboard, Layers, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
+import { GameResultEarned } from "@/components/game-result-earned";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -20,7 +21,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
+import { FavoriteButton } from "@/components/favorite-button";
+import { GamePageHeader } from "@/components/game-page-header";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
+import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { LevelTierIcon } from "@/components/level-tier-icon";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-mahjong-session";
 const PENDING_COMPLETION_KEY = "brain-games-mahjong-pending-completion";
@@ -35,6 +43,7 @@ type PendingCompletion = {
   elapsedSeconds: number;
   hintsUsed: number;
   undos: number;
+  progress?: number;
 };
 
 type SavedGame = {
@@ -48,7 +57,7 @@ type SavedGame = {
   shufflesUsed: number;
   elapsed: number;
   savedAt: number;
-  status: "playing" | "done";
+  status: "playing" | "done" | "ended";
   gameId?: number;
   dailyDate?: string;
   challengeId?: number;
@@ -80,7 +89,7 @@ function loadSaved(): SavedGame | null {
       value.undos = Number.isFinite(value.undos) ? Math.max(0, value.undos) : 0;
       value.shufflesUsed = Number.isFinite(value.shufflesUsed) ? Math.max(0, value.shufflesUsed) : 0;
       value.selected = Number.isInteger(value.selected) ? value.selected : null;
-      value.status = value.status === "done" ? "done" : "playing";
+      value.status = value.status === "done" || value.status === "ended" ? value.status : "playing";
       return value;
     }
   } catch { /* Ignore an unavailable or invalid save. */ }
@@ -98,18 +107,28 @@ const FACE_GLYPHS = [
 ];
 // Every face gets a unique pastel hue (golden-angle spacing) so up to 110 faces
 // never look alike — glyph cycles for texture, colour is the real distinguisher.
-function faceColors(face: number): { background: string; borderColor: string; color: string } {
+function faceColors(face: number, dimmed = false): { background: string; borderColor: string; color: string } {
   const hue = (face * 137.508) % 360;
+  if (dimmed) {
+    // Blocked tiles stay fully opaque so tiles underneath never show through —
+    // the face hue is kept, just nudged toward muted tones to read as
+    // "not playable" while staying close to the free-tile look.
+    return {
+      background: "linear-gradient(180deg, #fdfcf8 0%, #f2eee1 100%)",
+      borderColor: `hsl(${hue} 18% 78%)`,
+      color: `hsl(${hue} 16% 46%)`,
+    };
+  }
   return {
-    background: `linear-gradient(180deg, hsl(${hue} 65% 96%), hsl(${hue} 55% 89%))`,
-    borderColor: `hsl(${hue} 50% 68%)`,
-    color: `hsl(${hue} 45% 26%)`,
+    background: "linear-gradient(180deg, #fffdf4 0%, #f2e8cf 100%)",
+    borderColor: `hsl(${hue} 42% 60%)`,
+    color: `hsl(${hue} 48% 24%)`,
   };
 }
 
-function faceStyle(face: number): { glyph: string; colors: ReturnType<typeof faceColors> } {
+function faceStyle(face: number, dimmed = false): { glyph: string; colors: ReturnType<typeof faceColors> } {
   const index = ((face - 1) % FACE_GLYPHS.length + FACE_GLYPHS.length) % FACE_GLYPHS.length;
-  return { glyph: FACE_GLYPHS[index], colors: faceColors(face) };
+  return { glyph: FACE_GLYPHS[index], colors: faceColors(face, dimmed) };
 }
 
 export default function MahjongPage() {
@@ -127,7 +146,7 @@ export default function MahjongPage() {
   );
 
   const [game, setGame] = React.useState<SavedGame | null>(null);
-  useInterstitialAfterGame(game?.status === "done", game?.status === "playing");
+  useInterstitialAfterGame(!!game && game.status !== "playing", game?.status === "playing");
   const {
     isShowingRewardedTip,
     showAdForExtraTip,
@@ -144,6 +163,7 @@ export default function MahjongPage() {
   const [rewardError, setRewardError] = React.useState<string | null>(null);
   const [challengeResult, setChallengeResult] = React.useState<MahjongChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
+  const [endConfirm, setEndConfirm] = React.useState(false);
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
@@ -242,7 +262,7 @@ export default function MahjongPage() {
       try {
         await customFetch<MahjongReward>(`/api/mahjong-games/${gameId}/complete`, {
           method: "POST",
-          body: JSON.stringify({ elapsedSeconds: pending.elapsedSeconds, hintsUsed: pending.hintsUsed, undos: pending.undos }),
+          body: JSON.stringify({ elapsedSeconds: pending.elapsedSeconds, hintsUsed: pending.hintsUsed, undos: pending.undos, progress: pending.progress }),
           signal: controller.signal,
         });
       } finally {
@@ -274,6 +294,7 @@ export default function MahjongPage() {
   }, [flushPendingCompletion, profileId]);
 
   const completeGame = async (completed: SavedGame, finalElapsed: number) => {
+    const progress = completed.tiles.length ? (completed.tiles.length - mahjongRemainingCount(completed.tiles)) / completed.tiles.length : 0;
     setRewardLoading(true);
     setReward(null);
     setRewardError(null);
@@ -305,7 +326,7 @@ export default function MahjongPage() {
       try {
         result = await customFetch<MahjongReward>(`/api/mahjong-games/${gameId}/complete`, {
           method: "POST",
-          body: JSON.stringify({ elapsedSeconds: finalElapsed, hintsUsed: completed.hintsUsed, undos: completed.undos }),
+          body: JSON.stringify({ elapsedSeconds: finalElapsed, hintsUsed: completed.hintsUsed, undos: completed.undos, progress }),
           signal: controller.signal,
         });
       } finally {
@@ -336,6 +357,7 @@ export default function MahjongPage() {
         elapsedSeconds: finalElapsed,
         hintsUsed: completed.hintsUsed,
         undos: completed.undos,
+        progress,
       });
       setRewardError(error instanceof Error ? error.message : "The game server could not save this result.");
       if (activeGameRef.current?.savedAt === completed.savedAt) {
@@ -359,8 +381,21 @@ export default function MahjongPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
 
+  const endRunEarly = () => {
+    if (!game || game.status !== "playing") return;
+    setEndConfirm(false);
+    const ended: SavedGame = { ...game, status: "ended", selected: null };
+    setGame(ended);
+    setHintIds([]);
+    localStorage.removeItem(SAVE_KEY);
+    setHasSavedGame(false);
+    recordMahjongCompletion(profileId, ended.level, elapsed, ended.history.length, ended.hintsUsed, ended.undos);
+    void completeGame(ended, elapsed);
+  };
+
   const startGame = (level: MahjongLevel, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
+    directStartHandledRef.current = true;
     const gameSeed = seed ?? (Math.floor(Math.random() * 2_147_483_646) + 1);
     const savedAt = Date.now();
     const nextGame: SavedGame = {
@@ -550,25 +585,13 @@ export default function MahjongPage() {
         accent: "#059669",
         filename: "mahjong-result.png",
       });
-      if (result === "downloaded") toast.success("Result image downloaded — attach it to your message!", { duration: 3000 });
+      if (result === "downloaded") toast.success("Result link copied — paste it into your message!", { duration: 3000 });
     } catch {
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
         toast.success("Sharing didn't complete. Text copied — paste it into your message.", { duration: 3500 });
       } catch { /* silent */ }
     }
-  };
-
-  const shareGame = async () => {
-    const url = appShareUrlForPath("/mahjong");
-    const lines = ["🀄 Match free mahjong tile pairs and clear the pyramid!", "🀄 Play Brain Games . Online", `🔗 ${url}`];
-    try {
-      await navigator.share?.({ title: "Mahjong Solitaire", text: lines.join("\n"), url }).catch(() => undefined);
-    } catch { /* native share unavailable */ }
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      toast.success("Invite link copied!", { duration: 2500 });
-    } catch { /* silent */ }
   };
 
   React.useEffect(() => {
@@ -593,33 +616,34 @@ export default function MahjongPage() {
   const stats = React.useMemo(() => summarizeMahjongStats(getMahjongHistory(profileId)), [profileId, game?.status, hasSavedGame]);
 
   const header = (
-    <div className="relative isolate mb-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-3 py-2 shadow-lg shadow-emerald-500/10 sm:mb-4 sm:px-4 sm:py-3 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-teal-300/30 blur-2xl dark:bg-teal-400/15" />
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={() => (game ? setGame(null) : setLocation("/"))}><ArrowLeft className="mr-1 h-4 w-4"/> {game ? "Back" : "Home"}</Button>
-      <div className="relative z-10 min-w-0 text-right">
-        <h1 className="font-serif text-xl font-bold leading-tight tracking-tight sm:text-3xl">Mahjong Solitaire</h1>
-        <p className="hidden text-xs text-muted-foreground sm:block">{profile?.username ? `Welcome back, ${profile.username}` : "Match free pairs, clear the tiles"}</p>
-      </div>
-      <Button variant="ghost" size="icon" className="relative z-10 shrink-0" aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} onClick={sounds.toggle}>{sounds.enabled ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}</Button>
-    </div>
+    <GamePageHeader
+      title={"Mahjong Solitaire"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Match free pairs, clear the tiles"}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? setGame(null) : setLocation("/"))}
+      gameId={"mahjong"}
+      className="border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 shadow-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60"
+    />
   );
 
   // ---------- Result screen ----------
-  if (game && game.status === "done") {
+  if (game && game.status !== "playing") {
     const doneConfig = MAHJONG_LEVELS[game.level];
     return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
+      <div className="flex justify-end"><FavoriteButton gameId={"mahjong"} /></div>
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-500 p-5 text-center text-white shadow-xl shadow-emerald-500/20 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">🀄</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Mahjong complete" : "Mahjong complete"}</p>
-          <h1 className="font-serif text-2xl font-bold sm:text-3xl">Board cleared!</h1>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Mahjong" : "Mahjong"}{game.status === "ended" ? " run ended" : " complete"}</p>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{game.status === "ended" ? "Run ended" : "Board cleared!"}</h1>
           <p className="text-sm text-white/85">{doneConfig.label} · {doneConfig.detail} · {fmt(elapsed)}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
       </section>
@@ -638,12 +662,13 @@ export default function MahjongPage() {
             </button>;
           })}
         </div>
+        {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/mahjong-games/daily-challenge" hrefFor={(c) => `/mahjong?play=1&dailyDate=${c.date}&level=${c.level}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/mahjong-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setGame(null)}><LayoutGrid className="h-4 w-4"/> Game home</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/mahjong")}><Trophy className="h-4 w-4"/> Leaderboard</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=mahjong")}><Layers className="h-4 w-4"/> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Portal</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4"/> Home</Button>
         </div>
       </section>
 
@@ -656,13 +681,6 @@ export default function MahjongPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-emerald-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-      <section className="rounded-2xl border-2 border-amber-200/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-4 shadow-sm dark:border-amber-800/50 dark:from-amber-950/30 dark:via-yellow-950/20 dark:to-orange-950/30">
-        {rewardLoading ? <div className="py-2 text-center text-sm font-semibold text-muted-foreground">Calculating your score and rewards…</div> : reward?.offline ? <div className="py-2 text-center"><p className="font-semibold text-amber-900 dark:text-amber-200">Rewards could not be saved</p><p className="mt-1 text-xs text-muted-foreground">{rewardError || "The game server could not save this result."}</p></div> : reward ? <><div className="grid grid-cols-3 items-center gap-2 text-center">
-          <div><p className="text-2xl font-black text-amber-800 dark:text-amber-200">{reward.points.toLocaleString()}</p><p className="text-xs font-semibold text-muted-foreground">Points</p></div>
-          <div className="border-x border-amber-300/70 px-2 dark:border-amber-700/60"><p className="text-2xl font-black text-yellow-700 dark:text-yellow-300">+{reward.xpEarned}</p><p className="text-xs font-semibold text-muted-foreground">XP</p></div>
-          <div><p className="text-2xl font-black text-cyan-700 dark:text-cyan-300">+{reward.gemsEarned} 💎</p><p className="text-xs font-semibold text-muted-foreground">Gems</p></div>
-        </div><p className="col-span-3 mt-2 text-[11px] text-muted-foreground">Score reflects level, completion time, and hint/undo efficiency.</p></> : <div className="py-2 text-center text-sm text-muted-foreground">Your rewards are being prepared.</div>}
-      </section>
 
       {game.challengeId && <section className="rounded-xl border border-violet-200 bg-card p-4 text-center dark:border-violet-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -699,21 +717,24 @@ export default function MahjongPage() {
               {levels.map((level) => {
                 const option = MAHJONG_LEVELS[level];
                 return <button key={level} onClick={() => startGame(level)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md active:scale-[0.98] dark:border-emerald-800/60 dark:from-emerald-950/45 dark:to-teal-950/40">
-                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"><Layers className="h-5 w-5" /></span>
+                  <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"><LevelTierIcon label={option.label} /></span>
                   <span className="text-sm font-bold leading-tight">{option.label}{option.mode === "baby" ? " · Kids" : " · Adult"}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{option.detail}</span>
-                  <span className="text-[10px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Par {fmt(option.parSeconds)} · {option.basePoints} pts</span>
                 </button>;
               })}
             </div>
           </div>
-          <button onClick={() => setLocation("/mahjong-challenge")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-gradient-to-r from-orange-50 to-amber-50 px-3 py-2.5 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:from-orange-950/30 dark:to-amber-950/20 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-orange-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Daily Mahjong</span><span className="block text-xs text-muted-foreground">One shared layout · refreshed at 00:00 UTC</span></span><span className="text-lg text-orange-500">→</span></button>
+          <button onClick={() => setLocation("/mahjong-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-left transition hover:bg-emerald-50 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/30 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-emerald-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">Daily Mahjong</span><span className="block text-xs text-muted-foreground">One shared layout · refreshed at 00:00 UTC</span></span><span className="text-lg text-emerald-500">→</span></button>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <button onClick={() => setLocation("/profile?tab=mahjong")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-emerald-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/mahjong")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-emerald-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top mahjong players</span></span></button>
-            <button onClick={() => void shareGame()} className="col-span-2 flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-emerald-300 hover:bg-muted/50 sm:p-3"><Share2 className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">Share Game</span><span className="hidden text-xs text-muted-foreground sm:block">Invite someone to play</span></span></button>
           </div>
           {/* Info links */}
+          <ChallengeFriendButton
+            gameType={"mahjong"}
+            gameMode={gameMode}
+            profileId={profileId}
+          />
           <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
@@ -856,26 +877,16 @@ export default function MahjongPage() {
             </DialogContent>
           </Dialog>
         </> : playing ? <>
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/40 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Timer className="h-3.5 w-3.5 text-emerald-600" />{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Check className="h-3.5 w-3.5 text-emerald-600" />{game.history.length}/{config.pairCount}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums"><Layers className="h-3.5 w-3.5 text-sky-600" />{remaining} tiles</span>
-            {(game.dailyDate || game.challengeId) && (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-semibold text-muted-foreground">
-                {game.dailyDate ? <CalendarDays className="h-3.5 w-3.5 text-orange-500" /> : <Trophy className="h-3.5 w-3.5 text-emerald-600" />}
-                {game.dailyDate ? "Daily" : "Challenge"}
-              </span>
-            )}
+          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+            <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Mahjong level" title="Changing options starts a new game" value={game.level} onChange={(event) => startGame(event.target.value as MahjongLevel)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
                 {levels.map((level) => <option key={level} value={level}>{MAHJONG_LEVELS[level].label}</option>)}
               </select>
             )}
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
-          <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950/60" role="progressbar" aria-valuenow={Math.round((game.history.length / Math.max(1, config.pairCount)) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Pairs cleared">
-            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style={{ width: `${Math.min(100, (game.history.length / Math.max(1, config.pairCount)) * 100)}%` }} />
-          </div>
-
           {deadlocked && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200" role="alert">
               <Lightbulb className="h-4 w-4 shrink-0" />
@@ -896,6 +907,7 @@ export default function MahjongPage() {
             <CardContent className="p-2 sm:p-5">
               <MahjongBoard game={game} freeIds={freeIds} matchIds={matchIds} hintIds={hintIds} vanishing={vanishing} onPick={pickTile} />
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <span className="flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-bold tabular-nums text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"><Layers className="h-3.5 w-3.5" />{remaining} tiles</span>
                 <Button
                   variant="outline"
                   size="sm"
@@ -908,20 +920,23 @@ export default function MahjongPage() {
                     ? `Hint (${freeHintLimit - game.hintsUsed} free)`
                     : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/40"
-                  disabled={game.history.length === 0}
-                  onClick={undoMove}
-                >
-                  <Undo2 className="h-4 w-4" />
-                  Undo
-                </Button>
               </div>
               <p className="mt-2 text-center text-xs text-muted-foreground">Green-ringed tiles are free — select one and its matches glow blue. Match two identical faces to remove them.</p>
             </CardContent>
           </Card>
+
+          <GameStatsBar
+            accent="emerald"
+            className="flex-wrap justify-center"
+            progress={(game.history.length / Math.max(1, config.pairCount)) * 100}
+            progressLabel="Pairs cleared"
+            stats={[
+              ...(game.dailyDate || game.challengeId ? [{ key: "mode", icon: game.dailyDate ? CalendarDays : Trophy, value: game.dailyDate ? "Daily" : "Challenge" }] : []),
+              { key: "time", icon: Timer, value: fmt(elapsed) },
+              { key: "pairs", icon: Check, value: `${game.history.length}/${config.pairCount}`, suffix: "pairs" },
+              { key: "tiles", icon: Layers, value: remaining, suffix: "tiles" },
+            ]}
+          />
         </> : null}
       </section>
 
@@ -949,6 +964,17 @@ export default function MahjongPage() {
         </aside>
       )}
     </div>
+
+    <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Your progress ({game?.history.length ?? 0} pairs cleared so far) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
+        <div className="flex gap-2 pt-2">
+          <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
+          <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </main>;
 }
 
@@ -956,15 +982,19 @@ function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: {
   const visible = game.tiles.filter((tile) => !tile.removed);
   if (!visible.length) return null;
   const zCount = Math.max(...game.tiles.map((tile) => tile.z)) + 1;
-  const boxW = 0.92;
-  const boxH = 0.5;
+  // Tiles fill their grid cells (tiny overlap hides hairline gaps) so the
+  // board reads as one solid block — felt shows only around the outside.
+  const boxW = 1.01;
+  const boxH = 1.01;
   const zMid = (zCount - 1) / 2;
   // Pseudo-3D: each higher layer shifts up and slightly sideways, centred on the stack.
-  const posX = (tile: MahjongTile) => tile.x + (tile.z - zMid) * 0.24;
-  const posY = (tile: MahjongTile) => tile.y + (zCount - 1 - tile.z) * 0.3;
+  // Small offsets keep buried layers tucked under the tiles above so deep stacks
+  // stay readable — only a slim edge of the next layer shows.
+  const posX = (tile: MahjongTile) => tile.x + (tile.z - zMid) * 0.1;
+  const posY = (tile: MahjongTile) => tile.y + (zCount - 1 - tile.z) * 0.1;
   // Normalise to the full board bounds (all tiles, removed included) so positions
   // stay fixed as tiles are cleared — holes remain where pairs were matched.
-  const PAD = 0.14;
+  const PAD = 0.09;
   const minX = Math.min(...game.tiles.map(posX));
   const maxX = Math.max(...game.tiles.map((tile) => posX(tile) + boxW));
   const minY = Math.min(...game.tiles.map(posY));
@@ -987,12 +1017,18 @@ function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: {
     >
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-emerald-900/90 via-emerald-800 to-teal-900 shadow-inner" />
       {sorted.map((tile) => {
-        const { glyph, colors } = faceStyle(tile.face);
         const isFree = freeIds.has(tile.id);
+        const { glyph, colors } = faceStyle(tile.face, !isFree);
         const isMatch = matchIds.has(tile.id);
         const isSelected = game.selected === tile.id;
         const isHinted = hintIds.includes(tile.id);
-        const style = { ...place(tile), ...colors };
+        // Buried tiles get a depth shadow that grows with layer height plus a
+        // dimming filter so covered faces read as partially hidden. Free tiles
+        // keep their emerald glow instead.
+        const depthShadow = !isFree
+          ? `drop-shadow(0 ${2 + (tile.z / Math.max(1, zCount - 1)) * 4}px ${4 + (tile.z / Math.max(1, zCount - 1)) * 4}px rgba(0,0,0,0.45)) brightness(0.82) saturate(0.85)`
+          : undefined;
+        const style = { ...place(tile), ...colors, ...(depthShadow ? { filter: depthShadow } : {}) };
         return (
           <button
             key={tile.id}
@@ -1009,14 +1045,14 @@ function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: {
                     ? "z-10 cursor-pointer ring-2 ring-sky-400/80 drop-shadow-[0_0_6px_rgba(56,189,248,0.45)] hover:-translate-y-[5%] hover:scale-[1.04] dark:ring-sky-300/60"
                     : isFree
                     ? "z-10 cursor-pointer ring-2 ring-emerald-300/70 drop-shadow-[0_0_6px_rgba(16,185,129,0.4)] hover:-translate-y-[5%] hover:scale-[1.04] hover:shadow-lg hover:ring-emerald-400 active:scale-100 dark:ring-emerald-300/50 dark:drop-shadow-[0_0_6px_rgba(16,185,129,0.55)]"
-                    : "cursor-not-allowed opacity-40 saturate-[0.5] brightness-[0.9]"
+                    : "cursor-not-allowed"
             }`}
             style={style}
           >
             <span className="relative flex h-full w-full items-center justify-center font-serif font-bold leading-none" style={{ fontSize: "min(4.6vw, 24px)" }}>
               {glyph}
             </span>
-            <span className="absolute left-[7%] top-[6%] rounded-[3px] bg-black/10 px-0.5 text-[7px] font-bold leading-tight text-current opacity-60 dark:bg-white/10">{tile.face}</span>
+            <span className={`absolute left-[7%] top-[6%] rounded-[3px] bg-black/10 px-0.5 text-[7px] font-bold leading-tight text-current dark:bg-white/10 ${isFree ? "opacity-60" : "opacity-30"}`}>{tile.face}</span>
           </button>
         );
       })}

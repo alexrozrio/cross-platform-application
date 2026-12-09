@@ -18,13 +18,16 @@ export function GameCover({
 }) {
   const src = gameImage(game);
   if (src) {
+    // object-contain shows the full illustration — callers still pass
+    // object-cover for legacy reasons, so strip any object-fit class.
+    const fitClassName = className.replace(/\bobject-(cover|contain|fill|none|scale-down)\b/g, "").replace(/\s+/g, " ").trim();
     return (
       <img
         src={src}
         alt=""
         loading="lazy"
         draggable={false}
-        className={`shrink-0 select-none object-cover ${className}`}
+        className={`shrink-0 select-none object-contain ${fitClassName}`}
       />
     );
   }
