@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
+import { CircleHelp, ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -578,7 +578,6 @@ export default function JumblePage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-cyan-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-
       {game.challengeId && <section className="rounded-xl border border-cyan-200 bg-card p-4 text-center dark:border-cyan-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
         {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished with {game.correct}/{game.questions.length} correct. Waiting for your opponent to finish…</p> : (() => {
@@ -605,6 +604,7 @@ export default function JumblePage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"jumble"}
       className="border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 shadow-cyan-500/10 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -686,106 +686,11 @@ export default function JumblePage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-cyan-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Unscramble jumbled English words to complete the round.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Each round has a fixed set of words shown as jumbled letters.",
-                    "Tap letter tiles (or type on a keyboard) to build the word — every letter is used exactly once.",
-                    "Press Check to submit; wrong answers cost an attempt. Skip moves to the next word.",
-                    "Finish all words to complete the round — your accuracy, time, and attempts set your score.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-500/10 text-xs font-bold text-cyan-700 dark:text-cyan-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, accuracy, completion time, and few wrong attempts.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-cyan-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a jumbled letter tile", "Adds that letter to your answer"],
-                      ["Tap an answer slot", "Removes that letter from your answer"],
-                      ["Clear button", "Empties your current answer"],
-                      ["Check button", "Submits the answer"],
-                      ["Skip button", "Moves to the next word"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["A–Z keys", "Add that letter to your answer"],
-                      ["Backspace", "Remove the last letter"],
-                      ["Enter", "Check your answer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-cyan-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Jumble words — anagrams — have been a newspaper puzzle staple
-                  for over a century. The idea is beautifully simple: take a
-                  word, scramble its letters, and challenge the reader to
-                  restore it against the clock.
-                </p>
-                <p>
-                  What looks like a party trick is actually a workout for the
-                  brain: unscrambling forces you to hold candidate words in
-                  working memory while testing letter patterns — the same
-                  mental muscles used in spelling, vocabulary, and pattern
-                  recognition.
-                </p>
-                <p>
-                  This version adds four difficulty levels from short common
-                  words to long expert vocabulary, daily challenges where
-                  everyone gets the same word set, head-to-head duels, and
-                  persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new round" value={game.difficulty} onChange={(event) => startGame(event.target.value as JumbleDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-cyan-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{JUMBLE_LEVELS[id].label}</option>)}
@@ -882,5 +787,102 @@ export default function JumblePage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-cyan-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Unscramble jumbled English words to complete the round.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Each round has a fixed set of words shown as jumbled letters.",
+              "Tap letter tiles (or type on a keyboard) to build the word — every letter is used exactly once.",
+              "Press Check to submit; wrong answers cost an attempt. Skip moves to the next word.",
+              "Finish all words to complete the round — your accuracy, time, and attempts set your score.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-500/10 text-xs font-bold text-cyan-700 dark:text-cyan-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, accuracy, completion time, and few wrong attempts.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-cyan-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a jumbled letter tile", "Adds that letter to your answer"],
+                ["Tap an answer slot", "Removes that letter from your answer"],
+                ["Clear button", "Empties your current answer"],
+                ["Check button", "Submits the answer"],
+                ["Skip button", "Moves to the next word"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["A–Z keys", "Add that letter to your answer"],
+                ["Backspace", "Remove the last letter"],
+                ["Enter", "Check your answer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-cyan-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Jumble words — anagrams — have been a newspaper puzzle staple
+            for over a century. The idea is beautifully simple: take a
+            word, scramble its letters, and challenge the reader to
+            restore it against the clock.
+          </p>
+          <p>
+            What looks like a party trick is actually a workout for the
+            brain: unscrambling forces you to hold candidate words in
+            working memory while testing letter patterns — the same
+            mental muscles used in spelling, vocabulary, and pattern
+            recognition.
+          </p>
+          <p>
+            This version adds four difficulty levels from short common
+            words to long expert vocabulary, daily challenges where
+            everyone gets the same word set, head-to-head duels, and
+            persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

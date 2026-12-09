@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -531,6 +531,7 @@ export default function FindNumberPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"find-number"}
       className="border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-fuchsia-50 shadow-purple-500/10 dark:border-purple-800/60 dark:from-purple-950/60 dark:via-card dark:to-fuchsia-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -614,106 +615,11 @@ export default function FindNumberPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Find every scattered number in ascending order — 1 first, then 2, and so on.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — the board grows from 6×6 to 10×10 — 20 numbers on Easy up to 100 on Expert.",
-                    "Tap the number you need next — the board highlights it in purple.",
-                    "Tapping a wrong number counts as a mistake and lowers your score.",
-                    "On Hard and Expert, the remaining numbers reshuffle to new cells after every correct pick.",
-                    "Undo (Z) and reset (R) are always available.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-purple-500/10 text-xs font-bold text-purple-700 dark:text-purple-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with speed and accuracy — fewer mistakes and faster clears score higher.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-purple-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a number", "Finds it if it's next in order"],
-                      ["Tap a wrong number", "Counts as a mistake"],
-                      ["Undo button", "Reverses the last tap"],
-                      ["Reset button", "Restores the starting grid"],
-                      ["Pause button", "Freezes the timer while you think"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last tap"],
-                      ["R", "Reset the grid to the start"],
-                      ["Esc", "Clear the hint highlight"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-purple-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Number hunts are among the oldest drills in classrooms and
-                  puzzle books: a jumble of digits scattered across a page,
-                  and the challenge is to pick them off in perfect order
-                  before your attention drifts.
-                </p>
-                <p>
-                  The rules sound trivial — tap 1, then 2, then 3 — but the
-                  search itself is the game. Every tap either locks in
-                  progress or counts as a mistake, and on the harder levels
-                  the whole board rearranges after each find, so you can
-                  never rely on a memorized layout.
-                </p>
-                <p>
-                  This version deals four board sizes from a gentle 6×6 warm-up
-                  with 20 numbers to a packed 10×10 expert hunt with 100, a daily challenge with a
-                  shared seed, head-to-head duels, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-purple-800/60 dark:from-purple-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as FindNumberDifficulty)} className="h-8 shrink-0 rounded-lg border border-purple-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-purple-400 dark:border-purple-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{FIND_NUMBER_LEVELS[id].label}</option>)}
@@ -815,5 +721,102 @@ export default function FindNumberPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Find every scattered number in ascending order — 1 first, then 2, and so on.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — the board grows from 6×6 to 10×10 — 20 numbers on Easy up to 100 on Expert.",
+              "Tap the number you need next — the board highlights it in purple.",
+              "Tapping a wrong number counts as a mistake and lowers your score.",
+              "On Hard and Expert, the remaining numbers reshuffle to new cells after every correct pick.",
+              "Undo (Z) and reset (R) are always available.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-purple-500/10 text-xs font-bold text-purple-700 dark:text-purple-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with speed and accuracy — fewer mistakes and faster clears score higher.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-purple-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a number", "Finds it if it's next in order"],
+                ["Tap a wrong number", "Counts as a mistake"],
+                ["Undo button", "Reverses the last tap"],
+                ["Reset button", "Restores the starting grid"],
+                ["Pause button", "Freezes the timer while you think"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last tap"],
+                ["R", "Reset the grid to the start"],
+                ["Esc", "Clear the hint highlight"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-purple-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Number hunts are among the oldest drills in classrooms and
+            puzzle books: a jumble of digits scattered across a page,
+            and the challenge is to pick them off in perfect order
+            before your attention drifts.
+          </p>
+          <p>
+            The rules sound trivial — tap 1, then 2, then 3 — but the
+            search itself is the game. Every tap either locks in
+            progress or counts as a mistake, and on the harder levels
+            the whole board rearranges after each find, so you can
+            never rely on a memorized layout.
+          </p>
+          <p>
+            This version deals four board sizes from a gentle 6×6 warm-up
+            with 20 numbers to a packed 10×10 expert hunt with 100, a daily challenge with a
+            shared seed, head-to-head duels, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

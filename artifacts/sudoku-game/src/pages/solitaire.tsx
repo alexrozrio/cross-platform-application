@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Spade, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Spade, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -699,6 +699,7 @@ export default function SolitairePage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"solitaire"}
       className="border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-amber-50 shadow-rose-500/10 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-amber-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -782,110 +783,11 @@ export default function SolitairePage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Classic Klondike — clear the tableau and build all four foundations from Ace to King.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — it sets how many cards you draw and how many times you can redeal the stock.",
-                    "Click the stock to turn cards onto the waste. Click a card to pick it up, then click where it should go.",
-                    "Tableau piles build down in alternating colors (red on black, black on red). Only Kings start an empty column.",
-                    "Foundations build up from Ace to King, one suit per pile. Empty foundation slots take any Ace.",
-                    "You win when all 52 cards reach the foundations. Stuck? Undo (Z), reset (R), or use a hint.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Score follows classic Klondike rules — tableau and waste plays earn points, foundation plays earn more, and redeals cost points.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click stock", "Turns cards onto the waste (or redeals)"],
-                      ["Click a card", "Picks it up (with its stack)"],
-                      ["Click destination", "Plays the picked-up cards there"],
-                      ["Click same card", "Puts it back down"],
-                      ["Undo button", "Reverses the last move"],
-                      ["Auto button", "Sends all safe cards to foundations"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Redeal the same layout from scratch"],
-                      ["Esc", "Put the picked-up cards down"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Klondike Solitaire is the most famous patience card game in
-                  the world — the version bundled with every Windows PC for
-                  decades and a fixture of corner-table card players for over a
-                  century. Its name comes from the Klondike gold rush of the
-                  1890s, when patience games swept through the American West.
-                </p>
-                <p>
-                  The deal is simple: seven tableau columns of one to seven
-                  cards, only the top card face-up, and a stock of twenty-four
-                  waiting in the wings. The challenge is pure sequencing —
-                  every face-down card is a locked door, and every move either
-                  opens one or quietly closes another.
-                </p>
-                <p>
-                  This version deals four rule sets from a forgiving draw-1
-                  beginner table to a ruthless draw-3 expert deal with a
-                  single redeal — plus a daily challenge with a shared seed,
-                  head-to-head duels, classic Klondike scoring, and persistent
-                  stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-amber-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SolitaireDifficulty)} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SOLITAIRE_LEVELS[id].label}</option>)}
@@ -1061,5 +963,106 @@ export default function SolitairePage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Classic Klondike — clear the tableau and build all four foundations from Ace to King.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — it sets how many cards you draw and how many times you can redeal the stock.",
+              "Click the stock to turn cards onto the waste. Click a card to pick it up, then click where it should go.",
+              "Tableau piles build down in alternating colors (red on black, black on red). Only Kings start an empty column.",
+              "Foundations build up from Ace to King, one suit per pile. Empty foundation slots take any Ace.",
+              "You win when all 52 cards reach the foundations. Stuck? Undo (Z), reset (R), or use a hint.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score follows classic Klondike rules — tableau and waste plays earn points, foundation plays earn more, and redeals cost points.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click stock", "Turns cards onto the waste (or redeals)"],
+                ["Click a card", "Picks it up (with its stack)"],
+                ["Click destination", "Plays the picked-up cards there"],
+                ["Click same card", "Puts it back down"],
+                ["Undo button", "Reverses the last move"],
+                ["Auto button", "Sends all safe cards to foundations"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last move"],
+                ["R", "Redeal the same layout from scratch"],
+                ["Esc", "Put the picked-up cards down"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Klondike Solitaire is the most famous patience card game in
+            the world — the version bundled with every Windows PC for
+            decades and a fixture of corner-table card players for over a
+            century. Its name comes from the Klondike gold rush of the
+            1890s, when patience games swept through the American West.
+          </p>
+          <p>
+            The deal is simple: seven tableau columns of one to seven
+            cards, only the top card face-up, and a stock of twenty-four
+            waiting in the wings. The challenge is pure sequencing —
+            every face-down card is a locked door, and every move either
+            opens one or quietly closes another.
+          </p>
+          <p>
+            This version deals four rule sets from a forgiving draw-1
+            beginner table to a ruthless draw-3 expert deal with a
+            single redeal — plus a daily challenge with a shared seed,
+            head-to-head duels, classic Klondike scoring, and persistent
+            stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
+import { CircleHelp, BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useThemeImageSrc } from "@/components/theme-icons";
@@ -578,7 +578,6 @@ export default function JigsawPage() {
     } catch {}
   }, [board, challengeId, config, elapsed, moves, phase, puzzleThemeId, referencePeeksUsed, revealedPieceNumbers, shareToken, tileCount, tray]);
 
-
   const finishGame = useCallback((finalElapsed: number, finalMoves: number) => {
     if (completedRef.current) return;
     soundsRef.current.complete();
@@ -693,6 +692,89 @@ export default function JigsawPage() {
     setLocation("/jigsaw");
   };
 
+  const infoDialogs = (
+    <>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Scroll className="h-5 w-5 text-amber-600" /> Rules
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Rebuild the complete picture by placing each shuffled tile in its original board position.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a board from 2×2 to 5×5; each square is one picture tile.",
+              "Move tiles from the loose-piece tray onto the matching board positions.",
+              "A tile placed on an occupied position sends the displaced tile back to the tray; board tiles can be swapped.",
+              "Finish when every tile is in its correct position and the full image is restored.",
+              "Tap the clue button to preview the picture for five seconds — up to three times per game.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Board size sets the base points. Finish under par for a time bonus; extra moves and used assists reduce the score. Wins award XP and gems based on board size.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Keyboard className="h-5 w-5 text-amber-600" /> Controls
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap or click a loose piece", "Select it"],
+                ["Tap or click a board position", "Place the selected piece"],
+                ["Drag a tile", "Move it to a board position"],
+                ["Clue button", "Preview the picture for 5 seconds (3 uses)"],
+                ["Restart", "Shuffle and restart this puzzle"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="border-t pt-3 text-muted-foreground">You can also select a tile already on the board, then select another position to swap them.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-amber-600" /> Backstory
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Picture puzzles are often traced to 18th-century “dissected maps.” English mapmaker John Spilsbury is commonly credited with making early examples around the 1760s by mounting maps on wood and cutting them into pieces for geography lessons.
+          </p>
+          <p>
+            Those teaching tools inspired a pastime: assemble the pieces to recover the map or picture. As printing and manufacturing changed, puzzles became available in many subjects and difficulty levels, from familiar scenes to intricate designs.
+          </p>
+          <p>
+            This digital Jigsaw keeps the same picture-reconstruction idea in a square-tile format. The pieces begin shuffled in a tray; your task is to place each image fragment back where it belongs.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
+  );
+
   if (phase === "setup") {
     return (
       <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-5">
@@ -704,6 +786,7 @@ export default function JigsawPage() {
           onBack={() => setLocation("/")}
           gameId="jigsaw"
           className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60"
+          onHelp={() => setInfoModal("rules")}
         />
 
         {/* Resume session */}
@@ -825,7 +908,6 @@ export default function JigsawPage() {
           <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
         </div>
 
-
         <MobileContentDisclosure
           id="jigsaw-guidance"
           title="More about Jigsaw puzzles"
@@ -884,84 +966,7 @@ export default function JigsawPage() {
           </section>
         </MobileContentDisclosure>
 
-        <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Scroll className="h-5 w-5 text-amber-600" /> Rules
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>Rebuild the complete picture by placing each shuffled tile in its original board position.</p>
-              <ul className="list-none space-y-2">
-                {[
-                  "Choose a board from 2×2 to 5×5; each square is one picture tile.",
-                  "Move tiles from the loose-piece tray onto the matching board positions.",
-                  "A tile placed on an occupied position sends the displaced tile back to the tray; board tiles can be swapped.",
-                  "Finish when every tile is in its correct position and the full image is restored.",
-                  "Tap the clue button to preview the picture for five seconds — up to three times per game.",
-                ].map((rule, index) => (
-                  <li key={rule} className="flex gap-2">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">{index + 1}</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="pt-1">Board size sets the base points. Finish under par for a time bonus; extra moves and used assists reduce the score. Wins award XP and gems based on board size.</p>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Keyboard className="h-5 w-5 text-amber-600" /> Controls
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 text-sm">
-              <div>
-                <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                <div className="space-y-1.5 text-muted-foreground">
-                  {[
-                    ["Tap or click a loose piece", "Select it"],
-                    ["Tap or click a board position", "Place the selected piece"],
-                    ["Drag a tile", "Move it to a board position"],
-                    ["Clue button", "Preview the picture for 5 seconds (3 uses)"],
-                    ["Restart", "Shuffle and restart this puzzle"],
-                  ].map(([action, result]) => (
-                    <div key={action} className="flex justify-between gap-4">
-                      <span>{action}</span>
-                      <span className="text-right font-medium text-foreground">{result}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <p className="border-t pt-3 text-muted-foreground">You can also select a tile already on the board, then select another position to swap them.</p>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-amber-600" /> Backstory
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                Picture puzzles are often traced to 18th-century “dissected maps.” English mapmaker John Spilsbury is commonly credited with making early examples around the 1760s by mounting maps on wood and cutting them into pieces for geography lessons.
-              </p>
-              <p>
-                Those teaching tools inspired a pastime: assemble the pieces to recover the map or picture. As printing and manufacturing changed, puzzles became available in many subjects and difficulty levels, from familiar scenes to intricate designs.
-              </p>
-              <p>
-                This digital Jigsaw keeps the same picture-reconstruction idea in a square-tile format. The pieces begin shuffled in a tray; your task is to place each image fragment back where it belongs.
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
+            {infoDialogs}
       </main>
     );
   }
@@ -1103,6 +1108,7 @@ export default function JigsawPage() {
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=jigsaw")}><BarChart2 className="h-4 w-4" /> My stats</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
         </div>
+            {infoDialogs}
       </main>
     );
   }
@@ -1181,11 +1187,13 @@ export default function JigsawPage() {
         gameId="jigsaw"
         backTestId="link-exit-jigsaw"
         className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60"
+        onHelp={() => setInfoModal("rules")}
       />
 
       {/* Top controls — single line */}
       <div className="mb-3 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-4 sm:gap-2 sm:px-3 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
         <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
+        <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
 
         {!hasLinkedChallenge && availableSizes.length > 1 && (
           <select
@@ -1351,6 +1359,9 @@ export default function JigsawPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {infoDialogs}
+
+
     </main>
   );
 }

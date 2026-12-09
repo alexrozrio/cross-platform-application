@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -694,6 +694,7 @@ export default function PyramidPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"pyramid"}
       className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-amber-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-amber-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -778,114 +779,11 @@ export default function PyramidPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-amber-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Pyramid Solitaire — one deck: 28 cards in a pyramid, 24 in the stock.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — it sets how many times you can flip the stock back over.",
-                    "Click two exposed pyramid cards whose values add to 13 (A=1 … Q=12) to remove them.",
-                    "Kings are removed alone — no partner needed.",
-                    "A card is exposed when nothing covers it: the bottom row always is, and removing the two cards below uncovers the one above.",
-                    "Draw from the stock to the waste one card at a time; the waste top can pair with an exposed pyramid card. When the stock runs out, flip the waste back — that's a pass, and you only get a few.",
-                    "Clear all 28 pyramid cards to win.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Score follows Pyramid rules — every removal earns points, recycling the stock costs points, and a win earns a big bonus.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-amber-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click a pyramid card", "Picks it up (exposed cards only)"],
-                      ["Click a second card", "Removes the pair if they add to 13"],
-                      ["Click a King twice", "Removes it alone — no partner needed"],
-                      ["Click the waste", "Pairs it with the picked-up card"],
-                      ["Stock button", "Draws one card — flips the waste when empty"],
-                      ["Undo button", "Reverses the last move"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Redeal the same layout from scratch"],
-                      ["Esc", "Put the picked-up card down"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-amber-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Pyramid is one of the oldest patience games on record —
-                  its name evokes the triangular heaps of cards themselves,
-                  and references to it appear in gaming books as far back as
-                  the 1700s. The layout is unmistakable: a single deck dealt
-                  face-up into a seven-tier pyramid, with the remaining 24
-                  cards stacked beside it as the stock.
-                </p>
-                <p>
-                  The rule is elegant arithmetic: two exposed cards whose
-                  values add to thirteen are swept away — Ace with Queen,
-                  deuce with Jack, and so on down to sixes and sevens — while
-                  every King removes itself. Each cleared pair can uncover
-                  new cards above, so the pyramid collapses upward like a
-                  controlled demolition. The catch is the stock: only 24
-                  cards and a handful of passes through them stand between
-                  you and a perfect clear.
-                </p>
-                <p>
-                  This version deals four pass counts — from unlimited
-                  flips for relaxed play down to a single pass for experts —
-                  plus a daily challenge with a shared seed, head-to-head
-                  duels, Pyramid scoring, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-amber-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as PyramidDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{PYRAMID_LEVELS[id].label}</option>)}
@@ -1040,5 +938,110 @@ export default function PyramidPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-amber-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Pyramid Solitaire — one deck: 28 cards in a pyramid, 24 in the stock.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — it sets how many times you can flip the stock back over.",
+              "Click two exposed pyramid cards whose values add to 13 (A=1 … Q=12) to remove them.",
+              "Kings are removed alone — no partner needed.",
+              "A card is exposed when nothing covers it: the bottom row always is, and removing the two cards below uncovers the one above.",
+              "Draw from the stock to the waste one card at a time; the waste top can pair with an exposed pyramid card. When the stock runs out, flip the waste back — that's a pass, and you only get a few.",
+              "Clear all 28 pyramid cards to win.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score follows Pyramid rules — every removal earns points, recycling the stock costs points, and a win earns a big bonus.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-amber-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click a pyramid card", "Picks it up (exposed cards only)"],
+                ["Click a second card", "Removes the pair if they add to 13"],
+                ["Click a King twice", "Removes it alone — no partner needed"],
+                ["Click the waste", "Pairs it with the picked-up card"],
+                ["Stock button", "Draws one card — flips the waste when empty"],
+                ["Undo button", "Reverses the last move"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last move"],
+                ["R", "Redeal the same layout from scratch"],
+                ["Esc", "Put the picked-up card down"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-amber-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Pyramid is one of the oldest patience games on record —
+            its name evokes the triangular heaps of cards themselves,
+            and references to it appear in gaming books as far back as
+            the 1700s. The layout is unmistakable: a single deck dealt
+            face-up into a seven-tier pyramid, with the remaining 24
+            cards stacked beside it as the stock.
+          </p>
+          <p>
+            The rule is elegant arithmetic: two exposed cards whose
+            values add to thirteen are swept away — Ace with Queen,
+            deuce with Jack, and so on down to sixes and sevens — while
+            every King removes itself. Each cleared pair can uncover
+            new cards above, so the pyramid collapses upward like a
+            controlled demolition. The catch is the stock: only 24
+            cards and a handful of passes through them stand between
+            you and a perfect clear.
+          </p>
+          <p>
+            This version deals four pass counts — from unlimited
+            flips for relaxed play down to a single pass for experts —
+            plus a daily challenge with a shared seed, head-to-head
+            duels, Pyramid scoring, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

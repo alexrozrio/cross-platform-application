@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Grid3x3, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Grid3x3, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -541,6 +541,7 @@ export default function NonogramPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"nonogram"}
       className="border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-fuchsia-50 shadow-teal-500/10 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-fuchsia-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -624,107 +625,11 @@ export default function NonogramPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-teal-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Fill cells so every row and every column matches its run-length clues — one cell at a time.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — the grid grows from 5×5 to 20×20.",
-                    "Tap a cell to fill it (green); tap again to clear it.",
-                    "The numbers beside each row and column are run-length clues — each number is one block of filled cells, and separate numbers mean separate blocks with at least one empty cell between them.",
-                    "You win when every row and column's filled blocks match its clues.",
-                    "Undo (Z) and reset (R) are always available.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal-500/10 text-xs font-bold text-teal-700 dark:text-teal-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the grid size, solve time, and move efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-teal-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a cell", "Fills it (green)"],
-                      ["Tap again", "Clears it"],
-                      ["Undo button", "Reverses the last change"],
-                      ["Reset button", "Restores the starting grid"],
-                      ["Pause button", "Freezes the timer while you think"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last change"],
-                      ["R", "Reset the grid to the start"],
-                      ["Esc", "Clear the hint highlight"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-teal-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Nonogram — also called Picross or Griddlers — is one of the
-                  oldest logic puzzles in print: a grid of numbers hides a
-                  pixel picture, and you reconstruct it one deduction at a
-                  time. It has been filling newspaper puzzle pages since the
-                  1980s and became a phenomenon on handheld consoles.
-                </p>
-                <p>
-                  The rules are deceptively simple. Each clue number counts a
-                  block of filled cells; gaps between numbers mean at least
-                  one empty cell. A single cell sits under two clues at once,
-                  so every fill you place either confirms a line or quietly
-                  breaks one — which is where the real logic lives.
-                </p>
-                <p>
-                  This version deals four grid sizes from a gentle 5×5 starter
-                  to a sprawling 20×20 expert canvas, a daily challenge with
-                  a shared seed, head-to-head duels, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as NonogramDifficulty)} className="h-8 shrink-0 rounded-lg border border-teal-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{NONOGRAM_LEVELS[id].label}</option>)}
@@ -855,5 +760,103 @@ export default function NonogramPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-teal-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Fill cells so every row and every column matches its run-length clues — one cell at a time.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — the grid grows from 5×5 to 20×20.",
+              "Tap a cell to fill it (green); tap again to clear it.",
+              "The numbers beside each row and column are run-length clues — each number is one block of filled cells, and separate numbers mean separate blocks with at least one empty cell between them.",
+              "You win when every row and column's filled blocks match its clues.",
+              "Undo (Z) and reset (R) are always available.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal-500/10 text-xs font-bold text-teal-700 dark:text-teal-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the grid size, solve time, and move efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-teal-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a cell", "Fills it (green)"],
+                ["Tap again", "Clears it"],
+                ["Undo button", "Reverses the last change"],
+                ["Reset button", "Restores the starting grid"],
+                ["Pause button", "Freezes the timer while you think"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last change"],
+                ["R", "Reset the grid to the start"],
+                ["Esc", "Clear the hint highlight"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-teal-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Nonogram — also called Picross or Griddlers — is one of the
+            oldest logic puzzles in print: a grid of numbers hides a
+            pixel picture, and you reconstruct it one deduction at a
+            time. It has been filling newspaper puzzle pages since the
+            1980s and became a phenomenon on handheld consoles.
+          </p>
+          <p>
+            The rules are deceptively simple. Each clue number counts a
+            block of filled cells; gaps between numbers mean at least
+            one empty cell. A single cell sits under two clues at once,
+            so every fill you place either confirms a line or quietly
+            breaks one — which is where the real logic lives.
+          </p>
+          <p>
+            This version deals four grid sizes from a gentle 5×5 starter
+            to a sprawling 20×20 expert canvas, a daily challenge with
+            a shared seed, head-to-head duels, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

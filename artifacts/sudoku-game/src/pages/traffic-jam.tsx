@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowUpFromLine, Ban, BookOpen, Car, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, ArrowUpFromLine, Ban, BookOpen, Car, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -721,6 +721,7 @@ export default function TrafficJamPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"traffic-jam"}
       className="border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-red-50 shadow-rose-500/10 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-red-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -822,116 +823,11 @@ export default function TrafficJamPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Clear the traffic — slide cars along the roads and drive every vehicle off the map.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Every car wears an arrow — it can only slide the way the arrow points.",
-                    "Tap a car with a clear lane ahead and it drives straight out.",
-                    "Otherwise tap a highlighted spot to slide the car forward.",
-                    "Grass blocks are dead ends — cars can never drive on them.",
-                    "The round ends when every car has left the map.",
-                    "Every puzzle is solvable; undo (Z) and reset (R) are always available.",
-                    "Fully stuck? Lift airlifts one car off the board — one free per game, then one rewarded ad per lift.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and move efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a car", "Drives it out if the lane ahead is clear"],
-                      ["Tap a highlighted spot", "Slides the car forward that way"],
-                      ["Tap the same car", "Deselects it"],
-                      ["Green dot on a car", "Marks a car that can drive out now"],
-                      ["Undo button", "Reverses the last move"],
-                      ["Lift button", "Appears when stuck — tap a car to airlift it off"],
-                      ["Reset button", "Restores the starting traffic"],
-                      ["Pause button", "Freezes the timer while you think"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["1 – 9", "Select a car"],
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Reset the traffic to the start"],
-                      ["Esc", "Deselect the current car"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Traffic Jam is the driving puzzle that has clogged up puzzle
-                  apps for years — a descendant of the classic Rush Hour
-                  sliding-block challenge, reimagined as a one-way city map.
-                  Black roads cut through green blocks, and every car wears an
-                  arrow showing the only direction it can go. Cars slide
-                  forward along their street, clear the lanes, and drive
-                  every last vehicle off the map.
-                </p>
-                <p>
-                  The trap is that nothing turns — and nothing reverses. A car
-                  boxed in ahead can&apos;t escape until its neighbors move
-                  first, and a wrong slide can push a car past its only escape
-                  window. Experts think in terms of exit order: which car leaves
-                  first, and what has to slide aside to let it through.
-                </p>
-                <p>
-                  This version deals four board sizes from a gentle 6×6 starter
-                  to a gridlocked 10×10 expert jam, a daily challenge with a
-                  shared seed, head-to-head duels, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-red-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-red-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as TrafficJamDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-rose-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:border-rose-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{TRAFFIC_JAM_LEVELS[id].label}</option>)}
@@ -1356,5 +1252,112 @@ export default function TrafficJamPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Clear the traffic — slide cars along the roads and drive every vehicle off the map.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Every car wears an arrow — it can only slide the way the arrow points.",
+              "Tap a car with a clear lane ahead and it drives straight out.",
+              "Otherwise tap a highlighted spot to slide the car forward.",
+              "Grass blocks are dead ends — cars can never drive on them.",
+              "The round ends when every car has left the map.",
+              "Every puzzle is solvable; undo (Z) and reset (R) are always available.",
+              "Fully stuck? Lift airlifts one car off the board — one free per game, then one rewarded ad per lift.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and move efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a car", "Drives it out if the lane ahead is clear"],
+                ["Tap a highlighted spot", "Slides the car forward that way"],
+                ["Tap the same car", "Deselects it"],
+                ["Green dot on a car", "Marks a car that can drive out now"],
+                ["Undo button", "Reverses the last move"],
+                ["Lift button", "Appears when stuck — tap a car to airlift it off"],
+                ["Reset button", "Restores the starting traffic"],
+                ["Pause button", "Freezes the timer while you think"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["1 – 9", "Select a car"],
+                ["Z or U", "Undo the last move"],
+                ["R", "Reset the traffic to the start"],
+                ["Esc", "Deselect the current car"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Traffic Jam is the driving puzzle that has clogged up puzzle
+            apps for years — a descendant of the classic Rush Hour
+            sliding-block challenge, reimagined as a one-way city map.
+            Black roads cut through green blocks, and every car wears an
+            arrow showing the only direction it can go. Cars slide
+            forward along their street, clear the lanes, and drive
+            every last vehicle off the map.
+          </p>
+          <p>
+            The trap is that nothing turns — and nothing reverses. A car
+            boxed in ahead can&apos;t escape until its neighbors move
+            first, and a wrong slide can push a car past its only escape
+            window. Experts think in terms of exit order: which car leaves
+            first, and what has to slide aside to let it through.
+          </p>
+          <p>
+            This version deals four board sizes from a gentle 6×6 starter
+            to a gridlocked 10×10 expert jam, a daily challenge with a
+            shared seed, head-to-head duels, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

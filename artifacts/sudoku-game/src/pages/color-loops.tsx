@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -463,7 +463,6 @@ export default function ColorLoopsPage() {
     }
   };
 
-
   const startGame = (level: ColorLoopsDifficulty, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
     directStartHandledRef.current = true;
@@ -679,6 +678,7 @@ export default function ColorLoopsPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"color-loops"}
       className="border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-pink-50 shadow-rose-500/10 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-pink-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -762,111 +762,11 @@ export default function ColorLoopsPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Connect the dots — draw a path for every color pair until the whole grid is filled.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Drag from a colored dot and release on its twin to draw that color's path.",
-                    "Paths cannot cross, overlap, or pass through other colors' dots.",
-                    "Every cell must be filled to win — the round ends when the board is complete.",
-                    "Undo (Z) and reset (R) are always available.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and stroke efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Drag from a dot", "Starts drawing that color's path"],
-                      ["Drag onto its twin", "Completes the path (release to commit)"],
-                      ["Drag backwards", "Erases the last cell of the current path"],
-                      ["Release early", "Cancels the unfinished path"],
-                      ["Undo button", "Removes the last completed path"],
-                      ["Reset button", "Clears all paths back to the dots"],
-                      ["Pause button", "Freezes the timer while you think"],
-
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last path"],
-                      ["R", "Reset the board to the dots"],
-                      ["Esc", "Cancel the path being drawn"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Color Loops descends from the Flow Free and Numberlink puzzles
-                  that defined the mid-2000s puzzle boom. Pairs of colored dots
-                  sit on a grid, and your job is to connect each pair with a
-                  path — no crossings allowed, and every single cell must be
-                  covered.
-                </p>
-                <p>
-                  The full-coverage rule is what separates a casual connect-the-
-                  dots game from a real puzzle. A beautiful path that leaves one
-                  lonely cell stranded can make the whole board unsolvable, so
-                  the best players sketch the entire solution in their head
-                  before laying down the first stroke.
-                </p>
-                <p>
-                  This version deals four board sizes from a gentle 5×5
-                  three-pair warm-up to a dense 8×8 six-color expert grid, a
-                  daily challenge with a shared seed, head-to-head duels, and
-                  persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-pink-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-pink-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as ColorLoopsDifficulty)} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{COLOR_LOOPS_LEVELS[id].label}</option>)}
@@ -1020,6 +920,108 @@ export default function ColorLoopsPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Connect the dots — draw a path for every color pair until the whole grid is filled.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Drag from a colored dot and release on its twin to draw that color's path.",
+              "Paths cannot cross, overlap, or pass through other colors' dots.",
+              "Every cell must be filled to win — the round ends when the board is complete.",
+              "Undo (Z) and reset (R) are always available.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and stroke efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Drag from a dot", "Starts drawing that color's path"],
+                ["Drag onto its twin", "Completes the path (release to commit)"],
+                ["Drag backwards", "Erases the last cell of the current path"],
+                ["Release early", "Cancels the unfinished path"],
+                ["Undo button", "Removes the last completed path"],
+                ["Reset button", "Clears all paths back to the dots"],
+                ["Pause button", "Freezes the timer while you think"],
+
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last path"],
+                ["R", "Reset the board to the dots"],
+                ["Esc", "Cancel the path being drawn"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Color Loops descends from the Flow Free and Numberlink puzzles
+            that defined the mid-2000s puzzle boom. Pairs of colored dots
+            sit on a grid, and your job is to connect each pair with a
+            path — no crossings allowed, and every single cell must be
+            covered.
+          </p>
+          <p>
+            The full-coverage rule is what separates a casual connect-the-
+            dots game from a real puzzle. A beautiful path that leaves one
+            lonely cell stranded can make the whole board unsolvable, so
+            the best players sketch the entire solution in their head
+            before laying down the first stroke.
+          </p>
+          <p>
+            This version deals four board sizes from a gentle 5×5
+            three-pair warm-up to a dense 8×8 six-color expert grid, a
+            daily challenge with a shared seed, head-to-head duels, and
+            persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }
 

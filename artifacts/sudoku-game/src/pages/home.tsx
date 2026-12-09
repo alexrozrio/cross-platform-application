@@ -394,6 +394,7 @@ export default function SudokuHome({
         backLabel="Home"
         onBack={() => setLocation("/")}
         gameId="sudoku"
+        onHelp={() => setInfoModal('rules')}
         className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
       />
 

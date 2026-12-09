@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -652,6 +652,7 @@ export default function SpiderPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"spider"}
       className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-amber-50 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-amber-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -736,111 +737,11 @@ export default function SpiderPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Spider Solitaire — two decks, ten columns, and eight complete runs to clear.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — it sets how many suits are in play and how deep the tableau starts.",
-                    "Click the stock to deal one card onto every column (only when no column is empty). Click a card to pick it up, then click where it should go.",
-                    "Tableau piles build down in rank regardless of suit. A multi-card stack only moves when every card shares one suit in descending order.",
-                    "Any card or sequence may fill an empty column. When a column&apos;s top thirteen cards form a same-suit King-to-Ace run, they are cleared automatically.",
-                    "You win when all eight runs are cleared. Stuck? Undo (Z), reset (R), or use a hint.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Score follows Spider rules — tableau moves earn points and each cleared run earns a big bonus, with a win bonus on top.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-violet-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click stock", "Deals one card onto each column"],
-                      ["Click a card", "Picks it up (with its stack)"],
-                      ["Click destination", "Plays the picked-up cards there"],
-                      ["Click same card", "Puts it back down"],
-                      ["Undo button", "Reverses the last move"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Redeal the same layout from scratch"],
-                      ["Esc", "Put the picked-up cards down"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-violet-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Spider Solitaire is the patience classic that trades
-                  foundations for a single, sprawling goal: two decks dealt
-                  across ten columns, where every completed same-suit
-                  King-to-Ace run vanishes from the board. With one, two or
-                  four suits in play, the same deal can be a gentle stroll or
-                  a brutal logic puzzle — and it has challenged card players
-                  for over a century.
-                </p>
-                <p>
-                  The deal is simple: ten columns of face-down and face-up
-                  cards, and a stock that deals one row at a time — but only
-                  while every column stays occupied. The challenge is pure
-                  sequencing: every face-down card is a locked door, every
-                  mixed-suit stack is a knot, and every stock deal is a
-                  commitment you can&apos;t take back.
-                </p>
-                <p>
-                  This version deals four rule sets from a forgiving
-                  single-suit beginner table to a deep four-suit expert deal —
-                  plus a daily challenge with a shared seed, head-to-head
-                  duels, Spider scoring, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-amber-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SpiderDifficulty)} className="h-8 shrink-0 rounded-lg border border-violet-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SPIDER_LEVELS[id].label}</option>)}
@@ -985,5 +886,107 @@ export default function SpiderPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Spider Solitaire — two decks, ten columns, and eight complete runs to clear.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — it sets how many suits are in play and how deep the tableau starts.",
+              "Click the stock to deal one card onto every column (only when no column is empty). Click a card to pick it up, then click where it should go.",
+              "Tableau piles build down in rank regardless of suit. A multi-card stack only moves when every card shares one suit in descending order.",
+              "Any card or sequence may fill an empty column. When a column&apos;s top thirteen cards form a same-suit King-to-Ace run, they are cleared automatically.",
+              "You win when all eight runs are cleared. Stuck? Undo (Z), reset (R), or use a hint.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score follows Spider rules — tableau moves earn points and each cleared run earns a big bonus, with a win bonus on top.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-violet-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click stock", "Deals one card onto each column"],
+                ["Click a card", "Picks it up (with its stack)"],
+                ["Click destination", "Plays the picked-up cards there"],
+                ["Click same card", "Puts it back down"],
+                ["Undo button", "Reverses the last move"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last move"],
+                ["R", "Redeal the same layout from scratch"],
+                ["Esc", "Put the picked-up cards down"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-violet-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Spider Solitaire is the patience classic that trades
+            foundations for a single, sprawling goal: two decks dealt
+            across ten columns, where every completed same-suit
+            King-to-Ace run vanishes from the board. With one, two or
+            four suits in play, the same deal can be a gentle stroll or
+            a brutal logic puzzle — and it has challenged card players
+            for over a century.
+          </p>
+          <p>
+            The deal is simple: ten columns of face-down and face-up
+            cards, and a stock that deals one row at a time — but only
+            while every column stays occupied. The challenge is pure
+            sequencing: every face-down card is a locked door, every
+            mixed-suit stack is a knot, and every stock deal is a
+            commitment you can&apos;t take back.
+          </p>
+          <p>
+            This version deals four rule sets from a forgiving
+            single-suit beginner table to a deep four-suit expert deal —
+            plus a daily challenge with a shared seed, head-to-head
+            duels, Spider scoring, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

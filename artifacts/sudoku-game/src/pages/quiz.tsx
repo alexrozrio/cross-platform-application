@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
+import { CircleHelp, ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -398,6 +398,101 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
   }, [game?.status, game?.challengeId]);
 
   // ---------- Setup screen ----------
+  const infoDialogs = (
+    <>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className={`h-5 w-5 ${subject.theme.text}`} /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>{subject.name} Quiz is a timed multiple-choice game. Answer as many questions correctly as you can before the round ends.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a level, then answer every question in order.",
+              "Each level has its own question count and seconds-per-question pace.",
+              "Correct answers add to your score; wrong answers and skips do not.",
+              "Finish the full round to earn points, XP, and gems.",
+              "Daily quizzes use the same questions for everyone each day.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${subject.theme.soft}`}>{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score reflects the level, correct answers, and completion time.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className={`h-5 w-5 ${subject.theme.text}`} /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap / click an answer", "Submit that choice for the current question"],
+                ["Skip button", "Move to the next question without answering"],
+                ["Back button", "Return to the quiz level picker"],
+                ["Daily Quiz", "Play today's shared round"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Scoring</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Level", "Higher levels award more points"],
+                ["Correct answers", "Each correct answer adds to the score"],
+                ["Time", "Faster rounds earn a bonus"],
+                ["Daily / challenge", "Shared rounds and friend duels compare points"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className={`h-5 w-5 ${subject.theme.text}`} /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Quiz games have been a staple of puzzle books, radio shows, and
+            television for decades. The multiple-choice format became famous
+            through pub quizzes and TV game shows, where quick recall and
+            broad knowledge decided the winner.
+          </p>
+          <p>
+            This {subject.shortName} Quiz keeps that fast recall challenge
+            and adds four levels, daily shared quizzes, leaderboards, and
+            head-to-head challenges against friends.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
+  );
+
   if (!game) {
     const dailyConfig = dailyQuizConfig(subject, new Date().toISOString().slice(0, 10));
     const dailyHref = `/quiz-challenge/${subjectId}`;
@@ -411,6 +506,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           onBack={() => setLocation("/")}
           gameId={quizGameId(subjectId)}
           className={`${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark}`}
+          onHelp={() => setInfoModal("rules")}
         />
 
         {hasSavedGame && (
@@ -506,96 +602,8 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
         </MobileContentDisclosure>
 
         {/* Rules modal */}
-        <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><BookOpen className={`h-5 w-5 ${subject.theme.text}`} /> Rules</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>{subject.name} Quiz is a timed multiple-choice game. Answer as many questions correctly as you can before the round ends.</p>
-              <ul className="list-none space-y-2">
-                {[
-                  "Choose a level, then answer every question in order.",
-                  "Each level has its own question count and seconds-per-question pace.",
-                  "Correct answers add to your score; wrong answers and skips do not.",
-                  "Finish the full round to earn points, XP, and gems.",
-                  "Daily quizzes use the same questions for everyone each day.",
-                ].map((rule, index) => (
-                  <li key={rule} className="flex gap-2">
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${subject.theme.soft}`}>{index + 1}</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="pt-1">Score reflects the level, correct answers, and completion time.</p>
-            </div>
-          </DialogContent>
-        </Dialog>
 
-        {/* Controls modal */}
-        <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Keyboard className={`h-5 w-5 ${subject.theme.text}`} /> Controls</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 text-sm">
-              <div>
-                <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                <div className="space-y-1.5 text-muted-foreground">
-                  {[
-                    ["Tap / click an answer", "Submit that choice for the current question"],
-                    ["Skip button", "Move to the next question without answering"],
-                    ["Back button", "Return to the quiz level picker"],
-                    ["Daily Quiz", "Play today's shared round"],
-                  ].map(([action, result]) => (
-                    <div key={action} className="flex justify-between gap-4">
-                      <span>{action}</span>
-                      <span className="text-right font-medium text-foreground">{result}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="border-t pt-3">
-                <p className="mb-2 font-semibold text-foreground">Scoring</p>
-                <div className="space-y-1.5 text-muted-foreground">
-                  {[
-                    ["Level", "Higher levels award more points"],
-                    ["Correct answers", "Each correct answer adds to the score"],
-                    ["Time", "Faster rounds earn a bonus"],
-                    ["Daily / challenge", "Shared rounds and friend duels compare points"],
-                  ].map(([key, result]) => (
-                    <div key={key} className="flex justify-between gap-4">
-                      <span className="font-medium text-foreground">{key}</span>
-                      <span className="text-right">{result}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Backstory modal */}
-        <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Scroll className={`h-5 w-5 ${subject.theme.text}`} /> Backstory</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                Quiz games have been a staple of puzzle books, radio shows, and
-                television for decades. The multiple-choice format became famous
-                through pub quizzes and TV game shows, where quick recall and
-                broad knowledge decided the winner.
-              </p>
-              <p>
-                This {subject.shortName} Quiz keeps that fast recall challenge
-                and adds four levels, daily shared quizzes, leaderboards, and
-                head-to-head challenges against friends.
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
+            {infoDialogs}
       </main>
     );
   }
@@ -617,6 +625,9 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
           <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={sounds.toggle} aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} title={sounds.enabled ? "Mute sounds" : "Enable sounds"}>
             {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setInfoModal("rules")} aria-label="How to play" title="How to play">
+            <CircleHelp className="h-4 w-4" />
           </Button>
         </div>
 
@@ -675,6 +686,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
             { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
           ]}
         />
+            {infoDialogs}
       </main>
     );
   }
@@ -757,6 +769,9 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           })()}
         </section>
       )}
+      {infoDialogs}
+
+
     </main>
   );
 }

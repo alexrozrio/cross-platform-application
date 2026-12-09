@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -741,6 +741,7 @@ export default function FreecellPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"freecell"}
       className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-amber-50 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-amber-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -825,111 +826,11 @@ export default function FreecellPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>FreeCell Solitaire — one deck, eight columns, four foundations, and a handful of free cells.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — it sets how many free cells you get to park cards in.",
-                    "Click a card to pick it up, then click where it should go — a free cell, a tableau column, or a foundation.",
-                    "Tableau piles build down in rank with alternating colors. Any card may start an empty column.",
-                    "A stack moves as one unit only when it&apos;s a clean descending alternating-color run — and only if your free cells and empty columns give you enough reach (each one doubles it).",
-                    "Foundations build up in suit from Ace to King. All 52 cards on the foundations wins the game.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Score follows FreeCell rules — every move earns points, moving a foundation card back costs points, and a win earns a big bonus.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-violet-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click a free cell", "Parks or retrieves a single card"],
-                      ["Click a card", "Picks it up (with its stack)"],
-                      ["Click destination", "Plays the picked-up cards there"],
-                      ["Click same card", "Puts it back down"],
-                      ["Undo button", "Reverses the last move"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Redeal the same layout from scratch"],
-                      ["Esc", "Put the picked-up cards down"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-violet-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  FreeCell is the patience game that proved every deal is
-                  winnable: a single deck dealt face-up across eight columns,
-                  four foundations to build Ace to King, and a few precious
-                  free cells to park cards in. It became a computing legend
-                  in 1991 when Microsoft shipped it with Windows — and
-                  mathematicians later proved that with perfect play, every
-                  deal can be won.
-                </p>
-                <p>
-                  The deal is honest — nothing is hidden. Every card is face
-                  up from the start, so the challenge is pure planning:
-                  which cards to park, which stacks to break, and how to
-                  stretch your free cells and empty columns into longer and
-                  longer moves. Remove a free cell and the same deal turns
-                  from a stroll into a puzzle.
-                </p>
-                <p>
-                  This version deals four free-cell counts — from a
-                  generous six-cell beginner table down to a tight three-cell
-                  expert game — plus a daily challenge with a shared seed,
-                  head-to-head duels, FreeCell scoring, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-amber-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as FreecellDifficulty)} className="h-8 shrink-0 rounded-lg border border-violet-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{FREECELL_LEVELS[id].label}</option>)}
@@ -1084,5 +985,107 @@ export default function FreecellPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>FreeCell Solitaire — one deck, eight columns, four foundations, and a handful of free cells.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — it sets how many free cells you get to park cards in.",
+              "Click a card to pick it up, then click where it should go — a free cell, a tableau column, or a foundation.",
+              "Tableau piles build down in rank with alternating colors. Any card may start an empty column.",
+              "A stack moves as one unit only when it&apos;s a clean descending alternating-color run — and only if your free cells and empty columns give you enough reach (each one doubles it).",
+              "Foundations build up in suit from Ace to King. All 52 cards on the foundations wins the game.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score follows FreeCell rules — every move earns points, moving a foundation card back costs points, and a win earns a big bonus.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-violet-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click a free cell", "Parks or retrieves a single card"],
+                ["Click a card", "Picks it up (with its stack)"],
+                ["Click destination", "Plays the picked-up cards there"],
+                ["Click same card", "Puts it back down"],
+                ["Undo button", "Reverses the last move"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last move"],
+                ["R", "Redeal the same layout from scratch"],
+                ["Esc", "Put the picked-up cards down"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-violet-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            FreeCell is the patience game that proved every deal is
+            winnable: a single deck dealt face-up across eight columns,
+            four foundations to build Ace to King, and a few precious
+            free cells to park cards in. It became a computing legend
+            in 1991 when Microsoft shipped it with Windows — and
+            mathematicians later proved that with perfect play, every
+            deal can be won.
+          </p>
+          <p>
+            The deal is honest — nothing is hidden. Every card is face
+            up from the start, so the challenge is pure planning:
+            which cards to park, which stacks to break, and how to
+            stretch your free cells and empty columns into longer and
+            longer moves. Remove a free cell and the same deal turns
+            from a stroll into a puzzle.
+          </p>
+          <p>
+            This version deals four free-cell counts — from a
+            generous six-cell beginner table down to a tight three-cell
+            expert game — plus a daily challenge with a shared seed,
+            head-to-head duels, FreeCell scoring, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

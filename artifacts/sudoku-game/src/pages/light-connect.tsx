@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -534,6 +534,7 @@ export default function LightConnectPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"light-connect"}
       className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-50 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-blue-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -618,100 +619,11 @@ export default function LightConnectPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Light every bulb — rotate the wire tiles until power reaches them all from the centre.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Tap any tile to rotate it 90° clockwise. The power source and bulbs are fixed.",
-                    "Wires connect only when both sides have matching openings.",
-                    "The round ends the moment every bulb is lit — or when you give up.",
-                    "Every puzzle is solvable; lit wires and glowing bulbs show the live flow.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and rotation efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a tile", "Rotates it 90° clockwise"],
-                      ["Pause button", "Freezes the timer while you think"],
-                      ["End round button", "Gives up — progress points only, no XP/gems or achievements"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click a tile", "Same as tap — rotates it"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-amber-500" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Wiring puzzles descend from Netwalk, the classic 1980s logic game
-                  where a network of segments must be rotated into connected lines.
-                  Its enduring appeal is the same as Sudoku&apos;s:
-                  every board looks chaotic, yet exactly one mental path untangles it.
-                </p>
-                <p>
-                  The trick is that wires are local but the solution is global —
-                  a single wrong elbow early on silently blocks the entire far
-                  side of the board. Players learn to think in currents, not tiles.
-                </p>
-                <p>
-                  This version deals four board sizes from a tidy 4×4 to a
-                  sprawling 7×7 expert grid, a daily challenge with a shared
-                  wiring seed, head-to-head duels, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as LightConnectDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{LIGHT_CONNECT_LEVELS[id].label}</option>)}
@@ -782,6 +694,97 @@ export default function LightConnectPage() {
         <div className="flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End round</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Light every bulb — rotate the wire tiles until power reaches them all from the centre.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Tap any tile to rotate it 90° clockwise. The power source and bulbs are fixed.",
+              "Wires connect only when both sides have matching openings.",
+              "The round ends the moment every bulb is lit — or when you give up.",
+              "Every puzzle is solvable; lit wires and glowing bulbs show the live flow.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and rotation efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a tile", "Rotates it 90° clockwise"],
+                ["Pause button", "Freezes the timer while you think"],
+                ["End round button", "Gives up — progress points only, no XP/gems or achievements"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click a tile", "Same as tap — rotates it"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-amber-500" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Wiring puzzles descend from Netwalk, the classic 1980s logic game
+            where a network of segments must be rotated into connected lines.
+            Its enduring appeal is the same as Sudoku&apos;s:
+            every board looks chaotic, yet exactly one mental path untangles it.
+          </p>
+          <p>
+            The trick is that wires are local but the solution is global —
+            a single wrong elbow early on silently blocks the entire far
+            side of the board. Players learn to think in currents, not tiles.
+          </p>
+          <p>
+            This version deals four board sizes from a tidy 4×4 to a
+            sprawling 7×7 expert grid, a daily challenge with a shared
+            wiring seed, head-to-head duels, and persistent stats.
+          </p>
         </div>
       </DialogContent>
     </Dialog>

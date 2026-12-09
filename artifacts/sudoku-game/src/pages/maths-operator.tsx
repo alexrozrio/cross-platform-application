@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Divide, Minus, Plus, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Divide, Minus, Plus, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -525,6 +525,7 @@ export default function MathsOperatorPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"maths-operator"}
       className="border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 shadow-indigo-500/10 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -607,102 +608,11 @@ export default function MathsOperatorPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-indigo-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Find the missing operator in each equation to complete the round.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Each round has a fixed set of questions showing two numbers and their answer.",
-                    "The operator between them is hidden — tap +, −, × or ÷ to pick it.",
-                    "One tap per question: a wrong pick reveals the answer and moves on.",
-                    "Finish all questions to complete the round — your accuracy, time, and wrong answers set your score.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-500/10 text-xs font-bold text-indigo-700 dark:text-indigo-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, accuracy, completion time, and few wrong answers.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-indigo-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap an operator button", "Answers the current question"],
-                      ["End round button", "Finishes early — progress points only, no XP/gems or achievements"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["+  −  *  /", "Pick that operator"],
-                      ["1 – 4", "Pick operators left to right, top to bottom"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-indigo-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Missing-operator puzzles are a classroom classic — the kind
-                  of quick mental workout that appears in textbooks and
-                  brain-teaser books alike. Hide one symbol and the equation
-                  becomes a small mystery: which operation turns these two
-                  numbers into that answer?
-                </p>
-                <p>
-                  The skill being trained is number sense — the ability to
-                  estimate magnitudes and recognize which operation plausibly
-                  produces a given result, long before you compute anything
-                  exactly.
-                </p>
-                <p>
-                  This version adds four difficulty levels from single-digit
-                  addition and subtraction up to multi-digit division, daily
-                  challenges where everyone gets the same equations,
-                  head-to-head duels, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 px-2 py-1.5 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as MathsOperatorDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{MATHS_OPERATOR_LEVELS[id].label}</option>)}
@@ -796,6 +706,99 @@ export default function MathsOperatorPage() {
         <div className="flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End round</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-indigo-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Find the missing operator in each equation to complete the round.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Each round has a fixed set of questions showing two numbers and their answer.",
+              "The operator between them is hidden — tap +, −, × or ÷ to pick it.",
+              "One tap per question: a wrong pick reveals the answer and moves on.",
+              "Finish all questions to complete the round — your accuracy, time, and wrong answers set your score.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-500/10 text-xs font-bold text-indigo-700 dark:text-indigo-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, accuracy, completion time, and few wrong answers.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-indigo-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap an operator button", "Answers the current question"],
+                ["End round button", "Finishes early — progress points only, no XP/gems or achievements"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["+  −  *  /", "Pick that operator"],
+                ["1 – 4", "Pick operators left to right, top to bottom"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-indigo-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Missing-operator puzzles are a classroom classic — the kind
+            of quick mental workout that appears in textbooks and
+            brain-teaser books alike. Hide one symbol and the equation
+            becomes a small mystery: which operation turns these two
+            numbers into that answer?
+          </p>
+          <p>
+            The skill being trained is number sense — the ability to
+            estimate magnitudes and recognize which operation plausibly
+            produces a given result, long before you compute anything
+            exactly.
+          </p>
+          <p>
+            This version adds four difficulty levels from single-digit
+            addition and subtraction up to multi-digit division, daily
+            challenges where everyone gets the same equations,
+            head-to-head duels, and persistent stats.
+          </p>
         </div>
       </DialogContent>
     </Dialog>

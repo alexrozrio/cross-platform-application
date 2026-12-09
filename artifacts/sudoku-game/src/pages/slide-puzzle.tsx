@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
+import { CircleHelp, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
@@ -488,7 +488,6 @@ export default function SlidePuzzlePage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-
       {game.challengeId && <section className="rounded-xl border border-sky-200 bg-card p-4 text-center dark:border-sky-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
         {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished in {fmt(elapsed)} and earned {reward?.points?.toLocaleString() ?? "…"} points. Waiting for your opponent to finish…</p> : (() => {
@@ -514,6 +513,7 @@ export default function SlidePuzzlePage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"slide-puzzle"}
       className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -617,108 +617,12 @@ export default function SlidePuzzlePage() {
           </MobileContentDisclosure>
 
           {/* Rules modal */}
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>The board starts scrambled with one empty gap. Slide tiles into the gap to restore order.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a board size — 2×2, 3×3, 4×4, or 5×5.",
-                    "Pick a tile style — numbers, alphabet letters, or pictures.",
-                    "Tap or click a tile next to the gap to slide it one space.",
-                    "Arrange every tile in order — 1 to the last tile, gap at the end.",
-                    "Finish fast with few moves and no hints for the best score.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems are based on the board size, completion time, move efficiency, and hints used — faster, cleaner solves earn more of each. Only wins award rewards.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
 
-          {/* Controls modal */}
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap / click a tile beside the gap", "Slide it into the empty space"],
-                      ["Tap a tile not beside the gap", "Nothing happens — only neighbours slide"],
-                      ["Hint button", "Highlight the best next move (2 per game)"],
-                      ["New game button", "Back to the board picker"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Scoring</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Board size", "Bigger boards award more points"],
-                      ["Time", "Faster solves earn a bonus"],
-                      ["Moves", "Staying near the par move count scores best"],
-                      ["Hints", "Each hint reduces the score"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Backstory modal */}
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-sky-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  The sliding tile puzzle traces back to the 1874 "15 Puzzle" —
-                  a numbered square invented by Noyes Palmer Chapman. Fifteen
-                  numbered tiles plus one blank had to be slid back into order,
-                  and it became an instant worldwide craze.
-                </p>
-                <p>
-                  Chapman later proved that half of all possible arrangements
-                  were impossible — a discovery that quietly founded an entire
-                  branch of group theory. Today the same mechanic lives on as
-                  the iconic 15-puzzle app, countless clones, and speedrun
-                  communities.
-                </p>
-                <p>
-                  This Slide Puzzle keeps that classic ordering challenge and
-                  adds four board sizes, three tile styles — numbers, letters,
-                  and pictures — plus daily challenges and head-to-head
-                  challenges against friends.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls — single line */}
           <div className="mb-2 flex flex-wrap items-center gap-1 justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60 text-xs sm:flex-nowrap sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId && (
               <>
                 <select aria-label="Board size" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as SlidePuzzleDifficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
@@ -842,5 +746,104 @@ export default function SlidePuzzlePage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>The board starts scrambled with one empty gap. Slide tiles into the gap to restore order.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a board size — 2×2, 3×3, 4×4, or 5×5.",
+              "Pick a tile style — numbers, alphabet letters, or pictures.",
+              "Tap or click a tile next to the gap to slide it one space.",
+              "Arrange every tile in order — 1 to the last tile, gap at the end.",
+              "Finish fast with few moves and no hints for the best score.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems are based on the board size, completion time, move efficiency, and hints used — faster, cleaner solves earn more of each. Only wins award rewards.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap / click a tile beside the gap", "Slide it into the empty space"],
+                ["Tap a tile not beside the gap", "Nothing happens — only neighbours slide"],
+                ["Hint button", "Highlight the best next move (2 per game)"],
+                ["New game button", "Back to the board picker"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Scoring</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Board size", "Bigger boards award more points"],
+                ["Time", "Faster solves earn a bonus"],
+                ["Moves", "Staying near the par move count scores best"],
+                ["Hints", "Each hint reduces the score"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-sky-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            The sliding tile puzzle traces back to the 1874 "15 Puzzle" —
+            a numbered square invented by Noyes Palmer Chapman. Fifteen
+            numbered tiles plus one blank had to be slid back into order,
+            and it became an instant worldwide craze.
+          </p>
+          <p>
+            Chapman later proved that half of all possible arrangements
+            were impossible — a discovery that quietly founded an entire
+            branch of group theory. Today the same mechanic lives on as
+            the iconic 15-puzzle app, countless clones, and speedrun
+            communities.
+          </p>
+          <p>
+            This Slide Puzzle keeps that classic ordering challenge and
+            adds four board sizes, three tile styles — numbers, letters,
+            and pictures — plus daily challenges and head-to-head
+            challenges against friends.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

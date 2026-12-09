@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
+import { CircleHelp, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -650,6 +650,7 @@ export default function SnakePage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"snake"}
       className="border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-50 shadow-green-500/10 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -733,102 +734,11 @@ export default function SnakePage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-green-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Guide the snake to eat apples for as long as you can — the run only ends when you crash.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "The snake moves constantly; steer with arrows, WASD, swipe, or the on-screen pad.",
-                    "Eat apples to grow — there is no limit, every apple is bonus score.",
-                    "Hitting a wall or your own tail ends the run immediately.",
-                    "The run ends only when you hit a wall or your own tail — survive longer and eat more for a bigger score.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-green-500/10 text-xs font-bold text-green-700 dark:text-green-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, apples eaten, completion time, and move efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-green-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Swipe on the board", "Steers the snake that direction"],
-                      ["Arrow buttons", "Tap to turn — works on touch and desktop"],
-                      ["Pause button", "Freezes the snake while you think"],
-                      ["End round button", "Finishes the run — progress points only, no XP/gems or achievements"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Arrow keys / WASD", "Steer the snake"],
-                      ["Space or P", "Pause / resume"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-green-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Snake began life in 1976 as a simple arcade cabinet game called
-                  Blockade, and became a phenomenon in 1997 when Nokia bundled it
-                  on the 6110 — the phone that introduced the world to Snake.
-                </p>
-                <p>
-                  Its genius is minimalism: one line grows longer with every
-                  pixel it eats, turning a trivial mechanic into an escalating
-                  test of spatial planning. Speed, not complexity, is what makes
-                  it hard — the same lesson speed-run players still chase today.
-                </p>
-                <p>
-                  This version keeps the classic rules and adds four difficulty
-                  levels from relaxed grids to expert velocity, a daily
-                  challenge with a shared food sequence, head-to-head duels,
-                  and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 px-2 py-1.5 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SnakeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-green-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-green-400 dark:border-green-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SNAKE_LEVELS[id].label}</option>)}
@@ -913,5 +823,98 @@ export default function SnakePage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-green-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Guide the snake to eat apples for as long as you can — the run only ends when you crash.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "The snake moves constantly; steer with arrows, WASD, swipe, or the on-screen pad.",
+              "Eat apples to grow — there is no limit, every apple is bonus score.",
+              "Hitting a wall or your own tail ends the run immediately.",
+              "The run ends only when you hit a wall or your own tail — survive longer and eat more for a bigger score.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-green-500/10 text-xs font-bold text-green-700 dark:text-green-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, apples eaten, completion time, and move efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-green-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Swipe on the board", "Steers the snake that direction"],
+                ["Arrow buttons", "Tap to turn — works on touch and desktop"],
+                ["Pause button", "Freezes the snake while you think"],
+                ["End round button", "Finishes the run — progress points only, no XP/gems or achievements"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Arrow keys / WASD", "Steer the snake"],
+                ["Space or P", "Pause / resume"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-green-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Snake began life in 1976 as a simple arcade cabinet game called
+            Blockade, and became a phenomenon in 1997 when Nokia bundled it
+            on the 6110 — the phone that introduced the world to Snake.
+          </p>
+          <p>
+            Its genius is minimalism: one line grows longer with every
+            pixel it eats, turning a trivial mechanic into an escalating
+            test of spatial planning. Speed, not complexity, is what makes
+            it hard — the same lesson speed-run players still chase today.
+          </p>
+          <p>
+            This version keeps the classic rules and adds four difficulty
+            levels from relaxed grids to expert velocity, a daily
+            challenge with a shared food sequence, head-to-head duels,
+            and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

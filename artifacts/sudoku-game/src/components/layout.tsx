@@ -288,6 +288,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Guides
             </Link>
             <span aria-hidden="true" className="text-border">·</span>
+            <Link href="/articles/" className="text-muted-foreground transition-colors hover:text-foreground">
+              Articles
+            </Link>
+            <span aria-hidden="true" className="text-border">·</span>
             <Link href={buildLegalHref("/privacy", location)} className="text-muted-foreground transition-colors hover:text-foreground">
               Privacy Policy
             </Link>

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { ArrowLeft, BarChart2, BookOpen, Clock, Flame, Gem, Home, Keyboard, RotateCcw, Scroll, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
+import { CircleHelp, ArrowLeft, BarChart2, BookOpen, Clock, Flame, Gem, Home, Keyboard, RotateCcw, Scroll, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
 import { GameCover } from "@/components/game-cover";
 import { GamePageHeader } from "@/components/game-page-header";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
@@ -192,6 +192,80 @@ export default function RubiksPage() {
 
   const level = game ? RUBIKS_LEVELS.find((l) => l.puzzle === game.puzzle) ?? null : null;
 
+  const infoDialogs = (
+    <>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Restore every face of the cube to a single solid color.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Pick a puzzle — 2×2, 3×3, Pyraminx, or 4×4.",
+              "Drag on a face to twist it, or use the on-screen arrows.",
+              "The timer starts when the scramble finishes.",
+              "Fewer moves and faster times earn more points, XP, and gems.",
+              "The puzzle is solved when every visible face is one color.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm text-muted-foreground">
+          <p>Mouse / Touch:</p>
+          <ul className="list-none space-y-1.5">
+            {[
+              ["Drag on a face", "Twist that face"],
+              ["Arrow buttons", "Rotate your view of the cube"],
+              ["Tap a face", "Quick quarter turn"],
+              ["Pinch / scroll", "Zoom in and out"],
+            ].map(([action, result]) => (
+              <li key={action} className="flex justify-between gap-4"><span>{action}</span><span className="text-right font-medium text-foreground">{result}</span></li>
+            ))}
+          </ul>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            The Rubik's Cube was invented in 1974 by Hungarian sculptor and
+            professor Ernő Rubik. He wanted a model to explain 3D movement
+            to his students — and ended up creating the best-selling toy in
+            history.
+          </p>
+          <p>
+            Speedcubers later developed hundreds of algorithms that solve
+            the cube in seconds. This game keeps that challenge friendly:
+            four puzzle sizes, daily shared scrambles, and duels against
+            friends.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
+  );
+
   // ── select screen ────────────────────────────────────────────────────────
   if (status === "select" || status === "loading") {
     return (
@@ -203,6 +277,7 @@ export default function RubiksPage() {
           onBack={() => setLocation("/")}
           gameId="rubiks"
           className="border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-red-50 shadow-rose-500/10 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-red-950/60"
+          onHelp={() => setInfoModal("rules")}
         />
 
         {activeGame && (
@@ -340,75 +415,10 @@ export default function RubiksPage() {
         </MobileContentDisclosure>
 
         {/* Rules modal */}
-        <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-rose-600" /> Rules</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>Restore every face of the cube to a single solid color.</p>
-              <ul className="list-none space-y-2">
-                {[
-                  "Pick a puzzle — 2×2, 3×3, Pyraminx, or 4×4.",
-                  "Drag on a face to twist it, or use the on-screen arrows.",
-                  "The timer starts when the scramble finishes.",
-                  "Fewer moves and faster times earn more points, XP, and gems.",
-                  "The puzzle is solved when every visible face is one color.",
-                ].map((rule, index) => (
-                  <li key={rule} className="flex gap-2">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </DialogContent>
-        </Dialog>
 
-        {/* Controls modal */}
-        <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-rose-600" /> Controls</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm text-muted-foreground">
-              <p>Mouse / Touch:</p>
-              <ul className="list-none space-y-1.5">
-                {[
-                  ["Drag on a face", "Twist that face"],
-                  ["Arrow buttons", "Rotate your view of the cube"],
-                  ["Tap a face", "Quick quarter turn"],
-                  ["Pinch / scroll", "Zoom in and out"],
-                ].map(([action, result]) => (
-                  <li key={action} className="flex justify-between gap-4"><span>{action}</span><span className="text-right font-medium text-foreground">{result}</span></li>
-                ))}
-              </ul>
-            </div>
-          </DialogContent>
-        </Dialog>
+        {infoDialogs}
 
-        {/* Backstory modal */}
-        <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-rose-600" /> Backstory</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                The Rubik's Cube was invented in 1974 by Hungarian sculptor and
-                professor Ernő Rubik. He wanted a model to explain 3D movement
-                to his students — and ended up creating the best-selling toy in
-                history.
-              </p>
-              <p>
-                Speedcubers later developed hundreds of algorithms that solve
-                the cube in seconds. This game keeps that challenge friendly:
-                four puzzle sizes, daily shared scrambles, and duels against
-                friends.
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
+
       </main>
     );
   }
@@ -435,6 +445,15 @@ export default function RubiksPage() {
             className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setInfoModal("rules")}
+            aria-label="How to play"
+            title="How to play"
+            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            <CircleHelp className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -495,6 +514,7 @@ export default function RubiksPage() {
         )}
       </div>
       <p className="text-center text-xs text-muted-foreground">Drag on a face to twist it · use the arrows to rotate the view · tap a face for a quick turn · pinch or scroll to zoom</p>
+      {infoDialogs}
     </div>
   );
 }

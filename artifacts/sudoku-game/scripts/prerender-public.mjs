@@ -168,6 +168,7 @@ const publicPages = [
       ["/quiz/gk", "Play the GK Quiz"],
       ["/themes", "Browse game themes"],
       ["/guides", "Read the puzzle guides"],
+      ["/articles", "Read strategy articles"],
       ["/about", "Learn how the games work"],
     ],
     faq: [
@@ -202,6 +203,14 @@ const publicPages = [
       ["Choose a board for your experience", "Kids mode offers 2×2 and 3×3 boards. Adult mode offers 4×4 and 5×5 boards. Default 4 All mode includes all four sizes. Larger boards have more pieces and earn higher base points."],
       ["Earn points from size, level, and time", "Board size and level set base points. Time adds a capped bonus, while extra moves and used tips reduce the score."],
       ["Play together or on your own", "Try the daily Jigsaw challenge to share the same board with everyone, or create a friend challenge and compare results after both players finish."],
+      ["Jigsaw strategy tips", "Sort edges first, then work inward by colour or pattern. On photo puzzles, find high-contrast landmarks and build outward. Rotating pieces mentally before placing saves time."],
+      ["Assist levels explained", "Guided highlights valid placements, Assisted offers subtler hints, and Challenging removes most help — pick the level that keeps the puzzle fun rather than frustrating."],
+    ],
+    faq: [
+      ["Is the jigsaw puzzle free?", "Yes — every image pack, grid size, and assist level is free to play."],
+      ["How many jigsaw pieces are there?", "Piece counts scale with the chosen grid — smaller grids suit quick sessions, larger grids reward patience with bigger XP rewards."],
+      ["Can I play my own images?", "The game offers curated image themes; check the puzzle picker for the current selection."],
+      ["Does jigsaw have daily challenges?", "Yes — a daily seeded puzzle is available to all players, with a shared leaderboard."],
     ],
     links: [
       ["/jigsaw-challenge", "Play today's Jigsaw challenge"],
@@ -337,6 +346,10 @@ const publicPages = [
         "You can start a puzzle without creating an account. Guest play is useful for a quick session; signing in is optional and lets the site associate completed results, rewards, and personal progress with your profile across devices.",
       ],
     ],
+    faq: [
+      ["Do the guides cover every game?", "Yes — every game on the site has a guide covering the rules, a sample strategy, difficulty levels, and scoring."],
+      ["Are the guides free?", "Yes — all guides are free to read without an account."]
+    ],
     links: [
       ["/sudoku", "Start a Sudoku puzzle"],
       ["/memory", "Start a Memory Match game"],
@@ -404,6 +417,35 @@ const publicPages = [
     schemaType: "Article",
   },
   {
+    route: "/articles",
+    title: "Puzzle Strategy Articles | Play Brain Games . Online",
+    description:
+      "Long-form puzzle strategy guides — memory techniques for card and tile games, logic puzzle methodology, spatial reasoning, scoring strategy, daily challenge habits, and when to use undo and hints.",
+    heading: "Puzzle Strategy Articles",
+    intro:
+      "In-depth guides on the skills behind the games — not just how to play, but how to improve. Each article focuses on one transferable technique you can practise across the whole library.",
+    sections: [
+      ["How to actually get better at puzzle games", "Deliberate practice beats raw playtime: isolate one technique, drill it on puzzles chosen to exercise it, then return to full games. Pattern recognition — not speed — is what separates improving players from plateaued ones."],
+      ["Memory techniques for card and tile games", "Chunking, spatial anchoring, and verbal rehearsal turn raw recall into a trainable skill. Group cards into clusters, fix them to mental grid locations, and subvocalise sequences to create a second memory pathway."],
+      ["A reliable method for logic puzzles", "Logic puzzles are constraint problems — apply the most restrictive constraint first and let deductions cascade. In Nonogram, start with clues that nearly fill their line; in Number Sums, intersect row and column clues. Guessing costs more than it saves."],
+      ["Spatial reasoning for tiling and sorting puzzles", "Mental rotation and backward planning from the goal state solve Slide Puzzle, 2048, and sorting games. Empty space is the only resource that lets you reorder tiles — spend it deliberately."],
+      ["Speed vs accuracy in timed games", "Points combine a level base with time and accuracy factors. The accuracy factor is harsher — a clean slightly-slower run usually outscores a fast sloppy one. Use par time as a pace target, not a deadline."],
+      ["Daily challenges and undo strategy", "The daily challenge removes puzzle-deal luck — same seed for everyone, so scores reflect pure skill. Track daily scores weekly for a clean progress trend. Use undo for new information, not discomfort, and hints at decision points rather than whole-board solves."],
+    ],
+    faq: [
+      ["Are these articles free?", "Yes — every strategy article is free to read, no account required."],
+      ["Do the techniques apply to all games?", "Most do — memory chunking helps Memory Match and Memory Order, constraint-first thinking helps Nonogram and Sudoku, and empty-space planning helps every sorting puzzle."],
+      ["How often are new articles added?", "New strategy guides are added as the game library grows. The game guides page covers rules and tips for every individual game."],
+    ],
+    links: [
+      ["/guides", "Read the game guides"],
+      ["/daily-challenge", "Try today's daily challenges"],
+      ["/leaderboard", "View the leaderboards"],
+      ["/about", "About Play Brain Games"],
+    ],
+    schemaType: "Article",
+  },
+  {
     route: "/sudoku",
     title: "Play Sudoku Online Free | Easy to Expert Puzzles",
     description:
@@ -418,6 +460,14 @@ const publicPages = [
       ["Choose board size before difficulty", "3×3 Baby, 4×4 Mini, and 6×6 Dual boards use fewer cells. 9×9 Classic is the standard layout, and 16×16 Pro uses a larger symbol set. If a puzzle feels crowded, reduce the grid or difficulty rather than rushing."],
       ["Number, letter, and image-symbol play", "The smaller grids also support letter or image-symbol modes. These display options change the symbols you enter, not the Sudoku constraints. Every row, column, and marked box still needs one of each symbol."],
       ["Compare practice on the daily board", "The daily challenge uses the same 9×9 medium puzzle for everyone that day. You can compare completion time and mistakes on an identical board, then return to a regular puzzle when you want to choose a different size or difficulty."],
+      ["Sudoku notation and candidates", "Each cell holds a digit 1–9. Candidates are the small pencil marks showing which digits could still fit a cell — they are the fastest way to spot naked singles, hidden singles, and locked candidates without guessing."],
+      ["Common Sudoku techniques", "Start with singles, then look for naked pairs and triples, pointing pairs, and box-line reduction. On harder grids, X-wings and coloring chains resolve the last few cells. Practise one technique at a time until it becomes automatic."],
+    ],
+    faq: [
+      ["Is Sudoku free to play?", "Yes — every grid size and difficulty is free, including daily challenges and friend duels. Guest play needs no account."],
+      ["Which Sudoku grid should I start with?", "Beginner grids (4×4 and 6×6) teach the logic patterns quickly. Move to 9×9 Classic once you can reliably spot singles and pairs."],
+      ["How do Sudoku hints work?", "Hints reveal a safe digit for the next cell, either directly or by highlighting candidates. Use them when a grid stalls rather than guessing — a wrong digit costs points."],
+      ["Can I challenge friends at Sudoku?", "Yes. Send a head-to-head challenge from the Challenges page; both players solve the same seeded puzzle and compare points."],
     ],
     links: [
       ["/guides", "Learn Sudoku strategies"],
@@ -441,6 +491,12 @@ const publicPages = [
       ["Use the card style that is easiest to scan", "Choose numbers, letters, or themed image symbols. The display can change between sessions, but a match is always two cards with the same symbol."],
       ["Understand flips, time, and results", "The game records how long the round takes and how many flips you make. Faster completion and fewer flips contribute to a higher score. You can replay a board to practise remembering positions more efficiently."],
       ["Play as a guest or sync your results", "You can start a round without signing in. Optional Google sign-in connects your results and profile statistics across devices. Daily and weekly challenges provide another way to practise the same kind of recall."],
+    ],
+    faq: [
+      ["Is Memory Match free?", "Yes — all grid sizes are free to play, with daily challenges and friend duels included."],
+      ["How can I improve my memory score?", "Use a fixed scan pattern, remember positions in pairs rather than single cards, and avoid random flips — each flip costs moves and time."],
+      ["Do I need an account to play?", "No. Memory Match works fully as a guest; signing in syncs stats, streaks, and badges across devices."],
+      ["What do stars or levels mean?", "Completed games award XP and gems scaled by grid size, feeding your profile level and unlockable badges."],
     ],
     links: [
       ["/memory/beginner", "2×4 board · 4 pairs"],
@@ -468,6 +524,8 @@ const publicPages = [
       ["Daily and weekly challenges", "Choose a shared Memory Match challenge and work through the card pairs at your own pace."],
       ["Compare challenge results", "Review completion times, flips, and scores on the challenge leaderboards."],
       ["Keep practising", "Play regular Memory Match boards to build recall, or return to the challenges to track your progress."],
+      ["Memory match techniques", "Flip cards in consistent rows rather than randomly, and verbalise positions ('top-left, third card'). Chunking — grouping cards into remembered clusters — dramatically improves recall on larger grids."],
+      ["How grid size affects difficulty", "More pairs mean more cards and a longer session, but also more chances to build spatial memory. Kids mode offers smaller boards; Adult mode scales up to the largest grids."],
     ],
     links: [
       ["/memory", "Play Memory Match"],
@@ -603,6 +661,11 @@ const publicPages = [
       ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
+    ],
+    faq: [
+      ["How do friend challenges work?", "Send a challenge to another player — you both solve the same seeded game and compare points head-to-head. Challenges appear under Pending until accepted."],
+      ["What happens if a challenge expires?", "Pending challenges expire automatically after their time limit; completed ones record the winner and points for both players."],
+      ["Can I challenge players I don't know?", "Challenges are sent to specific players or shared via invite links that friends can open directly."]
     ],
     links: [
       ["/sudoku", "Practice Sudoku first"],
@@ -754,6 +817,13 @@ const publicPages = [
       ["How scoring works", "Points reflect the difficulty, your completion time, how many tries it took, and hints used. You get up to two hints per game, and finishing awards XP and gems."],
       ["Daily and friend challenges", "The daily Word Search challenge gives everyone the same shared puzzle each day. You can also challenge a friend to compare scores on the same words."],
       ["Play as a guest or save progress", "Start a puzzle without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Word search solving tips", "Scan diagonally as well as horizontally and vertically — most players miss diagonal words. Look for rare letters first (Q, Z, X) since they anchor longer words. Circle found words immediately to avoid re-scanning."],
+      ["Themes and difficulty", "Word lists are themed (animals, food, travel and more) and grid sizes grow with difficulty. Longer words hide in plain sight — check backwards and diagonally too."],
+    ],
+    faq: [
+      ["Is Word Search free?", "Yes — all themes, grid sizes, and difficulties are free, including the daily challenge."],
+      ["Do words appear backwards?", "Yes — words can run in any direction, including backwards and diagonally. Always check every direction from a rare letter."],
+      ["How is Word Search scored?", "Points reward speed and accuracy — finding all words quickly with few wrong taps scores highest."],
     ],
     links: [
       ["/word-search-challenge", "Play today's Word Search challenge"],
@@ -857,6 +927,13 @@ const publicPages = [
       ["Mistakes and hints", "You can afford up to three wrong reveals per game, and two hints that highlight a safe cell. Finishing with fewer mistakes and hints scores higher."],
       ["Daily challenge and leaderboards", "The daily Minesweeper challenge gives everyone the same minefield each day. Completed games earn points, XP, and gems, and feed the Minesweeper leaderboard."],
       ["Play as a guest or save progress", "Start a game without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Minesweeper number patterns", "Learn the classic patterns: a 1-2-1 row means the middle cell is safe, and adjacent clues sharing cells often reveal forced mines. Chord (clicking a satisfied number) to clear neighbours quickly."],
+      ["Flagging strategy", "Flag only when confident — flags are a memory aid, not a requirement. On Expert boards, pattern recognition matters more than clicking every cell."],
+    ],
+    faq: [
+      ["Is Minesweeper free?", "Yes — all board sizes are free, plus a daily challenge and friend duels."],
+      ["How many mistakes can I make?", "Each game allows up to three wrong reveals. Hints highlight a safe cell when you're stuck."],
+      ["What board size should beginners pick?", "Start with Easy (6×6, 5 mines) to learn the number patterns, then move up as your flagging and chording improve."],
     ],
     links: [
       ["/minesweeper-challenge", "Play today's Minesweeper challenge"],
@@ -900,6 +977,13 @@ const publicPages = [
       ["How scoring works", "Points reward a low move count and fast completion relative to the board's par moves and par time. Up to three hints are available per game."],
       ["Daily challenge and leaderboards", "The daily Slide Puzzle challenge gives everyone the same scrambled board each day. Completed games earn points, XP, and gems and feed the Slide Puzzle leaderboard."],
       ["Play as a guest or save progress", "Start a puzzle without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Slide puzzle solving techniques", "Solve row by row from a corner, parking the solved strip and working the next. Rotating the board mentally helps — sometimes solving from a different corner is easier. Use undo to recover from bad moves."],
+      ["Tile styles", "Tiles can show numbers, letters, or pictures from icon themes — picture mode can make patterns easier to read than numbers."],
+    ],
+    faq: [
+      ["Is Slide Puzzle free?", "Yes — all board sizes and tile styles are free to play."],
+      ["What is the hardest Slide Puzzle level?", "Expert is the 5×5 board — the classic 15-puzzle. Plan several moves ahead and keep the empty space near your target row."],
+      ["Can I undo moves?", "Yes — unlimited undo is available, plus reset to restart the same shuffle."],
     ],
     links: [
       ["/slide-puzzle-challenge", "Play today's Slide Puzzle challenge"],
@@ -942,6 +1026,13 @@ const publicPages = [
       ["How scoring works", "Points reward your highest tile combined with speed and move efficiency — bigger merges and faster finishes earn more. Completing a game awards XP and gems scaled by board size."],
       ["Daily challenge and duels", "The daily 2048 challenge gives everyone the same starting board each day, and you can challenge friends to beat your score head-to-head."],
       ["Play as a guest or save progress", "Start a game without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["2048 strategy basics", "Keep your largest tile in a corner and build a snake pattern along the edges. Never move away from your corner unless forced. Merge small tiles early and avoid scattering your big tiles."],
+      ["When to use undo", "Undo is available — use it when a swipe strands a high tile. On larger boards (5×5, 6×6) the extra space rewards careful planning over speed."],
+    ],
+    faq: [
+      ["Is 2048 free?", "Yes — all board sizes are free, with daily challenges and friend challenges."],
+      ["What is the target tile?", "The target grows with board size — bigger boards aim for higher tiles and pay more points."],
+      ["How do I get a high score?", "Corner strategy plus patience: never chase merges in the middle, and keep one escape row and column open."],
     ],
     links: [
       ["/game-2048-challenge", "Play today's 2048 challenge"],
@@ -985,6 +1076,12 @@ const publicPages = [
       ["Retry skipped words", "Stuck on a scramble? Skip it and keep going — every skipped word can be retried before the round closes, so nothing is lost."],
       ["How scoring works", "Points scale with the level base, your accuracy, completion speed, and how few wrong attempts you make. Completing a round awards XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Jumble Words challenge gives everyone the same word set each day, and you can challenge friends to beat your score head-to-head."],
+      ["Jumble word techniques", "Look for common prefixes and suffixes first (-ing, -tion, un-, re-). vowels anchor most English words — try placing A, E, I, O, U early. Use the hint tiles to reveal letters when stuck."],
+      ["Puzzle variety", "Jumbles come from themed word packs with increasing scramble difficulty. Shorter words are quickest; longer ones reward systematic letter placement."],
+    ],
+    faq: [
+      ["Is Jumble Words free?", "Yes — all word packs and difficulties are free to play."],
+      ["How do hints work in Jumble?", "Hints reveal letters of the target word, narrowing the search — use them when a scramble stalls."],
     ],
     links: [
       ["/jumble-challenge", "Play today's Jumble Words challenge"],
@@ -1028,6 +1125,12 @@ const publicPages = [
       ["Keyboard, swipe, or on-screen pad", "Arrow keys or WASD on desktop, swipe on touch screens, or the on-screen direction pad — pick whichever feels natural."],
       ["How scoring works", "Points scale with the level base, apples eaten, survival speed, and turn efficiency. Finishing a run awards XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Snake challenge gives everyone the same food sequence each day, and you can challenge friends to beat your score head-to-head."],
+      ["Snake survival tips", "Plan your route before moving — the snake can't stop. Keep the tail path open so you never trap yourself. On faster speeds, shorter safe loops beat risky shortcuts."],
+      ["Speed and scoring", "Food grows the snake and score; speed levels increase as you eat. Longer survival and higher scores feed the leaderboard."],
+    ],
+    faq: [
+      ["Is Snake free?", "Yes — all speed levels are free, plus daily challenges."],
+      ["How do I get a high Snake score?", "Stay in open space, avoid hugging walls, and never let the tail get boxed in — survival time is the main score driver."],
     ],
     links: [
       ["/snake-challenge", "Play today's Snake challenge"],
@@ -1071,6 +1174,12 @@ const publicPages = [
       ["Rotate, don't rearrange", "Tiles never move — only their orientation changes. Straights, elbows, and crosses each need the right quarter-turn."],
       ["How scoring works", "Points scale with the level base, solve speed against par time, and rotation efficiency. Solved boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Pipe Connect challenge gives everyone the same pipeline seed each day, and you can challenge friends to beat your score head-to-head."],
+      ["Pipe Connect basics", "Rotate pipe pieces to connect the network from source to every outlet. Start from the source and work outward — connected segments glow, showing your progress."],
+      ["Planning ahead", "Before rotating, trace the path each pipe needs. Dead ends waste moves; look for pieces that can serve two connections at once."],
+    ],
+    faq: [
+      ["Is Pipe Connect free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What do the colored pipes mean?", "Each pipe carries a resource type; connect matching endpoints so every outlet receives its colour."],
     ],
     links: [
       ["/pipe-connect-challenge", "Play today's Pipe Connect challenge"],
@@ -1114,6 +1223,12 @@ const publicPages = [
       ["How scoring works", "Points combine the level base with your accuracy and a speed bonus for finishing under the par time. Every correct pick counts toward your score."],
       ["Resume a puzzle later", "An unfinished Odd Images round is saved in your browser, so you can resume where you left off or start a fresh grid set."],
       ["Play as a guest or save progress", "Start a puzzle without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Odd image spotting", "The odd one out usually differs in one attribute — colour, orientation, size, or detail. Scan systematically row by row and compare each tile against its neighbours rather than the whole grid at once."],
+      ["Pace vs accuracy", "Larger grids reward a steady rhythm. When stuck, re-check tiles that share attributes — the odd one often shares everything except one subtle feature."],
+    ],
+    faq: [
+      ["Is Odd Images free?", "Yes — all levels are free to play."],
+      ["How are Odd Images scored?", "Points reward speed and correct picks — wrong taps cost time and points."],
     ],
     links: [
       ["/leaderboard/odd-images/", "View the Odd Images leaderboard"],
@@ -1158,6 +1273,12 @@ const publicPages = [
       ["How scoring works", "Points combine the level base with correct sequences and a speed bonus for finishing under the par time. Hints are available if you lose the thread."],
       ["Daily and friend challenges", "The daily Memory Order challenge deals the same sequence to every player each day. You can also challenge a friend head-to-head."],
       ["Play as a guest or save progress", "Start a round without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Memory order techniques", "Watch the sequence twice before repeating — chunk long sequences into groups of three or four. Subvocalise the pattern ('left, up, right') to anchor it in memory."],
+      ["Sequence length", "Sequences grow longer with level. The key skill is rehearsal — repeat the pattern mentally while it plays."],
+    ],
+    faq: [
+      ["Is Memory Order free?", "Yes — all sequence lengths are free to play."],
+      ["How can I remember longer sequences?", "Chunk the pattern into small groups and attach a verbal or visual cue to each chunk — pure rote repetition fades quickly."],
     ],
     links: [
       ["/leaderboard/memory-order/", "View the Memory Order leaderboard"],
@@ -1202,6 +1323,12 @@ const publicPages = [
       ["How scoring works", "Points start from a level base and adjust for completion and speed — faster clears earn more, while hints and undos reduce efficiency. XP and gems scale with the level."],
       ["Daily and friend challenges", "The daily Mahjong challenge deals the same seeded layout to every player each day. You can also challenge a friend head-to-head on the same board."],
       ["Play as a guest or save progress", "Start a round without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Mahjong solitaire tips", "Always check for free pairs before moving tiles — removing the wrong pair can deadlock the board. Tiles slide left or up only when space allows, so plan removals that open new lanes."],
+      ["Layout and levels", "Layouts grow in complexity across levels. Undo is available when a deal looks unwinnable — use it rather than restarting."],
+    ],
+    faq: [
+      ["Is Mahjong free?", "Yes — all layouts and levels are free, with daily challenges."],
+      ["What are free pairs?", "Identical tiles are only removable when nothing blocks them — a tile is free when its left and top sides are open."],
     ],
     links: [
       ["/leaderboard/mahjong/", "View the Mahjong leaderboard"],
@@ -1247,6 +1374,10 @@ const publicPages = [
       ["Daily challenge and leaderboards", "The daily Science Quiz gives everyone the same questions each day. Completed games feed the Science Quiz leaderboard."],
       ["Play as a guest or save progress", "Start a quiz without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
     ],
+    faq: [
+      ["Is the Science Quiz free?", "Yes — all quiz levels are free to play."],
+      ["What topics does the Science Quiz cover?", "Physics, chemistry, biology, and general science facts across multiple difficulty levels."],
+    ],
     links: [
       ["/quiz-challenge/science", "Play today's Science quiz challenge"],
       ["/leaderboard/science-quiz/", "View the Science Quiz leaderboard"],
@@ -1271,6 +1402,10 @@ const publicPages = [
       ["Daily challenge and leaderboards", "The daily Maths Quiz gives everyone the same questions each day. Completed games feed the Maths Quiz leaderboard."],
       ["Play as a guest or save progress", "Start a quiz without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
     ],
+    faq: [
+      ["Is the Maths Quiz free?", "Yes — all quiz levels are free to play."],
+      ["What does the Maths Quiz cover?", "Arithmetic, fractions, percentages, and problem-solving questions across difficulty levels."],
+    ],
     links: [
       ["/quiz-challenge/maths", "Play today's Maths quiz challenge"],
       ["/leaderboard/maths-quiz/", "View the Maths Quiz leaderboard"],
@@ -1294,6 +1429,10 @@ const publicPages = [
       ["What you'll be asked", "Questions cover capitals, currencies, history, sports, science, and world records — from common facts to expert-level trivia."],
       ["Daily challenge and leaderboards", "The daily GK Quiz gives everyone the same questions each day. Completed games feed the GK Quiz leaderboard."],
       ["Play as a guest or save progress", "Start a quiz without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+    ],
+    faq: [
+      ["Is the GK Quiz free?", "Yes — all quiz levels are free to play."],
+      ["What does the GK Quiz cover?", "General knowledge — history, geography, sports, and current affairs across difficulty levels."],
     ],
     links: [
       ["/quiz-challenge/gk", "Play today's GK quiz challenge"],
@@ -1455,6 +1594,12 @@ const publicPages = [
       ["One correct operator", "Every question is built so exactly one operator produces the shown answer, so there is always a unique correct pick."],
       ["How scoring works", "Points scale with the level base, accuracy, a speed bonus against par time, and a clean-round bonus for few wrong guesses. Rounds award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Maths Operator challenge gives everyone the same seeded equations each day, and you can challenge friends to beat your score head-to-head."],
+      ["Maths operator tactics", "Look for equations that can be balanced by one move. Prioritise rows and columns close to a solution — nearly-correct lines often resolve with a single swap."],
+      ["Number sense", "Mental arithmetic shortcuts (making tens, halving) speed up evaluation. On harder grids, check all four directions before committing a move."],
+    ],
+    faq: [
+      ["Is Maths Operator free?", "Yes — all difficulties are free, with daily challenges and duels."],
+      ["How is Maths Operator scored?", "Points reward speed and move efficiency — solving with fewer swaps scores higher."],
     ],
     links: [
       ["/maths-operator-challenge", "Play today's Maths Operator challenge"],
@@ -1517,6 +1662,12 @@ const publicPages = [
       ["One power source, many bulbs", "Unlike a single pipe path, every bulb needs its own route back to the center — plan the circuits before you start turning."],
       ["How scoring works", "Points scale with the level base, solve speed against par time, and rotation efficiency. Solved boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Light Connect challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Light Connect strategy", "Connect all bulbs with minimal wire length. Work from the edges inward and avoid crossing paths — plan the route before placing each segment."],
+      ["Efficiency scoring", "Shorter total wire and fewer moves earn more points. Preview routes where possible before committing tiles."],
+    ],
+    faq: [
+      ["Is Light Connect free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Light Connect?", "Link every bulb on the grid using the fewest tiles and shortest paths possible."],
     ],
     links: [
       ["/light-connect-challenge", "Play today's Light Connect challenge"],
@@ -1579,6 +1730,12 @@ const publicPages = [
       ["Six question topics", "Mental Math, Word Problems, Analogies, Number Series, Coding-Decoding, and Logic — every question is labeled with its category."],
       ["How scoring works", "Points scale with the level base, accuracy, and completion speed against par time. Clean rounds award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Aptitude challenge gives everyone the same seeded question set each day, and you can challenge friends to beat your score head-to-head."],
+      ["Aptitude practice", "These puzzles test reasoning patterns — series, analogies, and logic grids. Look for the rule governing each sequence before testing options; the first plausible answer is often a distractor."],
+      ["Time management", "Work systematically: identify the pattern type first, then apply it. Flag uncertain items and return rather than stalling."],
+    ],
+    faq: [
+      ["Is Aptitude free?", "Yes — all puzzle packs are free to play."],
+      ["What kinds of aptitude puzzles are there?", "Number series, verbal analogies, logic grids, and pattern recognition — each pack focuses on a reasoning skill."],
     ],
     links: [
       ["/aptitude-challenge", "Play today's Aptitude challenge"],
@@ -1641,6 +1798,12 @@ const publicPages = [
       ["Push-only mechanics", "You can shove crates forward but never pull them back, so every push has to be planned — corner deadlocks are real."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Box Push challenge gives everyone the same seeded warehouse puzzle each day, and you can challenge friends to beat your score head-to-head."],
+      ["Box Push tactics", "Plan pushes backwards from the goal — every push is permanent, so count moves before committing. Use walls to your advantage: a box against a wall can only be pushed one way."],
+      ["Deadlock avoidance", "Never push a box into a corner it can't leave. If a level looks unsolvable, undo early — restart costs less than a long dead end."],
+    ],
+    faq: [
+      ["Is Box Push free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Box Push?", "Push every crate onto its marked target tile using the minimum number of pushes."],
     ],
     links: [
       ["/box-push-challenge", "Play today's Box Push challenge"],
@@ -1703,6 +1866,12 @@ const publicPages = [
       ["Pour-only mechanics", "You can only pour onto a matching top color or an empty tube, and only the contiguous run on top moves — every pour order matters."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and pour efficiency under the par pour count. Solved puzzles award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Liquid Tube challenge gives everyone the same seeded tube layout each day, and you can challenge friends to beat your score head-to-head."],
+      ["Liquid Tube solving", "Treat each tube as a stack — pour only when the top colours match or the destination has room. Empty tubes are precious: never waste one on a partial pour."],
+      ["Colour grouping", "Group same-coloured segments together early. Longer tubes need planning — a wrong pour can bury a needed colour under others."],
+    ],
+    faq: [
+      ["Is Liquid Tube free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What is the goal in Liquid Tube?", "Sort every coloured segment into its own tube so each tube holds a single colour."],
     ],
     links: [
       ["/liquid-tube-challenge", "Play today's Liquid Tube challenge"],
@@ -1765,6 +1934,12 @@ const publicPages = [
       ["Move-only mechanics", "You can only move onto a matching top color or an empty tube, and only the contiguous run on top moves — every move order matters."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Ball Sort challenge gives everyone the same seeded tube layout each day, and you can challenge friends to beat your score head-to-head."],
+      ["Ball Sort strategy", "Empty tubes are your main resource — never pour a single ball into an empty tube unless it starts a useful chain. Group matching colours together before moving to the next tube."],
+      ["Undo wisely", "Undo is unlimited — use it freely when a sequence looks wrong. On harder levels, one misplaced ball can cost many moves to fix."],
+    ],
+    faq: [
+      ["Is Ball Sort free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Ball Sort?", "Pour balls between tubes until every tube contains only one colour."],
     ],
     links: [
       ["/ball-sort-challenge", "Play today's Ball Sort challenge"],
@@ -1828,6 +2003,12 @@ const publicPages = [
       ["Select and unselect", "Every cell holds a number from 1 to 9 — tap to select it green so it counts toward its row and column sums, tap again to unselect it."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and tap efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Number Sums challenge gives everyone the same seeded grid each day, and you can challenge friends to beat your score head-to-head."],
+      ["Number Sums approach", "Each row and column clue tells you the sum of selected cells. Start with extreme clues — a clue near the minimum or maximum constrains the grid heavily and often forces early picks."],
+      ["Deduction order", "Cross-reference row and column sums: a cell counted by both a row and a column clue gives you two equations. Solve those intersections first."],
+    ],
+    faq: [
+      ["Is Number Sums free?", "Yes — all grid sizes are free, with daily challenges and duels."],
+      ["How do I solve Number Sums grids?", "Select cells so every row and column totals its clue. Intersecting clues are the fastest way to pin down forced cells."],
     ],
     links: [
       ["/number-sums-challenge", "Play today's Number Sums challenge"],
@@ -1890,6 +2071,13 @@ const publicPages = [
       ["Clues, not colors", "Each clue lists the run lengths of filled cells in that row or column, separated by at least one empty cell. Fill cells until the runs match every clue exactly."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and tap efficiency under the par move count. Solved puzzles award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Nonogram challenge gives everyone the same seeded puzzle each day, and you can challenge friends to beat your score head-to-head."],
+      ["Nonogram clue reading", "A clue like 3 1 means a run of three filled cells, at least one gap, then one more. When a clue's minimum length nearly fills the line, the pattern is almost determined — start there."],
+      ["Solving routine", "Alternate rows and columns: deductions on one line feed the perpendicular lines. Mark cells that can never be filled — eliminating is often faster than filling."],
+    ],
+    faq: [
+      ["Is Nonogram free?", "Yes — all grid sizes are free, with daily challenges and duels."],
+      ["What grid sizes does Nonogram have?", "Easy is 5×5, Medium 10×10, Hard 15×15, and Expert 20×20 — Easy suits Kids mode, larger grids are Adult challenges."],
+      ["How is Nonogram scored?", "Points reward fast solves and efficient taps — finishing under par time and par moves earns the best score."],
     ],
     links: [
       ["/nonogram-challenge", "Play today's Nonogram challenge"],
@@ -1952,6 +2140,13 @@ const publicPages = [
       ["Reshuffle on Hard and Expert", "On the harder levels the remaining numbers move to new cells after every correct pick, so you must re-scan the board each step — there is no memorizing positions."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and a clean-tap factor — every wrong tap trims the score. Finished boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Find the Number challenge deals the same seeded board (and reshuffle sequence) to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["Number hunt techniques", "Use a consistent scan pattern — rows, columns, or a spiral — so your eyes learn where to look next. On reshuffle levels, re-orient quickly after each pick: find a corner, sweep one row, then the rest."],
+      ["Reshuffle levels", "On Hard and Expert the remaining numbers move after every correct tap. Speed comes from a fast, repeatable sweep, not guessing — wrong taps cost both time and points."],
+    ],
+    faq: [
+      ["Is Find the Number free?", "Yes — all board sizes are free, with daily challenges and duels."],
+      ["What are the Find the Number levels?", "Easy 6×6 with 20 numbers, Medium 7×7 with 30, Hard 9×9 with 50, Expert 10×10 with 100 — Hard and Expert reshuffle after every pick."],
+      ["Does the game highlight the next number?", "No — the banner above the board shows which number to find, but locating it on the grid is the challenge. A hint can pinpoint it when you're stuck."],
     ],
     links: [
       ["/find-number-challenge", "Play today's Find the Number challenge"],
@@ -2014,6 +2209,13 @@ const publicPages = [
       ["Classic Klondike rules", "Tableau columns build down in alternating colors and only Kings fill empty columns. Foundations each take one suit from Ace to King."],
       ["How scoring works", "Classic Klondike points — waste to tableau pays 5, to foundation pays 10, tableau moves pay 5–10, and every win adds a +700 bonus. Score clamps at zero."],
       ["Daily challenge and duels", "The daily Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["Klondike solitaire strategy", "Move Aces and Twos to foundations immediately, preserve empty columns for Kings, and prefer moves that flip face-down cards. Before recycling the stock, scan every column for safe plays."],
+      ["Draw-1 vs Draw-3", "Draw 1 gives more passes through the stock; Draw 3 is faster but hides cards longer. Unlimited redeals on Easy/Medium, limited on Hard/Expert."],
+    ],
+    faq: [
+      ["Is Solitaire free?", "Yes — all difficulty levels are free, with daily challenges and duels."],
+      ["What are the Solitaire levels?", "Easy and Medium draw 1 card with unlimited redeals; Hard and Expert draw 3 with 3 or 1 redeals."],
+      ["Can I undo in Solitaire?", "Yes — unlimited undo is available, plus a waste recycle when redeals remain."],
     ],
     links: [
       ["/solitaire-challenge", "Play today's Solitaire challenge"],
@@ -2076,6 +2278,12 @@ const publicPages = [
       ["Spider rules", "Only same-suit descending sequences move as a unit, any card can fill an empty column, and complete King-to-Ace runs collect automatically once every card is face up."],
       ["How scoring works", "Every tableau move earns 5 points and each cleared run pays 500, with a +700 win bonus — finish fast for a bigger score."],
       ["Daily challenge and duels", "The daily Spider Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["Spider solitaire strategy", "Build same-suit sequences from King down and clear complete K→A runs. Empty columns are precious — only send a King there when it advances a run or flips a card. Plan stack moves before committing."],
+      ["Suit counts matter", "Easy deals one suit, Medium two, Hard four — more suits means longer sequences and tighter planning."],
+    ],
+    faq: [
+      ["Is Spider Solitaire free?", "Yes — all difficulty levels are free, with daily challenges and duels."],
+      ["How do Spider runs work?", "A complete King-to-Ace sequence of one suit clears automatically for points. Partial sequences move as stacks only when suits align."],
     ],
     links: [
       ["/spider-challenge", "Play today's Spider challenge"],
@@ -2138,6 +2346,13 @@ const publicPages = [
       ["FreeCell rules", "Tableau piles build down in rank with alternating colors. A stack moves as one unit only when it's a clean run and your free cells plus empty columns give you enough reach."],
       ["How scoring works", "Every move earns 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, with a +700 win bonus on top."],
       ["Daily challenge and duels", "The daily FreeCell Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["FreeCell strategy", "Every card is face-up — the game is pure planning. Use free cells to temporarily park cards, and remember the supermove rule: (empty cells + 1) × 2^(empty columns) cards can move as one stack."],
+      ["Free-cell budgeting", "Easy gives 6 free cells, Expert only 3. Treat free cells as a scarce resource — park cards that unblock the most tableau moves."],
+    ],
+    faq: [
+      ["Is FreeCell free?", "Yes — all free-cell counts are free, with daily challenges and duels."],
+      ["What are the FreeCell levels?", "Easy 6 free cells, Medium 5, Hard 4, Expert 3 — fewer cells means tighter planning."],
+      ["Does FreeCell have an auto-complete?", "Yes — once the endgame is clear, Auto-complete finishes the foundations for you."],
     ],
     links: [
       ["/freecell-challenge", "Play today's FreeCell challenge"],
@@ -2200,6 +2415,13 @@ const publicPages = [
       ["Pyramid rules", "All 28 pyramid cards are face-up in a seven-tier triangle. A card is playable once nothing covers it, and only exposed cards can be removed."],
       ["How scoring works", "Every pair removed earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
       ["Daily challenge and duels", "The daily Pyramid Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["Pyramid solitaire strategy", "All 28 cards are face-up — every exposed pair summing to 13 is a candidate. Prioritise removals that unblock the most covered cards, and check whether a waste card pairs with an exposed pyramid card before recycling."],
+      ["Pass management", "Easy flips the stock unlimited times; Medium 5 passes, Hard 3, Expert 1. Never recycle while a productive pair remains."],
+    ],
+    faq: [
+      ["Is Pyramid Solitaire free?", "Yes — all pass counts are free, with daily challenges and duels."],
+      ["What are the Pyramid levels?", "Easy unlimited passes, Medium 5, Hard 3, Expert 1 — fewer passes means every stock card counts."],
+      ["How do pyramid pairs work?", "Two exposed cards summing to 13 are removed; a King counts as 13 on its own."],
     ],
     links: [
       ["/pyramid-challenge", "Play today's Pyramid challenge"],
@@ -2262,6 +2484,13 @@ const publicPages = [
       ["TriPeaks rules", "All 28 tableau cards start in three peaks — only the bottom row is face-up, and a card flips once both cards covering it are cleared. A card is playable when its rank is exactly one off the waste top."],
       ["How scoring works", "Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
       ["Daily challenge and duels", "The daily Tripeaks Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["TriPeaks strategy", "Clear the bottom row first to flip covered cards, and keep the waste flexible — ranks one higher or lower than the waste top are playable. Saving a useful card for later often beats playing it immediately."],
+      ["Pass management", "Easy flips unlimited times; Medium 5, Hard 3, Expert 1. Check every playable tableau card before recycling the waste."],
+    ],
+    faq: [
+      ["Is TriPeaks free?", "Yes — all pass counts are free, with daily challenges and duels."],
+      ["What are the TriPeaks levels?", "Easy unlimited passes, Medium 5, Hard 3, Expert 1."],
+      ["How do TriPeaks cards match?", "Play any exposed card one rank higher or lower than the waste top — suits don't matter and A wraps to K."],
     ],
     links: [
       ["/tripeaks-challenge", "Play today's Tripeaks challenge"],
@@ -2324,6 +2553,13 @@ const publicPages = [
       ["Crescent rules", "Two decks deal 96 cards into sixteen piles of six arranged in a crescent arc, plus eight foundations — one up and one down per suit. Cards move only as single cards onto in-suit neighbors one rank apart, and K wraps to A."],
       ["How scoring works", "Foundation moves earn the most points, tableau moves score a little, and each redeal costs points — clearing all 96 tableau cards wins the game, with a +700 win bonus on top."],
       ["Daily challenge and duels", "The daily Crescent Solitaire challenge deals the same seeded crescent to every player each day, and you can challenge friends to beat your score head-to-head."],
+      ["Crescent solitaire strategy", "Single-card moves only, so every foundation card must travel through the tableau legally. Use the redeal rotation to bring buried cards forward — with fewer redeals, plan each rotation carefully."],
+      ["Foundation transfers", "Cards can move between a suit's up and down foundations when they meet — watch for chances to consolidate suits."],
+    ],
+    faq: [
+      ["Is Crescent Solitaire free?", "Yes — all redeal counts are free, with daily challenges and duels."],
+      ["What are the Crescent levels?", "Easy face-up with 6 redeals, Medium 5, Hard 4, Expert the classic 3."],
+      ["How does the Crescent redeal work?", "Each redeal rotates every tableau pile's bottom card to the top — limited uses, so spend them when piles are stuck."],
     ],
     links: [
       ["/crescent-challenge", "Play today's Crescent challenge"],
@@ -2386,6 +2622,12 @@ const publicPages = [
       ["Drag-to-connect mechanics", "Draw a path from each colored dot to its twin — paths cannot cross, and every cell on the board must be covered to win."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and stroke efficiency under the par move count. Solved boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Color Loops challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Color Loops technique", "Connect each colour pair without crossings and fill every cell. Start with constrained pairs — dots near edges or corners have fewer route options and should be solved first."],
+      ["Fill efficiency", "Every cell must be covered, so paths must interlock perfectly. Sketch routes mentally before dragging — a wrong path often means restarting the board."],
+    ],
+    faq: [
+      ["Is Color Loops free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What are the Color Loops levels?", "Easy connects 3 pairs on 5×5, Medium 4 on 6×6, Hard 5 on 7×7, Expert 6 on 8×8."],
     ],
     links: [
       ["/color-loops-challenge", "Play today's Color Loops challenge"],
@@ -2448,6 +2690,12 @@ const publicPages = [
       ["Match-or-empty mechanics", "Only the top ring of a peg can move, and it lands only on a matching color or an empty peg — plan which color surfaces next."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Ring Sort challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Ring Sort strategy", "Move rings between pegs to group colours. Plan several moves ahead — each move is permanent, and the goal state needs every peg holding a single colour."],
+      ["Empty peg usage", "An empty peg is your only way to reorder rings. Use it to stage a sequence, never as permanent storage."],
+    ],
+    faq: [
+      ["Is Ring Sort free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Ring Sort?", "Sort all rings so each peg contains only one colour."],
     ],
     links: [
       ["/ring-sort-challenge", "Play today's Ring Sort challenge"],
@@ -2510,6 +2758,12 @@ const publicPages = [
       ["Match-or-empty mechanics", "Only the top bolt or nut of a peg can move, and it lands only on a matching color or an empty peg — plan which color surfaces next."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved boards award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Bolt Sort challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Bolt Sort tactics", "Sort bolts by size or type onto the correct pegs. Move the most-constrained bolts first — pieces with few legal destinations limit your options if left too long."],
+      ["Undo and planning", "Unlimited undo lets you experiment safely. On larger boards, sketch the target arrangement before moving anything."],
+    ],
+    faq: [
+      ["Is Bolt Sort free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Bolt Sort?", "Place every bolt onto its matching peg or slot until the board is sorted."],
     ],
     links: [
       ["/bolt-sort-challenge", "Play today's Bolt Sort challenge"],
@@ -2572,6 +2826,12 @@ const publicPages = [
       ["Slide-along-lane mechanics", "Cars move only along their own row or column and only into empty cells — find the right order and the whole lot unjams."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Cleared lots award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Traffic Jam challenge gives everyone the same seeded traffic each day, and you can challenge friends to beat your score head-to-head."],
+      ["Traffic Jam strategy", "The exit is the goal — clear cars blocking the target vehicle first. Work backwards: identify which cars must move to free your path, then clear them in order."],
+      ["Minimal moves", "Every move counts toward your score. Before moving a car, check whether it actually advances the target's path — decorative moves waste your budget."],
+    ],
+    faq: [
+      ["Is Traffic Jam free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Traffic Jam?", "Slide cars out of the jammed grid so the highlighted vehicle can exit."],
     ],
     links: [
       ["/traffic-jam-challenge", "Play today's Traffic Jam challenge"],
@@ -2634,6 +2894,12 @@ const publicPages = [
       ["One-way movement", "Animals slide only toward their arrow and can never reverse — plan the escape chain before the first move."],
       ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Cleared pens award XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Animal Escape challenge gives everyone the same seeded animals each day, and you can challenge friends to beat your score head-to-head."],
+      ["Animal Escape planning", "Free the animals by clearing paths to the exits. Remove blockers closest to exits first — animals can't pass through occupied tiles, so order matters more than speed."],
+      ["Undo freely", "Undo is unlimited — experiment with removal orders without penalty. On crowded boards, sketch the dependency chain before committing."],
+    ],
+    faq: [
+      ["Is Animal Escape free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What is the goal in Animal Escape?", "Clear enough tiles so every animal can reach its exit."],
     ],
     links: [
       ["/animal-escape-challenge", "Play today's Animal Escape challenge"],
@@ -2753,6 +3019,13 @@ const publicPages = [
       ["How scoring works", "Points scale with puzzle size and reward finishing under the par time with few moves. Every solve earns XP and gems."],
       ["Daily challenge and duels", "A new puzzle drops daily at 00:00 UTC for everyone to race, and you can challenge friends to solve the same scramble from the Challenges page."],
       ["Play as a guest or save progress", "Start solving without an account. Optional Google sign-in connects your results, stats, and streaks to a profile across devices."],
+      ["Rubik's Cube basics", "Learn one algorithm at a time — the cross, then the white corners, then middle edges, then the yellow face. Finger tricks (flicking, not grabbing) dramatically improve speed."],
+      ["Speedcubing path", "Once you can solve consistently, drill algorithms slowly until they're muscle memory, then add a timer. The 2×2 and Pyraminx are gentler on-ramps to the 3×3 and 4×4."],
+    ],
+    faq: [
+      ["Is the Rubik's Cube game free?", "Yes — the 2×2, 3×3, Pyraminx, and 4×4 are all free to play."],
+      ["Which puzzle should beginners start with?", "The Pocket Cube (2×2) teaches layer-by-layer thinking with fewer pieces; the Pyraminx is even simpler. Move to the 3×3 once you're comfortable."],
+      ["How is Rubik's Cube scored?", "Points scale with puzzle size — the 4×4 pays the most — with bonuses for beating par time and penalties for extra moves."],
     ],
     links: [
       ["/leaderboard/rubiks/", "View the Rubik's Cube leaderboard"],

@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ArrowRight, CalendarDays, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
 import { useSound } from "@/hooks/use-sound";
 import { Confetti } from "@/components/confetti";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -545,6 +545,7 @@ export default function Game({ id }: { id: string }) {
   const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const [showNewGameDialog, setShowNewGameDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const [showHelpDialog, setShowHelpDialog] = useState(false);
   const [wrongCells, setWrongCells] = useState<Set<number>>(new Set());
   const [flashCells, setFlashCells] = useState<Set<number>>(new Set());
   const [highlightedNumber, setHighlightedNumber] = useState<string | null>(null);
@@ -2074,11 +2075,21 @@ export default function Game({ id }: { id: string }) {
         backLabel="Back"
         onBack={() => setShowLeaveDialog(true)}
         gameId="sudoku"
+        onHelp={() => setShowHelpDialog(true)}
         className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
       />
       {/* Top controls — single line */}
       <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
         <GameSoundToggle sounds={sounds} />
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 w-8 shrink-0 gap-1 px-2"
+          onClick={() => setShowHelpDialog(true)}
+          aria-label="How to play"
+        >
+          <CircleHelp className="h-4 w-4" />
+        </Button>
 
         {!isDailyChallengeGame && (
           <>
@@ -2488,6 +2499,55 @@ export default function Game({ id }: { id: string }) {
           ]}
         />
       </div>{/* end two-column */}
+
+      {/* How to play dialog */}
+      <Dialog open={showHelpDialog} onOpenChange={setShowHelpDialog}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BookOpen className="h-5 w-5 text-sky-600" /> How to play
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm text-muted-foreground">
+            <div className="space-y-2 leading-relaxed">
+              <p>Sudoku is a logic puzzle played on a grid divided into rows, columns, and boxes.</p>
+              <ul className="list-none space-y-2">
+                {[
+                  'Every row must contain each symbol exactly once.',
+                  'Every column must contain each symbol exactly once.',
+                  'Every box must contain each symbol exactly once.',
+                  'Each puzzle has one unique solution, so logical deduction is enough.',
+                  'Pre-filled cells are fixed and cannot be changed.',
+                ].map((rule, i) => (
+                  <li key={rule} className="flex gap-2">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{i + 1}</span>
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t pt-3">
+              <p className="mb-2 font-semibold text-foreground">Controls</p>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {[
+                  ['Tap / click a cell', 'Select it'],
+                  ['Tap a number', 'Fill the selected cell'],
+                  ['Pencil tool', 'Toggle note (candidate) mode'],
+                  ['Eraser tool', 'Clear the selected cell'],
+                  ['Arrow keys', 'Move between cells'],
+                  ['N', 'Toggle note mode'],
+                  ['Z (Ctrl+Z)', 'Undo last move'],
+                ].map(([action, result]) => (
+                  <div key={action} className="flex justify-between gap-3">
+                    <span>{action}</span>
+                    <span className="text-right font-medium text-foreground">{result}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

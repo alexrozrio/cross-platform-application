@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, CircleDot, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { CircleHelp, BookOpen, Check, CircleDot, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -532,6 +532,7 @@ export default function BoltSortPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId="bolt-sort"
       className="border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-50 shadow-orange-500/10 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -615,110 +616,11 @@ export default function BoltSortPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-orange-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Sort the colors — move bolts between pegs until every peg holds a single color.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-                    "Tap a peg to lift its top bolt, then tap another peg to slide it on.",
-                    "You can only move onto a matching top color or an empty peg.",
-                    "The round ends when every peg is a single color — or when you give up.",
-                    "Every puzzle is solvable; undo (Z) and reset (R) are always available.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-500/10 text-xs font-bold text-orange-700 dark:text-orange-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and move efficiency.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-orange-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Tap a peg", "Lifts its top bolt"],
-                      ["Tap another peg", "Slides the bolt on if the color matches or it's empty"],
-                      ["Tap the same peg", "Deselects it"],
-                      ["Undo button", "Reverses the last move"],
-                      ["Reset button", "Restores the starting pegs"],
-                      ["Pause button", "Freezes the timer while you think"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["1 – 8", "Select a peg, then another to move"],
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Reset the pegs to the start"],
-                      ["Esc", "Deselect the current peg"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-orange-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Bolt Sort is the mobile-era descendant of the classic bolt-sort
-                  puzzle that swept puzzle apps in the early 2010s. Its rule
-                  is beautifully simple: slide the top bolt of one peg onto another,
-                  but only onto a matching color or an empty peg — then sort
-                  every color into its own peg.
-                </p>
-                <p>
-                  The constraint is what makes it devilish. A single careless
-                  move can trap a color beneath another, and the two spare
-                  empty pegs are your only escape route. Experts think in
-                  terms of "unblocking" — freeing the colors you need before
-                  you need them.
-                </p>
-                <p>
-                  This version deals four board sizes from a gentle 3-color
-                  starter to a brain-melting 6-color expert layout, a daily
-                  challenge with a shared seed, head-to-head duels, and
-                  persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-orange-600" />{fmt(elapsed)}</span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Move className="h-3.5 w-3.5 text-orange-600" />{game.state.moves} moves</span>
             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:flex"><CircleDot className="h-3.5 w-3.5 text-orange-600" />{sortedCount}/{cfg?.colors ?? 0} colors sorted</span>
@@ -850,5 +752,106 @@ export default function BoltSortPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-orange-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Sort the colors — move bolts between pegs until every peg holds a single color.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
+              "Tap a peg to lift its top bolt, then tap another peg to slide it on.",
+              "You can only move onto a matching top color or an empty peg.",
+              "The round ends when every peg is a single color — or when you give up.",
+              "Every puzzle is solvable; undo (Z) and reset (R) are always available.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-500/10 text-xs font-bold text-orange-700 dark:text-orange-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and move efficiency.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-orange-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Tap a peg", "Lifts its top bolt"],
+                ["Tap another peg", "Slides the bolt on if the color matches or it's empty"],
+                ["Tap the same peg", "Deselects it"],
+                ["Undo button", "Reverses the last move"],
+                ["Reset button", "Restores the starting pegs"],
+                ["Pause button", "Freezes the timer while you think"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["1 – 8", "Select a peg, then another to move"],
+                ["Z or U", "Undo the last move"],
+                ["R", "Reset the pegs to the start"],
+                ["Esc", "Deselect the current peg"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-orange-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Bolt Sort is the mobile-era descendant of the classic bolt-sort
+            puzzle that swept puzzle apps in the early 2010s. Its rule
+            is beautifully simple: slide the top bolt of one peg onto another,
+            but only onto a matching color or an empty peg — then sort
+            every color into its own peg.
+          </p>
+          <p>
+            The constraint is what makes it devilish. A single careless
+            move can trap a color beneath another, and the two spare
+            empty pegs are your only escape route. Experts think in
+            terms of "unblocking" — freeing the colors you need before
+            you need them.
+          </p>
+          <p>
+            This version deals four board sizes from a gentle 3-color
+            starter to a brain-melting 6-color expert layout, a daily
+            challenge with a shared seed, head-to-head duels, and
+            persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

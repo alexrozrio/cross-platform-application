@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
@@ -526,7 +526,6 @@ export default function WordSearchPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-violet-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-
       {game.challengeId && <section className="rounded-xl border border-violet-200 bg-card p-4 text-center dark:border-violet-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
         {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You completed in {fmt(elapsed)} and earned {reward?.points?.toLocaleString() ?? "…"} points. Waiting for your opponent to finish…</p> : (() => {
@@ -566,6 +565,7 @@ export default function WordSearchPage() {
       onBack={() => setLocation("/")}
       gameId={"word-search"}
       className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`flex flex-col gap-2.5 sm:gap-5 ${game ? "lg:grid lg:grid-cols-[minmax(0,1fr)_280px]" : ""}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -686,109 +686,7 @@ export default function WordSearchPage() {
           </MobileContentDisclosure>
 
           {/* Rules modal */}
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-violet-600" /> Rules
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Word Search hides themed words inside a letter grid. Find them all to complete the puzzle.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty and a word theme, then start the puzzle.",
-                    "Words run in straight lines: across, down, and on Medium/Hard also diagonally — Hard includes backwards words too.",
-                    "Press on a word's first letter and drag to its last letter, then release to reveal it.",
-                    "Found words are coloured in and crossed off the word list.",
-                    "Finish when every word on the list has been found.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points are based on the level, completion time, tries, and hints used. Finishing awards XP and 💎 gems.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
 
-          {/* Controls modal */}
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Keyboard className="h-5 w-5 text-violet-600" /> Controls
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Press on a letter", "Start selecting a line of cells"],
-                      ["Drag across letters", "Extend the selection in a straight line"],
-                      ["Release on the last letter", "Submit the selection"],
-                      ["Hint button", "Highlight one unfound word (2 per game)"],
-                      ["Theme selector", "Switch word list and start a new puzzle"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Scoring</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Level", "Higher levels award more points"],
-                      ["Time", "Faster completion earns a bonus"],
-                      ["Tries", "Fewer wrong selections = better score"],
-                      ["Tips", "Each hint reduces the score"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Backstory modal */}
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Scroll className="h-5 w-5 text-violet-600" /> Backstory
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Word search puzzles are a mid-20th-century invention. They are
-                  commonly credited to Norman E. Gibat, who created them for a
-                  puzzle book published in 1968, and they quickly became a
-                  newspaper and magazine staple.
-                </p>
-                <p>
-                  The appeal is simple: a grid of random letters hides a list of
-                  themed words, and the solver scans for patterns — double
-                  letters, uncommon combinations, and the shapes words make
-                  across the grid.
-                </p>
-                <p>
-                  This Word Search keeps that classic format and adds themed
-                  word lists, four difficulty levels, daily challenges, and
-                  head-to-head challenges against friends.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="flex flex-col rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           <div className="mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-rose-300 via-violet-300 to-cyan-300 px-1.5 pb-1.5 pt-9 shadow-lg shadow-violet-500/15 dark:from-rose-800 dark:via-violet-800 dark:to-cyan-800">
             <div className="relative">
@@ -834,6 +732,7 @@ export default function WordSearchPage() {
           </div>
           <div className="mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <>
                 <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
@@ -864,5 +763,109 @@ export default function WordSearchPage() {
       </section>
       {game && <aside className="order-first rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 p-2 shadow-lg shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 sm:p-4 lg:order-none"><div className="mb-1 flex items-center justify-between sm:mb-3"><h2 className="text-[11px] font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300 sm:text-base sm:normal-case sm:tracking-normal sm:text-foreground">Words to find</h2><span className="rounded-full bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300 sm:px-2 sm:py-1 sm:text-xs">{game.found.length}/{game.puzzle.words.length}</span></div>{hintWord && <p className="mb-1.5 rounded-lg bg-amber-500/10 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-200 sm:mb-2 sm:px-3 sm:py-2 sm:text-xs">Hint: look for <strong>{hintWord}</strong></p>}<p className="text-[11px] font-medium leading-relaxed text-foreground lg:hidden">{game.puzzle.words.map((word, i) => { const found = game.found.includes(word); return <React.Fragment key={word}>{i > 0 && <span className="text-muted-foreground"> · </span>}<span className={found ? "text-muted-foreground line-through" : ""}>{word}</span></React.Fragment>; })}</p><div className="hidden grid-cols-1 gap-2 lg:grid">{game.puzzle.words.map((word) => { const foundIndex = game.found.indexOf(word); const color = foundIndex >= 0 ? WORD_COLORS[game.puzzle.words.indexOf(word) % WORD_COLORS.length] : "border border-violet-100 bg-white/80 text-foreground dark:border-violet-900/60 dark:bg-slate-950/40"; return <div key={word} className={`rounded-xl px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${color} ${foundIndex >= 0 ? "line-through" : ""}`}>{foundIndex >= 0 ? "✓ " : ""}{word}</div>; })}</div><Button variant="ghost" className="mt-4 hidden w-full lg:flex" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }}><RotateCcw className="mr-2 h-4 w-4"/> New puzzle</Button></aside>}
     </div>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-violet-600" /> Rules
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Word Search hides themed words inside a letter grid. Find them all to complete the puzzle.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty and a word theme, then start the puzzle.",
+              "Words run in straight lines: across, down, and on Medium/Hard also diagonally — Hard includes backwards words too.",
+              "Press on a word's first letter and drag to its last letter, then release to reveal it.",
+              "Found words are coloured in and crossed off the word list.",
+              "Finish when every word on the list has been found.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/10 text-xs font-bold text-violet-700 dark:text-violet-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points are based on the level, completion time, tries, and hints used. Finishing awards XP and 💎 gems.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Keyboard className="h-5 w-5 text-violet-600" /> Controls
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Press on a letter", "Start selecting a line of cells"],
+                ["Drag across letters", "Extend the selection in a straight line"],
+                ["Release on the last letter", "Submit the selection"],
+                ["Hint button", "Highlight one unfound word (2 per game)"],
+                ["Theme selector", "Switch word list and start a new puzzle"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Scoring</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Level", "Higher levels award more points"],
+                ["Time", "Faster completion earns a bonus"],
+                ["Tries", "Fewer wrong selections = better score"],
+                ["Tips", "Each hint reduces the score"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Scroll className="h-5 w-5 text-violet-600" /> Backstory
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Word search puzzles are a mid-20th-century invention. They are
+            commonly credited to Norman E. Gibat, who created them for a
+            puzzle book published in 1968, and they quickly became a
+            newspaper and magazine staple.
+          </p>
+          <p>
+            The appeal is simple: a grid of random letters hides a list of
+            themed words, and the solver scans for patterns — double
+            letters, uncommon combinations, and the shapes words make
+            across the grid.
+          </p>
+          <p>
+            This Word Search keeps that classic format and adds themed
+            word lists, four difficulty levels, daily challenges, and
+            head-to-head challenges against friends.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

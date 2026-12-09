@@ -38,6 +38,7 @@ import { toast } from "sonner";
 const Portal = lazy(() => import("@/pages/portal"));
 const SudokuHome = lazy(() => import("@/pages/home"));
 const Guides = lazy(() => import("@/pages/guides"));
+const Articles = lazy(() => import("@/pages/articles"));
 const Game = lazy(() => import("@/pages/game"));
 function SudokuBookmarkRoute({ params }: { params: { grid: string; difficulty: string } }) {
   const search = useSearch();
@@ -321,6 +322,7 @@ function Router() {
               <Route path="/open" component={OpenAppRoute} />
               <Route path="/" component={Portal} />
               <Route path="/guides" component={Guides} />
+              <Route path="/articles" component={Articles} />
               <Route path="/sudoku/:grid/:difficulty" component={SudokuBookmarkRoute} />
               <Route path="/sudoku">
                 {() => <SudokuHome />}

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { ArrowRight, CalendarDays, Flame, Timer, Repeat2, Trophy, Gem, RotateCcw, Zap, Brain, BarChart2, BookOpen, Keyboard, Scroll, Lightbulb, Share2, Home, LayoutGrid } from 'lucide-react';
+import { CircleHelp, ArrowRight, CalendarDays, Flame, Timer, Repeat2, Trophy, Gem, RotateCcw, Zap, Brain, BarChart2, BookOpen, Keyboard, Scroll, Lightbulb, Share2, Home, LayoutGrid } from 'lucide-react';
 import { useSound } from '@/hooks/use-sound';
 import { Confetti } from '@/components/confetti';
 import { FavoriteButton } from '@/components/favorite-button';
@@ -781,6 +781,111 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   const totalPairs = getPairs(gridSize);
   const theme = getTheme(themeId as any);
 
+  const infoDialogs = (
+    <>
+  {/* Rules modal */}
+  <Dialog open={infoModal === 'rules'} onOpenChange={o => !o && setInfoModal(null)}>
+    <DialogContent className="max-w-md">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">
+          <BookOpen className="w-5 h-5 text-primary" /> Rules
+        </DialogTitle>
+      </DialogHeader>
+      <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+        <p>Memory Match is a classic concentration game where all cards start face-down.</p>
+        <ul className="space-y-2 list-none">
+          {[
+            'Tap any face-down card to flip it and reveal its symbol.',
+            'Tap a second card — if the symbols match, both cards stay face-up.',
+            'If they don\'t match, both cards flip back after a short delay.',
+            'Match all pairs to complete the game.',
+            'Fewer flips and less time earns a higher score.',
+          ].map((rule, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+              <span>{rule}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="pt-1">
+          Grid sizes range from 2×4 (4 pairs) up to 8×8 (32 pairs). Points, XP, and 💎 gems are awarded on completion.
+        </p>
+      </div>
+    </DialogContent>
+  </Dialog>
+
+  {/* Controls modal */}
+  <Dialog open={infoModal === 'controls'} onOpenChange={o => !o && setInfoModal(null)}>
+    <DialogContent className="max-w-md">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">
+          <Keyboard className="w-5 h-5 text-primary" /> Controls
+        </DialogTitle>
+      </DialogHeader>
+      <div className="space-y-4 text-sm">
+        <div>
+          <p className="font-semibold text-foreground mb-2">Mouse / Touch</p>
+          <div className="space-y-1.5 text-muted-foreground">
+            {[
+              ['Tap a face-down card', 'Flip it to reveal its symbol'],
+              ['Tap a second card', 'Attempt a match'],
+              ['Wait after a mismatch', 'Cards auto-flip back'],
+              ['Reset button', 'Start the same grid over'],
+            ].map(([action, result]) => (
+              <div key={action} className="flex justify-between gap-4">
+                <span>{action}</span>
+                <span className="text-foreground font-medium text-right">{result}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="border-t pt-3">
+          <p className="font-semibold text-foreground mb-2">Scoring</p>
+          <div className="space-y-1.5 text-muted-foreground">
+            {[
+              ['Base score', 'Increases with grid size'],
+              ['Time bonus', 'Faster completion = more points'],
+              ['Flip bonus', 'Fewer flips = more points'],
+              ['XP & Gems', 'Awarded on game completion'],
+            ].map(([key, result]) => (
+              <div key={key} className="flex justify-between gap-4">
+                <span className="font-medium text-foreground">{key}</span>
+                <span className="text-right">{result}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
+
+  {/* Backstory modal */}
+  <Dialog open={infoModal === 'backstory'} onOpenChange={o => !o && setInfoModal(null)}>
+    <DialogContent className="max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">
+          <Scroll className="w-5 h-5 text-primary" /> Backstory
+        </DialogTitle>
+      </DialogHeader>
+      <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+        <p>
+          Memory Match — also known as Concentration, Pairs, or Pelmanism — is one of the oldest card games in the world, with roots stretching back to 19th-century Japan.
+        </p>
+        <p>
+          The game was popularised in the West as <em>Concentration</em>, named after the mental effort required to hold multiple card positions in mind simultaneously. It appeared in parlour game books as early as the 1890s and became a staple of children's toy boxes throughout the 20th century.
+        </p>
+        <p>
+          Memory Match is a practice game for recalling positions and spotting matching symbols; any learning benefit varies by player.
+        </p>
+        <p>
+          In the digital era the game has evolved far beyond a standard 52-card deck. Here you can play with themed emoji symbols across grids from a quick 2×4 sprint to a challenging 8×8 marathon, then compare your results on the leaderboard.
+        </p>
+      </div>
+    </DialogContent>
+  </Dialog>
+    </>
+  );
+
   // ── Setup screen ─────────────────────────────────────────────────────────────
   if (phase === 'setup') {
     return (
@@ -792,6 +897,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           backLabel="Home"
           onBack={() => setLocation('/')}
           gameId="memory"
+          onHelp={() => setInfoModal('rules')}
           className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
         />
 
@@ -997,106 +1103,8 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         </section>
         </MobileContentDisclosure>
 
-        {/* Rules modal */}
-        <Dialog open={infoModal === 'rules'} onOpenChange={o => !o && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-primary" /> Rules
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>Memory Match is a classic concentration game where all cards start face-down.</p>
-              <ul className="space-y-2 list-none">
-                {[
-                  'Tap any face-down card to flip it and reveal its symbol.',
-                  'Tap a second card — if the symbols match, both cards stay face-up.',
-                  'If they don\'t match, both cards flip back after a short delay.',
-                  'Match all pairs to complete the game.',
-                  'Fewer flips and less time earns a higher score.',
-                ].map((rule, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="pt-1">
-                Grid sizes range from 2×4 (4 pairs) up to 8×8 (32 pairs). Points, XP, and 💎 gems are awarded on completion.
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
+        {infoDialogs}
 
-        {/* Controls modal */}
-        <Dialog open={infoModal === 'controls'} onOpenChange={o => !o && setInfoModal(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Keyboard className="w-5 h-5 text-primary" /> Controls
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 text-sm">
-              <div>
-                <p className="font-semibold text-foreground mb-2">Mouse / Touch</p>
-                <div className="space-y-1.5 text-muted-foreground">
-                  {[
-                    ['Tap a face-down card', 'Flip it to reveal its symbol'],
-                    ['Tap a second card', 'Attempt a match'],
-                    ['Wait after a mismatch', 'Cards auto-flip back'],
-                    ['Reset button', 'Start the same grid over'],
-                  ].map(([action, result]) => (
-                    <div key={action} className="flex justify-between gap-4">
-                      <span>{action}</span>
-                      <span className="text-foreground font-medium text-right">{result}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="border-t pt-3">
-                <p className="font-semibold text-foreground mb-2">Scoring</p>
-                <div className="space-y-1.5 text-muted-foreground">
-                  {[
-                    ['Base score', 'Increases with grid size'],
-                    ['Time bonus', 'Faster completion = more points'],
-                    ['Flip bonus', 'Fewer flips = more points'],
-                    ['XP & Gems', 'Awarded on game completion'],
-                  ].map(([key, result]) => (
-                    <div key={key} className="flex justify-between gap-4">
-                      <span className="font-medium text-foreground">{key}</span>
-                      <span className="text-right">{result}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Backstory modal */}
-        <Dialog open={infoModal === 'backstory'} onOpenChange={o => !o && setInfoModal(null)}>
-          <DialogContent className="max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Scroll className="w-5 h-5 text-primary" /> Backstory
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>
-                Memory Match — also known as Concentration, Pairs, or Pelmanism — is one of the oldest card games in the world, with roots stretching back to 19th-century Japan.
-              </p>
-              <p>
-                The game was popularised in the West as <em>Concentration</em>, named after the mental effort required to hold multiple card positions in mind simultaneously. It appeared in parlour game books as early as the 1890s and became a staple of children's toy boxes throughout the 20th century.
-              </p>
-              <p>
-                Memory Match is a practice game for recalling positions and spotting matching symbols; any learning benefit varies by player.
-              </p>
-              <p>
-                In the digital era the game has evolved far beyond a standard 52-card deck. Here you can play with themed emoji symbols across grids from a quick 2×4 sprint to a challenging 8×8 marathon, then compare your results on the leaderboard.
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
       </div>
     );
   }
@@ -1106,7 +1114,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500 pt-2 sm:pt-4">
         <Confetti />
-        <div className="flex justify-end"><FavoriteButton gameId={"memory"} /></div>
+        <div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setInfoModal('rules')} aria-label="How to play"><CircleHelp className="h-5 w-5" /></Button><FavoriteButton gameId={"memory"} /></div>
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">
           <div className="text-3xl sm:text-4xl">{winMessage?.emoji ?? '🎉'}</div>
           <h1 className="text-xl sm:text-2xl leading-tight font-serif font-bold">{winMessage?.headline ?? 'You won!'}</h1>
@@ -1297,6 +1305,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/profile?tab=memory')}><BarChart2 className="w-4 h-4" /> My stats</Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/')}><Home className="w-4 h-4" /> Home</Button>
         </div>
+        {infoDialogs}
       </div>
     );
   }
@@ -1312,11 +1321,13 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         backLabel="Back"
         onBack={() => setShowAbandonConfirm(true)}
         gameId="memory"
+        onHelp={() => setInfoModal('rules')}
         className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
       />
       {/* Top controls — single line */}
       <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
         <GameSoundToggle sounds={sounds} />
+        <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal('rules')} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
 
         {!hasSpecialGameQuery && filteredGridOptions.length > 1 && (
           <select
@@ -1476,6 +1487,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
             : 'Alpha mode · A–Z + a–f'
         }
       </p>
+      {infoDialogs}
     </div>
   );
 }

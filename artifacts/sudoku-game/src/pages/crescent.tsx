@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap, RefreshCw } from "lucide-react";
+import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap, RefreshCw } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -697,6 +697,7 @@ export default function CrescentPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"crescent"}
       className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-sky-50 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-sky-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -781,113 +782,11 @@ export default function CrescentPage() {
             </section>
           </MobileContentDisclosure>
 
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Crescent Solitaire — two decks: 96 cards in sixteen piles of six, eight foundations.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — it sets how many pile-rotating redeals you get.",
-                    "Click a pile to pick up its top card, then click a destination: a foundation, or another pile whose top card is the same suit and one rank away (A↔K wraps).",
-                    "Empty piles cannot be refilled — plan moves so you never strand a card.",
-                    "Each suit has two foundations: one builds up from Ace to King, the other down from King to Ace.",
-                    "When stuck, use a redeal to rotate every pile — the bottom card of each pile becomes its new top. You get a limited number.",
-                    "Clear all 96 tableau cards onto the foundations to win.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Score follows Crescent rules — foundation cards earn the most, tableau moves earn a little, redeals cost points, and a win earns a big bonus.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click a tableau pile", "Picks up its top card"],
-                      ["Click a foundation or pile", "Moves the picked-up card there if it fits"],
-                      ["Click a foundation twice", "Selects its top card for an up-down transfer"],
-                      ["Click Redeal", "Rotates every pile — costs one redeal"],
-                      ["Auto button", "Sends every playable card to foundations"],
-                      ["Undo button", "Reverses the last move"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Keyboard</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Z or U", "Undo the last move"],
-                      ["R", "Rotate every pile (uses a redeal)"],
-                      ["Esc", "Put the picked-up card down"],
-                      ["Space or P", "Pause / resume the timer"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-sky-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Crescent Solitaire — also known as La Demi-Lune or Refuge —
-                  is a classic patience game played with two full decks. Its
-                  name comes from the crescent-shaped arc the sixteen tableau
-                  piles form, and it has been a fixture of card-game collections
-                  for well over a century.
-                </p>
-                <p>
-                  The rules are deceptively simple: only a pile's top card can
-                  move, and it can land on a foundation of its suit — one
-                  climbing from Ace to King, one descending from King to Ace —
-                  or on another pile whose top card shares its suit and sits
-                  exactly one rank away, with Kings wrapping to Aces. Empty
-                  piles can never be refilled, so every move must be planned.
-                  When no move exists, a redeal rotates the bottom card of
-                  every pile to the top, dealing a fresh set of options.
-                </p>
-                <p>
-                  This version deals four redeal counts — from six generous
-                  rotations for relaxed play down to the classic three for
-                  experts — plus a daily challenge with a shared seed,
-                  head-to-head duels, Crescent scoring, and persistent stats.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-sky-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as CrescentDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{CRESCENT_LEVELS[id].label}</option>)}
@@ -1024,5 +923,109 @@ export default function CrescentPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Crescent Solitaire — two decks: 96 cards in sixteen piles of six, eight foundations.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — it sets how many pile-rotating redeals you get.",
+              "Click a pile to pick up its top card, then click a destination: a foundation, or another pile whose top card is the same suit and one rank away (A↔K wraps).",
+              "Empty piles cannot be refilled — plan moves so you never strand a card.",
+              "Each suit has two foundations: one builds up from Ace to King, the other down from King to Ace.",
+              "When stuck, use a redeal to rotate every pile — the bottom card of each pile becomes its new top. You get a limited number.",
+              "Clear all 96 tableau cards onto the foundations to win.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Score follows Crescent rules — foundation cards earn the most, tableau moves earn a little, redeals cost points, and a win earns a big bonus.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-sky-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click a tableau pile", "Picks up its top card"],
+                ["Click a foundation or pile", "Moves the picked-up card there if it fits"],
+                ["Click a foundation twice", "Selects its top card for an up-down transfer"],
+                ["Click Redeal", "Rotates every pile — costs one redeal"],
+                ["Auto button", "Sends every playable card to foundations"],
+                ["Undo button", "Reverses the last move"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Keyboard</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Z or U", "Undo the last move"],
+                ["R", "Rotate every pile (uses a redeal)"],
+                ["Esc", "Put the picked-up card down"],
+                ["Space or P", "Pause / resume the timer"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-sky-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Crescent Solitaire — also known as La Demi-Lune or Refuge —
+            is a classic patience game played with two full decks. Its
+            name comes from the crescent-shaped arc the sixteen tableau
+            piles form, and it has been a fixture of card-game collections
+            for well over a century.
+          </p>
+          <p>
+            The rules are deceptively simple: only a pile's top card can
+            move, and it can land on a foundation of its suit — one
+            climbing from Ace to King, one descending from King to Ace —
+            or on another pile whose top card shares its suit and sits
+            exactly one rank away, with Kings wrapping to Aces. Empty
+            piles can never be refilled, so every move must be planned.
+            When no move exists, a redeal rotates the bottom card of
+            every pile to the top, dealing a fresh set of options.
+          </p>
+          <p>
+            This version deals four redeal counts — from six generous
+            rotations for relaxed play down to the classic three for
+            experts — plus a daily challenge with a shared seed,
+            head-to-head duels, Crescent scoring, and persistent stats.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

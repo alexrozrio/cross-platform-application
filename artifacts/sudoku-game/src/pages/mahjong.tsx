@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, CalendarDays, Check, Clock3, Flame, Home, Keyboard, Layers, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
+import { CircleHelp, BookOpen, CalendarDays, Check, Clock3, Flame, Home, Keyboard, Layers, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -623,6 +623,7 @@ export default function MahjongPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"mahjong"}
       className="border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 shadow-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
   );
 
@@ -680,7 +681,6 @@ export default function MahjongPage() {
           { icon: Undo2, label: "Undos used", value: String(game.undos) },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-emerald-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
-
 
       {game.challengeId && <section className="rounded-xl border border-violet-200 bg-card p-4 text-center dark:border-violet-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
@@ -778,107 +778,11 @@ export default function MahjongPage() {
           </MobileContentDisclosure>
 
           {/* Rules modal */}
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-emerald-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Mahjong Solitaire is a tile-clearing puzzle. Remove matching pairs of free tiles until the board is empty.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a level — each stacks more layers and more tiles.",
-                    "A tile is free when no tile sits on top of it and at least one side is open.",
-                    "Tap one free tile, then tap a second free tile with the same face to remove both.",
-                    "Use Hint to highlight a legal pair (2 free, then watch an ad), Undo to reverse your last match, or Shuffle when no moves remain.",
-                    "Clear every tile to complete the game and earn points, XP, and gems.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-xs font-bold text-emerald-700 dark:text-emerald-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, and how few hints and undos you needed.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
 
-          {/* Controls modal */}
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-emerald-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click / tap a free tile", "Select it (highlighted ring)"],
-                      ["Click / tap a matching free tile", "Remove both tiles as a pair"],
-                      ["Click the same tile again", "Deselect it"],
-                      ["Hint", "Highlights a legal pair (limited per level)"],
-                      ["Undo", "Restores your last matched pair"],
-                      ["Resume button", "Continue an unfinished Mahjong game"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Scoring</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Level", "Higher levels award more points"],
-                      ["Time", "Faster clears under par earn a bonus"],
-                      ["Efficiency", "Each hint and undo reduces the multiplier"],
-                      ["Daily / challenge", "Shared seeds and friend duels compare points"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Backstory modal */}
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-emerald-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Mahjong Solitaire — also called Shanghai solitaire — is a
-                  single-player tile game inspired by the ancient Chinese game
-                  of Mahjong. Instead of four players building hands, you
-                  clear a stacked pyramid of tiles by matching identical free
-                  pairs.
-                </p>
-                <p>
-                  The puzzle comes from thinking ahead: every match changes
-                  which tiles are uncovered, and a careless pair can strand
-                  the board with no legal moves left.
-                </p>
-                <p>
-                  This version adds four layouts from a gentle two-layer stack
-                  to the full five-layer pyramid, daily challenges with shared
-                  seeds, leaderboards, and head-to-head friend challenges.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : playing ? <>
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Mahjong level" title="Changing options starts a new game" value={game.level} onChange={(event) => startGame(event.target.value as MahjongLevel)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
                 {levels.map((level) => <option key={level} value={level}>{MAHJONG_LEVELS[level].label}</option>)}
@@ -975,6 +879,105 @@ export default function MahjongPage() {
         </div>
       </DialogContent>
     </Dialog>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-emerald-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Mahjong Solitaire is a tile-clearing puzzle. Remove matching pairs of free tiles until the board is empty.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a level — each stacks more layers and more tiles.",
+              "A tile is free when no tile sits on top of it and at least one side is open.",
+              "Tap one free tile, then tap a second free tile with the same face to remove both.",
+              "Use Hint to highlight a legal pair (2 free, then watch an ad), Undo to reverse your last match, or Shuffle when no moves remain.",
+              "Clear every tile to complete the game and earn points, XP, and gems.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-xs font-bold text-emerald-700 dark:text-emerald-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, and how few hints and undos you needed.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-emerald-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click / tap a free tile", "Select it (highlighted ring)"],
+                ["Click / tap a matching free tile", "Remove both tiles as a pair"],
+                ["Click the same tile again", "Deselect it"],
+                ["Hint", "Highlights a legal pair (limited per level)"],
+                ["Undo", "Restores your last matched pair"],
+                ["Resume button", "Continue an unfinished Mahjong game"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Scoring</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Level", "Higher levels award more points"],
+                ["Time", "Faster clears under par earn a bonus"],
+                ["Efficiency", "Each hint and undo reduces the multiplier"],
+                ["Daily / challenge", "Shared seeds and friend duels compare points"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-emerald-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Mahjong Solitaire — also called Shanghai solitaire — is a
+            single-player tile game inspired by the ancient Chinese game
+            of Mahjong. Instead of four players building hands, you
+            clear a stacked pyramid of tiles by matching identical free
+            pairs.
+          </p>
+          <p>
+            The puzzle comes from thinking ahead: every match changes
+            which tiles are uncovered, and a careless pair can strand
+            the board with no legal moves left.
+          </p>
+          <p>
+            This version adds four layouts from a gentle two-layer stack
+            to the full five-layer pyramid, daily challenges with shared
+            seeds, leaderboards, and head-to-head friend challenges.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }
 

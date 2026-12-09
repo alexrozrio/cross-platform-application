@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Bomb, Clock3, Flag, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Skull, Timer, Trophy } from "lucide-react";
+import { CircleHelp, BookOpen, Bomb, Clock3, Flag, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Skull, Timer, Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -482,7 +482,6 @@ export default function MinesweeperPage() {
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-emerald-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
-
       {game.challengeId && <section className="rounded-xl border border-emerald-200 bg-card p-4 text-center dark:border-emerald-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
         {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished in {fmt(elapsed)} and earned {reward?.points?.toLocaleString() ?? "…"} points. Waiting for your opponent to finish…</p> : (() => {
@@ -528,6 +527,7 @@ export default function MinesweeperPage() {
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"minesweeper"}
       className="border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 shadow-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60"
+      onHelp={() => setInfoModal("rules")}
     />
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
@@ -612,107 +612,12 @@ export default function MinesweeperPage() {
           </MobileContentDisclosure>
 
           {/* Rules modal */}
-          <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-emerald-600" /> Rules</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>Minesweeper hides mines under a grid of covered cells. Use the numbers to find them all.</p>
-                <ul className="list-none space-y-2">
-                  {[
-                    "Choose a difficulty — each has its own board size and mine count.",
-                    "Reveal a cell to see how many mines touch it (the number shows the count).",
-                    "Flag cells you believe are mines so you don't reveal them by accident.",
-                    "Clear every safe cell to win. Your first mine hit is free — after that, watch an ad to continue.",
-                    "Click a revealed number with the right number of flags around it to reveal its neighbours at once.",
-                  ].map((rule, index) => (
-                    <li key={rule} className="flex gap-2">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-xs font-bold text-emerald-700 dark:text-emerald-300">{index + 1}</span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, mines hit, and hints used — faster, cleaner clears earn more of each. Only wins award rewards.</p>
-              </div>
-            </DialogContent>
-          </Dialog>
 
-          {/* Controls modal */}
-          <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-emerald-600" /> Controls</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Click / tap a covered cell", "Reveal it (or chord if it's a revealed number)"],
-                      ["Right-click a covered cell", "Place or remove a flag"],
-                      ["Flag mode button", "Switch taps between reveal and flag"],
-                      ["Hint button", "Reveal one safe cell (2 per game)"],
-                      ["New game button", "Back to the difficulty picker"],
-                    ].map(([action, result]) => (
-                      <div key={action} className="flex justify-between gap-4">
-                        <span>{action}</span>
-                        <span className="text-right font-medium text-foreground">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t pt-3">
-                  <p className="mb-2 font-semibold text-foreground">Scoring</p>
-                  <div className="space-y-1.5 text-muted-foreground">
-                    {[
-                      ["Level", "Higher levels award more points"],
-                      ["Time", "Faster clears earn a bonus"],
-                      ["Mines hit", "Each mistake reduces the score"],
-                      ["Hints", "Each hint reduces the score"],
-                    ].map(([key, result]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-right">{result}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Backstory modal */}
-          <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-emerald-600" /> Backstory</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <p>
-                  Minesweeper began as a mainframe game called Mined-Out, written
-                  by Robert Don Smith (known as Dagdeg) for the DEC-10 computer
-                  in 1969 — one of the very first computer games ever made.
-                </p>
-                <p>
-                  The version most players know arrived with Microsoft Windows
-                  3.1 in 1992. Its little smiley face, counter, and grid of
-                  covered cells turned logical deduction into a global
-                  obsession — and spawned countless clones, speedruns, and
-                  world-record chases.
-                </p>
-                <p>
-                  This Minesweeper keeps that classic logic puzzle and adds four
-                  board sizes, daily challenges, hints, and head-to-head
-                  challenges against friends.
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls — single line */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
+            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             <Button variant={flagMode ? "default" : "outline"} size="sm" className={`h-8 shrink-0 gap-1 px-2 ${flagMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}`} onClick={() => { sounds.click(); setFlagMode((v) => !v); }} aria-pressed={flagMode} aria-label={flagMode ? "Flag mode on" : "Flag mode"}><Flag className="h-4 w-4"/> <span className="hidden sm:inline">{flagMode ? "Flagging" : "Flag"}</span></Button>
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Difficulty" title="Changing difficulty starts a new board" value={game.difficulty} onChange={(event) => startGame(event.target.value as MinesweeperDifficulty)} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
@@ -796,5 +701,103 @@ export default function MinesweeperPage() {
         </section>}
       </section>
     </div>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-emerald-600" /> Rules</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>Minesweeper hides mines under a grid of covered cells. Use the numbers to find them all.</p>
+          <ul className="list-none space-y-2">
+            {[
+              "Choose a difficulty — each has its own board size and mine count.",
+              "Reveal a cell to see how many mines touch it (the number shows the count).",
+              "Flag cells you believe are mines so you don't reveal them by accident.",
+              "Clear every safe cell to win. Your first mine hit is free — after that, watch an ad to continue.",
+              "Click a revealed number with the right number of flags around it to reveal its neighbours at once.",
+            ].map((rule, index) => (
+              <li key={rule} className="flex gap-2">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-xs font-bold text-emerald-700 dark:text-emerald-300">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, mines hit, and hints used — faster, cleaner clears earn more of each. Only wins award rewards.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Controls modal */}
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-emerald-600" /> Controls</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 text-sm">
+          <div>
+            <p className="mb-2 font-semibold text-foreground">Mouse / Touch</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Click / tap a covered cell", "Reveal it (or chord if it's a revealed number)"],
+                ["Right-click a covered cell", "Place or remove a flag"],
+                ["Flag mode button", "Switch taps between reveal and flag"],
+                ["Hint button", "Reveal one safe cell (2 per game)"],
+                ["New game button", "Back to the difficulty picker"],
+              ].map(([action, result]) => (
+                <div key={action} className="flex justify-between gap-4">
+                  <span>{action}</span>
+                  <span className="text-right font-medium text-foreground">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <p className="mb-2 font-semibold text-foreground">Scoring</p>
+            <div className="space-y-1.5 text-muted-foreground">
+              {[
+                ["Level", "Higher levels award more points"],
+                ["Time", "Faster clears earn a bonus"],
+                ["Mines hit", "Each mistake reduces the score"],
+                ["Hints", "Each hint reduces the score"],
+              ].map(([key, result]) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <span className="font-medium text-foreground">{key}</span>
+                  <span className="text-right">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Backstory modal */}
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-emerald-600" /> Backstory</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            Minesweeper began as a mainframe game called Mined-Out, written
+            by Robert Don Smith (known as Dagdeg) for the DEC-10 computer
+            in 1969 — one of the very first computer games ever made.
+          </p>
+          <p>
+            The version most players know arrived with Microsoft Windows
+            3.1 in 1992. Its little smiley face, counter, and grid of
+            covered cells turned logical deduction into a global
+            obsession — and spawned countless clones, speedruns, and
+            world-record chases.
+          </p>
+          <p>
+            This Minesweeper keeps that classic logic puzzle and adds four
+            board sizes, daily challenges, hints, and head-to-head
+            challenges against friends.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+
   </main>;
 }

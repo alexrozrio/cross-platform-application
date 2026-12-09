@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,8 @@ interface GamePageHeaderProps {
   onBack: () => void;
   /** Portal game id used by the favorite star. */
   gameId: string;
+  /** Optional help callback — renders a "?" button beside the favorite star. */
+  onHelp?: () => void;
   /** Optional data-testid for the back/home button. */
   backTestId?: string;
   /** Per-game color classes (border, gradient, shadow, dark variants). */
@@ -25,7 +27,7 @@ interface GamePageHeaderProps {
  * Nothing else belongs here — sound, stats, and actions live in the
  * in-game top controls bar.
  */
-export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, backTestId, className }: GamePageHeaderProps) {
+export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onHelp, backTestId, className }: GamePageHeaderProps) {
   return (
     <div
       className={cn(
@@ -40,6 +42,18 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, bac
         <h1 className="whitespace-nowrap font-serif text-lg font-bold leading-tight tracking-tight sm:text-2xl">{title}</h1>
         {subtitle ? <p className="hidden text-xs text-muted-foreground sm:block">{subtitle}</p> : null}
       </div>
+      {onHelp ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="relative z-10 shrink-0 px-2 sm:hidden"
+          onClick={onHelp}
+          aria-label="How to play"
+          data-testid="button-game-help"
+        >
+          <CircleHelp className="h-5 w-5" />
+        </Button>
+      ) : null}
       <FavoriteButton gameId={gameId} className="relative z-10 shrink-0" />
     </div>
   );
