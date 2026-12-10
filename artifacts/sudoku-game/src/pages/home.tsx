@@ -32,7 +32,6 @@ import {
 import gameFeatures from '@/config/game-features.json';
 import { GameCover } from "@/components/game-cover";
 import { GamePageHeader } from "@/components/game-page-header";
-import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 interface ActiveGame {
@@ -111,7 +110,6 @@ export default function SudokuHome({
   const { data: profile } = useGetProfile(profileId as number);
 
   const gameMode = (profile?.gameMode ?? '4all') as 'children' | 'adult' | '4all';
-  const allDifficulties: Difficulty[] = ['easy', 'medium', 'hard', 'expert'];
   const filteredGridOptions = GRID_OPTIONS.filter(opt =>
     gameMode === 'children' ? [3, 4, 6].includes(opt.size) :
     gameMode === 'adult'    ? [9, 16].includes(opt.size) :
@@ -333,34 +331,30 @@ export default function SudokuHome({
     bookmarkedMode,
   ]);
 
-  // Grid size is now a plain selector — the difficulty cards below are the
-  // start action, matching every other game's home screen.
+  // Grid-size selection starts a game at the current difficulty and play style.
   const handleSelectSize = (size: GridSize) => {
     if (startInFlightRef.current) return;
     setGridSize(size);
     const mode = modesForSize(size).includes(selectedMode) ? selectedMode : 'number';
     setSelectedMode(mode);
-    markInternalSelection();
-    updateBookmarkUrl(size, difficulty, mode);
+    const activeMatchesPick =
+      activeGame?.puzzle?.gridSize === size &&
+      activeGame?.puzzle?.difficulty === difficulty;
+    if (activeGame && activeMatchesPick) {
+      setPendingStart({ size, mode, difficulty });
+    } else {
+      doStart(size, mode, difficulty);
+    }
   };
 
-  // Tapping a difficulty card starts a new game at the current grid size and
-  // play style — same click-to-start behaviour as other game home screens.
-  const handleDifficultyStart = (value: Difficulty) => {
+  // Difficulty selection changes the option used when a grid size is started.
+  const handleSelectDifficulty = (value: Difficulty) => {
+    if (startInFlightRef.current) return;
     setDifficulty(value);
     rememberSudokuDifficulty(value);
     const mode = modesForSize(gridSize).includes(selectedMode) ? selectedMode : 'number';
     markInternalSelection();
     updateBookmarkUrl(gridSize, value, mode);
-    if (startInFlightRef.current) return;
-    const activeMatchesPick =
-      activeGame?.puzzle?.gridSize === gridSize &&
-      activeGame?.puzzle?.difficulty === value;
-    if (activeGame && activeMatchesPick) {
-      setPendingStart({ size: gridSize, mode, difficulty: value });
-    } else {
-      doStart(gridSize, mode, value);
-    }
   };
 
   const activeTheme = IMAGE_THEMES.find(t => t.id === themeId) ?? IMAGE_THEMES[0];
@@ -372,20 +366,6 @@ export default function SudokuHome({
     if (count === 3) return 'grid-cols-3';
     if (count === 4) return 'grid-cols-4';
     return 'grid-cols-5'; // 5 grids - all in one row
-  };
-
-  // Difficulty pill colours
-  const difficultyMeta: Record<Difficulty, { label: string; color: string }> = {
-    easy:   { label: 'Easy',   color: 'text-green-600'  },
-    medium: { label: 'Medium', color: 'text-amber-600'  },
-    hard:   { label: 'Hard',   color: 'text-orange-600' },
-    expert: { label: 'Expert', color: 'text-red-600'    },
-  };
-  const difficultyHints: Record<Difficulty, string> = {
-    easy:   'Gentle warm-up',
-    medium: 'Balanced grids',
-    hard:   'Tricky candidates',
-    expert: 'Maximum challenge',
   };
 
   return (
@@ -455,35 +435,39 @@ export default function SudokuHome({
           <div className="min-w-0 flex-1">
             <h2 className="font-serif text-lg font-bold">Ready to play?</h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Tap a difficulty to start — grid size and play style are options below
+              Choose a difficulty and play style, then tap a grid size to start
             </p>
           </div>
         </div>
 
         <div className="relative z-10 flex flex-col gap-4">
 
-        {/* Difficulty — the level cards; tapping one starts the game */}
+        {/* Difficulty — select the level for the next game */}
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Choose Difficulty</p>
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            {allDifficulties.map(d => (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Difficulty</p>
+          <div className="flex flex-wrap gap-2">
+            {DIFFICULTIES.map(d => (
               <button
                 key={d}
                 type="button"
                 disabled={isLoading}
-                onClick={() => handleDifficultyStart(d)}
-                className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-sky-50 to-indigo-50 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md active:scale-[0.98] disabled:opacity-60 sm:p-3 dark:border-sky-800/60 dark:from-sky-950/45 dark:to-indigo-950/40"
+                onClick={() => handleSelectDifficulty(d)}
+                aria-pressed={difficulty === d}
+                className={[
+                  'rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-60',
+                  difficulty === d
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
+                ].join(' ')}
               >
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-500/10 text-sky-600 group-hover:bg-sky-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={difficultyMeta[d].label} /></span>
-                <span className="text-sm font-bold leading-tight">{difficultyMeta[d].label}</span>
-                <span className="text-[10px] leading-tight text-muted-foreground">{difficultyHints[d]}</span>
+                {d[0].toUpperCase() + d.slice(1)}
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[10px] text-muted-foreground">Starts a {gridSize}×{gridSize} game with the options below</p>
+          <p className="mt-1.5 text-[10px] text-muted-foreground">Tap a grid size to start a {difficulty} game</p>
         </div>
 
-        {/* Grid size — compact selector (difficulty card is the start action) */}
+        {/* Grid size — selecting a size starts the game at the chosen difficulty */}
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Grid Size</p>
           <div className={`grid gap-1.5 sm:gap-2 ${getGridCols()}`}>
@@ -493,6 +477,7 @@ export default function SudokuHome({
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSelectSize(opt.size)}
+                aria-label={`Start ${opt.label} ${difficulty} Sudoku`}
                 aria-pressed={gridSize === opt.size}
                 className={[
                   'flex min-h-[44px] flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 shadow-sm transition-all sm:min-h-[52px]',
@@ -506,6 +491,7 @@ export default function SudokuHome({
               </button>
             ))}
           </div>
+          <p className="mt-1.5 text-[10px] text-muted-foreground">Choose a grid size to start</p>
         </div>
 
         {/* Play style pills — only shown when multiple modes available (small grids) */}
