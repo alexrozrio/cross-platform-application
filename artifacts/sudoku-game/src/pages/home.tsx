@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
-import { ChartBar as BarChart2, Trophy, Hash, Type, Palette, Flame, BookOpen, Keyboard, Scroll, RotateCcw } from 'lucide-react';
+import { ChartBar as BarChart2, Trophy, Hash, Type, Palette, Flame, BookOpen, Keyboard, Scroll, RotateCcw, Grid3x3 } from 'lucide-react';
 import { IMAGE_THEMES } from '@/lib/themes';
 import {
   difficultyFromSlug,
@@ -363,9 +363,9 @@ export default function SudokuHome({
   const getGridCols = () => {
     const count = filteredGridOptions.length;
     if (count === 2) return 'grid-cols-2';
-    if (count === 3) return 'grid-cols-3';
-    if (count === 4) return 'grid-cols-4';
-    return 'grid-cols-5'; // 5 grids - all in one row
+    if (count === 3) return 'grid-cols-2 sm:grid-cols-3';
+    if (count === 4) return 'grid-cols-2 sm:grid-cols-4';
+    return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
   };
 
   return (
@@ -470,7 +470,7 @@ export default function SudokuHome({
         {/* Grid size — selecting a size starts the game at the chosen difficulty */}
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Grid Size</p>
-          <div className={`grid gap-1.5 sm:gap-2 ${getGridCols()}`}>
+          <div className={`grid gap-2 sm:gap-2.5 ${getGridCols()}`}>
             {filteredGridOptions.map(opt => (
               <button
                 key={opt.size}
@@ -480,14 +480,17 @@ export default function SudokuHome({
                 aria-label={`Start ${opt.label} ${difficulty} Sudoku`}
                 aria-pressed={gridSize === opt.size}
                 className={[
-                  'flex min-h-[44px] flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 shadow-sm transition-all sm:min-h-[52px]',
+                  'group flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] disabled:opacity-60 sm:min-h-[92px] sm:p-3',
                   gridSize === opt.size
-                    ? 'border-primary bg-primary text-primary-foreground shadow-md'
-                    : 'border-sky-200/80 bg-white/60 hover:border-sky-400 hover:bg-sky-50 dark:border-sky-800/60 dark:bg-slate-950/25 dark:hover:bg-sky-950/40',
+                    ? 'border-sky-500 bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md'
+                    : 'border-sky-200/80 bg-gradient-to-br from-white to-sky-50 hover:border-sky-400 dark:border-sky-800/60 dark:from-slate-950/40 dark:to-sky-950/40',
                 ].join(' ')}
               >
-                <span className="font-black text-sm leading-none sm:text-base">{opt.label}</span>
-                <span className={`text-[9px] leading-none sm:text-[10px] ${gridSize === opt.size ? 'opacity-80' : 'text-muted-foreground'}`}>{opt.sublabel}</span>
+                <span className={`grid h-8 w-8 place-items-center rounded-xl sm:h-9 sm:w-9 ${gridSize === opt.size ? 'bg-white/15 text-white' : 'bg-sky-500/10 text-sky-600'}`}>
+                  <Grid3x3 className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                </span>
+                <span className="text-sm font-bold leading-tight sm:text-base">{opt.label}</span>
+                <span className={`text-[10px] leading-tight ${gridSize === opt.size ? 'opacity-80' : 'text-muted-foreground'}`}>{opt.sublabel}</span>
               </button>
             ))}
           </div>

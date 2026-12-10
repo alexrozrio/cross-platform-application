@@ -2741,7 +2741,7 @@ export default function Portal() {
               className="flex w-full items-center gap-2 text-left"
             >
               <Flame className="h-5 w-5 text-orange-500" />
-              <span className="font-bold">Daily Challenges</span>
+              <span className="font-bold text-foreground">Daily Challenges</span>
               <span className="ml-auto text-xs text-muted-foreground">
                 Same puzzle for everyone · Refreshes at 00:00 UTC
               </span>
@@ -3504,16 +3504,25 @@ const PORTAL_GRID_COLS_LG: Record<number, string> = {
   4: "lg:grid-cols-4",
   5: "lg:grid-cols-5",
 };
+const PORTAL_GRID_COLS_XL: Record<number, string> = {
+  2: "xl:grid-cols-2",
+  3: "xl:grid-cols-3",
+  4: "xl:grid-cols-4",
+  5: "xl:grid-cols-5",
+  6: "xl:grid-cols-6",
+};
 
 function portalGridClass(count: number): string {
   if (count <= 1) return "mx-auto w-full max-w-[15rem] grid-cols-1";
-  if (count > 6) return "grid-cols-3 sm:grid-cols-4 lg:grid-cols-5";
+  if (count > 6) return "grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
   const base = optimalPortalColumns(count, 3);
   const sm = optimalPortalColumns(count, 4);
   const lg = optimalPortalColumns(count, 5);
+  const xl = optimalPortalColumns(count, 6);
   const classes = [PORTAL_GRID_COLS_BASE[base]];
   if (sm !== base) classes.push(PORTAL_GRID_COLS_SM[sm]);
   if (lg !== sm) classes.push(PORTAL_GRID_COLS_LG[lg]);
+  if (xl !== lg) classes.push(PORTAL_GRID_COLS_XL[xl]);
   if (lg <= 2) classes.push("sm:mx-auto", "sm:max-w-xl", "lg:max-w-3xl");
   return classes.join(" ");
 }
@@ -3555,7 +3564,7 @@ function PortalGameEntries({
       <div className="space-y-3 md:space-y-4">
         {sections.map(({ key, label, games: sectionGames }) => (
           <div key={key} className="space-y-1.5 md:space-y-2">
-            <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card">
+            <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card md:text-foreground">
               {key === "heading" && <Star className="mr-1 inline-block h-3.5 w-3.5 -translate-y-px fill-amber-400 text-amber-500" />}
               {label}
             </p>
@@ -3586,7 +3595,7 @@ function PortalGameEntries({
     <div className="space-y-4">
       {sections.map(({ key, label, games: sectionGames }) => (
         <div key={key} className="space-y-2">
-          <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card">
+          <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card md:text-foreground">
             {key === "heading" && <Star className="mr-1 inline-block h-3.5 w-3.5 -translate-y-px fill-amber-400 text-amber-500" />}
             {label}
           </p>
