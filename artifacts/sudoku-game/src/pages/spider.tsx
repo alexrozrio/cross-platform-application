@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -23,8 +23,9 @@ import {
   isRedCard,
   cardRank, cardSuit, RANK_LABELS, SUIT_SYMBOLS,
   spiderProgress, suggestSpiderHint,
+  spiderTableauRuns, collectSpiderRuns,
   SPIDER_LEVELS, SPIDER_DIFFICULTIES,
-  type SpiderDifficulty, type SpiderGameState,
+  type SpiderDifficulty, type SpiderGameState, type SpiderTableauRun,
 } from "@/lib/spider";
 import { recordSpiderCompletion } from "@/lib/spider-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
@@ -91,6 +92,8 @@ function sameSelection(a: Selection, b: Selection): boolean {
   return true;
 }
 
+type RunGhost = { key: string; card: number; x: number; y: number; tx: number; ty: number; delay: number };
+
 /** A playing card face. `faceDown` renders the card back. */
 function PlayingCard({ card, faceDown = false, selected = false, hinted = false, dimmed = false, onClick, label }: {
   card: number;
@@ -110,7 +113,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-violet-600" : "text-slate-800"}`
+          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
       } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
@@ -187,6 +190,12 @@ export default function SpiderPage() {
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
   const hintTimerRef = React.useRef<number | null>(null);
+  const [runGhosts, setRunGhosts] = React.useState<RunGhost[] | null>(null);
+  const [ghostFly, setGhostFly] = React.useState(false);
+  const collectAnimRef = React.useRef(false);
+  const colRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+  const runsRowRef = React.useRef<HTMLDivElement | null>(null);
+  const boardRef = React.useRef<HTMLDivElement | null>(null);
 
   usePageMeta({
     title: "Spider Game | Play Brain Games",
@@ -260,9 +269,8 @@ export default function SpiderPage() {
     if (current) finishRound(current);
   };
 
-  /** Apply a state transition produced by an engine move function. */
-  const applyMove = (next: SpiderGameState | null) => {
-    if (!next) return false;
+  /** Commit a fully-resolved engine state (collections already applied). */
+  const commitState = (next: SpiderGameState) => {
     sounds.click();
     stateRef.current = next;
     setGame((g) => g ? { ...g, state: next } : g);
@@ -271,20 +279,84 @@ export default function SpiderPage() {
       sounds.note();
       winTimerRef.current = window.setTimeout(() => finishRound(next), 900);
     }
+  };
+
+  /**
+   * Animate completed K→A runs: ghost cards fly one-by-one from the column
+   * to the cleared-run indicator, then the collection is committed.
+   */
+  const launchRunClear = (next: SpiderGameState, runs: SpiderTableauRun[]) => {
+    const board = boardRef.current;
+    const row = runsRowRef.current;
+    if (!board) {
+      commitState(collectSpiderRuns(next));
+      return;
+    }
+    const cardW = parseFloat(getComputedStyle(board).getPropertyValue("--card-w")) || 52;
+    const cardH = cardW * 1.4;
+    const step = cardW * 0.38; // net vertical offset between stacked cards
+    const ghosts: RunGhost[] = [];
+    let delay = 0;
+    runs.forEach((run, runIdx) => {
+      const colEl = colRefs.current[run.col];
+      const colRect = colEl?.getBoundingClientRect();
+      const badgeEl = row?.children[Math.min(next.foundationsCleared + runIdx, 7)] as HTMLElement | undefined;
+      const target = badgeEl?.getBoundingClientRect() ?? row?.getBoundingClientRect();
+      run.cards.forEach((card, j) => {
+        const sx = colRect ? colRect.left + (colRect.width - cardW) / 2 : 0;
+        const sy = colRect ? colRect.top + (run.startIdx + j) * step : 0;
+        const tx = target ? target.left + target.width / 2 - cardW / 2 : 0;
+        const ty = target ? target.top + target.height / 2 - cardH / 2 : 0;
+        ghosts.push({ key: `${run.col}-${run.startIdx}-${j}`, card, x: sx, y: sy, tx, ty, delay });
+        delay += 130;
+      });
+    });
+    collectAnimRef.current = true;
+    setRunGhosts(ghosts);
+    setGhostFly(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => setGhostFly(true)));
+    window.setTimeout(() => {
+      setRunGhosts(null);
+      setGhostFly(false);
+      collectAnimRef.current = false;
+      const collected = collectSpiderRuns(next);
+      const gained = collected.score - next.score;
+      commitState(collected);
+      if (gained > 0) toast.success(`Run cleared! +${gained} pts`);
+      sounds.note();
+    }, delay + 380);
+  };
+
+  /**
+   * Player-move path: engine moves run with collection deferred so completed
+   * runs can animate before being removed from the tableau.
+   */
+  const applyEngineMove = (next: SpiderGameState | null): boolean => {
+    if (!next || collectAnimRef.current) return false;
+    const runs = spiderTableauRuns(next);
+    if (!runs.length) {
+      commitState(next);
+      return true;
+    }
+    sounds.click();
+    stateRef.current = next;
+    setGame((g) => g ? { ...g, state: next } : g);
+    setSelection(null);
+    launchRunClear(next, runs);
     return true;
   };
 
   const tapStock = () => {
     const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won) return;
+    if (!current || !game || runFinished || paused || current.won || collectAnimRef.current) return;
     setStarted(true);
     if (selection) { setSelection(null); return; }
-    applyMove(dealSpiderStock(current));
+    applyEngineMove(dealSpiderStock(current, { collect: false }));
   };
 
   const tapTableauCard = (col: number, idx: number) => {
     const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won) return;
+    if (!current || !game || runFinished || paused || current.won || collectAnimRef.current) return;
     setStarted(true);
     const pile = current.tableau[col];
     if (idx < current.tableauHidden[col]) return; // face-down cards are not movable
@@ -295,8 +367,8 @@ export default function SpiderPage() {
     }
     // Attempt the move onto this column.
     let next: SpiderGameState | null = null;
-    if (selection.kind === "tableau") next = moveSpiderTableauToTableau(current, selection.col, col, selection.startIdx);
-    if (!applyMove(next)) {
+    if (selection.kind === "tableau") next = moveSpiderTableauToTableau(current, selection.col, col, selection.startIdx, { collect: false });
+    if (!applyEngineMove(next)) {
       // Illegal target — reselect the tapped card instead (common solitaire UX).
       const sel: Selection = { kind: "tableau", col, startIdx: idx };
       setSelection(sameSelection(selection, sel) ? null : sel);
@@ -306,15 +378,15 @@ export default function SpiderPage() {
   /** Tap an empty tableau column area → treated as a tableau target. */
   const tapTableauEmpty = (col: number) => {
     const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won) return;
+    if (!current || !game || runFinished || paused || current.won || collectAnimRef.current) return;
     if (!selection || selection.kind !== "tableau") return;
-    const next = moveSpiderTableauToTableau(current, selection.col, col, selection.startIdx);
-    if (!applyMove(next)) setSelection(null);
+    const next = moveSpiderTableauToTableau(current, selection.col, col, selection.startIdx, { collect: false });
+    if (!applyEngineMove(next)) setSelection(null);
   };
 
   const undoMove = () => {
     const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won || current.history.length === 0) return;
+    if (!current || !game || runFinished || paused || current.won || current.history.length === 0 || collectAnimRef.current) return;
     sounds.click();
     const next = undoSpiderMove(current);
     if (!next) return;
@@ -325,7 +397,7 @@ export default function SpiderPage() {
 
   const resetBoard = () => {
     const current = game;
-    if (!current || runFinished || paused) return;
+    if (!current || runFinished || paused || collectAnimRef.current) return;
     sounds.click();
     const fresh = createSpiderGame(current.difficulty, current.seed);
     stateRef.current = fresh;
@@ -338,7 +410,7 @@ export default function SpiderPage() {
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
     const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won) return;
+    if (!current || !game || runFinished || paused || current.won || collectAnimRef.current) return;
     const hint = suggestSpiderHint(current);
     if (!hint) return;
     let next: SpiderGameState | null = null;
@@ -575,7 +647,7 @@ export default function SpiderPage() {
     const won = game.state.won;
     const finalScore = spiderScore(game.state);
     const runsDown = game.state.foundationsCleared;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-violet-500 via-red-500 to-orange-500 shadow-violet-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -643,7 +715,7 @@ export default function SpiderPage() {
   const state = game?.state ?? null;
   const runsDown = state ? state.foundationsCleared : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Spider"}
@@ -658,6 +730,7 @@ export default function SpiderPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/spider?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Spider</span><span className="block text-xs text-muted-foreground">{SPIDER_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-violet-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-amber-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-violet-300/25 blur-2xl dark:bg-violet-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-3 dark:border-violet-800/50 dark:bg-slate-950/20 sm:flex">
@@ -679,7 +752,8 @@ export default function SpiderPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=spider")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/spider")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -693,7 +767,7 @@ export default function SpiderPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -701,6 +775,8 @@ export default function SpiderPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="spider-guidance"
             title="More Spider guidance"
@@ -741,14 +817,12 @@ export default function SpiderPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-amber-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SpiderDifficulty)} className="h-8 shrink-0 rounded-lg border border-violet-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SPIDER_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Redeal</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -756,13 +830,14 @@ export default function SpiderPage() {
           </div>
 
           {/* Felt board */}
-          <div className="relative mx-auto w-full max-w-[720px]">
+          <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
+              ref={boardRef}
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(30px, 9vw, 52px)" } as React.CSSProperties}
+              style={{ "--card-w": "clamp(30px, min(10vw, 9dvh), 66px)" } as React.CSSProperties}
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: `${10 * 52 + 9 * 10 + 24}px` }}>
+                <div className="mx-auto w-full" style={{ maxWidth: "calc(10 * var(--card-w) + 9 * 10px + 24px)" }}>
                   {/* Top row: stock deal button | cleared-run indicators */}
                   <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
                     <div className="flex items-start gap-2 sm:gap-3">
@@ -785,30 +860,35 @@ export default function SpiderPage() {
                         );
                       })()}
                     </div>
-                    {/* Cleared same-suit runs */}
-                    <div className="flex items-center gap-1" aria-label={`${state.foundationsCleared} of 8 runs cleared`}>
-                      {Array.from({ length: 8 }, (_, i) => (
-                        <span
-                          key={i}
-                          className={`grid h-5 w-5 place-items-center rounded-full border text-[9px] font-black ${
-                            i < state.foundationsCleared
-                              ? "border-emerald-300/70 bg-emerald-400/20 text-emerald-200"
-                              : "border-white/15 bg-white/5 text-white/25"
-                          }`}
-                        >
-                          {i < state.foundationsCleared ? "✓" : i + 1}
-                        </span>
-                      ))}
+                    {/* Cleared same-suit runs — mini card indicators */}
+                    <div ref={runsRowRef} className="flex items-center gap-1.5" aria-label={`${state.foundationsCleared} of 8 runs cleared`}>
+                      {Array.from({ length: 8 }, (_, i) => {
+                        const cleared = i < state.foundationsCleared;
+                        return (
+                          <span
+                            key={i}
+                            title={cleared ? `Run ${i + 1} cleared` : `Run ${i + 1} pending`}
+                            className={`relative grid w-10 place-items-center rounded-md border aspect-[5/7] text-[10px] font-black shadow-sm ${
+                              cleared
+                                ? "border-emerald-200/80 bg-gradient-to-b from-emerald-300 to-emerald-500 text-emerald-950"
+                                : "border-white/15 bg-slate-800/80 text-white/30"
+                            }`}
+                          >
+                            {cleared ? <Check className="h-4 w-4" strokeWidth={3.5} /> : i + 1}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
 
                   {/* Tableau columns */}
-                  <div className="flex gap-1.5 sm:gap-2" role="grid">
+                  <div className="flex gap-1.5 sm:gap-2 lg:min-h-[54dvh]" role="grid">
                     {state.tableau.map((col, ci) => {
                       const selHere = selection?.kind === "tableau" && selection.col === ci;
                       return (
                         <div
                           key={`col-${ci}`}
+                          ref={(el) => { colRefs.current[ci] = el; }}
                           className="relative min-w-0 flex-1"
                           role="gridcell"
                           onClick={() => { if (!col.length) tapTableauEmpty(ci); }}
@@ -843,6 +923,22 @@ export default function SpiderPage() {
                   </div>
                 </div>
               ) : null}
+              {/* Flying cards for animated run collection */}
+              {runGhosts?.map((g) => (
+                <div
+                  key={g.key}
+                  className="pointer-events-none fixed z-50"
+                  style={{
+                    left: g.x,
+                    top: g.y,
+                    transform: ghostFly ? `translate(${g.tx - g.x}px, ${g.ty - g.y}px)` : "none",
+                    opacity: ghostFly ? 0 : 1,
+                    transition: `transform 300ms ease-in ${g.delay}ms, opacity 300ms ease-in ${g.delay}ms`,
+                  }}
+                >
+                  <PlayingCard card={g.card} />
+                </div>
+              ))}
             </div>
           </div>
           <GameStatsBar
@@ -855,7 +951,9 @@ export default function SpiderPage() {
               { key: "score", icon: Check, value: `${state ? spiderScore(state) : 0}`, suffix: "pts" },
               { key: "runs", icon: LayoutGrid, value: `${runsDown}/8`, suffix: "cleared" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
+          </GameStatsBar>
 
           {/* Stock deals remaining */}
           {state && state.stock.length > 0 && (

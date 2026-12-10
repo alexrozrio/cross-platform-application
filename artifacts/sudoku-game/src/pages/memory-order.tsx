@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, CalendarDays, Check, Clock3, Eye, Flame, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, X } from "lucide-react";
+import { BookOpen, CalendarDays, Check, Clock3, Eye, Flame, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
@@ -639,7 +639,7 @@ export default function MemoryOrderPage() {
       : displayModeForTheme(game.themeId) === "colors"
         ? "Random colors"
         : displayModeForTheme(game.themeId) === "numbers" ? "Random numbers" : "Random letters";
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <div className="flex justify-end"><FavoriteButton gameId={"memory-order"} /></div>
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 p-5 text-center text-white shadow-xl shadow-violet-500/20 sm:p-6">
@@ -721,23 +721,20 @@ export default function MemoryOrderPage() {
   const iconSize = seqLen <= 5 ? 56 : seqLen === 6 ? 50 : 44;
   const answerGridCols = seqLen <= 4 ? "grid-cols-2 sm:grid-cols-4" : seqLen === 5 ? "grid-cols-3 sm:grid-cols-5" : seqLen === 6 ? "grid-cols-3 sm:grid-cols-3" : "grid-cols-4 sm:grid-cols-4";
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     {header}
     <div className={`grid gap-4 sm:gap-5 ${game ? "lg:grid-cols-[minmax(0,1fr)_280px]" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && <button onClick={() => setLocation("/memory-order?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30 sm:px-4 sm:py-3"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Memory Order</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span><span className="text-lg text-violet-600">→</span></button>}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-purple-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-purple-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-purple-300/25 blur-2xl dark:bg-purple-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-3 dark:border-violet-800/50 dark:bg-slate-950/20 sm:flex">
               <GameCover game="memory-order" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to remember the order?</h2><p className="text-xs leading-relaxed text-muted-foreground">Watch {displayItemName(displayMode)} appear in sequence, then tap them back in the same order.</p></div>
               <div className="hidden grid-cols-5 gap-1 rounded-lg border border-violet-200/70 bg-white/70 p-1 sm:grid dark:border-violet-800/50 dark:bg-slate-950/30">{[1, 2, 3, 4, 5].map((value) => <span key={value} className="grid h-5 w-5 place-items-center rounded bg-violet-500/10"><MemoryOrderStimulus themeId={themeForDisplayMode(displayMode, imageThemeId)} value={value} seed={1} size={14} /></span>)}</div>
-            </div>
-            <div className="relative z-10 mb-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
-              <MemoryOrderDisplayPicker mode={displayMode} imageThemeId={imageThemeId} onModeChange={selectDisplayMode} />
-              {displayMode === "images" && <MemoryOrderThemeChips value={imageThemeId} onChange={(themeId) => setThemeId(themeId as ThemeId)} />}
             </div>
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 sm:block">Choose Level</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
@@ -750,9 +747,34 @@ export default function MemoryOrderPage() {
                 </button>;
               })}
             </div>
+
+            {/* Display style options, then samples — below level selection */}
+            <div className="relative z-10 mt-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
+              <div className="flex items-center justify-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+                {DISPLAY_MODE_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    title={option.title}
+                    aria-label={option.title}
+                    onClick={() => selectDisplayMode(option.id)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold transition-all ${displayMode === option.id ? "bg-violet-500 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-center gap-1" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <MemoryOrderStimulus key={value} themeId={themeForDisplayMode(displayMode, imageThemeId)} value={value} seed={1} size={22} />
+                ))}
+              </div>
+              {displayMode === "images" && <MemoryOrderThemeChips value={imageThemeId} onChange={(themeId) => setThemeId(themeId as ThemeId)} />}
+            </div>
           </div>
+          <div className="min-w-0 space-y-3 sm:space-y-4">
           <button onClick={() => setLocation("/memory-order-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-left transition hover:bg-violet-50 dark:border-violet-800/40 dark:bg-violet-950/40 dark:hover:bg-violet-950/30 sm:px-4 sm:py-3"><Flame className="h-5 w-5 shrink-0 text-violet-500"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Daily Memory Order</span><span className="block text-xs text-muted-foreground">One shared puzzle · refreshed at 00:00 UTC</span></span><span className="text-lg text-violet-500">→</span></button>
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=memory-order")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-violet-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/memory-order")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-violet-300 hover:bg-muted/50 sm:p-3"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top memory champions</span></span></button>
           </div>
@@ -762,7 +784,7 @@ export default function MemoryOrderPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -770,6 +792,8 @@ export default function MemoryOrderPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="memory-order-guidance"
             title="More Memory Order guidance"
@@ -810,7 +834,6 @@ export default function MemoryOrderPage() {
         </> : playing ? <>
           <div className="mb-2 flex items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
                 {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
@@ -842,7 +865,7 @@ export default function MemoryOrderPage() {
           <Card className="border-violet-200/70 shadow-sm dark:border-violet-800/50">
             <CardContent className="p-2 sm:p-5">
               {game.phase === "view" ? (
-                <div className="mx-auto w-full max-w-xl space-y-4">
+                <div className="mx-auto w-full max-w-xl lg:max-w-[min(680px,calc(100dvh_-_15rem))] space-y-4">
                   <div className="flex items-center justify-center gap-1.5 rounded-xl border border-violet-200/70 bg-violet-50/70 px-3 py-2 text-sm font-semibold text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/30 dark:text-violet-300 sm:gap-2">
                     <Eye className="h-4 w-4 shrink-0" />
                     <span>Watch the order — {Math.ceil(viewLeft)}s</span>
@@ -866,14 +889,14 @@ export default function MemoryOrderPage() {
                   <p className="text-center text-xs text-muted-foreground">Memorize the order before the grid appears.</p>
                 </div>
               ) : (
-                <div className="mx-auto w-full max-w-xl space-y-4">
+                <div className="mx-auto w-full max-w-xl lg:max-w-[min(680px,calc(100dvh_-_15rem))] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 rounded-xl border border-violet-200/70 bg-violet-50/70 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/30 dark:text-violet-300">
                       <MousePointerClick className="h-4 w-4" />
                       <span>Tap in the order you saw — {game.picks.length}/{question.sequence.length}</span>
                     </div>
                   </div>
-                  <div className={`mx-auto grid w-full max-w-lg justify-items-center gap-2 sm:gap-3 ${answerGridCols}`} role="grid" aria-label={`Memory order answer grid ${game.index + 1} of ${game.questions.length}`}>
+                  <div className={`mx-auto grid w-full max-w-lg lg:max-w-[min(680px,calc(100dvh_-_15rem))] justify-items-center gap-2 sm:gap-3 ${answerGridCols}`} role="grid" aria-label={`Memory order answer grid ${game.index + 1} of ${game.questions.length}`}>
                     {question.tiles.map((value, tileIndex) => {
                       const pickPosition = game.picks.indexOf(tileIndex);
                       const picked = pickPosition >= 0;

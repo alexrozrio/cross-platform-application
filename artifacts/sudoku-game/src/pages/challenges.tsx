@@ -3420,7 +3420,7 @@ export default function Challenges() {
   // Ensure profileId is not null before rendering
   if (!profileId) {
     return (
-      <div className="max-w-2xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
+      <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
         <Card>
           <CardContent className="pt-10 pb-10 flex flex-col items-center gap-3 text-center">
             <p className="font-semibold text-lg">Please sign in to view challenges</p>
@@ -3834,7 +3834,7 @@ export default function Challenges() {
   const activeQuizSubjectConfig = activeQuizSubject ? QUIZ_SUBJECTS[activeQuizSubject] : null;
 
   return (
-    <div className="max-w-2xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
       <div className="font-size-mobile-safe flex items-center justify-between gap-3 bg-card rounded-2xl px-5 py-4 border border-border">
         <div className="space-y-0.5 min-w-0 flex-1">
           <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight leading-tight">

@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
 import { useSound } from "@/hooks/use-sound";
 import { Confetti } from "@/components/confetti";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -2081,15 +2081,6 @@ export default function Game({ id }: { id: string }) {
       {/* Top controls — single line */}
       <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
         <GameSoundToggle sounds={sounds} />
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 w-8 shrink-0 gap-1 px-2"
-          onClick={() => setShowHelpDialog(true)}
-          aria-label="How to play"
-        >
-          <CircleHelp className="h-4 w-4" />
-        </Button>
 
         {!isDailyChallengeGame && (
           <>
@@ -2201,7 +2192,7 @@ export default function Game({ id }: { id: string }) {
         {/* LEFT — Board (fills remaining width on desktop) */}
         <div className="w-full md:flex-1 min-w-0">
           <Card
-            className="w-full shadow-lg border-2 border-foreground/15 overflow-hidden relative"
+            className="w-full shadow-lg border-2 border-foreground/15 overflow-hidden relative lg:max-w-[min(700px,calc(100dvh_-_15rem))] lg:mx-auto"
             style={{ touchAction: 'none' }}
             onTouchStart={handleBoardTouchStart}
             onTouchMove={handleBoardTouchMove}

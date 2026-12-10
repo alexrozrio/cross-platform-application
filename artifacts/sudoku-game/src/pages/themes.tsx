@@ -333,7 +333,7 @@ export default function Themes() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto w-full space-y-10 animate-in fade-in duration-500">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-10 animate-in fade-in duration-500">
       <div className="bg-card rounded-2xl px-5 py-4 border border-border">
         <h1 className="text-3xl font-serif font-bold tracking-tight">
           Play Brain Games Themes

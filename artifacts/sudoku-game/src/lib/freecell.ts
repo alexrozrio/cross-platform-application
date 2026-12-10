@@ -354,31 +354,36 @@ export function resetFreecellGame(difficulty: FreecellDifficulty, seed: number):
  * Used by the auto-complete button; safe because foundation moves never
  * block a win in FreeCell.
  */
+/** Perform a single auto-finish move, or null when nothing can go up. */
+export function autoCompleteFreecellStep(state: FreecellGameState): FreecellGameState | null {
+  if (state.won) return null;
+  // Tableau tops → any foundation slot.
+  for (let col = 0; col < 8; col++) {
+    const card = freecellTableauTop(state, col);
+    if (card === null) continue;
+    for (let slot = 0; slot < 4; slot++) {
+      const next = moveFreecellTableauToFoundation(state, col, slot);
+      if (next) return next;
+    }
+  }
+  // Free cells → any foundation slot.
+  for (let cell = 0; cell < state.freeCellCount; cell++) {
+    const card = state.freeCells[cell];
+    if (card === null) continue;
+    for (let slot = 0; slot < 4; slot++) {
+      const next = moveFreecellFreecellToFoundation(state, cell, slot);
+      if (next) return next;
+    }
+  }
+  return null;
+}
+
 export function autoCompleteFreecell(state: FreecellGameState): FreecellGameState {
   let next = state;
-  for (;;) {
-    let moved = false;
-    // Try tableau tops → any foundation slot.
-    outer: for (let col = 0; col < 8; col++) {
-      const card = freecellTableauTop(next, col);
-      if (card === null) continue;
-      for (let slot = 0; slot < 4; slot++) {
-        const r = moveFreecellTableauToFoundation(next, col, slot);
-        if (r) { next = r; moved = true; break outer; }
-      }
-    }
-    if (!moved) {
-      for (let cell = 0; cell < next.freeCellCount; cell++) {
-        const card = next.freeCells[cell];
-        if (card === null) continue;
-        for (let slot = 0; slot < 4; slot++) {
-          const r = moveFreecellFreecellToFoundation(next, cell, slot);
-          if (r) { next = r; moved = true; break; }
-        }
-        if (moved) break;
-      }
-    }
-    if (!moved || next.won) break;
+  for (let guard = 0; guard < 200 && !next.won; guard++) {
+    const step = autoCompleteFreecellStep(next);
+    if (!step) break;
+    next = step;
   }
   return next;
 }

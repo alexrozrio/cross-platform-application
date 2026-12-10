@@ -97,7 +97,7 @@ export default function JigsawChallengesPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-5 px-4 pb-12 pt-5 sm:px-7">
+    <main className="mx-auto w-full max-w-4xl lg:max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-7">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/challenges" className="inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> All challenges</Link>
         <div className="flex gap-2">

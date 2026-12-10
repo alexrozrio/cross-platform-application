@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap, RefreshCw } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap, RefreshCw } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -24,7 +24,7 @@ import {
   isRedCard,
   cardRank, cardSuit, RANK_LABELS, SUIT_SYMBOLS,
   crescentProgress, suggestCrescentHint,
-  CRESCENT_LEVELS, CRESCENT_DIFFICULTIES, CRESCENT_PILES,
+  CRESCENT_LEVELS, CRESCENT_DIFFICULTIES,
   type CrescentDifficulty, type CrescentGameState,
 } from "@/lib/crescent";
 import { recordCrescentCompletion } from "@/lib/crescent-stats";
@@ -113,7 +113,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-rose-600" : "text-slate-800"}`
+          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
       } ${selected ? "-translate-y-1 ring-2 ring-sky-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-sky-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
@@ -179,6 +179,16 @@ export default function CrescentPage() {
   const [started, setStarted] = React.useState(false);
   const [selection, setSelection] = React.useState<Selection>(null);
   const [hintFlash, setHintFlash] = React.useState<{ selection: Selection; label: string } | null>(null);
+  // Laptop (≥1024px) gets the radial layout — foundations in the center with the
+  // 16 piles on an ellipse around them. Smaller screens keep the arc layout.
+  const [isWide, setIsWide] = React.useState(false);
+  React.useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setIsWide(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
   useInterstitialAfterGame(Boolean(game && runFinished), Boolean(game && started && !runFinished));
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
@@ -364,6 +374,45 @@ export default function CrescentPage() {
     stateRef.current = next;
     setGame((g) => g ? { ...g, state: next } : g);
     setSelection(null);
+  };
+
+  /** Foundation slot button — shared by the arc (mobile) and radial (laptop) layouts. */
+  const foundationButton = (dir: "up" | "down", suit: number) => {
+    if (!state) return null;
+    const pile = dir === "up" ? state.upFoundations[suit] : state.downFoundations[suit];
+    const topCard = pile[pile.length - 1];
+    const selHere = selection?.kind === "foundation" && selection.dir === dir && selection.suit === suit;
+    const hintedHere = hintFlash?.selection?.kind === "foundation" && hintFlash.selection.dir === dir && hintFlash.selection.suit === suit;
+    return (
+      <button
+        key={dir}
+        type="button"
+        onClick={() => tapFoundation(dir, suit)}
+        disabled={state.won || paused}
+        aria-label={`${dir === "up" ? "Up" : "Down"} foundation ${SUIT_SYMBOLS[suit]} — ${pile.length} cards`}
+        className={`relative rounded-[4px] transition ${selHere ? "-translate-y-1 ring-2 ring-sky-300" : ""} ${hintedHere ? "ring-2 ring-sky-300 animate-pulse" : ""}`}
+        style={{ width: "calc(1.05 * (var(--card-w)))", aspectRatio: "5 / 7" }}
+      >
+        {topCard !== undefined ? (
+          <span className={`absolute inset-0 grid place-items-center rounded-[4px] border bg-white shadow-sm ${isRedCard(topCard) ? "text-rose-600" : "text-slate-800"}`}>
+            <span className="flex flex-col items-center leading-none">
+              <span className="font-black" style={{ fontSize: "calc(var(--card-w) * 0.34)" }}>{RANK_LABELS[cardRank(topCard)]}</span>
+              <span style={{ fontSize: "calc(var(--card-w) * 0.3)" }}>{SUIT_SYMBOLS[cardSuit(topCard)]}</span>
+            </span>
+          </span>
+        ) : (
+          <span className="absolute inset-0 rounded-[4px] border-2 border-dashed border-slate-400/40 bg-slate-700/30" />
+        )}
+        {pile.length > 1 && (
+          <span className="absolute -bottom-1.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-700 px-1 font-black text-white" style={{ fontSize: "max(8px, calc(var(--card-w) * 0.24))" }}>
+            {pile.length}
+          </span>
+        )}
+        <span className={`absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-full px-1 font-black text-white ${dir === "up" ? "bg-sky-600" : "bg-amber-600"}`} style={{ fontSize: "max(8px, calc(var(--card-w) * 0.24))" }}>
+          {dir === "up" ? "A→K" : "K→A"}
+        </span>
+      </button>
+    );
   };
 
   const resetBoard = () => {
@@ -620,7 +669,7 @@ export default function CrescentPage() {
     const won = game.state.won;
     const finalScore = crescentScore(game.state);
     const cardsDown = 96 - game.state.tableau.reduce((n, pile) => n + pile.length, 0);
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-sky-500 via-orange-500 to-yellow-500 shadow-sky-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -688,7 +737,7 @@ export default function CrescentPage() {
   const state = game?.state ?? null;
   const cardsDown = state ? 96 - state.tableau.reduce((n, pile) => n + pile.length, 0) : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Crescent"}
@@ -703,6 +752,7 @@ export default function CrescentPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/crescent?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-sky-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-sky-50 dark:border-sky-800/50 dark:hover:bg-sky-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-sky-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-sky-700 dark:text-sky-300">Resume Crescent</span><span className="block text-xs text-muted-foreground">{CRESCENT_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-sky-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-white via-sky-50 to-sky-50 p-3 shadow-xl shadow-sky-500/10 dark:border-sky-800/50 dark:from-card dark:via-sky-950/35 dark:to-sky-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-3 dark:border-sky-800/50 dark:bg-slate-950/20 sm:flex">
@@ -724,7 +774,8 @@ export default function CrescentPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=crescent")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/crescent")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -738,7 +789,7 @@ export default function CrescentPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -746,6 +797,8 @@ export default function CrescentPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="crescent-guidance"
             title="More Crescent guidance"
@@ -786,100 +839,134 @@ export default function CrescentPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-sky-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as CrescentDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{CRESCENT_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Restart"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Restart</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.won || paused || state === null || state.redealsLeft <= 0} onClick={tapRedeal} aria-label={`Rotate piles — ${state?.redealsLeft ?? 0} redeals left`}><RefreshCw className="h-4 w-4" /><span className="hidden sm:inline">Rotate</span>{state && state.redealsLeft > 0 ? <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-black text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{state.redealsLeft}</span> : null}</Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.won || paused || state === null || state.redealsLeft <= 0} onClick={tapRedeal} aria-label={`Shuffle piles — ${state?.redealsLeft ?? 0} redeals left`}><RefreshCw className="h-4 w-4" /><span className="hidden sm:inline">Shuffle</span>{state && state.redealsLeft > 0 ? <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-black text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{state.redealsLeft}</span> : null}</Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-sky-100 px-2.5 font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-sky-700 dark:text-sky-300" disabled={Boolean(state?.won)} onClick={() => { const next = autoCompleteCrescent(stateRef.current!); if (next !== stateRef.current) applyMove(next); }} aria-label="Auto-finish"><Wand2 className="h-4 w-4" /><span className="hidden sm:inline">Auto</span></Button>
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
           {/* Felt board */}
-          <div className="relative mx-auto w-full max-w-[720px]">
+          <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-sky-800 via-sky-900 to-sky-950 p-2.5 shadow-lg shadow-sky-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(24px, 6.8vw, 38px)" } as React.CSSProperties}
+              style={{ "--card-w": isWide ? "clamp(32px, min(5.5vw, 8dvh), 46px)" : "clamp(24px, min(8.7vw, 10dvh), 40px)" } as React.CSSProperties}
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: "100%" }}>
+                <div className="relative mx-auto w-full" style={{ maxWidth: "100%" }}>
+                  {isWide ? (
+                    /* Laptop radial layout — foundations in the center, 16 piles on an
+                       ellipse around them. Each pile's stack points away from center
+                       so top cards stay on the inner ring, clear of neighbors. */
+                    <div className="relative mx-auto" style={{ width: "calc(12.6 * (var(--card-w)))", height: "calc(13.8 * (var(--card-w)))" }}>
+                      <div role="grid" aria-label="Tableau">
+                        {/* Paint order follows anchor height — sets lower on screen
+                            render on top, so edge piles tuck under their neighbors. */}
+                        {[...state.tableau.keys()].sort((a, b) =>
+                          Math.sin(a * (Math.PI / 8)) - Math.sin(b * (Math.PI / 8))
+                        ).map((pileIndex) => {
+                          const pile = state.tableau[pileIndex];
+                          const phi = pileIndex * (Math.PI / 8);
+                          const ax = 6.3 + 5.6 * Math.cos(phi);
+                          const ay = 6.9 + 4.0 * Math.sin(phi);
+                          const dir = Math.sin(phi) < 0 ? -1 : 1;
+                          // Buried cards are border-only — a tight step tucks them
+                          // under the top card so neighboring pile stacks don't collide.
+                          const step = 0.13;
+                          const selHere = selection?.kind === "tableau" && selection.pile === pileIndex;
+                          const hintedHere = hintFlash?.selection?.kind === "tableau" && hintFlash.selection.pile === pileIndex;
+                          return (
+                            <div key={pileIndex} className="absolute" style={{ left: `calc(${(ax - 0.5).toFixed(3)} * (var(--card-w)))`, top: `calc(${(ay - 0.7).toFixed(3)} * (var(--card-w)))`, width: "var(--card-w)" }}>
+                              {pile.length === 0 ? (
+                                <div className="rounded-[4px] border border-dashed border-white/15 bg-white/5" style={{ width: "var(--card-w)", aspectRatio: "5 / 7", opacity: 0.35 }} aria-hidden="true" />
+                              ) : pile.map((card, ci) => {
+                                const isTop = ci === pile.length - 1;
+                                const off = Number((dir * (pile.length - 1 - ci) * step).toFixed(3));
+                                if (!isTop) {
+                                  // Buried cards render as plain card backs — count only.
+                                  return (
+                                    <div key={ci} className="absolute left-0" style={{ top: `calc(${off} * (var(--card-w)))`, width: "var(--card-w)" }}>
+                                      <div className="rounded-[4px] border border-white/15 bg-white/5 shadow-sm" style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }} aria-hidden="true" />
+                                    </div>
+                                  );
+                                }
+                                return (
+                                  <div key={ci} className="absolute left-0" style={{ top: `calc(${off} * (var(--card-w)))`, width: "var(--card-w)" }}>
+                                    <PlayingCard
+                                      card={card}
+                                      selected={isTop && selHere}
+                                      hinted={isTop && hintedHere}
+                                      dimmed={paused || Boolean(state.won)}
+                                      onClick={() => tapPile(pileIndex)}
+                                      label={`Pile ${pileIndex + 1} top: ${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}`}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {/* Foundations — center deck: up row (A→K) over down row (K→A) */}
+                      <div className="absolute left-1/2 top-1/2 z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-4 justify-items-center gap-x-[0.15em] gap-y-[0.4em]" role="group" aria-label="Foundations" style={{ width: "calc(4.6 * (var(--card-w)))" }}>
+                        {[0, 1, 2, 3].map((suit) => <React.Fragment key={`u${suit}`}>{foundationButton("up", suit)}</React.Fragment>)}
+                        {[0, 1, 2, 3].map((suit) => <React.Fragment key={`d${suit}`}>{foundationButton("down", suit)}</React.Fragment>)}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
                   {/* Foundations — 4 suits × (up A→K, down K→A), inside the arc */}
                   <div className="absolute left-1/2 top-[5%] z-10 flex -translate-x-1/2 gap-[0.1em]" role="group" aria-label="Foundations">
                     {[0, 1, 2, 3].map((suit) => (
                       <React.Fragment key={suit}>
-                        {(["up", "down"] as const).map((dir) => {
-                          const pile = dir === "up" ? state.upFoundations[suit] : state.downFoundations[suit];
-                          const topCard = pile[pile.length - 1];
-                          const selHere = selection?.kind === "foundation" && selection.dir === dir && selection.suit === suit;
-                          const hintedHere = hintFlash?.selection?.kind === "foundation" && hintFlash.selection.dir === dir && hintFlash.selection.suit === suit;
-                          return (
-                            <button
-                              key={dir}
-                              type="button"
-                              onClick={() => tapFoundation(dir, suit)}
-                              disabled={state.won || paused}
-                              aria-label={`${dir === "up" ? "Up" : "Down"} foundation ${SUIT_SYMBOLS[suit]} — ${pile.length} cards`}
-                              className={`relative rounded-[4px] transition ${selHere ? "-translate-y-1 ring-2 ring-sky-300" : ""} ${hintedHere ? "ring-2 ring-sky-300 animate-pulse" : ""}`}
-                              style={{ width: "calc(0.95 * (var(--card-w)))", aspectRatio: "5 / 7" }}
-                            >
-                              {topCard !== undefined ? (
-                                <span className={`absolute inset-0 grid place-items-center rounded-[4px] border bg-white shadow-sm ${isRedCard(topCard) ? "text-rose-600" : "text-slate-800"}`}>
-                                  <span className="flex flex-col items-center leading-none">
-                                    <span className="text-[clamp(8px,2.2vw,12px)] font-black">{RANK_LABELS[cardRank(topCard)]}</span>
-                                    <span className="text-[clamp(7px,1.8vw,10px)]">{SUIT_SYMBOLS[cardSuit(topCard)]}</span>
-                                  </span>
-                                </span>
-                              ) : (
-                                <span className="absolute inset-0 rounded-[4px] border-2 border-dashed border-slate-400/40 bg-slate-700/30" />
-                              )}
-                              {pile.length > 1 && (
-                                <span className="absolute -bottom-1.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-700 px-1 text-[8px] font-black text-white">
-                                  {pile.length}
-                                </span>
-                              )}
-                              <span className={`absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-full px-1 text-[8px] font-black text-white ${dir === "up" ? "bg-sky-600" : "bg-amber-600"}`}>
-                                {dir === "up" ? "A→K" : "K→A"}
-                              </span>
-                            </button>
-                          );
-                        })}
+                        {foundationButton("up", suit)}
+                        {foundationButton("down", suit)}
                       </React.Fragment>
                     ))}
                   </div>
 
-                  {/* Crescent — 16 tableau piles in a smile arc; only tops move */}
-                  <div className="relative mx-auto" role="grid" aria-label="Tableau" style={{ width: "calc(17.9 * (var(--card-w)))", height: `calc(${state.faceUp ? 7.9 : 6.9} * (var(--card-w)))` }}>
+                  {/* Mobile: two rows of 8 piles — a shallow cap row on top and a
+                      smile row below — so the board fits phone width while using
+                      the spare vertical space. Buried cards are border-only. */}
+                  <div className="relative mx-auto" role="grid" aria-label="Tableau" style={{ width: "calc(9.7 * (var(--card-w)))", height: "calc(9.9 * (var(--card-w)))" }}>
                     {state.tableau.map((pile, pileIndex) => {
-                      const t = pileIndex / (CRESCENT_PILES - 1);
-                      const x = 0.5 + pileIndex * 1.12;
-                      const y = 0.6 + 3.4 * Math.sin(Math.PI * t);
+                      const topRow = pileIndex < 8;
+                      const j = topRow ? pileIndex : pileIndex - 8;
+                      const t = j / 7;
+                      // Row spans 9.05 card-widths — inset 0.325w centers it in the 9.7w board.
+                      const x = 0.325 + j * 1.15;
+                      const y = topRow ? 2.7 - 0.8 * Math.sin(Math.PI * t) : 6.2 + 0.8 * Math.sin(Math.PI * t);
                       const selHere = selection?.kind === "tableau" && selection.pile === pileIndex;
                       const hintedHere = hintFlash?.selection?.kind === "tableau" && hintFlash.selection.pile === pileIndex;
-                      const step = state.faceUp ? 0.42 : 0.22; // card-height overlap per buried card, in card-width units
+                      const step = 0.18;
                       return (
                         <div key={pileIndex} className="absolute" style={{ left: `calc(${x} * (var(--card-w)))`, top: `calc(${y} * (var(--card-w)))`, width: "var(--card-w)" }}>
                           {pile.length === 0 ? (
                             <div className="rounded-[4px] border border-dashed border-white/15 bg-white/5" style={{ width: "var(--card-w)", aspectRatio: "5 / 7", opacity: 0.35 }} aria-hidden="true" />
                           ) : pile.map((card, ci) => {
                             const isTop = ci === pile.length - 1;
-                            const faceDownCard = !state.faceUp && !isTop;
+                            const off = ci * step;
+                            if (!isTop) {
+                              return (
+                                <div key={ci} className="absolute left-0" style={{ top: `calc(${off} * (var(--card-w)))`, width: "var(--card-w)" }}>
+                                  <div className="rounded-[4px] border border-white/15 bg-white/5 shadow-sm" style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }} aria-hidden="true" />
+                                </div>
+                              );
+                            }
                             return (
-                              <div key={ci} className="absolute left-0" style={{ top: `calc(${ci * step} * (var(--card-w)))`, width: "var(--card-w)" }}>
+                              <div key={ci} className="absolute left-0" style={{ top: `calc(${off} * (var(--card-w)))`, width: "var(--card-w)" }}>
                                 <PlayingCard
                                   card={card}
-                                  faceDown={faceDownCard}
-                                  selected={isTop && selHere}
-                                  hinted={isTop && hintedHere}
-                                  dimmed={!isTop || paused || Boolean(state.won)}
-                                  onClick={isTop ? () => tapPile(pileIndex) : undefined}
-                                  label={`Pile ${pileIndex + 1}${isTop ? ` top: ${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}` : " (covered)"}`}
+                                  selected={selHere}
+                                  hinted={hintedHere}
+                                  dimmed={paused || Boolean(state.won)}
+                                  onClick={() => tapPile(pileIndex)}
+                                  label={`Pile ${pileIndex + 1} top: ${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}`}
                                 />
                               </div>
                             );
@@ -888,6 +975,8 @@ export default function CrescentPage() {
                       );
                     })}
                   </div>
+                    </>
+                  )}
                 </div>
               ) : null}
             </div>
@@ -902,12 +991,16 @@ export default function CrescentPage() {
               { key: "score", icon: Check, value: `${state ? crescentScore(state) : 0}`, suffix: "pts" },
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/96`, suffix: "cleared" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /> Undo</Button>
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Restart"><RotateCcw className="h-3.5 w-3.5" /> Restart</Button>
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px] text-sky-700 dark:text-sky-300" disabled={Boolean(state?.won)} onClick={() => { const next = autoCompleteCrescent(stateRef.current!); if (next !== stateRef.current) applyMove(next); }} aria-label="Auto-finish"><Wand2 className="h-3.5 w-3.5" /> Auto</Button>
+          </GameStatsBar>
 
           <p className="mt-1 text-center text-[11px] text-muted-foreground">
             {hintFlash
               ? `Hint: ${hintFlash.label}`
-              : "Click a pile top, then a destination · Z undo · R rotate piles"}
+              : "Click a pile top, then a destination · Z undo · R shuffle"}
           </p>
         </section>}
       </section>
@@ -963,7 +1056,7 @@ export default function CrescentPage() {
                 ["Click a tableau pile", "Picks up its top card"],
                 ["Click a foundation or pile", "Moves the picked-up card there if it fits"],
                 ["Click a foundation twice", "Selects its top card for an up-down transfer"],
-                ["Click Redeal", "Rotates every pile — costs one redeal"],
+                ["Click Shuffle", "Rotates every pile — costs one redeal"],
                 ["Auto button", "Sends every playable card to foundations"],
                 ["Undo button", "Reverses the last move"],
               ].map(([action, result]) => (
@@ -979,7 +1072,7 @@ export default function CrescentPage() {
             <div className="space-y-1.5 text-muted-foreground">
               {[
                 ["Z or U", "Undo the last move"],
-                ["R", "Rotate every pile (uses a redeal)"],
+                ["R", "Shuffle every pile (uses a redeal)"],
                 ["Esc", "Put the picked-up card down"],
                 ["Space or P", "Pause / resume the timer"],
               ].map(([key, result]) => (

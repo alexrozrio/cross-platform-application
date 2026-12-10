@@ -1889,3 +1889,54 @@ button, [role="button"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Thin, subtle scrollbar — used by the game nav rail */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 25%, transparent) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 2px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 22%, transparent);
+  border-radius: 999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+}
+
+/* Tripeaks board card width — compact on small screens, larger on laptop */
+/* FreeCell: 8 tableau columns (6px gaps) must fit inside page+felt padding */
+.freecell-board {
+  --card-w: clamp(26px, min(calc(12.5vw - 10.8px), 9dvh), 66px);
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .freecell-board {
+    --card-w: clamp(30px, min(calc(12.5vw - 15.3px), 10dvh), 62px);
+  }
+}
+@media (min-width: 1024px) {
+  .freecell-board {
+    --card-w: clamp(30px, min(10vw, 9dvh), 66px);
+  }
+}
+.tripeaks-board {
+  --card-w: clamp(22px, min(calc(10vw - 12.8px), 9dvh), 60px);
+  --peak-pitch: 0.62;
+}
+/* 640–1023px: page px-6 + felt p-4 → 80px horizontal chrome */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tripeaks-board {
+    --card-w: clamp(30px, min(calc(10vw - 16.4px), 10dvh), 62px);
+  }
+}
+@media (min-width: 1024px) {
+  .tripeaks-board {
+    --card-w: clamp(40px, min(9vw, 12dvh), 68px);
+    --peak-pitch: 0.48;
+  }
+}

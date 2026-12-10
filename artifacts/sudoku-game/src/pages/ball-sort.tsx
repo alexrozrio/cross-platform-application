@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Palette, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Palette, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -647,7 +647,7 @@ export default function BallSortPage() {
     const won = game.state.won;
     const finalScore = ballSortScore(game.difficulty, elapsed, game.state.moves);
     const sortedCount = game.state.tubes.filter((t) => t.length === cfg.capacity && t.every((c) => c === t[0])).length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-cyan-500 via-sky-500 to-blue-600 shadow-cyan-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -713,6 +713,9 @@ export default function BallSortPage() {
 
   const cfg = game ? BALL_SORT_LEVELS[game.difficulty] : null;
   const capacity = cfg?.capacity ?? 4;
+  const tubeBaseH = capacity * 36 + 20;
+  const tubeMaxH = capacity * 62 + 32;
+  const tubeHeight = `clamp(${tubeBaseH}px, ${(tubeMaxH / 12.8).toFixed(2)}vw, ${tubeMaxH}px)`;
   const sortedCount = game ? game.state.tubes.filter((t) => t.length === capacity && t.every((c) => c === t[0])).length : 0;
   // Ball-flight timing shared by manual moves and the win outro. Each ball
   // leaves the source staggered, arcs to the destination, and lands.
@@ -825,7 +828,7 @@ export default function BallSortPage() {
     });
   })();
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Ball Sort"}
@@ -840,6 +843,7 @@ export default function BallSortPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/ball-sort?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-cyan-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-50 dark:border-cyan-800/50 dark:hover:bg-cyan-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-cyan-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-cyan-700 dark:text-cyan-300">Resume Ball Sort</span><span className="block text-xs text-muted-foreground">{BALL_SORT_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-cyan-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-white via-cyan-50 to-sky-50 p-3 shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-card dark:via-cyan-950/35 dark:to-sky-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-cyan-300/25 blur-2xl dark:bg-cyan-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-cyan-200/70 bg-white/65 px-3 py-3 dark:border-cyan-800/50 dark:bg-slate-950/20 sm:flex">
@@ -861,7 +865,8 @@ export default function BallSortPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=ball-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/ball-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -875,7 +880,7 @@ export default function BallSortPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -883,6 +888,8 @@ export default function BallSortPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="ball-sort-guidance"
             title="More Ball Sort guidance"
@@ -922,14 +929,12 @@ export default function BallSortPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BallSortDifficulty)} className="h-8 shrink-0 rounded-lg border border-cyan-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{BALL_SORT_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset tubes"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && !winShow && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-cyan-100 px-2.5 font-bold text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={winShow} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -937,11 +942,11 @@ export default function BallSortPage() {
           </div>
 
           {/* Tubes */}
-          <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))]">
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-900 via-slate-900 to-slate-950 p-3 shadow-lg shadow-slate-900/30 sm:p-4">
               <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
-              <div ref={tubesRowRef} className="relative flex items-end justify-center gap-2 pb-2 pt-14 sm:gap-3 sm:pt-16" role="group" aria-label="Ball tubes">
+              <div ref={tubesRowRef} className="relative flex items-end justify-center gap-2 pb-2 pt-14 sm:gap-3 sm:pt-16 lg:gap-4 lg:pt-24" role="group" aria-label="Ball tubes">
                 {(displayTubes ?? game.state.tubes).map((tube, index) => {
                   const uniform = tube.length === 0 || tube.every((c) => c === tube[0]);
                   const isSelected = selectedTube === index;
@@ -957,7 +962,7 @@ export default function BallSortPage() {
                       disabled={paused || Boolean(game.state.won) || movingRef.current}
                       onClick={() => tapTube(index)}
                       aria-label={`Tube ${index + 1}${empty ? " (empty)" : `, top color ${tube[tube.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
-                      className={`group relative flex w-12 flex-col justify-end overflow-hidden rounded-b-[1.6rem] rounded-t-md border-2 px-[3px] pb-[3px] pt-1.5 transition-all duration-150 sm:w-14 ${
+                      className={`group relative flex w-12 flex-col justify-end overflow-hidden rounded-b-[1.6rem] rounded-t-md border-2 px-[3px] pb-[3px] pt-1.5 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isHintSrc
                           ? "-translate-y-1 border-amber-300 bg-amber-950/60 shadow-[0_0_18px_rgba(251,191,36,0.4),inset_0_0_14px_rgba(251,191,36,0.15)] animate-pulse"
                           : isHintDst
@@ -970,10 +975,10 @@ export default function BallSortPage() {
                               ? "border-emerald-400/50 bg-cyan-950/40"
                               : "border-slate-600/80 bg-slate-950/60"
                       } shadow-[inset_0_0_14px_rgba(0,0,0,0.45)] ${paused && !winShow ? "opacity-80" : ""}`}
-                      style={{ height: `${capacity * 36 + 20}px` }}
+                      style={{ height: tubeHeight }}
                     >
                       {/* Tube rim */}
-                      <span className="absolute left-1/2 top-0.5 z-10 h-2 w-9 -translate-x-1/2 rounded-full border border-slate-400/40 bg-gradient-to-b from-slate-500/80 to-slate-700/80 shadow-sm" aria-hidden="true" />
+                      <span className="absolute left-1/2 top-0.5 z-10 h-2 w-9 -translate-x-1/2 rounded-full border border-slate-400/40 bg-gradient-to-b from-slate-500/80 to-slate-700/80 shadow-sm lg:w-11" aria-hidden="true" />
                       {/* Balls, bottom -> top */}
                       <span className="relative flex w-full flex-1 flex-col-reverse justify-start overflow-hidden rounded-b-[1.35rem]">
                         {Array.from({ length: capacity }, (_, slot) => {
@@ -982,9 +987,9 @@ export default function BallSortPage() {
                           return (
                             <span key={slot} className="flex w-full flex-1 items-center justify-center">
                               {colorIndex !== null ? (
-                                <BallSphere hex={BALL_SORT_COLORS[colorIndex].hex} className="aspect-square w-[88%] max-w-[38px]" />
+                                <BallSphere hex={BALL_SORT_COLORS[colorIndex].hex} className="aspect-square w-[88%] max-w-[38px] lg:max-w-[56px]" />
                               ) : (
-                                <span className="aspect-square w-[88%] max-w-[38px] rounded-full border border-dashed border-white/10" aria-hidden="true" />
+                                <span className="aspect-square w-[88%] max-w-[38px] rounded-full border border-dashed border-white/10 lg:max-w-[56px]" aria-hidden="true" />
                               )}
                             </span>
                           );
@@ -1027,7 +1032,9 @@ export default function BallSortPage() {
               { key: "moves", icon: Move, value: game.state.moves, suffix: "moves" },
               { key: "sorted", icon: Palette, value: `${sortedCount}/${cfg?.colors ?? 0}`, suffix: "colors sorted" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset tubes"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          </GameStatsBar>
 
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {selectedTube !== null

@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -497,7 +497,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
     const dailyConfig = dailyQuizConfig(subject, new Date().toISOString().slice(0, 10));
     const dailyHref = `/quiz-challenge/${subjectId}`;
     return (
-      <main className="mx-auto w-full max-w-lg space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-8">
         {/* Header banner */}
         <GamePageHeader
           title={`${subject.shortName} Quiz`}
@@ -518,6 +518,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
         )}
 
         {/* Hero + level select */}
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className={`relative isolate overflow-hidden rounded-2xl border-2 ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark} p-3 shadow-xl sm:p-5`}>
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full blur-2xl" style={{ backgroundColor: `${subject.theme.hex}33` }} />
           <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-2 gap-1 overflow-hidden rounded-xl border bg-white/15 p-1.5 opacity-60 dark:bg-white/5" style={{ borderColor: `${subject.theme.hex}26` }}>{["A", "B", "C", "D", "E", "F", "G", "H"].map((letter) => <span key={letter} className="flex items-center justify-center rounded-md border text-xs font-black" style={{ borderColor: `${subject.theme.hex}1a`, color: `${subject.theme.hex}40` }}>{letter}</span>)}</div>
@@ -540,9 +541,10 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
             {levels.length === 0 && <p className="col-span-2 text-sm text-muted-foreground">No levels available for your game mode.</p>}
           </div>
         </div>
+        <div className="min-w-0 space-y-3 sm:space-y-4">
 
         {/* Options */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <button onClick={() => setLocation(`/profile?tab=${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Users className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & progress</span></span></button>
           <button onClick={() => setLocation(`/leaderboard/${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Trophy className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top quizzer</span></span></button>
         </div>
@@ -560,7 +562,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           gameMode={gameMode}
           profileId={profileId}
         />
-        <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+        <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
           <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
           <span className="text-border">·</span>
           <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -568,6 +570,8 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
         </div>
 
+        </div>
+        </div>
         <MobileContentDisclosure
           id={`${subjectId}-quiz-guidance`}
           title={`More ${subject.shortName} Quiz guidance`}
@@ -625,9 +629,6 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
           <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={sounds.toggle} aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} title={sounds.enabled ? "Mute sounds" : "Enable sounds"}>
             {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setInfoModal("rules")} aria-label="How to play" title="How to play">
-            <CircleHelp className="h-4 w-4" />
           </Button>
         </div>
 
@@ -694,7 +695,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
   // ---------- Result screen ----------
   const accuracy = game.questions.length ? Math.round((game.correct / game.questions.length) * 100) : 0;
   return (
-    <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <div className="flex justify-end"><FavoriteButton gameId={quizGameId(subjectId)} /></div>
       {/* Hero */}

@@ -369,6 +369,29 @@ export function resetSolitaireGame(difficulty: SolitaireDifficulty, seed: number
 }
 
 /**
+ * One auto-complete step: move a single card to a foundation — tableau tops
+ * first (column order), then the waste top. Returns null when nothing can
+ * move. Used to animate auto-finish card-by-card.
+ */
+export function autoCompleteSolitaireStep(state: SolitaireGameState): SolitaireGameState | null {
+  if (state.won) return null;
+  for (let col = 0; col < 7; col++) {
+    if (!state.tableau[col].length) continue;
+    for (let slot = 0; slot < 4; slot++) {
+      const next = moveSolitaireTableauToFoundation(state, col, slot);
+      if (next) return next;
+    }
+  }
+  if (state.waste.length) {
+    for (let slot = 0; slot < 4; slot++) {
+      const next = moveSolitaireWasteToFoundation(state, slot);
+      if (next) return next;
+    }
+  }
+  return null;
+}
+
+/**
  * Auto-complete: greedily move every card that can reach a foundation —
  * tableau tops first, then waste — until nothing more can move. Returns a
  * new state (unchanged when no moves are possible). Safe to call anytime.
@@ -376,34 +399,9 @@ export function resetSolitaireGame(difficulty: SolitaireDifficulty, seed: number
 export function autoCompleteSolitaire(state: SolitaireGameState): SolitaireGameState {
   let current = state;
   for (let guard = 0; guard < 200 && !current.won; guard++) {
-    let moved = false;
-    // 1) Tableau tops → foundations (prefer lowest rank? any order works —
-    //    foundations are per-suit so order within a suit is forced).
-    for (let col = 0; col < 7 && !current.won; col++) {
-      if (!current.tableau[col].length) continue;
-      for (let slot = 0; slot < 4; slot++) {
-        const next = moveSolitaireTableauToFoundation(current, col, slot);
-        if (next) {
-          current = next;
-          moved = true;
-          break;
-        }
-      }
-      if (moved) break;
-    }
-    if (moved) continue;
-    // 2) Waste top → foundation.
-    if (current.waste.length) {
-      for (let slot = 0; slot < 4; slot++) {
-        const next = moveSolitaireWasteToFoundation(current, slot);
-        if (next) {
-          current = next;
-          moved = true;
-          break;
-        }
-      }
-    }
-    if (!moved) break;
+    const next = autoCompleteSolitaireStep(current);
+    if (!next) break;
+    current = next;
   }
   return current;
 }

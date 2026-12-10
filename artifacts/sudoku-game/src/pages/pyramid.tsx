@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   createPyramidGame, parsePyramidGame, pyramidScore, serializePyramidGame,
-  undoPyramidMove, autoCompletePyramid,
+  undoPyramidMove,
   drawPyramidStock, recyclePyramidWaste,
   removePyramidPair, removePyramidKing, removeWasteWithPyramid, discardWasteKing,
   pyramidExposed, pyramidIndex,
@@ -100,7 +100,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
   faceDown?: boolean;
   selected?: boolean;
   hinted?: boolean;
-  dimmed?: boolean;
+  dimmed?: boolean | "soft";
   onClick?: () => void;
   label?: string;
 }) {
@@ -113,8 +113,8 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-amber-600" : "text-slate-800"}`
-      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
+          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : dimmed ? "opacity-80" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
@@ -284,6 +284,11 @@ export default function PyramidPage() {
     setStarted(true);
     if (current.removed[index] || !pyramidExposed(current, index)) return;
     if (!selection) {
+      // Kings remove solo on a single tap — no need to select first.
+      if (pyramidValue(current.pyramid[index]) === 13) {
+        applyMove(removePyramidKing(current, index));
+        return;
+      }
       const sel: Selection = { kind: "pyramid", index };
       setSelection(sameSelection(selection, sel) ? null : sel);
       return;
@@ -617,7 +622,7 @@ export default function PyramidPage() {
     const won = game.state.won;
     const finalScore = pyramidScore(game.state);
     const cardsDown = game.state.removed.filter(Boolean).length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-amber-500 via-orange-500 to-yellow-500 shadow-amber-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -685,7 +690,7 @@ export default function PyramidPage() {
   const state = game?.state ?? null;
   const cardsDown = state ? state.removed.filter(Boolean).length : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Pyramid"}
@@ -700,6 +705,7 @@ export default function PyramidPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/pyramid?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-amber-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-amber-50 dark:border-amber-800/50 dark:hover:bg-amber-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-amber-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-amber-700 dark:text-amber-300">Resume Pyramid</span><span className="block text-xs text-muted-foreground">{PYRAMID_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-amber-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-white via-amber-50 to-amber-50 p-3 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-card dark:via-amber-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-amber-200/70 bg-white/65 px-3 py-3 dark:border-amber-800/50 dark:bg-slate-950/20 sm:flex">
@@ -721,7 +727,8 @@ export default function PyramidPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=pyramid")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-amber-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/pyramid")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-amber-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -735,7 +742,7 @@ export default function PyramidPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -743,6 +750,8 @@ export default function PyramidPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="pyramid-guidance"
             title="More Pyramid guidance"
@@ -783,29 +792,70 @@ export default function PyramidPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-amber-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as PyramidDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{PYRAMID_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Redeal</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-emerald-700 dark:text-emerald-300" disabled={Boolean(state?.won)} onClick={() => { const next = autoCompletePyramid(stateRef.current!); if (next !== stateRef.current) applyMove(next); }} aria-label="Auto-finish"><Wand2 className="h-4 w-4" /><span className="hidden sm:inline">Auto</span></Button>
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
           {/* Felt board */}
-          <div className="relative mx-auto w-full max-w-[720px]">
+          <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(28px, 8vw, 46px)" } as React.CSSProperties}
+              style={{ "--card-w": "clamp(28px, min(9vw, 11dvh), 70px)" } as React.CSSProperties}
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: `${7 * 48 + 6 * 8 + 24}px` }}>
+                <div className="relative mx-auto w-full lg:min-h-[58dvh]" style={{ maxWidth: "calc(7 * var(--card-w) + 6 * 6px + 24px)" }}>
+                  {/* Pairing hint — shows what the selected card needs (top-right). */}
+                  {(() => {
+                    if (!selection || state.won || paused) return null;
+                    const selCard = selection.kind === "pyramid"
+                      ? state.pyramid[selection.index]
+                      : selection.kind === "waste" && state.waste.length
+                        ? state.waste[state.waste.length - 1]
+                        : null;
+                    if (selCard === null || selCard === undefined) return null;
+                    const v = pyramidValue(selCard);
+                    const selRed = isRedCard(selCard);
+                    const selRank = RANK_LABELS[cardRank(selCard)];
+                    const selSuit = SUIT_SYMBOLS[cardSuit(selCard)];
+                    const partner = v === 13 ? null : RANK_LABELS[12 - v];
+                    const miniTile = "grid h-7 w-5 shrink-0 place-items-center rounded-[3px] border border-slate-300/70 bg-white shadow-sm";
+                    return (
+                      <div className="pointer-events-none absolute right-0 top-0 z-10 flex items-center gap-1 rounded-xl border border-amber-300/50 bg-emerald-950/85 px-1.5 py-1 shadow">
+                        {/* Selected card — real face */}
+                        <span className={`${miniTile} ${selRed ? "text-red-600" : "text-slate-800"}`}>
+                          <span className="flex flex-col items-center leading-none">
+                            <span className="text-[9px] font-black">{selRank}</span>
+                            <span className="text-[8px]">{selSuit}</span>
+                          </span>
+                        </span>
+                        <span className="text-[10px] font-black text-amber-300">+</span>
+                        {partner ? (
+                          <>
+                            {/* Needed rank — any suit works, so show all four pips */}
+                            <span className={`${miniTile} text-slate-800`}>
+                              <span className="flex flex-col items-center leading-none">
+                                <span className="text-[9px] font-black">{partner}</span>
+                                <span className="grid grid-cols-2 text-[5px] leading-none text-slate-500">
+                                  <span>♥</span><span>♦</span><span>♣</span><span>♠</span>
+                                </span>
+                              </span>
+                            </span>
+                            <span className="text-[9px] font-black text-emerald-300/80">=13</span>
+                          </>
+                        ) : (
+                          <span className="text-[9px] font-bold text-amber-200">removes alone</span>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {/* Top row: stock + waste */}
                   <div className="mb-4 flex items-start justify-center gap-4 sm:gap-8">
                     {/* Stock — click to draw; flips waste when empty */}
@@ -890,7 +940,7 @@ export default function PyramidPage() {
                               card={card}
                               selected={selHere}
                               hinted={hintedHere}
-                              dimmed={paused || Boolean(state.won) || !exposed || (selection !== null && !selHere && selection.kind !== "waste")}
+                              dimmed={paused || Boolean(state.won) || (selection !== null && !selHere && selection.kind !== "waste") ? true : !exposed ? "soft" : false}
                               onClick={() => tapPyramidCard(index)}
                               label={`Pyramid row ${row + 1} card ${pos + 1}: ${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}${exposed ? "" : " (covered)"}`}
                             />
@@ -913,7 +963,9 @@ export default function PyramidPage() {
               { key: "score", icon: Check, value: `${state ? pyramidScore(state) : 0}`, suffix: "pts" },
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/28`, suffix: "cleared" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
+          </GameStatsBar>
 
           <p className="mt-1 text-center text-[11px] text-muted-foreground">
             {hintFlash

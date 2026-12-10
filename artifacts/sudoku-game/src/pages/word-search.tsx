@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
+import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useSound } from "@/hooks/use-sound";
@@ -17,7 +17,7 @@ import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
-import { createWordSearch, getLineCells, isWordSearchTheme, WORD_SEARCH_LEVELS, WORD_SEARCH_THEMES, wordSearchThemeForIconSet, type WordSearchDifficulty, type WordSearchPuzzle, type WordSearchTheme } from "@/lib/word-search";
+import { createWordSearch, getLineCells, isWordSearchTheme, WORD_SEARCH_LEVELS, WORD_SEARCH_THEMES, wordSearchThemeForIconSet, wordSearchThemeSampleWords, type WordSearchDifficulty, type WordSearchPuzzle, type WordSearchTheme } from "@/lib/word-search";
 import { recordWordSearchCompletion } from "@/lib/word-search-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import {
@@ -457,7 +457,7 @@ export default function WordSearchPage() {
 
   if (game && finished) {
     const theme = WORD_SEARCH_THEMES.find((item) => item.id === game.theme)!;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 p-5 text-center text-white shadow-xl shadow-violet-500/20 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -556,7 +556,7 @@ export default function WordSearchPage() {
         })()
       : null;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Word Search"}
@@ -571,18 +571,13 @@ export default function WordSearchPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && <button onClick={() => setLocation("/word-search?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Word Search</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span><span className="text-lg text-violet-600">→</span></button>}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-fuchsia-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-fuchsia-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-fuchsia-300/25 blur-2xl dark:bg-fuchsia-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-3 dark:border-violet-800/50 dark:bg-slate-950/20 sm:flex">
               <GameCover game="word-search" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
               <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready for a word hunt?</h2><p className="text-xs leading-relaxed text-muted-foreground">Easy and Medium use forward horizontal and vertical words. Hard and Expert add diagonals and backwards words.</p></div>
               <div className="hidden grid-cols-3 gap-1 rounded-lg border border-violet-200/70 bg-white/70 p-1 sm:grid dark:border-violet-800/50 dark:bg-slate-950/30">{["W", "O", "R", "D", "S", "E", "A", "R", "C"].map((letter, i) => <span key={i} className="grid h-5 w-5 place-items-center rounded bg-violet-500/10 text-[9px] font-black text-violet-700 dark:text-violet-300">{letter}</span>)}</div>
-            </div>
-            <div className="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/70 bg-white/65 px-2.5 py-1.5 dark:border-violet-800/50 dark:bg-slate-950/20">
-              <div className="min-w-0"><label htmlFor="word-search-home-theme" className="block text-[10px] font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">Word theme</label><p className="mt-0.5 hidden text-[10px] text-muted-foreground sm:block">Each theme has its own word list</p></div>
-              <select id="word-search-home-theme" value={selectedTheme} onChange={(event) => { userSelectedThemeRef.current = true; setSelectedTheme(event.target.value as WordSearchTheme); }} className="max-w-[11rem] rounded-lg border border-violet-200 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:px-3 sm:py-2 sm:text-sm">
-                {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
-              </select>
             </div>
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300 sm:block">Choose Difficulty</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
@@ -595,8 +590,24 @@ export default function WordSearchPage() {
                 </button>;
               })}
             </div>
+
+            {/* Word theme options, then samples — below level selection */}
+            <div className="relative z-10 mt-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0"><label htmlFor="word-search-home-theme" className="block text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">Word theme</label><p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">Each theme has its own word list</p></div>
+                <select id="word-search-home-theme" value={selectedTheme} onChange={(event) => { userSelectedThemeRef.current = true; setSelectedTheme(event.target.value as WordSearchTheme); }} className="max-w-[11rem] rounded-lg border border-violet-200 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:px-3 sm:py-2 sm:text-sm">
+                  {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
+                </select>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1" aria-hidden="true">
+                {wordSearchThemeSampleWords(selectedTheme).map((word) => (
+                  <span key={word} className="rounded-md bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-violet-700 dark:bg-violet-400/10 dark:text-violet-300">{word}</span>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=word-search")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Search className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/word-search")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top word hunters</span></span></button>
 
@@ -608,7 +619,7 @@ export default function WordSearchPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button
               onClick={() => setInfoModal("rules")}
               className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -631,6 +642,8 @@ export default function WordSearchPage() {
             </button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="word-search-guidance"
             title="More Word Search guidance"
@@ -688,7 +701,7 @@ export default function WordSearchPage() {
           {/* Rules modal */}
 
         </> : <section className="flex flex-col rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          <div className="mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-rose-300 via-violet-300 to-cyan-300 px-1.5 pb-1.5 pt-9 shadow-lg shadow-violet-500/15 dark:from-rose-800 dark:via-violet-800 dark:to-cyan-800">
+          <div className="mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] rounded-2xl bg-gradient-to-br from-rose-300 via-violet-300 to-cyan-300 px-1.5 pb-1.5 pt-9 shadow-lg shadow-violet-500/15 dark:from-rose-800 dark:via-violet-800 dark:to-cyan-800">
             <div className="relative">
             {dragSelection && (
               <>
@@ -732,7 +745,6 @@ export default function WordSearchPage() {
           </div>
           <div className="mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <>
                 <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">

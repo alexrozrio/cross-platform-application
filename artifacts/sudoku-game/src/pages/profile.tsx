@@ -3423,7 +3423,7 @@ export default function Profile() {
   const jigsawStats = stats?.jigsaw;
 
   return (
-    <div className="max-w-2xl mx-auto w-full space-y-8">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-8">
       <div className="space-y-1 bg-card rounded-2xl px-5 py-4 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-1">

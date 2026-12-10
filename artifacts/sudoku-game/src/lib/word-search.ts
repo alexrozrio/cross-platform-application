@@ -145,6 +145,13 @@ export function wordSearchThemeForIconSet(iconSetId: string): WordSearchTheme | 
   return ICON_SET_WORD_BANKS[iconSetId] ? `icon-${iconSetId}` : null;
 }
 
+/** Sample words from a theme's easiest bank — used for setup-screen previews. */
+export function wordSearchThemeSampleWords(theme: WordSearchTheme, count = 6): string[] {
+  const iconSetId = theme.startsWith("icon-") ? theme.slice("icon-".length) : null;
+  const bank = iconSetId ? ICON_SET_WORD_BANKS[iconSetId] : WORD_BANKS[theme as BaseWordSearchTheme];
+  return (bank?.beginner ?? WORD_BANKS.animals.beginner).slice(0, count);
+}
+
 export function isWordSearchTheme(value: string): value is WordSearchTheme {
   return WORD_SEARCH_THEMES.some((theme) => theme.id === value);
 }

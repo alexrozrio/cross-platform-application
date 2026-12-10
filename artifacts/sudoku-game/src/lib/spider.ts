@@ -231,7 +231,11 @@ function applyCollections(state: SpiderGameState): { state: SpiderGameState; cle
   const tableauHidden = [...state.tableauHidden];
   for (let col = 0; col < 10; col++) {
     if (tableau[col].length === 0) tableauHidden[col] = 0;
-    else tableauHidden[col] = Math.min(tableauHidden[col], tableau[col].length);
+    else {
+      tableauHidden[col] = Math.min(tableauHidden[col], tableau[col].length);
+      // Collection exposed a face-down top card — flip it face-up.
+      if (tableauHidden[col] === tableau[col].length) tableauHidden[col] -= 1;
+    }
   }
   return {
     state: {
@@ -245,14 +249,56 @@ function applyCollections(state: SpiderGameState): { state: SpiderGameState; cle
   };
 }
 
-function withHistory(state: SpiderGameState, patch: Partial<SpiderGameState>): SpiderGameState {
+function withHistory(state: SpiderGameState, patch: Partial<SpiderGameState>, collect = true): SpiderGameState {
   const merged: SpiderGameState = { ...state, ...patch, moves: state.moves + 1 };
-  const collected = applyCollections(merged);
+  const collected = collect ? applyCollections(merged) : { state: merged, cleared: 0 };
   const next: SpiderGameState = {
     ...collected.state,
     moves: merged.moves,
     history: [...state.history, snapshot(state)],
   };
+  if (isSpiderWon(next)) {
+    next.won = true;
+    next.finishedAt = Date.now();
+    next.score += WIN_BONUS;
+  }
+  return next;
+}
+
+/**
+ * Complete same-suit K→A runs currently sitting on tableau tops, bottom→top
+ * card order per run. Mirrors what applyCollections would remove — used to
+ * animate run clearing before committing the collection.
+ */
+export interface SpiderTableauRun {
+  col: number;
+  startIdx: number; // column index of the run's King (bottom of run)
+  cards: number[]; // 13 cards, index 0 = King (bottom of run), 12 = Ace (top)
+}
+
+export function spiderTableauRuns(state: SpiderGameState): SpiderTableauRun[] {
+  const runs: SpiderTableauRun[] = [];
+  for (let col = 0; col < 10; col++) {
+    const pile = state.tableau[col];
+    let offset = 0;
+    while (
+      pile.length - offset >= 13 &&
+      state.tableauHidden[col] <= pile.length - offset - 13
+    ) {
+      const startIdx = pile.length - offset - 13;
+      const top13 = pile.slice(startIdx, pile.length - offset);
+      if (!columnHasCompleteRun(top13)) break;
+      runs.push({ col, startIdx, cards: top13 });
+      offset += 13;
+    }
+  }
+  return runs;
+}
+
+/** Commit deferred run collections (score bonus + win check). */
+export function collectSpiderRuns(state: SpiderGameState): SpiderGameState {
+  const collected = applyCollections(state);
+  const next: SpiderGameState = { ...collected.state, moves: state.moves };
   if (isSpiderWon(next)) {
     next.won = true;
     next.finishedAt = Date.now();
@@ -302,14 +348,14 @@ export function canPlaceOnTableau(card: number, targetTop: number | null): boole
 }
 
 /** Deal one stock packet: one face-up card onto each of the 10 columns. */
-export function dealSpiderStock(state: SpiderGameState): SpiderGameState | null {
+export function dealSpiderStock(state: SpiderGameState, opts?: { collect?: boolean }): SpiderGameState | null {
   if (state.won || state.stock.length < 10) return null;
   // Standard Spider rule: no empty column may exist when dealing.
   if (state.tableau.some((col) => col.length === 0)) return null;
   const deal = state.stock.slice(state.stock.length - 10);
   const stock = state.stock.slice(0, state.stock.length - 10);
   const tableau = state.tableau.map((col, i) => [...col, deal[i]]);
-  return withHistory(state, { stock, tableau });
+  return withHistory(state, { stock, tableau }, opts?.collect !== false);
 }
 
 /** Move a face-up tableau stack (from `startIdx` to top) onto column `toCol`. */
@@ -318,6 +364,7 @@ export function moveSpiderTableauToTableau(
   fromCol: number,
   toCol: number,
   startIdx: number,
+  opts?: { collect?: boolean },
 ): SpiderGameState | null {
   if (state.won || fromCol === toCol) return null;
   const pile = state.tableau[fromCol];
@@ -338,7 +385,7 @@ export function moveSpiderTableauToTableau(
   }
   // Empty column clears hidden count.
   if (tableau[fromCol].length === 0) tableauHidden[fromCol] = 0;
-  return withHistory(state, { tableau, tableauHidden, score: state.score + MOVE_POINTS });
+  return withHistory(state, { tableau, tableauHidden, score: state.score + MOVE_POINTS }, opts?.collect !== false);
 }
 
 export function isSpiderWon(state: SpiderGameState): boolean {

@@ -16,6 +16,7 @@ import { AchievementUnlockModal } from "@/components/achievement-unlock-modal";
 import { TournamentWinModal } from "@/components/tournament-win-modal";
 import { EventModal } from "@/components/event-modal";
 import { GameResultVisibilityContext } from "@/components/game-result-visibility-context";
+import { GameNavRail } from "@/components/game-nav-rail";
 import { useThemeBg } from "@/hooks/use-theme-bg";
 import { CONSENT_OPEN_EVENT } from "@/lib/consent";
 import { buildLegalHref } from "@/lib/legal-navigation";
@@ -74,6 +75,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const isOfflineGame =
     location.startsWith("/game/0") ||
     (isCanonicalSudokuGame && canonicalGameQuery === "0");
+  // Left game-category rail uses the empty space beside content on laptop
+  // screens. Hidden only on the portal home, which already lists every
+  // game by category.
+  const showGameNav = location !== "/";
   const { profileId, isSignedIn, replitUser } = useAuth();
   const { data: profile } = useGetProfile(profileId as number);
   const pendingCount = usePendingChallengeCount(profileId);
@@ -262,20 +267,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main
-        className={[
-          "flex-1 w-full mx-auto flex flex-col",
-          isJigsawGamePage ? "max-w-7xl" : isJigsawPage ? "max-w-6xl" : "max-w-4xl",
-          isGamePage
-            ? "px-2 py-2 sm:px-4 md:px-8 md:py-8 md:pb-8"
-            : "px-2 py-4 sm:px-4 md:px-8 md:py-8 md:pb-8",
-        ].join(" ")}
-        style={{ paddingBottom: "calc(5rem + max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px)))" }}
-      >
-        <GameResultVisibilityContext.Provider value={setGameResultVisible}>
-          {children}
-        </GameResultVisibilityContext.Provider>
-      </main>
+      <div className="flex flex-1 w-full min-w-0">
+        {showGameNav && <GameNavRail />}
+        <main
+          className={[
+            "flex-1 w-full min-w-0 mx-auto flex flex-col",
+            isJigsawGamePage
+              ? "max-w-7xl"
+              : isJigsawPage
+                ? "max-w-6xl"
+                : location === "/"
+                  ? "max-w-4xl"
+                  : "max-w-4xl lg:max-w-6xl",
+            isGamePage
+              ? "px-2 py-2 sm:px-4 md:px-8 md:py-8 md:pb-8"
+              : "px-2 py-4 sm:px-4 md:px-8 md:py-8 md:pb-8",
+          ].join(" ")}
+          style={{ paddingBottom: "calc(5rem + max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px)))" }}
+        >
+          <GameResultVisibilityContext.Provider value={setGameResultVisible}>
+            {children}
+          </GameResultVisibilityContext.Provider>
+        </main>
+      </div>
 
       <footer className="w-full border-t bg-card/90 px-4 py-4 backdrop-blur-sm pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-4">
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-2 text-center">

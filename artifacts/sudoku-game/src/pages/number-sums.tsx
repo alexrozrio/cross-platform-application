@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Grid3x3, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Sigma, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Grid3x3, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Sigma, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -464,7 +464,7 @@ export default function NumberSumsPage() {
     const won = game.state.won;
     const finalScore = numberSumsScore(game.difficulty, elapsed, game.state.moves);
     const correctCells = Math.round(numberSumsProgress(game.state) * game.state.size * game.state.size);
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-indigo-500 via-purple-500 to-fuchsia-600 shadow-indigo-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -533,7 +533,7 @@ export default function NumberSumsPage() {
   const state = game?.state ?? null;
   const correctCount = state ? Math.round(numberSumsProgress(state) * size * size) : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Number Sums"}
@@ -548,6 +548,7 @@ export default function NumberSumsPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/number-sums?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-indigo-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-indigo-50 dark:border-indigo-800/50 dark:hover:bg-indigo-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-indigo-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-indigo-700 dark:text-indigo-300">Resume Number Sums</span><span className="block text-xs text-muted-foreground">{NUMBER_SUMS_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-indigo-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50 to-fuchsia-50 p-3 shadow-xl shadow-indigo-500/10 dark:border-indigo-800/50 dark:from-card dark:via-indigo-950/35 dark:to-fuchsia-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-indigo-300/25 blur-2xl dark:bg-indigo-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-indigo-200/70 bg-white/65 px-3 py-3 dark:border-indigo-800/50 dark:bg-slate-950/20 sm:flex">
@@ -569,7 +570,8 @@ export default function NumberSumsPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=number-sums")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-indigo-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-indigo-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/number-sums")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-indigo-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-indigo-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -583,7 +585,7 @@ export default function NumberSumsPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -591,6 +593,8 @@ export default function NumberSumsPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="number-sums-guidance"
             title="More Number Sums guidance"
@@ -630,14 +634,12 @@ export default function NumberSumsPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as NumberSumsDifficulty)} className="h-8 shrink-0 rounded-lg border border-indigo-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{NUMBER_SUMS_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset grid"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-indigo-100 px-2.5 font-bold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -645,7 +647,7 @@ export default function NumberSumsPage() {
           </div>
 
           {/* Board: target row on top, target column on left, cells in between */}
-          <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))]">
             <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-2.5 shadow-lg shadow-slate-900/30 sm:p-4">
               {state && cfg ? (
                 <div
@@ -728,7 +730,9 @@ export default function NumberSumsPage() {
               { key: "moves", icon: Move, value: state?.moves ?? 0, suffix: "moves" },
               { key: "correct", icon: Check, value: `${correctCount}/${size * size}`, suffix: "cells correct" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset grid"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          </GameStatsBar>
 
           {/* Legend */}
           <div className="mt-2 flex items-center justify-center gap-3 text-[11px] text-muted-foreground">

@@ -113,7 +113,7 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
   const displayName = profile?.displayName || profile?.username;
 
   return (
-    <div className="public-profile-page max-w-2xl mx-auto px-4 py-10 space-y-8">
+    <div className="public-profile-page max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto px-4 py-10 space-y-8">
       {/* ── Profile header ── */}
       <div className="public-profile-header text-center space-y-4 bg-card rounded-2xl px-5 py-6 border border-border">
         {isLoading ? (

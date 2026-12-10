@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -199,7 +199,7 @@ export default function SnakePage() {
     if (!game || !started || isSnakeRoundOver(game.state)) return;
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [game?.savedAt, game?.state.foodsEaten, started]);
+  }, [game?.savedAt, game?.state.foodsEaten, game?.state.alive, started]);
 
   // Persist the live game (throttled to once per second via elapsed changes).
   React.useEffect(() => {
@@ -574,7 +574,7 @@ export default function SnakePage() {
   if (finished && game) {
     const cfg = SNAKE_LEVELS[game.difficulty];
     const won = game.state.foodsEaten >= cfg.foods;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-green-500 via-emerald-500 to-teal-500 shadow-green-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -641,7 +641,7 @@ export default function SnakePage() {
   const cfg = game ? SNAKE_LEVELS[game.difficulty] : null;
   const canvasSize = game ? Math.min(520, typeof window !== "undefined" ? window.innerWidth - 48 : 520) : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Snake"}
@@ -656,6 +656,7 @@ export default function SnakePage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/snake?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-green-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-green-50 dark:border-green-800/50 dark:hover:bg-green-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-green-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-green-700 dark:text-green-300">Resume Snake</span><span className="block text-xs text-muted-foreground">{SNAKE_LEVELS[saved.difficulty].label} · {saved.state.foodsEaten} apples</span></span><span className="text-lg text-green-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-green-200/80 bg-gradient-to-br from-white via-green-50 to-emerald-50 p-3 shadow-xl shadow-green-500/10 dark:border-green-800/50 dark:from-card dark:via-green-950/35 dark:to-emerald-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-emerald-300/25 blur-2xl dark:bg-emerald-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-green-200/70 bg-white/65 px-3 py-3 dark:border-green-800/50 dark:bg-slate-950/20 sm:flex">
@@ -677,7 +678,8 @@ export default function SnakePage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=snake")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-green-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-green-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/snake")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-green-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-green-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -691,7 +693,7 @@ export default function SnakePage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -699,6 +701,8 @@ export default function SnakePage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="snake-guidance"
             title="More Snake guidance"
@@ -738,7 +742,6 @@ export default function SnakePage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 px-2 py-1.5 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SnakeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-green-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-green-400 dark:border-green-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SNAKE_LEVELS[id].label}</option>)}
@@ -751,7 +754,7 @@ export default function SnakePage() {
 
           {/* Board */}
           <div
-            className="relative mx-auto w-full max-w-[560px] touch-none"
+            className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] touch-none"
             style={{ touchAction: "none" }}
             onTouchStart={handleBoardTouchStart}
             onTouchMove={handleBoardTouchMove}

@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Spade, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Spade, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -21,7 +21,7 @@ import {
   drawSolitaireStock, undoSolitaireMove,
   moveSolitaireWasteToTableau, moveSolitaireWasteToFoundation,
   moveSolitaireTableauToTableau, moveSolitaireTableauToFoundation,
-  moveSolitaireFoundationToTableau, autoCompleteSolitaire,
+  moveSolitaireFoundationToTableau, autoCompleteSolitaireStep,
   foundationAccepts, isRedCard,
   cardRank, cardSuit, RANK_LABELS, SUIT_SYMBOLS,
   solitaireProgress, suggestSolitaireHint,
@@ -96,6 +96,14 @@ function sameSelection(a: Selection, b: Selection): boolean {
   return true;
 }
 
+/** First foundation slot that accepts `card`, or -1. Used for tap-to-foundation. */
+function foundationSlotForCard(state: SolitaireGameState, card: number): number {
+  for (let slot = 0; slot < 4; slot++) {
+    if (foundationAccepts(state.foundations[slot], card)) return slot;
+  }
+  return -1;
+}
+
 /** A playing card face. `faceDown` renders the card back. */
 function PlayingCard({ card, faceDown = false, selected = false, hinted = false, dimmed = false, onClick, label }: {
   card: number;
@@ -115,7 +123,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-rose-600" : "text-slate-800"}`
+          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
       } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
@@ -188,6 +196,7 @@ export default function SolitairePage() {
   const directStartHandledRef = React.useRef(false);
   const finishedRef = React.useRef(false);
   const winTimerRef = React.useRef<number | null>(null);
+  const autoRunRef = React.useRef<number | null>(null);
   const stateRef = React.useRef<SolitaireGameState | null>(null);
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
@@ -233,6 +242,7 @@ export default function SolitairePage() {
   React.useEffect(() => () => {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
+    if (autoRunRef.current !== null) window.clearTimeout(autoRunRef.current);
   }, []);
 
   const finishRound = React.useCallback((finalState: SolitaireGameState) => {
@@ -291,6 +301,14 @@ export default function SolitairePage() {
     const current = stateRef.current;
     if (!current || !game || runFinished || paused || current.won || !current.waste.length) return;
     setStarted(true);
+    if (!selection) {
+      // Tap-to-foundation: a waste card that can go up goes up immediately.
+      const slot = foundationSlotForCard(current, current.waste[current.waste.length - 1]);
+      if (slot >= 0) {
+        applyMove(moveSolitaireWasteToFoundation(current, slot));
+        return;
+      }
+    }
     const sel: Selection = { kind: "waste" };
     if (sameSelection(selection, sel)) setSelection(null);
     else setSelection(sel);
@@ -326,6 +344,14 @@ export default function SolitairePage() {
     const pile = current.tableau[col];
     if (idx < current.tableauHidden[col]) return; // face-down cards are not movable
     if (!selection) {
+      // Tap-to-foundation: the exposed top card goes up automatically when legal.
+      if (idx === pile.length - 1) {
+        const slot = foundationSlotForCard(current, pile[pile.length - 1]);
+        if (slot >= 0) {
+          applyMove(moveSolitaireTableauToFoundation(current, col, slot));
+          return;
+        }
+      }
       const sel: Selection = { kind: "tableau", col, startIdx: idx };
       setSelection(sameSelection(selection, sel) ? null : sel);
       return;
@@ -352,6 +378,20 @@ export default function SolitairePage() {
     else if (selection.kind === "tableau") next = moveSolitaireTableauToTableau(current, selection.col, col, selection.startIdx);
     else if (selection.kind === "foundation") next = moveSolitaireFoundationToTableau(current, selection.slot, col);
     if (!applyMove(next)) setSelection(null);
+  };
+
+  /** Auto-finish: step cards to foundations one at a time so the board animates. */
+  const runAutoFinish = () => {
+    if (autoRunRef.current !== null) return;
+    const step = () => {
+      const current = stateRef.current;
+      if (!current || runFinished || paused || current.won) { autoRunRef.current = null; return; }
+      const next = autoCompleteSolitaireStep(current);
+      if (!next) { autoRunRef.current = null; return; }
+      applyMove(next);
+      autoRunRef.current = window.setTimeout(step, 260);
+    };
+    step();
   };
 
   const undoMove = () => {
@@ -509,6 +549,7 @@ export default function SolitairePage() {
     stateRef.current = nextGame.state;
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     winTimerRef.current = null;
+    if (autoRunRef.current !== null) { window.clearTimeout(autoRunRef.current); autoRunRef.current = null; }
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false); setSelection(null); setHintFlash(null);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
     setLocation(dailyDate
@@ -621,7 +662,7 @@ export default function SolitairePage() {
     const won = game.state.won;
     const finalScore = solitaireScore(game.state);
     const cardsDown = game.state.foundations.flat().length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-rose-500 via-red-500 to-orange-500 shadow-rose-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -690,7 +731,7 @@ export default function SolitairePage() {
   const cardsDown = state ? state.foundations.flat().length : 0;
   const autoFinishReady = Boolean(state && !state.won && state.stock.length === 0 && state.waste.length === 0 && state.tableauHidden.every((h) => h === 0));
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Solitaire"}
@@ -705,6 +746,7 @@ export default function SolitairePage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/solitaire?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-rose-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-rose-50 dark:border-rose-800/50 dark:hover:bg-rose-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-rose-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-rose-700 dark:text-rose-300">Resume Solitaire</span><span className="block text-xs text-muted-foreground">{SOLITAIRE_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-rose-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-rose-200/80 bg-gradient-to-br from-white via-rose-50 to-amber-50 p-3 shadow-xl shadow-rose-500/10 dark:border-rose-800/50 dark:from-card dark:via-rose-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-rose-300/25 blur-2xl dark:bg-rose-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-rose-200/70 bg-white/65 px-3 py-3 dark:border-rose-800/50 dark:bg-slate-950/20 sm:flex">
@@ -726,7 +768,8 @@ export default function SolitairePage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=solitaire")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-rose-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/solitaire")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-rose-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -740,7 +783,7 @@ export default function SolitairePage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -748,6 +791,8 @@ export default function SolitairePage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="solitaire-guidance"
             title="More Solitaire guidance"
@@ -787,17 +832,12 @@ export default function SolitairePage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-amber-100 px-2 py-1.5 dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SolitaireDifficulty)} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SOLITAIRE_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Redeal</span></Button>
-            {autoFinishReady && !state?.won && (
-              <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-emerald-700 dark:text-emerald-300" onClick={() => { const next = autoCompleteSolitaire(stateRef.current!); if (next !== stateRef.current) applyMove(next); }} aria-label="Auto-finish"><Wand2 className="h-4 w-4" /><span className="hidden sm:inline">Auto</span></Button>
-            )}
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -805,13 +845,13 @@ export default function SolitairePage() {
           </div>
 
           {/* Felt board */}
-          <div className="relative mx-auto w-full max-w-[720px]">
+          <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(36px, 10.5vw, 60px)" } as React.CSSProperties}
+              style={{ "--card-w": "clamp(36px, min(11vw, 11dvh), 78px)" } as React.CSSProperties}
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: `${7 * 60 + 6 * 10 + 24}px` }}>
+                <div className="mx-auto w-full" style={{ maxWidth: "calc(7 * var(--card-w) + 6 * 10px + 24px)" }}>
                   {/* Top row: stock + waste fan | foundations */}
                   <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
                     <div className="flex items-start gap-2 sm:gap-3">
@@ -880,7 +920,7 @@ export default function SolitairePage() {
                   </div>
 
                   {/* Tableau columns */}
-                  <div className="flex gap-1.5 sm:gap-2" role="grid">
+                  <div className="flex gap-1.5 sm:gap-2 lg:min-h-[54dvh]" role="grid">
                     {state.tableau.map((col, ci) => {
                       const selHere = selection?.kind === "tableau" && selection.col === ci;
                       return (
@@ -932,7 +972,12 @@ export default function SolitairePage() {
               { key: "score", icon: Check, value: `${state ? solitaireScore(state) : 0}`, suffix: "pts" },
               { key: "down", icon: Spade, value: `${cardsDown}/52`, suffix: "down" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
+            {autoFinishReady && !state?.won && (
+              <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px] text-emerald-700 dark:text-emerald-300" onClick={runAutoFinish} aria-label="Auto-finish"><Wand2 className="h-3.5 w-3.5" /> Auto</Button>
+            )}
+          </GameStatsBar>
 
           {/* Redeal counter */}
           {state && state.redealsLeft !== -1 && (

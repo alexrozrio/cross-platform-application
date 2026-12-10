@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, ArrowLeft, ArrowDown, ArrowLeft as ArrowLeftIcon, ArrowRight, ArrowUp, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, Layers, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowLeft as ArrowLeftIcon, ArrowRight, ArrowUp, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, Layers, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -501,7 +501,7 @@ export default function Game2048Page() {
   if (game && game.state.status !== "playing" && !continueOffer) {
     const cfg = GAME_2048_LEVELS[game.difficulty];
     const won = game.state.reachedTarget;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-orange-500 via-amber-500 to-yellow-500 shadow-orange-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -567,7 +567,7 @@ export default function Game2048Page() {
 
   if (continueOffer && game) {
     const cfg = GAME_2048_LEVELS[game.difficulty];
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500 p-5 text-center text-white shadow-xl sm:p-6">
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">🔢</div>
@@ -590,7 +590,7 @@ export default function Game2048Page() {
 
   const cfg = game ? GAME_2048_LEVELS[game.difficulty] : null;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"2048"}
@@ -605,6 +605,7 @@ export default function Game2048Page() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/game-2048?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:hover:bg-orange-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-orange-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Resume 2048</span><span className="block text-xs text-muted-foreground">{GAME_2048_LEVELS[saved.difficulty].label} · score {saved.state.score.toLocaleString()}</span></span><span className="text-lg text-orange-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-orange-200/80 bg-gradient-to-br from-white via-orange-50 to-amber-50 p-3 shadow-xl shadow-orange-500/10 dark:border-orange-800/50 dark:from-card dark:via-orange-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-orange-200/70 bg-white/65 px-3 py-3 dark:border-orange-800/50 dark:bg-slate-950/20 sm:flex">
@@ -624,7 +625,8 @@ export default function Game2048Page() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=game-2048")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><Grid3x3 className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & tiles</span></span></button>
             <button onClick={() => setLocation("/leaderboard/game-2048")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -638,7 +640,7 @@ export default function Game2048Page() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -646,6 +648,8 @@ export default function Game2048Page() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="game-2048-guidance"
             title="More 2048 guidance"
@@ -685,7 +689,6 @@ export default function Game2048Page() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as Game2048Difficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-orange-400 dark:border-orange-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{GAME_2048_LEVELS[id].label}</option>)}
@@ -697,7 +700,7 @@ export default function Game2048Page() {
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[560px] rounded-2xl bg-gradient-to-br from-orange-300 via-amber-300 to-yellow-300 p-1.5 shadow-lg shadow-orange-500/15 dark:from-orange-800 dark:via-amber-800 dark:to-yellow-800">
+          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] rounded-2xl bg-gradient-to-br from-orange-300 via-amber-300 to-yellow-300 p-1.5 shadow-lg shadow-orange-500/15 dark:from-orange-800 dark:via-amber-800 dark:to-yellow-800">
             {hintDir ? (
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
                 <div className={`grid h-14 w-14 place-items-center rounded-full bg-amber-400/90 text-white shadow-lg ring-4 ring-amber-200 animate-pulse dark:ring-amber-700 ${hintDir === "up" ? "" : hintDir === "down" ? "rotate-180" : hintDir === "left" ? "-rotate-90" : "rotate-90"}`}>
@@ -723,7 +726,7 @@ export default function Game2048Page() {
 
           <GameStatsBar
             accent="orange"
-            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            className="mx-auto mt-2 w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] flex-wrap justify-center"
             stats={[
               { key: "score", icon: Layers, value: game.state.score.toLocaleString(), suffix: "score" },
               { key: "max", icon: Trophy, value: game.state.maxTile, suffix: "max tile" },

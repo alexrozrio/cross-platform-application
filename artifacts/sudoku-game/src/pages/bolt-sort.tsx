@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, CircleDot, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, CircleDot, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -455,7 +455,7 @@ export default function BoltSortPage() {
     const won = game.state.won;
     const finalScore = boltSortScore(game.difficulty, elapsed, game.state.moves);
     const sortedCount = game.state.pegs.filter((t) => t.length === cfg.capacity && t.every((c) => c === t[0])).length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-orange-500 via-amber-500 to-blue-600 shadow-orange-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -521,9 +521,12 @@ export default function BoltSortPage() {
 
   const cfg = game ? BOLT_SORT_LEVELS[game.difficulty] : null;
   const capacity = cfg?.capacity ?? 4;
+  const pegBaseH = capacity * 34 + 18;
+  const pegMaxH = capacity * 56 + 30;
+  const pegHeight = `clamp(${pegBaseH}px, ${(pegMaxH / 12.8).toFixed(2)}vw, ${pegMaxH}px)`;
   const sortedCount = game ? game.state.pegs.filter((t) => t.length === capacity && t.every((c) => c === t[0])).length : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title="Bolt Sort"
@@ -538,6 +541,7 @@ export default function BoltSortPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/bolt-sort?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-orange-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-orange-50 dark:border-orange-800/50 dark:hover:bg-orange-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-orange-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-orange-700 dark:text-orange-300">Resume Bolt Sort</span><span className="block text-xs text-muted-foreground">{BOLT_SORT_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-orange-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-orange-200/80 bg-gradient-to-br from-white via-orange-50 to-amber-50 p-3 shadow-xl shadow-orange-500/10 dark:border-orange-800/50 dark:from-card dark:via-orange-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-orange-300/25 blur-2xl dark:bg-orange-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-orange-200/70 bg-white/65 px-3 py-3 dark:border-orange-800/50 dark:bg-slate-950/20 sm:flex">
@@ -559,7 +563,8 @@ export default function BoltSortPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=bolt-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/bolt-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -573,7 +578,7 @@ export default function BoltSortPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -581,6 +586,8 @@ export default function BoltSortPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="bolt-sort-guidance"
             title="More Bolt Sort guidance"
@@ -620,7 +627,6 @@ export default function BoltSortPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-orange-600" />{fmt(elapsed)}</span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Move className="h-3.5 w-3.5 text-orange-600" />{game.state.moves} moves</span>
             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:flex"><CircleDot className="h-3.5 w-3.5 text-orange-600" />{sortedCount}/{cfg?.colors ?? 0} colors sorted</span>
@@ -639,7 +645,7 @@ export default function BoltSortPage() {
           </div>
 
           {/* Pegs */}
-          <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))]">
             <div className="rounded-2xl bg-gradient-to-br from-orange-900 via-slate-900 to-slate-950 p-3 shadow-lg shadow-slate-900/30 sm:p-4">
               <div className="flex items-end justify-center gap-2 sm:gap-3" role="group" aria-label="Bolt pegs">
                 {game.state.pegs.map((peg, index) => {
@@ -654,10 +660,10 @@ export default function BoltSortPage() {
                       disabled={paused || Boolean(game.state.won)}
                       onClick={() => tapPeg(index)}
                       aria-label={`Peg ${index + 1}${empty ? " (empty)" : `, top color ${peg[peg.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
-                      className={`group relative flex w-12 flex-col justify-end px-[3px] pb-[3px] pt-1 transition-all duration-150 sm:w-14 ${
+                      className={`group relative flex w-12 flex-col justify-end px-[3px] pb-[3px] pt-1 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isSelected ? "-translate-y-1" : ""
                       } ${paused ? "opacity-80" : ""}`}
-                      style={{ height: `${capacity * 34 + 18}px` }}
+                      style={{ height: pegHeight }}
                     >
                       {/* Selection / drop-target glow behind the bolts */}
                       {(isSelected || canReceive) && (
@@ -679,7 +685,7 @@ export default function BoltSortPage() {
                           return (
                             <span key={slot} className="flex flex-1 items-center justify-center">
                               {colorIndex !== null && (
-                                <span className={`relative mx-auto block h-[104%] w-[104%] max-w-[60px] transition-transform ${isSelected && isTopItem ? "-translate-y-1 scale-110 brightness-110" : ""}`}>
+                                <span className={`relative mx-auto block h-[104%] w-[104%] max-w-[60px] transition-transform lg:max-w-[74px] ${isSelected && isTopItem ? "-translate-y-1 scale-110 brightness-110" : ""}`}>
                                   <svg viewBox="0 0 48 34" className="block h-full w-full overflow-visible" aria-hidden="true">
                                     <defs>
                                       <linearGradient id="bs-shade" x1="0" y1="0" x2="0.7" y2="1">

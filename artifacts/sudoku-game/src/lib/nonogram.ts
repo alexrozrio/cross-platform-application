@@ -149,10 +149,40 @@ function generateOnce(size: number, seed: number): NonogramPuzzle | null {
     for (let r = 0; r < size; r++) grid[r] = next[r];
     mirror();
   }
-  // Density guard: keep pictures between ~25% and ~65% filled.
+  // Normalize density into the target band (~28–60% filled) by flipping
+  // random cells in mirrored pairs, preserving the horizontal symmetry.
+  // Large grids overshoot the old 25–65% guard almost every attempt, so
+  // rejection sampling alone made Expert generation fail/timeout.
+  const flipCell = (r: number, c: number) => {
+    grid[r][c] ^= 1;
+    const mc = size - 1 - c;
+    if (mc !== c) grid[r][mc] ^= 1;
+  };
+  const pairDelta = (c: number) => (size - 1 - c === c ? 1 : 2);
   let filled = 0;
   for (const row of grid) for (const v of row) filled += v;
-  const density = filled / (size * size);
+  const total = size * size;
+  const minFilled = Math.ceil(total * 0.28);
+  const maxFilled = Math.floor(total * 0.6);
+  let guard = 0;
+  while (filled > maxFilled && guard++ < total * 8) {
+    const r = Math.floor(rand() * size);
+    const c = Math.floor(rand() * size);
+    if (grid[r][c]) {
+      flipCell(r, c);
+      filled -= pairDelta(c);
+    }
+  }
+  guard = 0;
+  while (filled < minFilled && guard++ < total * 8) {
+    const r = Math.floor(rand() * size);
+    const c = Math.floor(rand() * size);
+    if (!grid[r][c]) {
+      flipCell(r, c);
+      filled += pairDelta(c);
+    }
+  }
+  const density = filled / total;
   if (density < 0.25 || density > 0.65) return null;
   const rowClues = grid.map((row) => lineClue(row));
   const colClues: number[][] = [];

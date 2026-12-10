@@ -386,7 +386,7 @@ export default function Guides() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 pb-12 animate-in fade-in duration-500">
+    <div className="mx-auto w-full max-w-3xl lg:max-w-5xl space-y-6 pb-12 animate-in fade-in duration-500">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-muted"

@@ -32,6 +32,7 @@ import {
 import gameFeatures from '@/config/game-features.json';
 import { GameCover } from "@/components/game-cover";
 import { GamePageHeader } from "@/components/game-page-header";
+import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 interface ActiveGame {
@@ -332,36 +333,33 @@ export default function SudokuHome({
     bookmarkedMode,
   ]);
 
+  // Grid size is now a plain selector — the difficulty cards below are the
+  // start action, matching every other game's home screen.
   const handleSelectSize = (size: GridSize) => {
     if (startInFlightRef.current) return;
     setGridSize(size);
     const mode = modesForSize(size).includes(selectedMode) ? selectedMode : 'number';
     setSelectedMode(mode);
+    markInternalSelection();
     updateBookmarkUrl(size, difficulty, mode);
-    const activeMatchesPick =
-      activeGame?.puzzle?.gridSize === size &&
-      activeGame?.puzzle?.difficulty === difficulty;
-    if (activeGame && activeMatchesPick) {
-      setPendingStart({ size, mode });
-    } else {
-      doStart(size, mode);
-    }
   };
 
-  // On 9×9/16×16 (where Play Style is hidden), changing difficulty starts a new game
-  // immediately at the current grid size.
-  const handleDifficultyAutoStart = (value: Difficulty) => {
+  // Tapping a difficulty card starts a new game at the current grid size and
+  // play style — same click-to-start behaviour as other game home screens.
+  const handleDifficultyStart = (value: Difficulty) => {
     setDifficulty(value);
     rememberSudokuDifficulty(value);
-    updateBookmarkUrl(gridSize, value);
+    const mode = modesForSize(gridSize).includes(selectedMode) ? selectedMode : 'number';
+    markInternalSelection();
+    updateBookmarkUrl(gridSize, value, mode);
     if (startInFlightRef.current) return;
     const activeMatchesPick =
       activeGame?.puzzle?.gridSize === gridSize &&
       activeGame?.puzzle?.difficulty === value;
     if (activeGame && activeMatchesPick) {
-      setPendingStart({ size: gridSize, mode: 'number', difficulty: value });
+      setPendingStart({ size: gridSize, mode, difficulty: value });
     } else {
-      doStart(gridSize, 'number', value);
+      doStart(gridSize, mode, value);
     }
   };
 
@@ -383,9 +381,15 @@ export default function SudokuHome({
     hard:   { label: 'Hard',   color: 'text-orange-600' },
     expert: { label: 'Expert', color: 'text-red-600'    },
   };
+  const difficultyHints: Record<Difficulty, string> = {
+    easy:   'Gentle warm-up',
+    medium: 'Balanced grids',
+    hard:   'Tricky candidates',
+    expert: 'Maximum challenge',
+  };
 
   return (
-    <div className="max-w-lg mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-8">
+    <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-8">
 
       {/* ── Page header ── */}
       <GamePageHeader
@@ -440,6 +444,7 @@ export default function SudokuHome({
       {/* ══════════════════════════════════════════
           New-game hero card — unified responsive layout
           ══════════════════════════════════════════ */}
+      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="relative isolate overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-white via-sky-50 to-indigo-50 p-3 shadow-xl shadow-sky-500/10 dark:border-sky-800/50 dark:from-card dark:via-sky-950/35 dark:to-indigo-950/45 sm:p-5">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-indigo-300/20 blur-2xl dark:bg-indigo-400/10" />
@@ -450,14 +455,58 @@ export default function SudokuHome({
           <div className="min-w-0 flex-1">
             <h2 className="font-serif text-lg font-bold">Ready to play?</h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {availableModes.length > 1
-                ? 'Pick a play style, then tap a grid size to jump right in'
-                : 'Tap a grid size to jump right in'}
+              Tap a difficulty to start — grid size and play style are options below
             </p>
           </div>
         </div>
 
         <div className="relative z-10 flex flex-col gap-4">
+
+        {/* Difficulty — the level cards; tapping one starts the game */}
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Choose Difficulty</p>
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            {allDifficulties.map(d => (
+              <button
+                key={d}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleDifficultyStart(d)}
+                className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-sky-50 to-indigo-50 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md active:scale-[0.98] disabled:opacity-60 sm:p-3 dark:border-sky-800/60 dark:from-sky-950/45 dark:to-indigo-950/40"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-500/10 text-sky-600 group-hover:bg-sky-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={difficultyMeta[d].label} /></span>
+                <span className="text-sm font-bold leading-tight">{difficultyMeta[d].label}</span>
+                <span className="text-[10px] leading-tight text-muted-foreground">{difficultyHints[d]}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[10px] text-muted-foreground">Starts a {gridSize}×{gridSize} game with the options below</p>
+        </div>
+
+        {/* Grid size — compact selector (difficulty card is the start action) */}
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Grid Size</p>
+          <div className={`grid gap-1.5 sm:gap-2 ${getGridCols()}`}>
+            {filteredGridOptions.map(opt => (
+              <button
+                key={opt.size}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleSelectSize(opt.size)}
+                aria-pressed={gridSize === opt.size}
+                className={[
+                  'flex min-h-[44px] flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 shadow-sm transition-all sm:min-h-[52px]',
+                  gridSize === opt.size
+                    ? 'border-primary bg-primary text-primary-foreground shadow-md'
+                    : 'border-sky-200/80 bg-white/60 hover:border-sky-400 hover:bg-sky-50 dark:border-sky-800/60 dark:bg-slate-950/25 dark:hover:bg-sky-950/40',
+                ].join(' ')}
+              >
+                <span className="font-black text-sm leading-none sm:text-base">{opt.label}</span>
+                <span className={`text-[9px] leading-none sm:text-[10px] ${gridSize === opt.size ? 'opacity-80' : 'text-muted-foreground'}`}>{opt.sublabel}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Play style pills — only shown when multiple modes available (small grids) */}
         {availableModes.length > 1 && (
@@ -465,12 +514,14 @@ export default function SudokuHome({
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Play Style</p>
             <div className="flex gap-2 flex-wrap">
               <button
+                type="button"
                 disabled={isLoading}
                 onClick={() => {
                   setSelectedMode('number');
                   markInternalSelection();
                   updateBookmarkUrl(gridSize, difficulty, 'number');
                 }}
+                aria-pressed={selectedMode === 'number'}
                 className={[
                   'flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all',
                      selectedMode === 'number' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
@@ -480,12 +531,14 @@ export default function SudokuHome({
               </button>
               {availableModes.includes('alpha') && (
                 <button
+                  type="button"
                   disabled={isLoading}
                   onClick={() => {
                     setSelectedMode('alpha');
                     markInternalSelection();
                     updateBookmarkUrl(gridSize, difficulty, 'alpha');
                   }}
+                  aria-pressed={selectedMode === 'alpha'}
                   className={[
                     'flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all',
                      selectedMode === 'alpha' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
@@ -496,12 +549,14 @@ export default function SudokuHome({
               )}
               {availableModes.includes('image') && (
                 <button
+                  type="button"
                   disabled={isLoading}
                   onClick={() => {
                     setSelectedMode('image');
                     markInternalSelection();
                     updateBookmarkUrl(gridSize, difficulty, 'image');
                   }}
+                  aria-pressed={selectedMode === 'image'}
                   className={[
                     'flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition-all',
                      selectedMode === 'image' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
@@ -511,75 +566,26 @@ export default function SudokuHome({
                 </button>
               )}
               {availableModes.includes('image') && (
-                <button onClick={() => setLocation('/themes')} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2 ml-auto">
+                <button type="button" onClick={() => setLocation('/themes')} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2 ml-auto">
                   <Palette className="w-3 h-3" /> Change theme
                 </button>
               )}
             </div>
+            {selectedMode === 'image' && availableModes.includes('image') && (
+              <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-2 dark:border-sky-800/50 dark:bg-slate-950/20" aria-hidden="true">
+                {[1, 2, 3, 4, 5, 6].map((value) => (
+                  <ThemeIcon key={value} themeId={themeId} value={value} size={22} />
+                ))}
+              </div>
+            )}
           </div>
         )}
-
-        {/* Difficulty pills */}
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Difficulty</p>
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-            {allDifficulties.map(d => (
-              <button
-                key={d}
-                disabled={isLoading}
-                onClick={() => {
-                  if (availableModes.length === 1) {
-                    handleDifficultyAutoStart(d);
-                  } else {
-                    setDifficulty(d);
-                    rememberSudokuDifficulty(d);
-                    markInternalSelection();
-                    updateBookmarkUrl(gridSize, d, selectedMode);
-                  }
-                }}
-                className={[
-                  'rounded-xl border-2 py-2 text-xs font-bold transition-all sm:py-2.5 sm:text-sm',
-                  difficulty === d
-                    ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                     : 'border-sky-200 bg-white/75 hover:border-sky-400 hover:bg-sky-50 dark:border-sky-800/60 dark:bg-slate-950/25 dark:hover:bg-sky-950/40',
-                ].join(' ')}
-              >
-                <span className={difficulty === d ? '' : difficultyMeta[d].color}>{difficultyMeta[d].label}</span>
-              </button>
-            ))}
-          </div>
-          {availableModes.length === 1 && (
-            <p className="mt-1.5 text-[10px] text-muted-foreground">Tap a difficulty to start a new {gridSize}×{gridSize} game</p>
-          )}
-        </div>
-
-        {/* Grid size — level-button style */}
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Grid Size</p>
-          <div className={`grid gap-2 ${getGridCols()}`}>
-            {filteredGridOptions.map(opt => (
-              <button
-                key={opt.size}
-                disabled={isLoading}
-                onClick={() => handleSelectSize(opt.size)}
-                className={[
-                  'flex min-h-[58px] flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 shadow-sm transition-all hover:-translate-y-0.5 active:translate-y-0 sm:min-h-[72px]',
-                  gridSize === opt.size
-                    ? 'border-primary bg-primary text-primary-foreground shadow-md'
-                    : 'border-sky-200/80 bg-gradient-to-br from-cyan-50 to-indigo-50 hover:border-sky-400 hover:shadow-md dark:border-sky-800/60 dark:from-cyan-950/40 dark:to-indigo-950/45',
-                ].join(' ')}
-              >
-                <span className="font-black text-base leading-none sm:text-lg">{opt.label}</span>
-                <span className={`mt-0.5 text-[10px] leading-none sm:text-xs ${gridSize === opt.size ? 'opacity-80' : 'text-muted-foreground'}`}>{opt.sublabel}</span>
-              </button>
-            ))}
-          </div>
-        </div>
         </div>
       </div>
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-8">
 
       {/* ── Quick links ── */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
         <button
           onClick={() => setLocation('/profile?tab=sudoku')}
           className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:p-4 hover:bg-muted/50 hover:border-primary/30 transition-all text-left"
@@ -626,7 +632,7 @@ export default function SudokuHome({
         profileId={profileId}
         settings={{ difficulty, sudokuGridSize: gridSize }}
       />
-      <div className="home-info-links flex items-center justify-center gap-6 bg-card rounded-2xl px-5 py-4 border border-border">
+      <div className="home-info-links flex items-center justify-center gap-6 bg-card rounded-2xl px-5 py-4 border border-border lg:gap-3 lg:px-3">
         <button onClick={() => setInfoModal('rules')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <BookOpen className="w-3.5 h-3.5" /> Rules
         </button>
@@ -638,6 +644,8 @@ export default function SudokuHome({
         <button onClick={() => setInfoModal('backstory')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <Scroll className="w-3.5 h-3.5" /> Backstory
         </button>
+      </div>
+      </div>
       </div>
 
       {!bookmarkedSize && (

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleHelp, BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
+import { BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useThemeImageSrc } from "@/components/theme-icons";
@@ -40,6 +40,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { useSound } from "@/hooks/use-sound";
 import { toast } from "sonner";
 import { GameCover } from "@/components/game-cover";
+import { LevelTierIcon } from "@/components/level-tier-icon";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
@@ -777,7 +778,7 @@ export default function JigsawPage() {
 
   if (phase === "setup") {
     return (
-      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-5">
+      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-5">
         {/* Top bar */}
         <GamePageHeader
           title="Jigsaw Puzzle"
@@ -811,6 +812,7 @@ export default function JigsawPage() {
         )}
 
         {/* Hero card — board size + picture pickers, same pattern as other games */}
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="relative isolate overflow-hidden rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 p-3 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-amber-950/70 dark:via-orange-950/65 dark:to-yellow-950/70 sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
@@ -824,17 +826,18 @@ export default function JigsawPage() {
           <div className="relative z-10 space-y-4">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Board Size</p>
-              <div className={`grid gap-2 ${availableSizes.length <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
+              <div className={`relative z-10 grid gap-2 ${availableSizes.length <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
                 {availableSizes.map((size) => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => startGame(undefined, undefined, true, { ...config, gridSize: size, dailyDate: undefined }, true)}
                     data-testid={`select-grid-${size}`}
-                    className="flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-amber-300/50 bg-white/75 px-2 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/70 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"
+                    className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 to-orange-50 p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md active:scale-[0.98] sm:p-3 dark:border-amber-800/60 dark:from-amber-950/45 dark:to-orange-950/40"
                   >
-                    <span className="font-bold text-base leading-none text-amber-700">{JIGSAW_SIZE_NAMES[size]}</span>
-                    <span className="mt-1 text-xs leading-none text-muted-foreground">{size}×{size} · {size * size} pieces</span>
+                    <span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/10 text-amber-600 group-hover:bg-amber-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={JIGSAW_SIZE_NAMES[size]} /></span>
+                    <span className="text-sm font-bold leading-tight">{JIGSAW_SIZE_NAMES[size]}</span>
+                    <span className="text-[10px] leading-tight text-muted-foreground">{size}×{size} · {size * size} pieces</span>
                   </button>
                 ))}
               </div>
@@ -862,9 +865,10 @@ export default function JigsawPage() {
             </div>
           </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
 
         {/* Quick links — Stats & Leaderboard */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <Link
             href="/profile?tab=jigsaw"
             className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"
@@ -900,7 +904,7 @@ export default function JigsawPage() {
         />
 
         {/* Info links */}
-        <div className="home-info-links flex items-center justify-center gap-6 rounded-xl border border-border bg-card px-4 py-2.5">
+        <div className="home-info-links flex items-center justify-center gap-6 lg:gap-3 rounded-xl border border-border bg-card px-4 py-2.5">
           <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
           <span className="text-border">·</span>
           <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -908,6 +912,8 @@ export default function JigsawPage() {
           <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
         </div>
 
+        </div>
+        </div>
         <MobileContentDisclosure
           id="jigsaw-guidance"
           title="More about Jigsaw puzzles"
@@ -1193,7 +1199,6 @@ export default function JigsawPage() {
       {/* Top controls — single line */}
       <div className="mb-3 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-4 sm:gap-2 sm:px-3 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
         <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
-        <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
 
         {!hasLinkedChallenge && availableSizes.length > 1 && (
           <select
@@ -1312,7 +1317,7 @@ export default function JigsawPage() {
           <div className="mb-3 px-1">
             <h1 className="font-serif text-xl font-bold sm:text-2xl">Find the picture.</h1>
           </div>
-          <div className="mx-auto grid aspect-square w-full max-w-[min(90vw,660px)] gap-0 rounded-xl bg-muted p-1 sm:rounded-2xl sm:p-2" style={{ gridTemplateColumns: `repeat(${config.gridSize}, minmax(0, 1fr))` }} role="grid" aria-label={`${config.gridSize} by ${config.gridSize} puzzle board`}>
+          <div className="mx-auto grid aspect-square w-full max-w-[min(90vw,640px,calc(100dvh_-_21rem))] gap-0 rounded-xl bg-muted p-1 sm:rounded-2xl sm:p-2" style={{ gridTemplateColumns: `repeat(${config.gridSize}, minmax(0, 1fr))` }} role="grid" aria-label={`${config.gridSize} by ${config.gridSize} puzzle board`}>
             {board.map((piece, slot) => (
               <button key={slot} type="button" role="gridcell" onClick={() => { if (suppressPieceClick.current) { suppressPieceClick.current = false; return; } chooseSlot(slot); }} onDragOver={(event) => event.preventDefault()} onDrop={dropOnSlot(slot)}
                 draggable={piece !== null} onDragStart={piece === null ? undefined : dragStart({ piece, from: "board", slot })} onDragEnd={() => setDragged(null)}

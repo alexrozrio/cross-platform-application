@@ -28,7 +28,7 @@ export default function SlidePuzzleDailyChallengePage() {
   const level = config ? SLIDE_PUZZLE_LEVELS[config.difficulty] : null;
   const completed = statusQuery.data?.completed ?? false;
   const startHref = config ? `/slide-puzzle?start=1&dailyDate=${config.date}&difficulty=${config.difficulty}&style=${config.tileStyle}${config.themeId ? `&theme=${config.themeId}` : ""}&seed=${config.seed}` : "/slide-puzzle";
-  return <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
+  return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-6 px-4 pb-12 pt-5">
     <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
       <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}</div>

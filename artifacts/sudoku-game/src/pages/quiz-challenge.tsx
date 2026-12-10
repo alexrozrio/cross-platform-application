@@ -16,7 +16,7 @@ type DailyEntry = { rank: number; profileId: number; username: string; avatar: s
 
 function QuizDailyChallengeHub() {
   return (
-    <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
+    <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-6 px-4 pb-12 pt-5">
       <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
         <h1 className="flex items-center gap-2 font-serif text-3xl font-bold"><Flame className="h-7 w-7 text-violet-600" /> Daily Quiz Challenges</h1>
@@ -74,7 +74,7 @@ export default function QuizDailyChallengePage({ subject: subjectSlug }: { subje
   const config = configQuery.data;
   const completed = statusQuery.data?.completed ?? false;
   const startHref = config ? `/quiz/${subject.id}?start=1&dailyDate=${config.date}&level=${config.level}&seed=${config.seed}` : `/quiz/${subject.id}`;
-  return <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
+  return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-6 px-4 pb-12 pt-5">
     <div className="space-y-2 rounded-2xl border bg-card px-5 py-4">
       <Link href={`/quiz/${subject.id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> {subject.name}</Link>
       <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}<input type="date" aria-label="Challenge date" title="Pick a past date to replay that day's challenge" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setChallengeDate(e.target.value)} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" />{challengeDate && <button type="button" onClick={() => setChallengeDate("")} className="text-xs font-medium text-primary hover:underline">Today</button>}<ChallengeDateNav value={challengeDate} onChange={setChallengeDate} /></div>

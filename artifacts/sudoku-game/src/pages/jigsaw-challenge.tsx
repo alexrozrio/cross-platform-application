@@ -73,7 +73,7 @@ export default function JigsawDailyChallengePage() {
     : "/jigsaw";
 
   return (
-    <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-5">
+    <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-6 px-4 pb-12 pt-5">
       <div className="space-y-1 rounded-2xl border border-border bg-card px-5 py-4">
         <Link href="/jigsaw" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft size={16} /> Jigsaw

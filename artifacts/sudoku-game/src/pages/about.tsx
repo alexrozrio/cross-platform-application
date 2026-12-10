@@ -282,7 +282,7 @@ export default function About() {
   const returnTo = getLegalReturnPath(window.location.search);
 
   return (
-    <div className="max-w-2xl mx-auto w-full space-y-8 animate-in fade-in duration-500 pb-12">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-5xl mx-auto w-full space-y-8 animate-in fade-in duration-500 pb-12">
       <button
         onClick={() => setLocation(returnTo)}
         className="flex items-center gap-1.5 text-sm text-foreground bg-card border border-border rounded-lg px-3 py-1.5 hover:bg-muted transition-colors"
@@ -490,7 +490,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Hash className="w-4 h-4 text-primary" /> Sudoku
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SUDOKU_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -511,7 +511,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Puzzle className="w-4 h-4 text-primary" /> Jigsaw
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {JIGSAW_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -532,7 +532,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Brain className="w-4 h-4 text-primary" /> Memory Match
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MEMORY_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -553,7 +553,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Search className="w-4 h-4 text-primary" /> Word Search
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {WORD_SEARCH_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -574,7 +574,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Bomb className="w-4 h-4 text-primary" /> Minesweeper
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MINESWEEPER_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -595,7 +595,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Grid2x2 className="w-4 h-4 text-primary" /> Slide Puzzle
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SLIDE_PUZZLE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -616,7 +616,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Grid3x3 className="w-4 h-4 text-primary" /> 2048
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {GAME_2048_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -637,7 +637,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <LetterText className="w-4 h-4 text-primary" /> Jumble Words
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {JUMBLE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -658,7 +658,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Snake className="w-4 h-4 text-primary" /> Snake
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SNAKE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -679,7 +679,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <PipeConnect className="w-4 h-4 text-primary" /> Pipe Connect
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PIPE_CONNECT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -700,7 +700,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <MathsOperator className="w-4 h-4 text-primary" /> Maths Operator
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MATHS_OPERATOR_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -721,7 +721,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <LightConnect className="w-4 h-4 text-primary" /> Light Connect
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LIGHT_CONNECT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -742,7 +742,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Aptitude className="w-4 h-4 text-primary" /> Aptitude
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {APTITUDE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -763,7 +763,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <BoxPush className="w-4 h-4 text-primary" /> Box Push
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BOX_PUSH_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -784,7 +784,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <LiquidTube className="w-4 h-4 text-primary" /> Liquid Tube
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LIQUID_TUBE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -805,7 +805,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <BallSort className="w-4 h-4 text-primary" /> Ball Sort
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BALL_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -826,7 +826,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <NumberSums className="w-4 h-4 text-primary" /> Number Sums
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {NUMBER_SUMS_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -847,7 +847,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Nonogram className="w-4 h-4 text-primary" /> Nonogram
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {NONOGRAM_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -868,7 +868,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <FindNumber className="w-4 h-4 text-primary" /> Find the Number
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FIND_NUMBER_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -889,7 +889,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Solitaire className="w-4 h-4 text-primary" /> Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SOLITAIRE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -910,7 +910,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Spider className="w-4 h-4 text-primary" /> Spider Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SPIDER_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -931,7 +931,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Freecell className="w-4 h-4 text-primary" /> FreeCell Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FREECELL_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -952,7 +952,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Pyramid className="w-4 h-4 text-primary" /> Pyramid Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PYRAMID_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -973,7 +973,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Tripeaks className="w-4 h-4 text-primary" /> Tripeaks Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {TRIPEAKS_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -994,7 +994,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Crescent className="w-4 h-4 text-primary" /> Crescent Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CRESCENT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1015,7 +1015,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <ColorLoops className="w-4 h-4 text-primary" /> Color Loops
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {COLOR_LOOPS_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1036,7 +1036,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <RingSort className="w-4 h-4 text-primary" /> Ring Sort
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {RING_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1058,7 +1058,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <BoltSort className="w-4 h-4 text-primary" /> Bolt Sort
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BOLT_SORT_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1081,7 +1081,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <TrafficJam className="w-4 h-4 text-primary" /> Traffic Jam
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {TRAFFIC_JAM_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1102,7 +1102,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <AnimalEscape className="w-4 h-4 text-primary" /> Animal Escape
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ANIMAL_ESCAPE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1123,7 +1123,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Images className="w-4 h-4 text-primary" /> Odd Images
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ODD_IMAGE_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1144,7 +1144,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <ListOrdered className="w-4 h-4 text-primary" /> Memory Order
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MEMORY_ORDER_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1165,7 +1165,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Layers className="w-4 h-4 text-primary" /> Mahjong Solitaire
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MAHJONG_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1186,7 +1186,7 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <FlaskConical className="w-4 h-4 text-primary" /> Science, Maths &amp; GK Quizzes
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {QUIZ_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
@@ -1205,7 +1205,7 @@ export default function About() {
 
       <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
         <h2 className="text-base font-semibold text-foreground">Across all games</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SHARED_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">

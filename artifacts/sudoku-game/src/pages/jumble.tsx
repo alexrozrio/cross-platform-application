@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -508,7 +508,7 @@ export default function JumblePage() {
   const finished = Boolean(game && (roundDone || game.endedEarly) && !awaitingFinish && game.reviewIndex == null);
 
   if (awaitingFinish && game) {
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       <section className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-50 p-5 text-center shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-cyan-950/50 dark:via-card dark:to-sky-950/40 sm:p-6">
         <div className="relative z-10 space-y-3">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-cyan-500/15 text-3xl">🔤</div>
@@ -527,7 +527,7 @@ export default function JumblePage() {
   if (finished && game) {
     const cfg = JUMBLE_LEVELS[game.difficulty];
     const won = game.index >= game.questions.length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-cyan-500 via-sky-500 to-blue-500 shadow-cyan-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -595,7 +595,7 @@ export default function JumblePage() {
   const letters = currentQuestion ? currentQuestion.jumble.split("") : [];
   const answerSlots = currentQuestion ? currentQuestion.word.length : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Jumble Words"}
@@ -610,6 +610,7 @@ export default function JumblePage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/jumble?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-cyan-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-50 dark:border-cyan-800/50 dark:hover:bg-cyan-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-cyan-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-cyan-700 dark:text-cyan-300">Resume Jumble Words</span><span className="block text-xs text-muted-foreground">{JUMBLE_LEVELS[saved.difficulty].label} · {saved.correct}/{saved.questions.length} correct</span></span><span className="text-lg text-cyan-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-white via-cyan-50 to-sky-50 p-3 shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-card dark:via-cyan-950/35 dark:to-sky-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-cyan-200/70 bg-white/65 px-3 py-3 dark:border-cyan-800/50 dark:bg-slate-950/20 sm:flex">
@@ -629,7 +630,8 @@ export default function JumblePage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=jumble")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & accuracy</span></span></button>
             <button onClick={() => setLocation("/leaderboard/jumble")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-cyan-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-cyan-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -643,7 +645,7 @@ export default function JumblePage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -651,6 +653,8 @@ export default function JumblePage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="jumble-words-guidance"
             title="More Jumble Words guidance"
@@ -690,7 +694,6 @@ export default function JumblePage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new round" value={game.difficulty} onChange={(event) => startGame(event.target.value as JumbleDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-cyan-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{JUMBLE_LEVELS[id].label}</option>)}
@@ -714,7 +717,7 @@ export default function JumblePage() {
             })}
           </div>
 
-          <div className="mx-auto w-full max-w-[560px] space-y-4 rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-300 to-blue-300 p-1.5 shadow-lg shadow-cyan-500/15 dark:from-cyan-800 dark:via-sky-800 dark:to-blue-800">
+          <div className="mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] space-y-4 rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-300 to-blue-300 p-1.5 shadow-lg shadow-cyan-500/15 dark:from-cyan-800 dark:via-sky-800 dark:to-blue-800">
             <div className="rounded-xl border border-white/70 bg-white/90 p-4 dark:border-slate-700 dark:bg-slate-950/80 sm:p-6" key={shakeKey} style={shakeKey ? { animation: "jumble-shake .3s" } : undefined}>
               <style>{`@keyframes jumble-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`}</style>
               <p className="text-center text-[10px] font-bold uppercase tracking-[.2em] text-cyan-700 dark:text-cyan-300">{reviewing ? `Skipped word ${game.reviewIndex! + 1} of ${game.skipped.length}` : `Word ${game.index + 1} of ${game.questions.length}`}</p>
@@ -762,7 +765,7 @@ export default function JumblePage() {
 
           <GameStatsBar
             accent="cyan"
-            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            className="mx-auto mt-2 w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] flex-wrap justify-center"
             stats={[
               { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
               { key: "time", icon: Clock3, value: fmt(elapsed) },

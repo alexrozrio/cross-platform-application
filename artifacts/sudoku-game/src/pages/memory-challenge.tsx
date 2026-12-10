@@ -339,7 +339,7 @@ export default function MemoryChallengePage() {
   const dailyCfg = status?.daily ?? info?.daily;
 
   return (
-    <div className="max-w-lg mx-auto w-full space-y-6 animate-in fade-in duration-500">
+    <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
       {/* Header */}
       <div className="space-y-1 bg-card rounded-2xl px-5 py-4 border border-border">
         <button

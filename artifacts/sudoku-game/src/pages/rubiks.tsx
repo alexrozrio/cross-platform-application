@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { CircleHelp, ArrowLeft, BarChart2, BookOpen, Clock, Flame, Gem, Home, Keyboard, RotateCcw, Scroll, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowLeft, BarChart2, BookOpen, Clock, Flame, Gem, Home, Keyboard, RotateCcw, Scroll, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
 import { GameCover } from "@/components/game-cover";
 import { GamePageHeader } from "@/components/game-page-header";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
@@ -269,7 +269,7 @@ export default function RubiksPage() {
   // ── select screen ────────────────────────────────────────────────────────
   if (status === "select" || status === "loading") {
     return (
-      <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-3 pb-6 pt-3 sm:gap-5 sm:px-5 sm:pt-5">
+      <main className="mx-auto flex w-full max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 sm:gap-5 sm:px-5 sm:pt-5">
         <GamePageHeader
           title="Rubik's Cube"
           subtitle={profile ? `Welcome back, ${profile.username}` : "Twist, turn and solve — beat the clock."}
@@ -295,6 +295,7 @@ export default function RubiksPage() {
         )}
 
         {/* Hero card — puzzle picker */}
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="relative isolate overflow-hidden rounded-2xl border-2 border-rose-200/80 bg-gradient-to-br from-white via-rose-50 to-red-50 p-3 shadow-xl shadow-rose-500/10 dark:border-rose-800/50 dark:from-card dark:via-rose-950/35 dark:to-red-950/40 sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-400 via-red-400 to-orange-400" />
           <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-rose-200/70 bg-white/65 px-3 py-3 dark:border-rose-800/50 dark:bg-slate-950/20 sm:flex">
@@ -335,9 +336,10 @@ export default function RubiksPage() {
             })}
           </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
 
         {/* Quick links — Stats & Leaderboard */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <button
             onClick={() => setLocation("/profile?tab=rubiks")}
             className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"
@@ -373,7 +375,7 @@ export default function RubiksPage() {
           gameMode={profile?.gameMode ?? "4all"}
           profileId={profileId}
         />
-        <div className="home-info-links flex items-center justify-center gap-6 rounded-xl border border-border bg-card px-4 py-2.5">
+        <div className="home-info-links flex items-center justify-center gap-6 lg:gap-3 rounded-xl border border-border bg-card px-4 py-2.5">
           <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
           <span className="text-border">·</span>
           <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -381,6 +383,8 @@ export default function RubiksPage() {
           <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
         </div>
 
+        </div>
+        </div>
         <MobileContentDisclosure
           id="rubiks-guidance"
           title="More Rubik's Cube guidance"
@@ -445,15 +449,6 @@ export default function RubiksPage() {
             className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setInfoModal("rules")}
-            aria-label="How to play"
-            title="How to play"
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          >
-            <CircleHelp className="h-4 w-4" />
           </button>
         </div>
       </div>

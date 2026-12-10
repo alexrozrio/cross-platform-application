@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Package, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Package, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -77,6 +77,7 @@ function loadSaved(): SavedGame | null {
 }
 
 const touchStartRef = { current: null as { x: number; y: number } | null };
+const boardTouchActiveRef = { current: false };
 
 function PadButton({ dir, onMove, disabled, children }: { dir: BoxPushDirection; onMove: (dir: BoxPushDirection) => void; disabled?: boolean; children: React.ReactNode }) {
   return (
@@ -221,6 +222,33 @@ export default function BoxPushPage() {
     setGame((g) => g ? { ...g, state: fresh, elapsed: g.elapsed } : g);
   };
 
+  // Board swipe: record the touch start, then turn a >24px drag into a move.
+  // Handlers live on the outer board wrapper (not just the grid) so swipes on
+  // the frame/padding behave the same, and boardTouchActiveRef lets the
+  // window-level touchmove guard below block page scrolling mid-swipe.
+  const handleBoardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    boardTouchActiveRef.current = true;
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+  const handleBoardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    boardTouchActiveRef.current = false;
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    movePlayer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+  };
+  const handleBoardTouchCancel = () => {
+    boardTouchActiveRef.current = false;
+    touchStartRef.current = null;
+  };
+
   // Hint: highlight the box furthest from a target plus its goal cell.
   const [hintMove, setHintMove] = React.useState<BoxPushHintMove | null>(null);
   const hintTimerRef = React.useRef<number | null>(null);
@@ -263,6 +291,16 @@ export default function BoxPushPage() {
     return () => window.removeEventListener("keydown", handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, runFinished, paused]);
+
+  // Block page scroll while a touch is active on the board — touch-action:none
+  // alone isn't honored by every mobile WebView (same guard as word-search).
+  React.useEffect(() => {
+    const onTouchMove = (event: TouchEvent) => {
+      if (boardTouchActiveRef.current) event.preventDefault();
+    };
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => window.removeEventListener("touchmove", onTouchMove);
+  }, []);
 
   const completeGame = async (completed: SavedGame, finalElapsed: number, finalScore: number, won: boolean) => {
     if (finishedRef.current && reward) return;
@@ -463,7 +501,7 @@ export default function BoxPushPage() {
     const cfg = BOX_PUSH_LEVELS[game.difficulty];
     const won = game.state.won;
     const finalScore = boxPushScore(game.difficulty, elapsed, game.state.moves, game.state.pushes);
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-amber-500 via-blue-500 to-indigo-500 shadow-amber-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -531,7 +569,7 @@ export default function BoxPushPage() {
   const boardWidth = game ? game.state.puzzle.width : 0;
   const boardHeight = game ? game.state.puzzle.height : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Box Push"}
@@ -546,6 +584,7 @@ export default function BoxPushPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/box-push?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-amber-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-amber-50 dark:border-amber-800/50 dark:hover:bg-amber-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-amber-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-amber-700 dark:text-amber-300">Resume Box Push</span><span className="block text-xs text-muted-foreground">{BOX_PUSH_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-amber-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-white via-amber-50 to-blue-50 p-3 shadow-xl shadow-amber-500/10 dark:border-amber-800/50 dark:from-card dark:via-amber-950/35 dark:to-blue-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-amber-200/70 bg-white/65 px-3 py-3 dark:border-amber-800/50 dark:bg-slate-950/20 sm:flex">
@@ -567,7 +606,8 @@ export default function BoxPushPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=box-push")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-amber-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/box-push")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-amber-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -581,7 +621,7 @@ export default function BoxPushPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -589,6 +629,8 @@ export default function BoxPushPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="box-push-guidance"
             title="More Box Push guidance"
@@ -628,14 +670,12 @@ export default function BoxPushPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-blue-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoxPushDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{BOX_PUSH_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset board"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -643,23 +683,19 @@ export default function BoxPushPage() {
           </div>
 
           {/* Board */}
-          <div className="relative mx-auto w-full max-w-[560px]">
+          <div
+            className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] touch-none"
+            style={{ touchAction: "none" }}
+            onTouchStart={handleBoardTouchStart}
+            onTouchEnd={handleBoardTouchEnd}
+            onTouchCancel={handleBoardTouchCancel}
+          >
             <div className="rounded-2xl bg-gradient-to-br from-amber-900 via-stone-900 to-stone-950 p-2 shadow-lg shadow-stone-900/30 sm:p-3">
               <div
                 className="grid w-full gap-[3px] rounded-xl bg-stone-950/60 p-[3px] touch-none select-none"
                 style={{ gridTemplateColumns: `repeat(${boardWidth}, minmax(0, 1fr))`, containerType: "inline-size" }}
                 role="grid"
                 aria-label="Warehouse board"
-                onTouchStart={(e) => { touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
-                onTouchEnd={(e) => {
-                  const start = touchStartRef.current;
-                  if (!start) return;
-                  const dx = e.changedTouches[0].clientX - start.x;
-                  const dy = e.changedTouches[0].clientY - start.y;
-                  touchStartRef.current = null;
-                  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-                  movePlayer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
-                }}
               >
                 {Array.from({ length: boardWidth * boardHeight }, (_, index) => {
                   const { puzzle, player, boxes } = game.state;
@@ -722,7 +758,9 @@ export default function BoxPushPage() {
               { key: "moves", icon: Move, value: game.state.moves, suffix: "moves" },
               { key: "delivered", icon: Package, value: `${[...game.state.boxes].filter((b) => game.state.puzzle.targets.has(b)).length}/${cfg?.boxes ?? 0}`, suffix: "delivered" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset board"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          </GameStatsBar>
 
           {/* Touch D-pad */}
           <div className="mx-auto mt-3 grid w-40 grid-cols-3 gap-1.5 sm:hidden" aria-label="Move pad">

@@ -4420,7 +4420,7 @@ export default function Leaderboard({
                     : "Weekly, monthly, and all-time rankings across all games.";
 
   return (
-    <div className="max-w-2xl mx-auto w-full space-y-3 sm:space-y-8 animate-in fade-in duration-500">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-3 sm:space-y-8 animate-in fade-in duration-500">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 bg-card rounded-xl sm:rounded-2xl px-3 py-2.5 sm:px-5 sm:py-4 border border-border">
           <div className="space-y-0.5 min-w-0 flex-1">

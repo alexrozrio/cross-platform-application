@@ -183,7 +183,7 @@ export default function Articles() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl lg:max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Home
       </Link>

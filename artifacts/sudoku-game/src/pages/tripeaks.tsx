@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { CircleHelp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Wand2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   createTripeaksGame, parseTripeaksGame, tripeaksScore, serializeTripeaksGame,
-  undoTripeaksMove, autoCompleteTripeaks,
+  undoTripeaksMove,
   drawTripeaksStock, recycleTripeaksWaste, playTripeaksCard,
   tripeaksExposed,
   isRedCard,
@@ -99,7 +99,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
   faceDown?: boolean;
   selected?: boolean;
   hinted?: boolean;
-  dimmed?: boolean;
+  dimmed?: boolean | "soft";
   onClick?: () => void;
   label?: string;
 }) {
@@ -112,8 +112,8 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-emerald-600" : "text-slate-800"}`
-      } ${selected ? "-translate-y-1 ring-2 ring-emerald-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-emerald-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
+          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+      } ${selected ? "-translate-y-1 ring-2 ring-emerald-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-emerald-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : dimmed ? "opacity-80" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
@@ -178,6 +178,7 @@ export default function TripeaksPage() {
   const [started, setStarted] = React.useState(false);
   const [selection, setSelection] = React.useState<Selection>(null);
   const [hintFlash, setHintFlash] = React.useState<{ selection: Selection; label: string } | null>(null);
+  const [deniedIdx, setDeniedIdx] = React.useState<number | null>(null);
   useInterstitialAfterGame(Boolean(game && runFinished), Boolean(game && started && !runFinished));
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
@@ -189,6 +190,7 @@ export default function TripeaksPage() {
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
   const hintTimerRef = React.useRef<number | null>(null);
+  const deniedTimerRef = React.useRef<number | null>(null);
 
   usePageMeta({
     title: "Tripeaks Game | Play Brain Games",
@@ -243,6 +245,7 @@ export default function TripeaksPage() {
     setRunFinished(true);
     setSelection(null);
     setHintFlash(null);
+    setDeniedIdx(null);
     if (won) {
       setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
     }
@@ -283,10 +286,17 @@ export default function TripeaksPage() {
     if (!current || !game || runFinished || paused || current.won) return;
     setStarted(true);
     const card = current.tableau[index];
-    if (card === null || !tripeaksExposed(current, index)) return;
+    if (card === null) return;
+    const flashDenied = () => {
+      setDeniedIdx(index);
+      if (deniedTimerRef.current) window.clearTimeout(deniedTimerRef.current);
+      deniedTimerRef.current = window.setTimeout(() => setDeniedIdx(null), 700);
+    };
+    if (!tripeaksExposed(current, index)) { flashDenied(); return; }
     const top = current.waste[current.waste.length - 1];
     if (top === undefined || !tripeaksCanPlay(card, top)) {
-      // Not playable — nudge the waste top so the player sees the target.
+      // Not playable — flash the card and nudge the waste top so the player sees the target.
+      flashDenied();
       setHintFlash({ selection: { kind: "waste" }, label: `Play a ${RANK_LABELS[(cardRank(top) + 12) % 13]} or ${RANK_LABELS[(cardRank(top) + 1) % 13]}` });
       if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
       hintTimerRef.current = window.setTimeout(() => setHintFlash(null), 1200);
@@ -330,6 +340,7 @@ export default function TripeaksPage() {
     stateRef.current = fresh;
     setSelection(null);
     setHintFlash(null);
+    setDeniedIdx(null);
     setGame((g) => g ? { ...g, state: fresh } : g);
   };
 
@@ -362,7 +373,7 @@ export default function TripeaksPage() {
     }
   }, [game, runFinished, paused, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
-  React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
+  React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); if (deniedTimerRef.current) window.clearTimeout(deniedTimerRef.current); }, []);
 
   // Keyboard controls: Z or U undo, R reset.
   React.useEffect(() => {
@@ -374,7 +385,7 @@ export default function TripeaksPage() {
       } else if (key === "r") {
         resetBoard();
       } else if (key === "escape") {
-        setSelection(null); setHintFlash(null);
+        setSelection(null); setHintFlash(null); setDeniedIdx(null);
       }
     };
     window.addEventListener("keydown", handler);
@@ -463,7 +474,7 @@ export default function TripeaksPage() {
     stateRef.current = nextGame.state;
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     winTimerRef.current = null;
-    setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false); setSelection(null); setHintFlash(null);
+    setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false); setSelection(null); setHintFlash(null); setDeniedIdx(null);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
     setLocation(dailyDate
       ? `/tripeaks?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
@@ -575,7 +586,7 @@ export default function TripeaksPage() {
     const won = game.state.won;
     const finalScore = tripeaksScore(game.state);
     const cardsDown = game.state.tableau.filter((v) => v === null).length;
-    return <main className="mx-auto w-full max-w-lg space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-emerald-500 via-orange-500 to-yellow-500 shadow-emerald-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -643,7 +654,7 @@ export default function TripeaksPage() {
   const state = game?.state ?? null;
   const cardsDown = state ? state.tableau.filter((v) => v === null).length : 0;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl lg:max-w-4xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Tripeaks"}
@@ -658,6 +669,7 @@ export default function TripeaksPage() {
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
           {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/tripeaks?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-emerald-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-emerald-50 dark:border-emerald-800/50 dark:hover:bg-emerald-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-emerald-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">Resume Tripeaks</span><span className="block text-xs text-muted-foreground">{TRIPEAKS_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-emerald-600">→</span></button> : null; })()}
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50 to-emerald-50 p-3 shadow-xl shadow-emerald-500/10 dark:border-emerald-800/50 dark:from-card dark:via-emerald-950/35 dark:to-emerald-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-emerald-300/25 blur-2xl dark:bg-emerald-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-emerald-200/70 bg-white/65 px-3 py-3 dark:border-emerald-800/50 dark:bg-slate-950/20 sm:flex">
@@ -679,7 +691,8 @@ export default function TripeaksPage() {
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=tripeaks")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/tripeaks")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -693,7 +706,7 @@ export default function TripeaksPage() {
             gameMode={gameMode}
             profileId={profileId}
           />
-          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
+          <div className="home-info-links flex items-center justify-center gap-4 lg:gap-3 rounded-xl border border-border bg-card px-3 py-2 sm:gap-6 sm:px-4 sm:py-2.5">
             <button onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
             <span className="text-border">·</span>
             <button onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
@@ -701,6 +714,8 @@ export default function TripeaksPage() {
             <button onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
           </div>
 
+          </div>
+          </div>
           <MobileContentDisclosure
             id="tripeaks-guidance"
             title="More Tripeaks guidance"
@@ -741,29 +756,25 @@ export default function TripeaksPage() {
           {/* Top controls */}
           <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-emerald-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
-            <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal("rules")} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as TripeaksDifficulty)} className="h-8 shrink-0 rounded-lg border border-emerald-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{TRIPEAKS_LEVELS[id].label}</option>)}
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Redeal</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-emerald-700 dark:text-emerald-300" disabled={Boolean(state?.won)} onClick={() => { const next = autoCompleteTripeaks(stateRef.current!); if (next !== stateRef.current) applyMove(next); }} aria-label="Auto-finish"><Wand2 className="h-4 w-4" /><span className="hidden sm:inline">Auto</span></Button>
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
           {/* Felt board */}
-          <div className="relative mx-auto w-full max-w-[720px]">
+          <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
-              className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(28px, 8vw, 46px)" } as React.CSSProperties}
+              className="tripeaks-board overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: `${7 * 48 + 6 * 8 + 24}px` }}>
+                <div className="relative mx-auto w-full min-h-[44dvh] lg:min-h-[55dvh]" style={{ maxWidth: "calc(10 * (var(--card-w) + 6px) + 24px)" }}>
                   {/* Top row: stock + waste */}
                   <div className="mb-4 flex items-start justify-center gap-4 sm:gap-8">
                     {/* Stock — click to draw; flips waste when empty */}
@@ -817,7 +828,16 @@ export default function TripeaksPage() {
                   </div>
 
                   {/* TriPeaks — three peaks; rows use absolute x offsets */}
-                  <div className="relative mx-auto" role="grid" aria-label="Tripeaks" style={{ width: "calc(10 * (var(--card-w) + 6px))" }}>
+                  <div
+                    className="relative mx-auto"
+                    role="grid"
+                    aria-label="Tripeaks"
+                    style={{
+                      width: "calc(10 * (var(--card-w) + 6px))",
+                      // 4 rows: 3 row pitches + one card height (5:7 → 1.4×w)
+                      height: "calc(3 * (var(--card-w) * var(--peak-pitch) + 3px) + var(--card-w) * 1.4)",
+                    }}
+                  >
                     {TRIPEAKS_ROWS.map((row, ri) =>
                       row.cards.map((index, pi) => {
                         const card = state.tableau[index];
@@ -826,7 +846,7 @@ export default function TripeaksPage() {
                         const hintedHere = Boolean(selHere);
                         const wasteTop = state.waste[state.waste.length - 1];
                         const playable = card !== null && exposed && wasteTop !== undefined && tripeaksCanPlay(card, wasteTop);
-                        const pos = { left: `calc(${row.xs[pi]} * (var(--card-w) + 6px))`, top: `calc(${ri} * (var(--card-w) * 0.48 + 3px))` };
+                        const pos = { left: `calc(${row.xs[pi]} * (var(--card-w) + 6px))`, top: `calc(${ri} * (var(--card-w) * var(--peak-pitch) + 3px))` };
                         if (card === null) {
                           return (
                             <div
@@ -838,13 +858,17 @@ export default function TripeaksPage() {
                           );
                         }
                         return (
-                          <div key={index} className="absolute" style={pos}>
+                          <div
+                            key={index}
+                            className={`absolute rounded-[4px] transition-shadow ${deniedIdx === index ? "ring-2 ring-red-400 shadow-[0_0_12px_rgba(248,113,113,0.7)]" : ""}`}
+                            style={pos}
+                          >
                             <PlayingCard
                               card={card}
                               faceDown={!exposed}
                               selected={false}
                               hinted={hintedHere}
-                              dimmed={paused || Boolean(state.won) || !playable}
+                              dimmed={paused || Boolean(state.won) ? true : !playable ? "soft" : false}
                               onClick={() => tapTripeaksCard(index)}
                               label={`Tripeaks row ${ri + 1} card ${pi + 1}: ${exposed ? `${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}` : "face down"}${exposed && playable ? " (playable)" : ""}`}
                             />
@@ -867,7 +891,9 @@ export default function TripeaksPage() {
               { key: "score", icon: Check, value: `${state ? tripeaksScore(state) : 0}`, suffix: "pts" },
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/28`, suffix: "cleared" },
             ]}
-          />
+          >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
+          </GameStatsBar>
 
           <p className="mt-1 text-center text-[11px] text-muted-foreground">
             {hintFlash

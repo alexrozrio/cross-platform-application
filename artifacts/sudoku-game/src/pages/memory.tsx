@@ -889,7 +889,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   // ── Setup screen ─────────────────────────────────────────────────────────────
   if (phase === 'setup') {
     return (
-      <div className="max-w-lg mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-6 pb-20 sm:pb-8">
+      <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-6 pb-20 sm:pb-8">
 
         <GamePageHeader
           title="Memory Match"
@@ -901,49 +901,8 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
         />
 
-        {/* Theme preview strip + display mode toggle — one row */}
-        <div className="memory-display-options relative isolate overflow-hidden flex items-center gap-2 rounded-2xl border-2 border-violet-200/80 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-amber-50 px-4 py-3 shadow-md shadow-violet-500/10 dark:border-violet-800/50 dark:from-violet-950/50 dark:via-fuchsia-950/40 dark:to-amber-950/40">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" />
-          {/* 5 symbol preview */}
-          <div className="memory-symbol-preview flex items-center gap-1 shrink-0">
-            {displayMode === 'image'
-              ? theme.symbols.slice(0, 5).map((sym, i) => (
-                  <MemoryThemeSymbol key={i} themeId={themeId} value={i + 1} sym={sym} />
-                ))
-              : (displayMode === 'number'
-                  ? ['1','2','3','4','5']
-                  : ALPHA_LABELS.slice(0, 5)
-                ).map((lbl, i) => (
-                  <span key={i} className={`text-xl font-black leading-none ${displayMode === 'alpha' ? 'font-mono' : ''}`}>{lbl}</span>
-                ))
-            }
-          </div>
-          {/* Pill toggle */}
-          <div className="memory-display-toggle ml-auto flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
-            {([
-              { id: 'image'  as DisplayMode, label: '🎴' , title: 'Images' },
-              { id: 'number' as DisplayMode, label: '123', title: 'Numbers' },
-              { id: 'alpha'  as DisplayMode, label: 'ABC', title: 'Letters' },
-            ] as const).map(m => (
-              <button
-                key={m.id}
-                type="button"
-                title={m.title}
-                onClick={() => setDisplayMode(m.id)}
-                className={[
-                  'rounded-full px-2.5 py-1 text-xs font-bold transition-all',
-                  displayMode === m.id
-                    ? 'bg-violet-500 text-white shadow'
-                    : 'text-muted-foreground hover:text-foreground',
-                ].join(' ')}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* ── Grid size hero card — same pattern as other games ── */}
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-fuchsia-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-fuchsia-950/40 sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-400/10" />
@@ -968,10 +927,50 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
               </button>
             ))}
           </div>
+
+          {/* Display mode options, then symbol samples — below level selection */}
+          <div className="relative z-10 mt-3 flex flex-col items-center gap-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
+            <div className="memory-display-toggle flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+              {([
+                { id: 'image'  as DisplayMode, label: '🎴' , title: 'Images' },
+                { id: 'number' as DisplayMode, label: '123', title: 'Numbers' },
+                { id: 'alpha'  as DisplayMode, label: 'ABC', title: 'Letters' },
+              ] as const).map(m => (
+                <button
+                  key={m.id}
+                  type="button"
+                  title={m.title}
+                  onClick={() => setDisplayMode(m.id)}
+                  className={[
+                    'rounded-full px-2.5 py-1 text-xs font-bold transition-all',
+                    displayMode === m.id
+                      ? 'bg-violet-500 text-white shadow'
+                      : 'text-muted-foreground hover:text-foreground',
+                  ].join(' ')}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <div className="memory-symbol-preview flex items-center justify-center gap-1.5">
+              {displayMode === 'image'
+                ? theme.symbols.slice(0, 5).map((sym, i) => (
+                    <MemoryThemeSymbol key={i} themeId={themeId} value={i + 1} sym={sym} />
+                  ))
+                : (displayMode === 'number'
+                    ? ['1','2','3','4','5']
+                    : ALPHA_LABELS.slice(0, 5)
+                  ).map((lbl, i) => (
+                    <span key={i} className={`text-xl font-black leading-none ${displayMode === 'alpha' ? 'font-mono' : ''}`}>{lbl}</span>
+                  ))
+              }
+            </div>
+          </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
 
         {/* Quick links — Stats & Leaderboard */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <button
             onClick={() => setLocation('/profile?tab=memory')}
             className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:p-4 hover:bg-muted/50 hover:border-primary/30 transition-all text-left"
@@ -1018,7 +1017,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           profileId={profileId}
           settings={{ memoryGridSize: gridSize }}
         />
-        <div className="home-info-links flex items-center justify-center gap-6 bg-card border border-border rounded-xl px-4 py-2.5">
+        <div className="home-info-links flex items-center justify-center gap-6 lg:gap-3 bg-card border border-border rounded-xl px-4 py-2.5">
           <button
             onClick={() => setInfoModal('rules')}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -1041,6 +1040,8 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </button>
         </div>
 
+        </div>
+        </div>
         <MobileContentDisclosure
           id="memory-guidance"
           title="More Memory Match guidance"
@@ -1327,7 +1328,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       {/* Top controls — single line */}
       <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
         <GameSoundToggle sounds={sounds} />
-        <Button variant="outline" size="sm" className="h-8 w-8 shrink-0 gap-1 px-2" onClick={() => setInfoModal('rules')} aria-label="How to play"><CircleHelp className="h-4 w-4" /></Button>
 
         {!hasSpecialGameQuery && filteredGridOptions.length > 1 && (
           <select
