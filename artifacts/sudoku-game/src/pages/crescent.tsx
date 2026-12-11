@@ -837,7 +837,7 @@ export default function CrescentPage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-sky-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+          <div className="game-top-controls mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-sky-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as CrescentDifficulty)} className="h-8 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">

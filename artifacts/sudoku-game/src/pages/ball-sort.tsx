@@ -946,7 +946,7 @@ export default function BallSortPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-900 via-slate-900 to-slate-950 p-3 shadow-lg shadow-slate-900/30 sm:p-4">
               <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
-              <div ref={tubesRowRef} className="relative flex items-end justify-center gap-2 pb-2 pt-14 sm:gap-3 sm:pt-16 lg:gap-4 lg:pt-24" role="group" aria-label="Ball tubes">
+              <div ref={tubesRowRef} className="relative flex flex-wrap items-end justify-center gap-2 pb-2 pt-14 sm:gap-3 sm:pt-16 lg:gap-4 lg:pt-24" role="group" aria-label="Ball tubes">
                 {(displayTubes ?? game.state.tubes).map((tube, index) => {
                   const uniform = tube.length === 0 || tube.every((c) => c === tube[0]);
                   const isSelected = selectedTube === index;
@@ -962,7 +962,7 @@ export default function BallSortPage() {
                       disabled={paused || Boolean(game.state.won) || movingRef.current}
                       onClick={() => tapTube(index)}
                       aria-label={`Tube ${index + 1}${empty ? " (empty)" : `, top color ${tube[tube.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
-                      className={`group relative flex w-12 flex-col justify-end overflow-hidden rounded-b-[1.6rem] rounded-t-md border-2 px-[3px] pb-[3px] pt-1.5 transition-all duration-150 sm:w-14 lg:w-16 ${
+                      className={`group relative flex w-12 shrink-0 flex-col justify-end overflow-hidden rounded-b-[1.6rem] rounded-t-md border-2 px-[3px] pb-[3px] pt-1.5 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isHintSrc
                           ? "-translate-y-1 border-amber-300 bg-amber-950/60 shadow-[0_0_18px_rgba(251,191,36,0.4),inset_0_0_14px_rgba(251,191,36,0.15)] animate-pulse"
                           : isHintDst

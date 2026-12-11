@@ -410,6 +410,48 @@ const PORTAL_GAMES: PortalGameEntry[] = [
   }),
 ];
 
+interface DailyChallengeLink {
+  gameId: string;
+  name: string;
+  category: GameCategory;
+  href: string;
+  description: string;
+}
+
+const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
+  { gameId: "sudoku", name: "Sudoku", category: "number", href: "/daily-challenge", description: "One shared puzzle per day" },
+  { gameId: "memory", name: "Memory Match", category: "memory", href: "/memory-challenge/", description: "Daily + weekly challenge" },
+  { gameId: "jigsaw", name: "Jigsaw Puzzle", category: "tiles", href: "/jigsaw-challenge", description: "Daily picture challenge" },
+  { gameId: "word-search", name: "Word Search", category: "word", href: "/word-search-challenge", description: "One shared word puzzle each day" },
+  { gameId: "minesweeper", name: "Minesweeper", category: "arcade", href: "/minesweeper-challenge", description: "One shared minefield each day" },
+  { gameId: "slide-puzzle", name: "Slide Puzzle", category: "sliding", href: "/slide-puzzle-challenge", description: "One shared scramble each day" },
+  { gameId: "game-2048", name: "2048", category: "number", href: "/game-2048-challenge", description: "One shared tile sequence each day" },
+  { gameId: "jumble", name: "Jumble Words", category: "word", href: "/jumble-challenge", description: "One shared word set each day" },
+  { gameId: "snake", name: "Snake", category: "arcade", href: "/snake-challenge", description: "One shared food trail each day" },
+  { gameId: "pipe-connect", name: "Pipe Connect", category: "connect", href: "/pipe-connect-challenge", description: "One shared pipeline each day" },
+  { gameId: "maths-operator", name: "Maths Operator", category: "number", href: "/maths-operator-challenge", description: "One shared set of equations each day" },
+  { gameId: "number-sums", name: "Number Sums", category: "number", href: "/number-sums-challenge", description: "One shared sum grid each day" },
+  { gameId: "nonogram", name: "Nonogram", category: "number", href: "/nonogram-challenge", description: "One shared picture puzzle each day" },
+  { gameId: "find-number", name: "Find the Number", category: "number", href: "/find-number-challenge", description: "One shared number board each day" },
+  { gameId: "solitaire", name: "Solitaire", category: "cards", href: "/solitaire-challenge", description: "One shared card deal each day" },
+  { gameId: "spider", name: "Spider Solitaire", category: "cards", href: "/spider-challenge", description: "One shared card deal each day" },
+  { gameId: "freecell", name: "FreeCell Solitaire", category: "cards", href: "/freecell-challenge", description: "One shared card deal each day" },
+  { gameId: "pyramid", name: "Pyramid Solitaire", category: "cards", href: "/pyramid-challenge", description: "One shared pyramid deal each day" },
+  { gameId: "tripeaks", name: "Tripeaks Solitaire", category: "cards", href: "/tripeaks-challenge", description: "One shared tripeaks deal each day" },
+  { gameId: "crescent", name: "Crescent Solitaire", category: "cards", href: "/crescent-challenge", description: "One shared crescent deal each day" },
+  { gameId: "light-connect", name: "Light Connect", category: "connect", href: "/light-connect-challenge", description: "One shared wiring puzzle each day" },
+  { gameId: "aptitude", name: "Aptitude", category: "quiz", href: "/aptitude-challenge", description: "One shared set of questions each day" },
+  { gameId: "box-push", name: "Box Push", category: "sorting", href: "/box-push-challenge", description: "One shared warehouse puzzle each day" },
+  { gameId: "liquid-tube", name: "Liquid Tube", category: "sorting", href: "/liquid-tube-challenge", description: "One shared sorting puzzle each day" },
+  { gameId: "ball-sort", name: "Ball Sort", category: "sorting", href: "/ball-sort-challenge", description: "One shared ball puzzle each day" },
+  { gameId: "color-loops", name: "Color Loops", category: "connect", href: "/color-loops-challenge", description: "One shared connect-the-dots board each day" },
+  { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
+  { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
+  { gameId: "odd-images", name: "Odd Images", category: "memory", href: "/odd-images-challenge", description: "One shared image grid each day" },
+  { gameId: "memory-order", name: "Memory Order", category: "memory", href: "/memory-order-challenge", description: "One shared image sequence each day" },
+  { gameId: "mahjong", name: "Mahjong Solitaire", category: "tiles", href: "/mahjong-challenge", description: "One shared tile layout each day" },
+];
+
 function IconSetPreview({ themeId, className = "" }: { themeId: string; className?: string }) {
   return (
     <div aria-label="Sample icons from the selected icon set" className={`relative z-10 flex items-center gap-1 ${className}`}>
@@ -1467,145 +1509,7 @@ export default function Portal() {
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-2 pt-3">
-            <button
-              onClick={() => setLocation("/daily-challenge")}
-              className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-            >
-              <GameCover game="sudoku" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Sudoku</p>
-                <p className="text-xs text-muted-foreground">
-                  One shared puzzle per day
-                </p>
-              </div>
-              <span className="shrink-0 text-sm text-orange-400">→</span>
-            </button>
-            <button
-              onClick={() => setLocation("/memory-challenge/")}
-              className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-            >
-              <GameCover game="memory" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Memory Match</p>
-                <p className="text-xs text-muted-foreground">
-                  Daily + weekly challenge
-                </p>
-              </div>
-              <span className="shrink-0 text-sm text-orange-400">→</span>
-            </button>
-            <button
-              onClick={() => setLocation("/jigsaw-challenge")}
-              className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-            >
-              <GameCover game="jigsaw" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Jigsaw Puzzle</p>
-                <p className="text-xs text-muted-foreground">Daily picture challenge</p>
-              </div>
-              <span className="shrink-0 text-sm text-orange-400">→</span>
-            </button>
-            <button onClick={() => setLocation("/word-search-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-              <GameCover game="word-search" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/minesweeper-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-              <GameCover game="minesweeper" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-              <GameCover game="slide-puzzle" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/game-2048-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-              <GameCover game="game-2048" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/jumble-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-              <GameCover game="jumble" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/snake-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-green-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-green-950/20 dark:hover:bg-green-950/40">
-              <GameCover game="snake" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/pipe-connect-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-              <GameCover game="pipe-connect" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Pipe Connect</p><p className="text-xs text-muted-foreground">One shared pipeline each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/maths-operator-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-indigo-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40">
-              <GameCover game="maths-operator" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Maths Operator</p><p className="text-xs text-muted-foreground">One shared set of equations each day</p></div><span className="shrink-0 text-sm text-indigo-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/number-sums-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-indigo-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40">
-              <GameCover game="number-sums" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Number Sums</p><p className="text-xs text-muted-foreground">One shared sum grid each day</p></div><span className="shrink-0 text-sm text-indigo-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/nonogram-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-              <GameCover game="nonogram" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Nonogram</p><p className="text-xs text-muted-foreground">One shared picture puzzle each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/find-number-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-purple-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-purple-950/20 dark:hover:bg-purple-950/40">
-              <GameCover game="find-number" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Find the Number</p><p className="text-xs text-muted-foreground">One shared number board each day</p></div><span className="shrink-0 text-sm text-purple-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/solitaire-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-              <GameCover game="solitaire" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/spider-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-              <GameCover game="spider" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Spider Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/freecell-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-blue-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-blue-950/20 dark:hover:bg-blue-950/40">
-              <GameCover game="freecell" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">FreeCell Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-blue-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/pyramid-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-amber-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
-              <GameCover game="pyramid" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Pyramid Solitaire</p><p className="text-xs text-muted-foreground">One shared pyramid deal each day</p></div><span className="shrink-0 text-sm text-amber-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/tripeaks-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-              <GameCover game="tripeaks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Tripeaks Solitaire</p><p className="text-xs text-muted-foreground">One shared tripeaks deal each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/crescent-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-              <GameCover game="crescent" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Crescent Solitaire</p><p className="text-xs text-muted-foreground">One shared crescent deal each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/light-connect-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-amber-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
-              <GameCover game="light-connect" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Light Connect</p><p className="text-xs text-muted-foreground">One shared wiring puzzle each day</p></div><span className="shrink-0 text-sm text-amber-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/aptitude-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-purple-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-purple-950/20 dark:hover:bg-purple-950/40">
-              <GameCover game="aptitude" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Aptitude</p><p className="text-xs text-muted-foreground">One shared set of questions each day</p></div><span className="shrink-0 text-sm text-purple-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/box-push-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-lime-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-lime-950/20 dark:hover:bg-lime-950/40">
-              <GameCover game="box-push" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Box Push</p><p className="text-xs text-muted-foreground">One shared warehouse puzzle each day</p></div><span className="shrink-0 text-sm text-lime-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/liquid-tube-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-              <GameCover game="liquid-tube" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Liquid Tube</p><p className="text-xs text-muted-foreground">One shared sorting puzzle each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/ball-sort-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-pink-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-pink-950/20 dark:hover:bg-pink-950/40">
-              <GameCover game="ball-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Ball Sort</p><p className="text-xs text-muted-foreground">One shared ball puzzle each day</p></div><span className="shrink-0 text-sm text-pink-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/color-loops-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-              <GameCover game="color-loops" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Color Loops</p><p className="text-xs text-muted-foreground">One shared connect-the-dots board each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/ring-sort-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-              <GameCover game="ring-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Ring Sort</p><p className="text-xs text-muted-foreground">One shared ring puzzle each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
-            </button>
-            {BOLT_SORT_VISIBLE && (
-            <button onClick={() => setLocation("/bolt-sort-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-              <GameCover game="bolt-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Bolt Sort</p><p className="text-xs text-muted-foreground">One shared bolt puzzle each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
-            </button>
-            )}
-            <button onClick={() => setLocation("/traffic-jam-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-red-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-red-950/20 dark:hover:bg-red-950/40">
-              <GameCover game="traffic-jam" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Traffic Jam</p><p className="text-xs text-muted-foreground">One shared traffic puzzle each day</p></div><span className="shrink-0 text-sm text-red-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/odd-images-challenge")}className="flex w-full items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-              <GameCover game="odd-images" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/memory-order-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-fuchsia-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-fuchsia-950/20 dark:hover:bg-fuchsia-950/40">
-              <GameCover game="memory-order" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
-            </button>
-            <button onClick={() => setLocation("/mahjong-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-              <GameCover game="mahjong" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-            </button>
-            {RUBIKS_VISIBLE && (
-            <button onClick={() => setLocation("/rubiks?daily=1")} className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-              <GameCover game="rubiks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-            </button>
-            )}
-            {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
-              const subject = QUIZ_SUBJECTS[id];
-              return (
-                <button key={id} onClick={() => setLocation(`/quiz-challenge/${id}`)} className={`flex w-full items-center gap-3 rounded-xl border bg-white/60 px-3 py-2.5 text-left transition-all hover:bg-white/90 dark:hover:brightness-110 ${subject.theme.border}`}>
-                  <GameCover game={quizGameId(id)} className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
-                </button>
-              );
-            })}
+            <DailyChallengeLinks compact onOpen={setLocation} />
           </CollapsibleContent>
         </Collapsible>
 
@@ -2757,147 +2661,7 @@ export default function Portal() {
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <button
-                onClick={() => setLocation("/daily-challenge")}
-                className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-              >
-                <GameCover game="sudoku" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Sudoku</p>
-                  <p className="text-xs text-muted-foreground">
-                    One shared puzzle per day
-                  </p>
-                </div>
-                <span className="shrink-0 text-orange-400">→</span>
-              </button>
-              <button
-                onClick={() => setLocation("/memory-challenge/")}
-                className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-              >
-                <GameCover game="memory" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Memory Match</p>
-                  <p className="text-xs text-muted-foreground">
-                    Daily + weekly challenge
-                  </p>
-                </div>
-                <span className="shrink-0 text-orange-400">→</span>
-              </button>
-              <button
-                onClick={() => setLocation("/jigsaw-challenge")}
-                className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
-              >
-                <GameCover game="jigsaw" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Jigsaw Puzzle</p>
-                  <p className="text-xs text-muted-foreground">Daily picture challenge</p>
-                </div>
-                <span className="shrink-0 text-orange-400">→</span>
-              </button>
-              <button onClick={() => setLocation("/word-search-challenge")} className="flex items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-                <GameCover game="word-search" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Word Search</p><p className="text-xs text-muted-foreground">One shared word puzzle each day</p></div><span className="shrink-0 text-violet-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/minesweeper-challenge")} className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-                <GameCover game="minesweeper" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Minesweeper</p><p className="text-xs text-muted-foreground">One shared minefield each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/slide-puzzle-challenge")} className="flex items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-                <GameCover game="slide-puzzle" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Slide Puzzle</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/game-2048-challenge")} className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-                <GameCover game="game-2048" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">2048</p><p className="text-xs text-muted-foreground">One shared tile sequence each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/jumble-challenge")} className="flex items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-                <GameCover game="jumble" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Jumble Words</p><p className="text-xs text-muted-foreground">One shared word set each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/snake-challenge")} className="flex items-center gap-3 rounded-xl border border-green-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-green-950/20 dark:hover:bg-green-950/40">
-                <GameCover game="snake" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Snake</p><p className="text-xs text-muted-foreground">One shared food trail each day</p></div><span className="shrink-0 text-sm text-green-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/pipe-connect-challenge")} className="flex items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-                <GameCover game="pipe-connect" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Pipe Connect</p><p className="text-xs text-muted-foreground">One shared pipeline each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/maths-operator-challenge")} className="flex items-center gap-3 rounded-xl border border-indigo-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40">
-                <GameCover game="maths-operator" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Maths Operator</p><p className="text-xs text-muted-foreground">One shared set of equations each day</p></div><span className="shrink-0 text-sm text-indigo-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/number-sums-challenge")} className="flex items-center gap-3 rounded-xl border border-indigo-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40">
-                <GameCover game="number-sums" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Number Sums</p><p className="text-xs text-muted-foreground">One shared sum grid each day</p></div><span className="shrink-0 text-sm text-indigo-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/nonogram-challenge")} className="flex items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-                <GameCover game="nonogram" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Nonogram</p><p className="text-xs text-muted-foreground">One shared picture puzzle each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/find-number-challenge")} className="flex items-center gap-3 rounded-xl border border-purple-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-purple-950/20 dark:hover:bg-purple-950/40">
-                <GameCover game="find-number" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Find the Number</p><p className="text-xs text-muted-foreground">One shared number board each day</p></div><span className="shrink-0 text-sm text-purple-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/solitaire-challenge")} className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-                <GameCover game="solitaire" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/spider-challenge")} className="flex items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-                <GameCover game="spider" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Spider Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/freecell-challenge")} className="flex items-center gap-3 rounded-xl border border-blue-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-blue-950/20 dark:hover:bg-blue-950/40">
-                <GameCover game="freecell" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">FreeCell Solitaire</p><p className="text-xs text-muted-foreground">One shared card deal each day</p></div><span className="shrink-0 text-sm text-blue-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/pyramid-challenge")} className="flex items-center gap-3 rounded-xl border border-amber-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
-                <GameCover game="pyramid" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Pyramid Solitaire</p><p className="text-xs text-muted-foreground">One shared pyramid deal each day</p></div><span className="shrink-0 text-sm text-amber-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/tripeaks-challenge")} className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-                <GameCover game="tripeaks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Tripeaks Solitaire</p><p className="text-xs text-muted-foreground">One shared tripeaks deal each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/crescent-challenge")} className="flex items-center gap-3 rounded-xl border border-sky-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-sky-950/20 dark:hover:bg-sky-950/40">
-                <GameCover game="crescent" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Crescent Solitaire</p><p className="text-xs text-muted-foreground">One shared crescent deal each day</p></div><span className="shrink-0 text-sm text-sky-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/light-connect-challenge")} className="flex items-center gap-3 rounded-xl border border-amber-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
-                <GameCover game="light-connect" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Light Connect</p><p className="text-xs text-muted-foreground">One shared wiring puzzle each day</p></div><span className="shrink-0 text-sm text-amber-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/aptitude-challenge")} className="flex items-center gap-3 rounded-xl border border-purple-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-purple-950/20 dark:hover:bg-purple-950/40">
-                <GameCover game="aptitude" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Aptitude</p><p className="text-xs text-muted-foreground">One shared set of questions each day</p></div><span className="shrink-0 text-sm text-purple-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/box-push-challenge")} className="flex items-center gap-3 rounded-xl border border-lime-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-lime-950/20 dark:hover:bg-lime-950/40">
-                <GameCover game="box-push" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Box Push</p><p className="text-xs text-muted-foreground">One shared warehouse puzzle each day</p></div><span className="shrink-0 text-sm text-lime-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/liquid-tube-challenge")} className="flex items-center gap-3 rounded-xl border border-cyan-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-cyan-950/20 dark:hover:bg-cyan-950/40">
-                <GameCover game="liquid-tube" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Liquid Tube</p><p className="text-xs text-muted-foreground">One shared sorting puzzle each day</p></div><span className="shrink-0 text-sm text-cyan-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/ball-sort-challenge")} className="flex items-center gap-3 rounded-xl border border-pink-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-pink-950/20 dark:hover:bg-pink-950/40">
-                <GameCover game="ball-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Ball Sort</p><p className="text-xs text-muted-foreground">One shared ball puzzle each day</p></div><span className="shrink-0 text-sm text-pink-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/color-loops-challenge")} className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-                <GameCover game="color-loops" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Color Loops</p><p className="text-xs text-muted-foreground">One shared connect-the-dots board each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/ring-sort-challenge")} className="flex items-center gap-3 rounded-xl border border-violet-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-violet-950/20 dark:hover:bg-violet-950/40">
-                <GameCover game="ring-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Ring Sort</p><p className="text-xs text-muted-foreground">One shared ring puzzle each day</p></div><span className="shrink-0 text-sm text-violet-500">→</span>
-              </button>
-              {BOLT_SORT_VISIBLE && (
-              <button onClick={() => setLocation("/bolt-sort-challenge")} className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-orange-950/20 dark:hover:bg-orange-950/40">
-                <GameCover game="bolt-sort" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Bolt Sort</p><p className="text-xs text-muted-foreground">One shared bolt puzzle each day</p></div><span className="shrink-0 text-sm text-orange-500">→</span>
-              </button>
-              )}
-              <button onClick={() => setLocation("/traffic-jam-challenge")} className="flex items-center gap-3 rounded-xl border border-red-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-red-950/20 dark:hover:bg-red-950/40">
-                <GameCover game="traffic-jam" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Traffic Jam</p><p className="text-xs text-muted-foreground">One shared traffic puzzle each day</p></div><span className="shrink-0 text-sm text-red-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/odd-images-challenge")}className="flex items-center gap-3 rounded-xl border border-teal-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-teal-950/20 dark:hover:bg-teal-950/40">
-                <GameCover game="odd-images" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Odd Images</p><p className="text-xs text-muted-foreground">One shared image grid each day</p></div><span className="shrink-0 text-sm text-teal-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/memory-order-challenge")} className="flex items-center gap-3 rounded-xl border border-fuchsia-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-fuchsia-950/20 dark:hover:bg-fuchsia-950/40">
-                <GameCover game="memory-order" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Memory Order</p><p className="text-xs text-muted-foreground">One shared image sequence each day</p></div><span className="shrink-0 text-sm text-fuchsia-500">→</span>
-              </button>
-              <button onClick={() => setLocation("/mahjong-challenge")} className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
-                <GameCover game="mahjong" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Mahjong Solitaire</p><p className="text-xs text-muted-foreground">One shared tile layout each day</p></div><span className="shrink-0 text-sm text-emerald-500">→</span>
-              </button>
-              {RUBIKS_VISIBLE && (
-              <button onClick={() => setLocation("/rubiks?daily=1")} className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:bg-rose-950/20 dark:hover:bg-rose-950/40">
-                <GameCover game="rubiks" className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Rubik's Cube</p><p className="text-xs text-muted-foreground">One shared scramble each day</p></div><span className="shrink-0 text-sm text-rose-500">→</span>
-              </button>
-              )}
-              {(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
-                const subject = QUIZ_SUBJECTS[id];
-                return (
-                  <button key={id} onClick={() => setLocation(`/quiz-challenge/${id}`)} className={`flex items-center gap-3 rounded-xl border bg-white/60 px-4 py-3 text-left transition-all hover:bg-white/90 dark:hover:brightness-110 ${subject.theme.border}`}>
-                    <GameCover game={quizGameId(id)} className="h-9 w-9 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{subject.shortName} Quiz</p><p className="text-xs text-muted-foreground">One shared {subject.shortName.toLowerCase()} quiz each day</p></div><span className={`shrink-0 text-sm ${subject.theme.text}`}>→</span>
-                  </button>
-                );
-              })}
-            </div>
+            <DailyChallengeLinks compact={false} onOpen={setLocation} />
           </CollapsibleContent>
         </Collapsible>
 
@@ -3664,6 +3428,82 @@ function PortalFavoriteGames({
     <div className="space-y-4">
       <PortalGameEntries view={view} games={favoriteGames} onOpen={onOpen} heading="Favorites" />
       <div className="border-t border-border/60" aria-hidden="true" />
+    </div>
+  );
+}
+
+function DailyChallengeLinks({
+  compact,
+  onOpen,
+}: {
+  compact: boolean;
+  onOpen: (href: string) => void;
+}) {
+  const challenges = [
+    ...DAILY_CHALLENGE_LINKS,
+    ...(BOLT_SORT_VISIBLE
+      ? [{
+          gameId: "bolt-sort",
+          name: "Bolt Sort",
+          category: "sorting" as const,
+          href: "/bolt-sort-challenge",
+          description: "One shared bolt puzzle each day",
+        }]
+      : []),
+    ...(RUBIKS_VISIBLE
+      ? [{
+          gameId: "rubiks",
+          name: "Rubik's Cube",
+          category: "arcade" as const,
+          href: "/rubiks?daily=1",
+          description: "One shared scramble each day",
+        }]
+      : []),
+    ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
+      const subject = QUIZ_SUBJECTS[id];
+      return {
+        gameId: quizGameId(id),
+        name: `${subject.shortName} Quiz`,
+        category: "quiz" as const,
+        href: `/quiz-challenge/${id}`,
+        description: `One shared ${subject.shortName.toLowerCase()} quiz each day`,
+      };
+    }),
+  ];
+  const groups = GAME_CATEGORY_ORDER.map((category) => ({
+    category,
+    label: GAME_CATEGORY_LABELS[category],
+    challenges: challenges.filter((challenge) => challenge.category === category),
+  })).filter((group) => group.challenges.length > 0);
+
+  return (
+    <div className="space-y-4">
+      {groups.map((group) => (
+        <section key={group.category} className="space-y-2">
+          <h3 className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-800 dark:text-orange-200">
+            {group.label}
+          </h3>
+          <div className={compact ? "space-y-2" : "grid grid-cols-2 gap-3 lg:grid-cols-3"}>
+            {group.challenges.map((challenge) => (
+              <button
+                key={challenge.gameId}
+                type="button"
+                onClick={() => onOpen(challenge.href)}
+                className={`flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 text-left transition-all hover:bg-white/90 dark:border-orange-800/40 dark:bg-orange-950/30 dark:hover:bg-orange-950/50 ${
+                  compact ? "px-3 py-2.5" : "px-4 py-3"
+                }`}
+              >
+                <GameCover game={challenge.gameId} className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{challenge.name}</span>
+                  <span className="block text-xs text-muted-foreground">{challenge.description}</span>
+                </span>
+                <span className="shrink-0 text-sm text-orange-500" aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

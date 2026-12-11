@@ -39,22 +39,24 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onH
         <ArrowLeft className="mr-1 h-4 w-4" /> {backLabel}
       </Button>
       <div className="relative z-10 min-w-0 flex-1 text-center">
-        <h1 className="whitespace-nowrap font-serif text-lg font-bold leading-tight tracking-tight sm:text-2xl">{title}</h1>
+        <h1 className="break-words whitespace-normal font-serif text-lg font-bold leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl">{title}</h1>
         {subtitle ? <p className="hidden text-xs text-muted-foreground sm:block">{subtitle}</p> : null}
       </div>
-      {onHelp ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="relative z-10 shrink-0 px-2 sm:hidden"
-          onClick={onHelp}
-          aria-label="How to play"
-          data-testid="button-game-help"
-        >
-          <CircleHelp className="h-5 w-5" />
-        </Button>
-      ) : null}
-      <FavoriteButton gameId={gameId} className="relative z-10 shrink-0" />
+      <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
+        {onHelp ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 px-2 sm:hidden"
+            onClick={onHelp}
+            aria-label="How to play"
+            data-testid="button-game-help"
+          >
+            <CircleHelp className="h-5 w-5" />
+          </Button>
+        ) : null}
+        <FavoriteButton gameId={gameId} className="shrink-0" />
+      </div>
     </div>
   );
 }

@@ -1322,6 +1322,38 @@
     row-gap: 0.5rem;
     column-gap: 1rem;
   }
+
+  [data-font-size="large"] .home-info-links > span,
+  [data-font-size="extra-large"] .home-info-links > span {
+    display: none;
+  }
+
+  [data-font-size="large"] .home-info-links > button,
+  [data-font-size="extra-large"] .home-info-links > button {
+    min-width: 0;
+  }
+
+  [data-font-size="extra-large"] .challenge-friend-actions {
+    flex-wrap: wrap;
+  }
+
+  [data-font-size="extra-large"] .challenge-friend-main {
+    flex-basis: 100%;
+  }
+
+  [data-font-size="extra-large"] .challenge-friend-list {
+    margin-left: auto;
+  }
+
+  [data-font-size="extra-large"] .game-top-controls {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  [data-font-size="extra-large"] .word-search-bottom-controls {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
 }
 
 /* Android 15+ enforces edge-to-edge for this app's target SDK. Keep the app

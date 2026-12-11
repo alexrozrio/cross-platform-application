@@ -743,7 +743,7 @@ export default function WordSearchPage() {
             </div>
             </div>
           </div>
-          <div className="mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
+          <div className="word-search-bottom-controls mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
             <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId ? (
               <>

@@ -668,7 +668,7 @@ export default function BoxPushPage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-blue-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+          <div className="game-top-controls mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-blue-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-blue-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
             <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoxPushDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
@@ -756,7 +756,7 @@ export default function BoxPushPage() {
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Move, value: game.state.moves, suffix: "moves" },
-              { key: "delivered", icon: Package, value: `${[...game.state.boxes].filter((b) => game.state.puzzle.targets.has(b)).length}/${cfg?.boxes ?? 0}`, suffix: "delivered" },
+              { key: "delivered", icon: Package, value: `${[...game.state.boxes].filter((b) => game.state.puzzle.targets.has(b)).length}/${cfg?.boxes ?? 0}` },
             ]}
           >
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset board"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>

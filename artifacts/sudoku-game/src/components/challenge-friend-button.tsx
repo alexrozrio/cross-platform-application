@@ -34,22 +34,22 @@ export function ChallengeFriendButton({
 
   return (
     <>
-      <div className="flex items-stretch gap-2">
+      <div className="challenge-friend-actions flex items-stretch gap-2">
         <button
           type="button"
           onClick={() => setOpen(true)}
           className={
             (className ??
               "flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/50 bg-card px-4 py-3 text-sm font-semibold text-primary transition-colors hover:border-primary/80 hover:bg-primary/5") +
-            " min-w-0 flex-1"
+            " challenge-friend-main min-w-0 flex-1"
           }
         >
           <Swords className="h-4 w-4 shrink-0" />
-          <span className="truncate">Challenge a friend</span>
+          <span className="min-w-0 text-center leading-tight">Challenge a friend</span>
         </button>
         <Link
           href={challengesHref}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+          className="challenge-friend-list inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
         >
           <ListChecks className="h-4 w-4" />
           <span className="hidden sm:inline">View challenges</span>
