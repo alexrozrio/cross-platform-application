@@ -10,6 +10,10 @@ initDevicePreferences();
 
 setBaseUrl(getConfiguredApiBaseUrl());
 
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add("capacitor-native");
+}
+
 if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
   document.documentElement.classList.add("capacitor-android");
 }

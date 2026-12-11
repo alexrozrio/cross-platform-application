@@ -1333,16 +1333,25 @@
     min-width: 0;
   }
 
-  [data-font-size="extra-large"] .challenge-friend-actions {
+  html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-actions,
+  html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-actions {
     flex-wrap: wrap;
   }
 
-  [data-font-size="extra-large"] .challenge-friend-main {
+  html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-main,
+  html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-main {
     flex-basis: 100%;
   }
 
-  [data-font-size="extra-large"] .challenge-friend-list {
+  html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-list,
+  html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-list {
     margin-left: auto;
+  }
+
+  html:not(.capacitor-native)[data-font-size="large"] .home-info-links > button:last-of-type,
+  html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > button:last-of-type {
+    flex-basis: 100%;
+    justify-content: center;
   }
 
   [data-font-size="extra-large"] .game-top-controls {
