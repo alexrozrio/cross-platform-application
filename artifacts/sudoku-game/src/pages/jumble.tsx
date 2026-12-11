@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -692,21 +692,16 @@ export default function JumblePage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 px-2 py-1.5 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new round" value={game.difficulty} onChange={(event) => startGame(event.target.value as JumbleDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-cyan-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{JUMBLE_LEVELS[id].label}</option>)}
-              </select>
-            ) : null}
+          <GameActionBar placement="primary" className="mb-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-100 dark:border-cyan-800/60 dark:from-cyan-950/60 dark:via-card dark:to-sky-950/60 text-xs">
+
             {reviewing ? (
               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={exitReview}><ArrowLeft className="h-4 w-4"/> <span className="hidden sm:inline">Back to round</span></Button>
             ) : game.skipped.length > 0 ? (
               <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 border-amber-300 px-2 text-amber-600 hover:bg-amber-50 dark:border-amber-800 dark:hover:bg-amber-950/30" onClick={startReview}><RotateCcw className="h-4 w-4"/> <span className="hidden sm:inline">Skipped ({game.skipped.length})</span><span className="sm:hidden">{game.skipped.length}</span></Button>
             ) : null}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
-          </div>
+
+          </GameActionBar>
 
           {/* Progress dots */}
           <div className="mb-3 flex items-center gap-1.5 px-1" aria-label="Round progress">
@@ -771,7 +766,16 @@ export default function JumblePage() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "wrong", icon: X, value: game.wrongAttempts, suffix: "wrong", title: `${game.wrongAttempts} wrong attempt${game.wrongAttempts === 1 ? "" : "s"}` },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new round" value={game.difficulty} onChange={(event) => startGame(event.target.value as JumbleDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-cyan-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-cyan-400 dark:border-cyan-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{JUMBLE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End round"><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+          </GameStatsBar>
 
           <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground sm:flex">
             <span>{cfg?.questions} words · accuracy, speed, and few wrong attempts score highest</span>

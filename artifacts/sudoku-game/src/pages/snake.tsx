@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -740,17 +740,12 @@ export default function SnakePage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 px-2 py-1.5 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SnakeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-green-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-green-400 dark:border-green-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{SNAKE_LEVELS[id].label}</option>)}
-              </select>
-            ) : null}
+          <GameActionBar placement="primary" className="mb-2 border-green-200/80 bg-gradient-to-br from-green-50 via-white to-emerald-100 dark:border-green-800/60 dark:from-green-950/60 dark:via-card dark:to-emerald-950/60 text-xs">
+
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
-          </div>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+
+          </GameActionBar>
 
           {/* Board */}
           <div
@@ -785,6 +780,15 @@ export default function SnakePage() {
             ]}
           >
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5"/>Paused</span>}
+
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as SnakeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-green-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-green-400 dark:border-green-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{SNAKE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End round"><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
           </GameStatsBar>
 
           {/* D-pad */}

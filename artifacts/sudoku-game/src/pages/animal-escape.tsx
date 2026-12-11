@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -820,18 +820,14 @@ export default function AnimalEscapePage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-100 px-2 py-1.5 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-orange-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AnimalEscapeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-amber-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{ANIMAL_ESCAPE_LEVELS[id].label}</option>)}
-              </select>
-            ) : null}
+          <GameActionBar placement="primary" className="mb-2 border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-100 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-orange-950/60 text-xs">
+
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
+          </GameActionBar>
 
           {noMoves && (
             <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-red-300/70 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300" role="alert">
@@ -1123,8 +1119,17 @@ export default function AnimalEscapePage() {
               <span className="hidden sm:inline">{liftMode ? "Cancel lift" : liftCredits > 0 ? `Lift (${liftCredits})` : liftAd.isEnabled ? (liftAd.isShowingRewardedTip ? "Ad..." : "Ad +1 lift") : "Lift"}</span>
               <span className="text-[9px] font-bold leading-none tabular-nums sm:hidden">{liftMode ? "✕" : liftCredits > 0 ? liftCredits : liftAd.isEnabled ? "Ad" : "0"}</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
+
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" onClick={resetBoard} aria-label="Reset pen"><RotateCcw className="h-3.5 w-3.5" /><span className="hidden sm:inline">Reset</span></Button>
+
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AnimalEscapeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-amber-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{ANIMAL_ESCAPE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </GameStatsBar>
 
           <p className="mt-2 text-center text-[11px] text-muted-foreground">

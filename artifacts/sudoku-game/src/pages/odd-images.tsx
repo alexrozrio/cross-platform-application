@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -615,21 +615,11 @@ export default function OddImagesPage() {
           {/* Rules modal */}
 
         </> : game && config && question ? <>
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 px-2 py-1.5 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId && (
-              <>
-                <select aria-label="Odd Images level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as OddImageLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:w-auto sm:px-2">
-                  {levels.map((level) => <option key={level} value={level}>{ODD_IMAGE_LEVELS[level].label}</option>)}
-                </select>
-                <select aria-label="Odd Images theme" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:flex-none sm:px-2">
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
-                </select>
-              </>
-            )}
+          <GameActionBar placement="primary" className="mb-2 border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-cyan-100 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-cyan-950/60 text-xs">
+
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+
+          </GameActionBar>
           <Card className="border-teal-200/70 shadow-sm dark:border-teal-800/50">
             <CardContent className="p-2 sm:p-5">
               <div className="mx-auto grid w-full max-w-xl lg:max-w-[min(680px,calc(100dvh_-_15rem))] gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }} role="grid" aria-label={`Odd image grid ${game.index + 1} of ${game.questions.length}`}>
@@ -657,7 +647,21 @@ export default function OddImagesPage() {
               { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
               { key: "question", icon: MousePointerClick, value: `${game.index + 1}/${game.questions.length}`, suffix: "question" },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <>
+                <select aria-label="Odd Images level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as OddImageLevel, game.themeId)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:w-auto sm:px-2">
+                  {levels.map((level) => <option key={level} value={level}>{ODD_IMAGE_LEVELS[level].label}</option>)}
+                </select>
+                <select aria-label="Odd Images theme" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:flex-none sm:px-2">
+                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                </select>
+              </>
+            )}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+          </GameStatsBar>
         </> : null}
       </section>
 

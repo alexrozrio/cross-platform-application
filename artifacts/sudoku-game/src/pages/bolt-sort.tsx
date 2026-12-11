@@ -31,6 +31,7 @@ import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 
 const SAVE_KEY = "brain-games-bolt-sort-session";
 
@@ -625,24 +626,11 @@ export default function BoltSortPage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Clock3 className="h-3.5 w-3.5 text-orange-600" />{fmt(elapsed)}</span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><Move className="h-3.5 w-3.5 text-orange-600" />{game.state.moves} moves</span>
-            <span className="hidden shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:flex"><CircleDot className="h-3.5 w-3.5 text-orange-600" />{sortedCount}/{cfg?.colors ?? 0} colors sorted</span>
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoltSortDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:bolt-2 focus:bolt-orange-400 dark:border-orange-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{BOLT_SORT_LEVELS[id].label}</option>)}
-              </select>
-            ) : (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-1 font-bold tabular-nums sm:px-2.5"><LayoutGrid className="h-3.5 w-3.5 text-orange-600" />{cfg?.label}</span>
-            )}
+          <GameActionBar placement="primary" className="mb-2 border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs">
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset pegs"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && <span className="flex shrink-0 items-center gap-1 rounded-full bg-orange-100 px-2 py-1 font-bold text-orange-700 dark:bg-orange-950/50 dark:text-orange-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+          </GameActionBar>
 
           {/* Pegs */}
           <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))]">
@@ -738,6 +726,26 @@ export default function BoltSortPage() {
               </div>
             </div>
           </div>
+
+          <GameStatsBar
+            accent="orange"
+            className="mx-auto mt-2 w-full max-w-[560px] flex-wrap justify-center"
+            stats={[
+              ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
+              { key: "time", icon: Clock3, value: fmt(elapsed) },
+              { key: "moves", icon: Move, value: game.state.moves, suffix: "moves" },
+              { key: "sorted", icon: CircleDot, value: `${sortedCount}/${cfg?.colors ?? 0}`, suffix: "sorted" },
+            ]}
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as BoltSortDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:bolt-2 focus:bolt-orange-400 dark:border-orange-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{BOLT_SORT_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset pegs"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+          </GameStatsBar>
 
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {selectedPeg !== null

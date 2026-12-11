@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useThemeImageSrc } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { Confetti } from "@/components/confetti";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -1197,59 +1197,8 @@ export default function JigsawPage() {
       />
 
       {/* Top controls — single line */}
-      <div className="mb-3 flex flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-4 sm:gap-2 sm:px-3 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
-        <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
+      <GameActionBar placement="primary" className="mb-3 border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 text-xs sm:mb-4 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
 
-        {!hasLinkedChallenge && availableSizes.length > 1 && (
-          <select
-            aria-label="Board size"
-            title="Changing board size starts a new game"
-            value={config.gridSize}
-            onChange={(e) => startNewGameWithOptions({ gridSize: Number(e.target.value) as GridSize })}
-            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800 sm:w-auto sm:px-2"
-          >
-            {availableSizes.map((size) => (
-              <option key={size} value={size}>{JIGSAW_SIZE_NAMES[size]}</option>
-            ))}
-          </select>
-        )}
-
-        {!hasLinkedChallenge && (
-            <Popover open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Change puzzle picture or size"
-                  title="Change puzzle options"
-                  data-testid="button-jigsaw-options"
-                  className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9"
-                >
-                  <ReferenceImage themeId={themeId} imageKey={config.imageKey} className="h-full w-full object-cover" />
-                  <ImageIcon size={12} className="absolute bottom-0 right-0 rounded-tl bg-background/90 p-0.5 text-foreground" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1rem))] space-y-4 p-3">
-                <section>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Picture</p>
-                  <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto">
-                    {Array.from({ length: themeLength }, (_, index) => index + 1).map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => startNewGameWithOptions({ imageKey: key })}
-                        aria-label={`Start a new game with picture ${key}`}
-                        aria-pressed={config.imageKey === key}
-                        title={`Picture ${key}`}
-                        className={`aspect-square overflow-hidden rounded-md border-2 transition ${config.imageKey === key ? "border-amber-600 ring-2 ring-amber-500/30" : "border-border hover:border-amber-400"}`}
-                      >
-                        <ReferenceImage themeId={themeId} imageKey={key} className="h-full w-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </PopoverContent>
-            </Popover>
-          )}
           {!hasLinkedChallenge && (
             <button
               type="button"
@@ -1286,7 +1235,7 @@ export default function JigsawPage() {
             </span>
             <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)}</span>
           </button>
-      </div>
+      </GameActionBar>
 
       {/* Loose pieces tray — compact strip above the board */}
       <section className="mb-3 rounded-2xl border border-border bg-card px-3 py-2">
@@ -1345,6 +1294,57 @@ export default function JigsawPage() {
         ]}
       >
         {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
+
+        <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
+        {!hasLinkedChallenge && availableSizes.length > 1 && (
+          <select
+            aria-label="Board size"
+            title="Changing board size starts a new game"
+            value={config.gridSize}
+            onChange={(e) => startNewGameWithOptions({ gridSize: Number(e.target.value) as GridSize })}
+            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-amber-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800 sm:w-auto sm:px-2"
+          >
+            {availableSizes.map((size) => (
+              <option key={size} value={size}>{JIGSAW_SIZE_NAMES[size]}</option>
+            ))}
+          </select>
+        )}
+        {!hasLinkedChallenge && (
+            <Popover open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Change puzzle picture or size"
+                  title="Change puzzle options"
+                  data-testid="button-jigsaw-options"
+                  className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9"
+                >
+                  <ReferenceImage themeId={themeId} imageKey={config.imageKey} className="h-full w-full object-cover" />
+                  <ImageIcon size={12} className="absolute bottom-0 right-0 rounded-tl bg-background/90 p-0.5 text-foreground" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1rem))] space-y-4 p-3">
+                <section>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Picture</p>
+                  <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto">
+                    {Array.from({ length: themeLength }, (_, index) => index + 1).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => startNewGameWithOptions({ imageKey: key })}
+                        aria-label={`Start a new game with picture ${key}`}
+                        aria-pressed={config.imageKey === key}
+                        title={`Picture ${key}`}
+                        className={`aspect-square overflow-hidden rounded-md border-2 transition ${config.imageKey === key ? "border-amber-600 ring-2 ring-amber-500/30" : "border-border hover:border-amber-400"}`}
+                      >
+                        <ReferenceImage themeId={themeId} imageKey={key} className="h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </PopoverContent>
+            </Popover>
+          )}
       </GameStatsBar>
 
       {/* Picture clue modal — auto-closes after a short preview */}

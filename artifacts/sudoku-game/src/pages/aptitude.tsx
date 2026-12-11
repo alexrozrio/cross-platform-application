@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -593,16 +593,11 @@ export default function AptitudePage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 px-2 py-1.5 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AptitudeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{APTITUDE_LEVELS[id].label}</option>)}
-              </select>
-            ) : null}
+          <GameActionBar placement="primary" className="mb-2 border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs">
+
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
-          </div>
+
+          </GameActionBar>
 
           {/* Progress dots */}
           <div className="mb-3 flex items-center gap-1.5 px-1" aria-label="Round progress">
@@ -665,7 +660,16 @@ export default function AptitudePage() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "wrong", icon: X, value: game.wrongAttempts, suffix: "wrong", title: `${game.wrongAttempts} wrong attempt${game.wrongAttempts === 1 ? "" : "s"}` },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AptitudeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{APTITUDE_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End round"><X className="h-4 w-4"/> <span className="hidden sm:inline">End round</span></Button>
+          </GameStatsBar>
 
           <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground sm:flex">
             <span>{cfg?.questions} questions · accuracy, speed, and few wrong answers score highest</span>

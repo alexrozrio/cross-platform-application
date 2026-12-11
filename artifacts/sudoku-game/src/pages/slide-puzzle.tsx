@@ -9,7 +9,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -623,21 +623,7 @@ export default function SlidePuzzlePage() {
           {/* Rules modal */}
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          {/* Top controls — single line */}
-          <div className="mb-2 flex flex-wrap items-center gap-1 justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60 text-xs sm:flex-nowrap sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId && (
-              <>
-                <select aria-label="Board size" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as SlidePuzzleDifficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
-                  {availableDifficulties.map(({ id }) => <option key={id} value={id}>{SLIDE_PUZZLE_LEVELS[id].label}</option>)}
-                </select>
-                {game.tileStyle === "icons" && (
-                  <select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
-                    {Array.from({ length: getTheme(game.themeId ?? imageThemeId).symbols.length }, (_, i) => i + 1).map((value) => <option key={value} value={value}>Pic {value}</option>)}
-                  </select>
-                )}
-              </>
-            )}
+          <GameActionBar placement="primary" accent="sky" className="mb-2">
             <Button
               variant="outline"
               size="sm"
@@ -659,8 +645,7 @@ export default function SlidePuzzlePage() {
                 {game.hintsUsed < MAX_HINTS ? MAX_HINTS - game.hintsUsed : canShowRewardedTip ? "Ad" : "0"}
               </span>
             </Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+          </GameActionBar>
 
           <div className="mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] rounded-2xl bg-gradient-to-br from-sky-300 via-cyan-300 to-blue-300 p-1.5 shadow-lg shadow-sky-500/15 dark:from-sky-800 dark:via-cyan-800 dark:to-blue-800">
             <div
@@ -725,12 +710,26 @@ export default function SlidePuzzlePage() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
             ]}
           >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <>
+                <select aria-label="Board size" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as SlidePuzzleDifficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+                  {availableDifficulties.map(({ id }) => <option key={id} value={id}>{SLIDE_PUZZLE_LEVELS[id].label}</option>)}
+                </select>
+                {game.tileStyle === "icons" && (
+                  <select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+                    {Array.from({ length: getTheme(game.themeId ?? imageThemeId).symbols.length }, (_, i) => i + 1).map((value) => <option key={value} value={value}>Pic {value}</option>)}
+                  </select>
+                )}
+              </>
+            )}
             {!game.dailyDate && !game.challengeId && (
               <select aria-label="Tile style" title="Changing tile style starts a new puzzle" value={game.tileStyle} onChange={(event) => switchTileStyle(event.target.value as SlidePuzzleTileStyle)} className="h-7 shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800">
                 {SLIDE_PUZZLE_TILE_STYLES.map((style) => <option key={style.id} value={style.id}>{style.label}</option>)}
               </select>
             )}
             <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => startGame(game.difficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} aria-label="Restart" title="Restart"><RotateCcw className="h-4 w-4"/></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </GameStatsBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{game.moves} moves · {game.hintsUsed}/{MAX_HINTS} hints · par ≈ {SLIDE_PUZZLE_LEVELS[game.difficulty].parMoves} moves</span>

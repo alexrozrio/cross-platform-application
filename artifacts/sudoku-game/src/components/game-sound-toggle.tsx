@@ -5,7 +5,7 @@ import type { useSound } from "@/hooks/use-sound";
 
 type Sounds = ReturnType<typeof useSound>;
 
-/** Compact mute/unmute button for in-game top control bars. */
+/** Compact mute/unmute button for in-game action bars. */
 export function GameSoundToggle({ sounds, className, testId }: { sounds: Sounds; className?: string; testId?: string }) {
   return (
     <Button

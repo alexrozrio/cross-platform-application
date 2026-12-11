@@ -24,8 +24,7 @@ interface GamePageHeaderProps {
 
 /**
  * Shared game-page banner: back/home button · game name · favorite star.
- * Nothing else belongs here — sound, stats, and actions live in the
- * in-game top controls bar.
+ * Gameplay actions and stats live in the game area below this banner.
  */
 export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onHelp, backTestId, className }: GamePageHeaderProps) {
   return (

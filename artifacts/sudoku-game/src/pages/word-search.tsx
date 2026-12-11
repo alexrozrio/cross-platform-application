@@ -9,7 +9,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -567,6 +567,11 @@ export default function WordSearchPage() {
       className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60"
       onHelp={() => setInfoModal("rules")}
     />
+    {game && (
+      <GameActionBar placement="primary" className="mb-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60">
+        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
+      </GameActionBar>
+    )}
     <div className={`flex flex-col gap-2.5 sm:gap-5 ${game ? "lg:grid lg:grid-cols-[minmax(0,1fr)_280px]" : ""}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
@@ -743,7 +748,7 @@ export default function WordSearchPage() {
             </div>
             </div>
           </div>
-          <div className="word-search-bottom-controls mt-2 mb-0 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 lg:order-first lg:mb-2 lg:mt-0">
+          <GameActionBar placement="secondary" className="mt-2 mb-0 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
             <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId ? (
               <>
@@ -758,8 +763,7 @@ export default function WordSearchPage() {
               <span className="shrink-0 truncate text-muted-foreground">{WORD_SEARCH_THEMES.find((theme) => theme.id === game.theme)?.emoji} fixed puzzle</span>
             )}
             <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => { setGame(null); setSelected([]); setLocation("/word-search"); }} aria-label="New puzzle" title="New puzzle"><RotateCcw className="h-4 w-4"/></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
-          </div>
+          </GameActionBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{game.found.length} of {game.puzzle.words.length} found · {game.tries} tries · {game.tipsUsed}/{MAX_TIPS} tips</span></div>
           <GameStatsBar
             accent="violet"

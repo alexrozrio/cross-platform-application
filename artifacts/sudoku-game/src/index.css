@@ -1418,19 +1418,9 @@
     justify-content: center;
   }
 
-  [data-font-size="extra-large"] .game-top-controls {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-
   [data-font-size="large"] .ring-sort-peg-row,
   [data-font-size="extra-large"] .ring-sort-peg-row {
     flex-wrap: wrap;
-  }
-
-  [data-font-size="extra-large"] .word-search-bottom-controls {
-    flex-wrap: wrap;
-    overflow: visible;
   }
 }
 

@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -784,16 +784,24 @@ export default function MahjongPage() {
           {/* Rules modal */}
 
         </> : playing ? <>
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId && (
-              <select aria-label="Mahjong level" title="Changing options starts a new game" value={game.level} onChange={(event) => startGame(event.target.value as MahjongLevel)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
-                {levels.map((level) => <option key={level} value={level}>{MAHJONG_LEVELS[level].label}</option>)}
-              </select>
-            )}
+          <GameActionBar placement="primary" className="mb-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs">
+
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 px-2"
+            disabled={game.hintsUsed >= freeHintLimit && !canEarnExtraHint}
+            onClick={() => (game.hintsUsed < freeHintLimit ? issueHint() : handleRewardedHint())}
+            aria-label={game.hintsUsed < freeHintLimit ? `Hint, ${freeHintLimit - game.hintsUsed} free` : canShowRewardedTip ? "Watch an ad for an extra hint" : "No hints left"}
+          >
+            <Lightbulb className="h-4 w-4" />
+            {game.hintsUsed < freeHintLimit
+              ? `Hint (${freeHintLimit - game.hintsUsed} free)`
+              : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
+          </Button>
+
+          </GameActionBar>
           {deadlocked && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200" role="alert">
               <Lightbulb className="h-4 w-4 shrink-0" />
@@ -815,18 +823,6 @@ export default function MahjongPage() {
               <MahjongBoard game={game} freeIds={freeIds} matchIds={matchIds} hintIds={hintIds} vanishing={vanishing} onPick={pickTile} />
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <span className="flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-bold tabular-nums text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"><Layers className="h-3.5 w-3.5" />{remaining} tiles</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
-                  disabled={game.hintsUsed >= freeHintLimit && !canEarnExtraHint}
-                  onClick={() => (game.hintsUsed < freeHintLimit ? issueHint() : handleRewardedHint())}
-                >
-                  <Lightbulb className="h-4 w-4" />
-                  {game.hintsUsed < freeHintLimit
-                    ? `Hint (${freeHintLimit - game.hintsUsed} free)`
-                    : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
-                </Button>
               </div>
               <p className="mt-2 text-center text-xs text-muted-foreground">Green-ringed tiles are free — select one and its matches glow blue. Match two identical faces to remove them.</p>
             </CardContent>
@@ -843,7 +839,16 @@ export default function MahjongPage() {
               { key: "pairs", icon: Check, value: `${game.history.length}/${config.pairCount}`, suffix: "pairs" },
               { key: "tiles", icon: Layers, value: remaining, suffix: "tiles" },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <select aria-label="Mahjong level" title="Changing options starts a new game" value={game.level} onChange={(event) => startGame(event.target.value as MahjongLevel)} className="h-8 w-[5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
+                {levels.map((level) => <option key={level} value={level}>{MAHJONG_LEVELS[level].label}</option>)}
+              </select>
+            )}
+
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+          </GameStatsBar>
         </> : null}
       </section>
 

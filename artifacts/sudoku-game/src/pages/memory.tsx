@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useImageTheme } from '@/hooks/use-image-theme';
 import { usePageMeta } from '@/components/page-meta';
 import { MobileContentDisclosure } from '@/components/mobile-content-disclosure';
-import { GameStatsBar } from '@/components/game-stats-bar';
+import { GameActionBar, GameStatsBar } from '@/components/game-stats-bar';
 import { getTheme } from '@/lib/themes';
 import { useThemeImageSrc } from '@/components/theme-icons';
 import { customFetch, useGetProfile } from '@workspace/api-client-react';
@@ -1326,22 +1326,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
       />
       {/* Top controls — single line */}
-      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-        <GameSoundToggle sounds={sounds} />
-
-        {!hasSpecialGameQuery && filteredGridOptions.length > 1 && (
-          <select
-            aria-label="Grid size"
-            title="Changing grid size starts a new game"
-            value={gridSize}
-            onChange={(e) => startGame(Number(e.target.value) as GridSize)}
-            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2"
-          >
-            {filteredGridOptions.map(opt => (
-              <option key={opt.size} value={opt.size}>{opt.name}</option>
-            ))}
-          </select>
-        )}
+      <GameActionBar placement="primary" className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
 
         <HintButton
           used={tipsUsed}
@@ -1374,7 +1359,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
             </button>
           ))}
         </div>
-      </div>
+      </GameActionBar>
 
       {/* Abandon game confirmation */}
       <Dialog open={showAbandonConfirm} onOpenChange={setShowAbandonConfirm}>
@@ -1477,6 +1462,21 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         >
           <RotateCcw className="h-4 w-4" />
         </Button>
+
+        <GameSoundToggle sounds={sounds} />
+        {!hasSpecialGameQuery && filteredGridOptions.length > 1 && (
+          <select
+            aria-label="Grid size"
+            title="Changing grid size starts a new game"
+            value={gridSize}
+            onChange={(e) => startGame(Number(e.target.value) as GridSize)}
+            className="h-8 w-[5.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2"
+          >
+            {filteredGridOptions.map(opt => (
+              <option key={opt.size} value={opt.size}>{opt.name}</option>
+            ))}
+          </select>
+        )}
       </GameStatsBar>
 
       <p className="text-center text-xs text-muted-foreground bg-card border border-border rounded-lg px-4 py-2">

@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -25,9 +25,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar, type GameStatsAccent } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar, type GameStatsAccent } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
 import { HintButton } from "@/components/hint-button";
+import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { useGameHint } from "@/lib/game-hints";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
@@ -626,19 +627,13 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
             <p className="text-xs text-muted-foreground">Question {game.index + 1} of {game.questions.length} · {game.correct} correct</p>
           </div>
           <FavoriteButton gameId={quizGameId(subjectId)} className="shrink-0" />
-          <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={sounds.toggle} aria-label={sounds.enabled ? "Mute sounds" : "Enable sounds"} title={sounds.enabled ? "Mute sounds" : "Enable sounds"}>
-            {sounds.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </Button>
         </div>
+        <GameActionBar placement="primary" className={`mb-2 border ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark}`}>
+          <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
+        </GameActionBar>
 
         <div className="mb-2 flex items-center gap-2">
           <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full transition-all ${subject.theme.fill}`} style={{ width: `${((game.index + (picked !== null ? 1 : 0)) / game.questions.length) * 100}%` }} /></div>
-          {!game.dailyDate && !game.challengeId && (
-            <select value={game.level} disabled={picked !== null} onChange={(event) => startGame(event.target.value as QuizLevel)} aria-label="Change quiz level" className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:ring-2 focus:ring-primary disabled:opacity-50">
-              {levels.map((level) => <option key={level} value={level}>{subject.levels[level].label}</option>)}
-            </select>
-          )}
         </div>
 
         <Card className="flex-1"><CardContent className="flex flex-col gap-3 pb-4 pt-4 sm:gap-4 sm:pb-6 sm:pt-6">
@@ -686,7 +681,14 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
             { key: "question", icon: Target, value: `${game.index + 1}/${game.questions.length}`, suffix: "question" },
             { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
           ]}
-        />
+        >
+          <GameSoundToggle sounds={sounds} />
+          {!game.dailyDate && !game.challengeId && (
+            <select value={game.level} disabled={picked !== null} onChange={(event) => startGame(event.target.value as QuizLevel)} aria-label="Change quiz level" className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:ring-2 focus:ring-primary disabled:opacity-50">
+              {levels.map((level) => <option key={level} value={level}>{subject.levels[level].label}</option>)}
+            </select>
+          )}
+        </GameStatsBar>
             {infoDialogs}
       </main>
     );

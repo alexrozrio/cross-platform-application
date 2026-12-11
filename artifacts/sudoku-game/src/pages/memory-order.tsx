@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -832,13 +832,8 @@ export default function MemoryOrderPage() {
           {/* Rules modal */}
 
         </> : playing ? <>
-          <div className="mb-2 flex items-center gap-1 overflow-x-auto justify-center rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId && (
-              <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
-                {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
-              </select>
-            )}
+          <GameActionBar placement="primary" className="mb-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 text-xs dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60">
+
             <div className="flex shrink-0 items-center gap-1.5">
               <Button
                 variant="outline"
@@ -858,9 +853,8 @@ export default function MemoryOrderPage() {
                   {game.hintsUsed < freeHintLimit(game.level) ? `Hint ${freeHintLimit(game.level) - game.hintsUsed}` : canShowRewardedTip ? "Hint ad" : "Hint"}
                 </span>
               </Button>
-              <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
             </div>
-          </div>
+          </GameActionBar>
 
           <Card className="border-violet-200/70 shadow-sm dark:border-violet-800/50">
             <CardContent className="p-2 sm:p-5">
@@ -929,7 +923,15 @@ export default function MemoryOrderPage() {
               { key: "round", icon: MousePointerClick, value: `${game.index + 1}/${game.questions.length}`, suffix: "round" },
               { key: "correct", icon: Check, value: `${game.correct}/${game.questions.length}`, suffix: "correct" },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <select aria-label="Memory Order level" title="Changing options starts a new puzzle" value={game.level} onChange={(event) => startGame(event.target.value as MemoryOrderLevel, game.themeId)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:w-auto sm:px-2">
+                {levels.map((level) => <option key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</option>)}
+              </select>
+            )}
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+          </GameStatsBar>
 
           {!game.dailyDate && !game.challengeId && (
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-purple-100 px-2 py-1.5 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-purple-950/60 lg:hidden">

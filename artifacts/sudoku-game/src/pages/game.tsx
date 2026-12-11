@@ -26,7 +26,7 @@ import { useSound } from "@/hooks/use-sound";
 import { Confetti } from "@/components/confetti";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GameSoundToggle } from "@/components/game-sound-toggle";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GamePageHeader } from "@/components/game-page-header";
 import { usePageMeta } from "@/components/page-meta";
 import {
@@ -2079,57 +2079,8 @@ export default function Game({ id }: { id: string }) {
         className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
       />
       {/* Top controls — single line */}
-      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 px-2 py-1.5 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-        <GameSoundToggle sounds={sounds} />
+      <GameActionBar placement="primary" className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs">
 
-        {!isDailyChallengeGame && (
-          <>
-            <Select
-              value={game.puzzle?.difficulty ?? "easy"}
-              onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
-              disabled={quickDifficultyLoading}
-            >
-              <SelectTrigger className="h-8 w-[4.5rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {visibleDiffs.map((d) => (
-                  <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select
-              value={String(gridSize)}
-              onValueChange={(v) => {
-                const s = Number(v) as 3 | 4 | 6 | 9 | 16;
-                setNewSize(s);
-                void handleNewGame(s, newDiff);
-              }}
-              disabled={newGameLoading}
-            >
-              <SelectTrigger className="h-8 w-[6.25rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {visibleSizes.map((s) => (
-                  <SelectItem key={s} value={String(s)}>{GRID_LABELS[s] ?? `${s}×${s}`}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </>
-        )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          onClick={() => setShowResetDialog(true)}
-          aria-label="Reset puzzle"
-          title="Reset puzzle"
-        >
-          <RotateCcw className="h-4 w-4" />
-        </Button>
         <Button
           variant="ghost"
           size="icon"
@@ -2140,7 +2091,7 @@ export default function Game({ id }: { id: string }) {
         >
           {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </Button>
-      </div>
+      </GameActionBar>
 
       {/* Leave-game confirmation dialog */}
       <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
@@ -2326,7 +2277,57 @@ export default function Game({ id }: { id: string }) {
               ...(profile?.showTimer !== false ? [{ key: "time", icon: Clock, value: formattedTime, title: "Elapsed time" }] : []),
               ...(isDailyChallengeGame ? [{ key: "puzzle", icon: Hash, value: `${sizeLabel} ${diffLabel}`, title: "Daily puzzle" }] : []),
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!isDailyChallengeGame && (
+          <>
+            <Select
+              value={game.puzzle?.difficulty ?? "easy"}
+              onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
+              disabled={quickDifficultyLoading}
+            >
+              <SelectTrigger className="h-8 w-[4.5rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleDiffs.map((d) => (
+                  <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={String(gridSize)}
+              onValueChange={(v) => {
+                const s = Number(v) as 3 | 4 | 6 | 9 | 16;
+                setNewSize(s);
+                void handleNewGame(s, newDiff);
+              }}
+              disabled={newGameLoading}
+            >
+              <SelectTrigger className="h-8 w-[6.25rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleSizes.map((s) => (
+                  <SelectItem key={s} value={String(s)}>{GRID_LABELS[s] ?? `${s}×${s}`}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        )}
+
+            <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => setShowResetDialog(true)}
+          aria-label="Reset puzzle"
+          title="Reset puzzle"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </Button>
+          </GameStatsBar>
         </div>
 
         {/* RIGHT — Controls sidebar (full width on mobile, fixed 260px on desktop) */}
@@ -2488,7 +2489,57 @@ export default function Game({ id }: { id: string }) {
             ...(profile?.showTimer !== false ? [{ key: "time", icon: Clock, value: formattedTime, title: "Elapsed time" }] : []),
             ...(isDailyChallengeGame ? [{ key: "puzzle", icon: Hash, value: `${sizeLabel} ${diffLabel}`, title: "Daily puzzle" }] : []),
           ]}
-        />
+        >
+          <GameSoundToggle sounds={sounds} />
+          {!isDailyChallengeGame && (
+          <>
+            <Select
+              value={game.puzzle?.difficulty ?? "easy"}
+              onValueChange={(v) => handleQuickDifficultyChange(v as "easy" | "medium" | "hard" | "expert")}
+              disabled={quickDifficultyLoading}
+            >
+              <SelectTrigger className="h-8 w-[4.5rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleDiffs.map((d) => (
+                  <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={String(gridSize)}
+              onValueChange={(v) => {
+                const s = Number(v) as 3 | 4 | 6 | 9 | 16;
+                setNewSize(s);
+                void handleNewGame(s, newDiff);
+              }}
+              disabled={newGameLoading}
+            >
+              <SelectTrigger className="h-8 w-[6.25rem] shrink-0 px-1.5 text-[11px] font-semibold sm:w-auto sm:px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {visibleSizes.map((s) => (
+                  <SelectItem key={s} value={String(s)}>{GRID_LABELS[s] ?? `${s}×${s}`}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        )}
+
+          <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => setShowResetDialog(true)}
+          aria-label="Reset puzzle"
+          title="Reset puzzle"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </Button>
+        </GameStatsBar>
       </div>{/* end two-column */}
 
       {/* How to play dialog */}

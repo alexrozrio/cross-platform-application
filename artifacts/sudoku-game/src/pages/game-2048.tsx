@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -687,18 +687,12 @@ export default function Game2048Page() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 px-2 py-1.5 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as Game2048Difficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-orange-400 dark:border-orange-800">
-                {availableDifficulties.map((id) => <option key={id} value={id}>{GAME_2048_LEVELS[id].label}</option>)}
-              </select>
-            ) : null}
+          <GameActionBar placement="primary" className="mb-2 border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100 dark:border-orange-800/60 dark:from-orange-950/60 dark:via-card dark:to-amber-950/60 text-xs">
+
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={undo} disabled={!history.length} aria-label="Undo last move"><Undo2 className="h-4 w-4"/> <span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="ghost" size="icon" className="hidden h-8 w-8 shrink-0 sm:inline-flex" onClick={() => startGame(game.difficulty, game.dailyDate, game.seed, undefined, undefined)} aria-label="Restart"><RotateCcw className="h-4 w-4"/></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4"/> <span className="hidden sm:inline">End run</span></Button>
-          </div>
+
+          </GameActionBar>
 
           <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] rounded-2xl bg-gradient-to-br from-orange-300 via-amber-300 to-yellow-300 p-1.5 shadow-lg shadow-orange-500/15 dark:from-orange-800 dark:via-amber-800 dark:to-yellow-800">
             {hintDir ? (
@@ -733,7 +727,17 @@ export default function Game2048Page() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Grid3x3, value: game.state.moves, suffix: "moves" },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as Game2048Difficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-orange-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-orange-400 dark:border-orange-800">
+                {availableDifficulties.map((id) => <option key={id} value={id}>{GAME_2048_LEVELS[id].label}</option>)}
+              </select>
+            ) : null}
+
+            <Button variant="ghost" size="icon" className="hidden h-8 w-8 shrink-0 sm:inline-flex" onClick={() => startGame(game.difficulty, game.dailyDate, game.seed, undefined, undefined)} aria-label="Restart"><RotateCcw className="h-4 w-4"/></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4"/> <span className="hidden sm:inline">End run</span></Button>
+          </GameStatsBar>
 
           {/* On-screen D-pad for touch devices */}
           <div className="mx-auto mt-3 grid w-fit grid-cols-3 grid-rows-3 gap-1.5 sm:hidden" aria-label="Move controls">

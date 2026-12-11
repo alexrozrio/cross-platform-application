@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -619,14 +619,10 @@ export default function MinesweeperPage() {
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           {/* Top controls — single line */}
-          <div className="mb-2 flex flex-nowrap items-center gap-1 overflow-x-auto justify-center rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 px-2 py-1.5 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-            <GameSoundToggle sounds={sounds} />
+          <GameActionBar placement="primary" className="mb-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs">
+
             <Button variant={flagMode ? "default" : "outline"} size="sm" className={`h-8 shrink-0 gap-1 px-2 ${flagMode ? "bg-emerald-600 hover:bg-emerald-700" : ""}`} onClick={() => { sounds.click(); setFlagMode((v) => !v); }} aria-pressed={flagMode} aria-label={flagMode ? "Flag mode on" : "Flag mode"}><Flag className="h-4 w-4"/> <span className="hidden sm:inline">{flagMode ? "Flagging" : "Flag"}</span></Button>
-            {!game.dailyDate && !game.challengeId && (
-              <select aria-label="Difficulty" title="Changing difficulty starts a new board" value={game.difficulty} onChange={(event) => startGame(event.target.value as MinesweeperDifficulty)} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
-                {availableDifficulties.map(({ id }) => <option key={id} value={id}>{MINESWEEPER_LEVELS[id].label}</option>)}
-              </select>
-            )}
+
             <Button
               variant="outline"
               size="sm"
@@ -648,8 +644,8 @@ export default function MinesweeperPage() {
                 {game.hintsUsed < MAX_HINTS ? MAX_HINTS - game.hintsUsed : canShowRewardedTip ? "Ad" : "0"}
               </span>
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setGame(null)} aria-label="New game"><RotateCcw className="h-4 w-4"/></Button>
-          </div>
+
+          </GameActionBar>
 
           <div className="mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] rounded-2xl bg-gradient-to-br from-emerald-300 via-teal-300 to-cyan-300 p-1.5 shadow-lg shadow-emerald-500/15 dark:from-emerald-800 dark:via-teal-800 dark:to-cyan-800">
             <div
@@ -697,7 +693,16 @@ export default function MinesweeperPage() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "mistakes", icon: Skull, value: game.mistakes, suffix: "mine hits", title: "Mine hits — first is free, then ads to continue" },
             ]}
-          />
+          >
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && (
+              <select aria-label="Difficulty" title="Changing difficulty starts a new board" value={game.difficulty} onChange={(event) => startGame(event.target.value as MinesweeperDifficulty)} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800 sm:w-auto sm:px-2">
+                {availableDifficulties.map(({ id }) => <option key={id} value={id}>{MINESWEEPER_LEVELS[id].label}</option>)}
+              </select>
+            )}
+
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setGame(null)} aria-label="New game"><RotateCcw className="h-4 w-4"/></Button>
+          </GameStatsBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{game.revealedCount} of {game.size * game.size - game.mines.filter(Boolean).length} safe cells cleared · {game.mistakes} mine hit{game.mistakes === 1 ? "" : "s"} · first free, then ads · {game.hintsUsed}/{MAX_HINTS} hints</span>
           </div>
