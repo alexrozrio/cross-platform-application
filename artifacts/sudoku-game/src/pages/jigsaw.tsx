@@ -1286,7 +1286,6 @@ export default function JigsawPage() {
             </span>
             <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)}</span>
           </button>
-          {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
       </div>
 
       {/* Loose pieces tray — compact strip above the board */}
@@ -1344,7 +1343,9 @@ export default function JigsawPage() {
           { key: "moves", icon: Move, value: moves, suffix: "moves" },
           { key: "left", icon: Grip, value: tray.length, suffix: "loose" },
         ]}
-      />
+      >
+        {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
+      </GameStatsBar>
 
       {/* Picture clue modal — auto-closes after a short preview */}
       <Dialog open={clueOpen} onOpenChange={(open) => { if (!open) closeCluePreview(); }}>

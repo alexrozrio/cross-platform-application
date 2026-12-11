@@ -3431,9 +3431,13 @@ export default function Profile() {
             <p className="text-muted-foreground">Your profile, stats, and game preferences.</p>
           </div>
           {profileId != null && (
-            <Button asChild variant="outline" size="sm" className="shrink-0">
+            <Button asChild variant="outline" size="sm" className="shrink-0 profile-public-link">
               <Link href={`/player/${profileId}`}>
-                <ExternalLink className="w-4 h-4" /> Public profile
+                <ExternalLink className="w-4 h-4" />
+                <span className="profile-public-link-label">
+                  <span>Public</span>
+                  <span>profile</span>
+                </span>
               </Link>
             </Button>
           )}

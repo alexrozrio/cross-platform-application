@@ -822,7 +822,6 @@ export default function SpiderPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{SPIDER_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -834,13 +833,13 @@ export default function SpiderPage() {
             <div
               ref={boardRef}
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
-              style={{ "--card-w": "clamp(30px, min(10vw, 9dvh), 66px)" } as React.CSSProperties}
+              style={{ "--card-w": "clamp(18px, min(calc((100cqw - 54px) / 10), 9dvh), 66px)", containerType: "inline-size" } as React.CSSProperties}
             >
               {state && cfg ? (
-                <div className="mx-auto w-full" style={{ maxWidth: "calc(10 * var(--card-w) + 9 * 10px + 24px)" }}>
+                <div className="mx-auto w-full" style={{ maxWidth: "calc(10 * var(--card-w) + 9 * 6px + 24px)" }}>
                   {/* Top row: stock deal button | cleared-run indicators */}
-                  <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
-                    <div className="flex items-start gap-2 sm:gap-3">
+                  <div className="mb-3 flex items-start justify-between gap-1 sm:gap-3">
+                    <div className="flex items-start gap-1 sm:gap-3">
                       {/* Stock — deals one row of 10 when no column is empty */}
                       {(() => {
                         const dealsLeft = Math.floor(state.stock.length / 10);
@@ -868,13 +867,13 @@ export default function SpiderPage() {
                           <span
                             key={i}
                             title={cleared ? `Run ${i + 1} cleared` : `Run ${i + 1} pending`}
-                            className={`relative grid w-10 place-items-center rounded-md border aspect-[5/7] text-[10px] font-black shadow-sm ${
+                            className={`relative grid w-[clamp(18px,5.5vw,40px)] place-items-center rounded-md border aspect-[5/7] text-[9px] font-black shadow-sm sm:w-10 sm:text-[10px] ${
                               cleared
                                 ? "border-emerald-200/80 bg-gradient-to-b from-emerald-300 to-emerald-500 text-emerald-950"
                                 : "border-white/15 bg-slate-800/80 text-white/30"
                             }`}
                           >
-                            {cleared ? <Check className="h-4 w-4" strokeWidth={3.5} /> : i + 1}
+                            {cleared ? <Check className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={3.5} /> : i + 1}
                           </span>
                         );
                       })}
@@ -882,7 +881,7 @@ export default function SpiderPage() {
                   </div>
 
                   {/* Tableau columns */}
-                  <div className="flex gap-1.5 sm:gap-2 lg:min-h-[54dvh]" role="grid">
+                  <div className="flex gap-1 sm:gap-2 lg:min-h-[54dvh]" role="grid">
                     {state.tableau.map((col, ci) => {
                       const selHere = selection?.kind === "tableau" && selection.col === ci;
                       return (
@@ -952,6 +951,7 @@ export default function SpiderPage() {
               { key: "runs", icon: LayoutGrid, value: `${runsDown}/8`, suffix: "cleared" },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
           </GameStatsBar>
 

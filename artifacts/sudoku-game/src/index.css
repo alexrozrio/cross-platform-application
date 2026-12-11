@@ -1155,6 +1155,70 @@
     height: 13px;
   }
 
+  html.capacitor-native[data-font-size="extra-large"] .profile-public-link-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .leaderboard-game-picker {
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .leaderboard-game-picker-label {
+    display: none;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .leaderboard-game-picker-trigger {
+    min-width: 0;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .leaderboard-game-picker-value {
+    min-width: 0;
+    flex: 1;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .leaderboard-game-picker-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .game-page-header-back-label {
+    display: none;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .game-page-header-back {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .game-page-header-back-icon {
+    margin-right: 0;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .game-page-header-actions {
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+
+  html.capacitor-native[data-font-size="extra-large"] .game-page-header-help {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  [data-font-size="extra-large"] .jumble-clear-label {
+    display: none;
+  }
+
   [data-font-size="default"] .font-size-mobile-safe,
   [data-font-size="large"] .font-size-mobile-safe,
   [data-font-size="extra-large"] .font-size-mobile-safe {
@@ -1359,10 +1423,60 @@
     overflow: visible;
   }
 
+  [data-font-size="large"] .ring-sort-peg-row,
+  [data-font-size="extra-large"] .ring-sort-peg-row {
+    flex-wrap: wrap;
+  }
+
   [data-font-size="extra-large"] .word-search-bottom-controls {
     flex-wrap: wrap;
     overflow: visible;
   }
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-actions,
+html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-actions {
+  flex-direction: column;
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-main,
+html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-main {
+  flex: none;
+  width: 100%;
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .challenge-friend-list,
+html:not(.capacitor-native)[data-font-size="extra-large"] .challenge-friend-list {
+  width: 100%;
+  margin-left: 0;
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .home-info-links,
+html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links {
+  align-items: stretch;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .home-info-links > span,
+html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > span {
+  display: none;
+}
+
+html:not(.capacitor-native)[data-font-size="large"] .home-info-links > button,
+html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > button {
+  flex-basis: auto;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.game-combobox-options {
+  max-height: min(300px, calc(100dvh - 12rem));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 /* Android 15+ enforces edge-to-edge for this app's target SDK. Keep the app

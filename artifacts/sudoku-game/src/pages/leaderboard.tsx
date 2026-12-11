@@ -4007,19 +4007,19 @@ function LeaderboardScopeLinks({
     .filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
-      <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="leaderboard-game-picker flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <span className="leaderboard-game-picker-label flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <Trophy className="h-3.5 w-3.5" /> Leaderboard
       </span>
       <Select value={active} onValueChange={(value) => {
         const target = links.find((link) => link.id === value);
         if (target) setLocation(target.href);
       }}>
-        <SelectTrigger className="h-9 flex-1 bg-background" aria-label="Leaderboard game">
+        <SelectTrigger className="leaderboard-game-picker-trigger h-9 flex-1 bg-background" aria-label="Leaderboard game">
           <SelectValue>
-            <span className="flex items-center gap-2">
+            <span className="leaderboard-game-picker-value flex items-center gap-2">
               <SelectedIcon className={`h-4 w-4 shrink-0 ${gameIconColor(active)}`} />
-              {selected.label}
+              <span className="leaderboard-game-picker-name">{selected.label}</span>
             </span>
           </SelectValue>
         </SelectTrigger>

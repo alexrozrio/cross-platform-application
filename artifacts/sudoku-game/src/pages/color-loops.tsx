@@ -776,7 +776,6 @@ export default function ColorLoopsPage() {
               </select>
             ) : null}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo path"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={resetBoard} aria-label="Reset board"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -907,7 +906,9 @@ export default function ColorLoopsPage() {
               { key: "strokes", icon: Move, value: game.state.moves, suffix: "strokes" },
               { key: "linked", icon: Check, value: `${connectedCount}/${cfg?.pairs ?? 0}`, suffix: "linked" },
             ]}
-          />
+          >
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} aria-label="Reset board" title="Reset board"><RotateCcw className="h-4 w-4" /></Button>
+          </GameStatsBar>
 
           {strokeError && <p className="mt-2 text-center text-xs font-semibold text-rose-600 dark:text-rose-400" role="alert">{strokeError}</p>}
           <p className="mt-2 text-center text-[11px] text-muted-foreground">

@@ -755,9 +755,9 @@ export default function JumblePage() {
 
               {/* Action row */}
               <div className="mt-5 flex items-center justify-center gap-2">
-                <Button variant="outline" size="sm" className="gap-1" onClick={clearAnswer} disabled={!game.answer}><Eraser className="h-4 w-4"/> Clear</Button>
+                <Button variant="outline" size="sm" className="gap-1" onClick={clearAnswer} disabled={!game.answer}><Eraser className="h-4 w-4"/> <span className="jumble-clear-label">Clear</span></Button>
                 <Button size="sm" className="gap-1 bg-cyan-600 hover:bg-cyan-700" onClick={submitAnswer} disabled={!game.answer}><Check className="h-4 w-4"/> Check</Button>
-                <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground" onClick={skipQuestion}><SkipForward className="h-4 w-4"/> Skip</Button>
+                <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground" onClick={skipQuestion}><SkipForward className="h-4 w-4"/> Next</Button>
               </div>
               <p className="mt-3 text-center text-[11px] text-muted-foreground">Tap tiles or type letters · Backspace deletes · Enter checks</p>
             </div>
@@ -802,7 +802,7 @@ export default function JumblePage() {
               "Choose a difficulty — Easy, Medium, Hard, or Expert.",
               "Each round has a fixed set of words shown as jumbled letters.",
               "Tap letter tiles (or type on a keyboard) to build the word — every letter is used exactly once.",
-              "Press Check to submit; wrong answers cost an attempt. Skip moves to the next word.",
+              "Press Check to submit; wrong answers cost an attempt. Next moves to the next word.",
               "Finish all words to complete the round — your accuracy, time, and attempts set your score.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
@@ -830,7 +830,7 @@ export default function JumblePage() {
                 ["Tap an answer slot", "Removes that letter from your answer"],
                 ["Clear button", "Empties your current answer"],
                 ["Check button", "Submits the answer"],
-                ["Skip button", "Moves to the next word"],
+                ["Next button", "Moves to the next word"],
               ].map(([action, result]) => (
                 <div key={action} className="flex justify-between gap-4">
                   <span>{action}</span>

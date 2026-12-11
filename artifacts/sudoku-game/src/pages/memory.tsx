@@ -1343,17 +1343,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </select>
         )}
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          onClick={() => setPendingAction({ type: 'reset' })}
-          aria-label="Reset game"
-          title="Reset game"
-        >
-          <RotateCcw className="h-4 w-4" />
-        </Button>
-
         <HintButton
           used={tipsUsed}
           canRequest={!lockBoard && (tipsUsed < MAX_TIPS || canEarnExtraTip)}
@@ -1477,7 +1466,18 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           { key: "flips", icon: Repeat2, value: flips, suffix: "flips" },
           { key: "pairs", icon: Trophy, value: `${matchedCount}/${totalPairs}`, suffix: "matched" },
         ]}
-      />
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 shrink-0"
+          onClick={() => setPendingAction({ type: 'reset' })}
+          aria-label="Reset game"
+          title="Reset game"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </Button>
+      </GameStatsBar>
 
       <p className="text-center text-xs text-muted-foreground bg-card border border-border rounded-lg px-4 py-2">
         {displayMode === 'image'

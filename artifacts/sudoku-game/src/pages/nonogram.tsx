@@ -638,7 +638,6 @@ export default function NonogramPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{NONOGRAM_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-teal-100 px-2.5 font-bold text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -733,9 +732,10 @@ export default function NonogramPage() {
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Move, value: state?.moves ?? 0, suffix: "moves" },
-              { key: "correct", icon: Check, value: `${correctCount}/${size * size}`, suffix: "cells correct" },
+              { key: "correct", icon: Check, value: `${correctCount}/${size * size}` },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset grid"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
           </GameStatsBar>
 

@@ -659,7 +659,6 @@ export default function SlidePuzzlePage() {
                 {game.hintsUsed < MAX_HINTS ? MAX_HINTS - game.hintsUsed : canShowRewardedTip ? "Ad" : "0"}
               </span>
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => startGame(game.difficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} aria-label="Restart"><RotateCcw className="h-4 w-4"/></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
 
@@ -731,6 +730,7 @@ export default function SlidePuzzlePage() {
                 {SLIDE_PUZZLE_TILE_STYLES.map((style) => <option key={style.id} value={style.id}>{style.label}</option>)}
               </select>
             )}
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => startGame(game.difficulty, game.tileStyle, game.themeId, undefined, undefined, undefined, undefined, game.iconValue)} aria-label="Restart" title="Restart"><RotateCcw className="h-4 w-4"/></Button>
           </GameStatsBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{game.moves} moves · {game.hintsUsed}/{MAX_HINTS} hints · par ≈ {SLIDE_PUZZLE_LEVELS[game.difficulty].parMoves} moves</span>

@@ -844,7 +844,7 @@ export default function CrescentPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{CRESCENT_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.won || paused || state === null || state.redealsLeft <= 0} onClick={tapRedeal} aria-label={`Shuffle piles — ${state?.redealsLeft ?? 0} redeals left`}><RefreshCw className="h-4 w-4" /><span className="hidden sm:inline">Shuffle</span>{state && state.redealsLeft > 0 ? <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-black text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{state.redealsLeft}</span> : null}</Button>
+            <Button variant="outline" size="sm" className="hidden h-8 shrink-0 gap-1 px-2 lg:inline-flex" disabled={state?.won || paused || state === null || state.redealsLeft <= 0} onClick={tapRedeal} aria-label={`Shuffle piles — ${state?.redealsLeft ?? 0} redeals left`}><RefreshCw className="h-4 w-4" /><span>Shuffle</span>{state && state.redealsLeft > 0 ? <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-black text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{state.redealsLeft}</span> : null}</Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-sky-100 px-2.5 font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -859,6 +859,7 @@ export default function CrescentPage() {
             >
               {state && cfg ? (
                 <div className="relative mx-auto w-full" style={{ maxWidth: "100%" }}>
+                  <Button variant="outline" size="sm" className="absolute left-1/2 top-1/2 z-20 h-8 -translate-x-1/2 -translate-y-1/2 gap-1 rounded-full border-sky-300 bg-sky-50/95 px-2.5 text-[11px] text-sky-800 shadow-md backdrop-blur-sm dark:border-sky-700 dark:bg-slate-900/95 dark:text-sky-200 lg:hidden" disabled={state.won || paused || state.redealsLeft <= 0} onClick={tapRedeal} aria-label={`Shuffle piles — ${state.redealsLeft} redeals left`}><RefreshCw className="h-3.5 w-3.5" /> Shuffle{state.redealsLeft > 0 ? <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-black text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{state.redealsLeft}</span> : null}</Button>
                   {isWide ? (
                     /* Laptop radial layout — foundations in the center, 16 piles on an
                        ellipse around them. Each pile's stack points away from center

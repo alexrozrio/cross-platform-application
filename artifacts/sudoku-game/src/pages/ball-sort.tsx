@@ -934,7 +934,6 @@ export default function BallSortPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{BALL_SORT_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && !winShow && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-cyan-100 px-2.5 font-bold text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={winShow} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -1033,6 +1032,7 @@ export default function BallSortPage() {
               { key: "sorted", icon: Palette, value: `${sortedCount}/${cfg?.colors ?? 0}`, suffix: "colors sorted" },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset tubes"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
           </GameStatsBar>
 

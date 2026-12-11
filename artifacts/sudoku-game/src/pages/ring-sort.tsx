@@ -863,7 +863,6 @@ export default function RingSortPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{RING_SORT_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -875,7 +874,7 @@ export default function RingSortPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-900 via-slate-900 to-slate-950 px-3 pb-3 pt-12 shadow-lg shadow-slate-900/30 sm:px-4 sm:pb-4 sm:pt-14 lg:pt-28">
               <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-violet-400/10 blur-3xl" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-fuchsia-500/10 blur-3xl" />
-              <div className="relative flex items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
+              <div className="ring-sort-peg-row relative flex items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
                 {(viewPegs ?? game.state.pegs).map((peg, index) => {
                   const uniform = peg.length === 0 || peg.every((c) => c === peg[0]);
                   const isSelected = selectedPeg === index;
@@ -1013,6 +1012,7 @@ export default function RingSortPage() {
               { key: "sorted", icon: CircleDot, value: `${sortedCount}/${cfg?.colors ?? 0}`, suffix: "colors sorted" },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Reset pegs"><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
           </GameStatsBar>
 

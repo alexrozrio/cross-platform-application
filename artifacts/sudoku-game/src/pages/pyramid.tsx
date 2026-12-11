@@ -797,7 +797,6 @@ export default function PyramidPage() {
                 {availableDifficulties.map((id) => <option key={id} value={id}>{PYRAMID_LEVELS[id].label}</option>)}
               </select>
             ) : null}
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && !state?.won && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -812,7 +811,7 @@ export default function PyramidPage() {
             >
               {state && cfg ? (
                 <div className="relative mx-auto w-full lg:min-h-[58dvh]" style={{ maxWidth: "calc(7 * var(--card-w) + 6 * 6px + 24px)" }}>
-                  {/* Pairing hint — shows what the selected card needs (top-right). */}
+                  {/* Pairing hint — shows what the selected card needs (top-left). */}
                   {(() => {
                     if (!selection || state.won || paused) return null;
                     const selCard = selection.kind === "pyramid"
@@ -828,7 +827,7 @@ export default function PyramidPage() {
                     const partner = v === 13 ? null : RANK_LABELS[12 - v];
                     const miniTile = "grid h-7 w-5 shrink-0 place-items-center rounded-[3px] border border-slate-300/70 bg-white shadow-sm";
                     return (
-                      <div className="pointer-events-none absolute right-0 top-0 z-10 flex items-center gap-1 rounded-xl border border-amber-300/50 bg-emerald-950/85 px-1.5 py-1 shadow">
+                      <div className="pointer-events-none absolute left-0 top-0 z-10 flex origin-top-left scale-[0.85] items-center gap-1 rounded-xl border border-amber-300/50 bg-emerald-950/85 px-1.5 py-1 shadow">
                         {/* Selected card — real face */}
                         <span className={`${miniTile} ${selRed ? "text-red-600" : "text-slate-800"}`}>
                           <span className="flex flex-col items-center leading-none">
@@ -964,6 +963,7 @@ export default function PyramidPage() {
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/28`, suffix: "cleared" },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
           </GameStatsBar>
 

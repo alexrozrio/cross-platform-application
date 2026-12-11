@@ -838,19 +838,6 @@ export default function TrafficJamPage() {
             ) : null}
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button
-              variant={liftMode ? "default" : "outline"}
-              size="sm"
-              className="h-8 shrink-0 gap-1 px-2"
-              onClick={liftMode ? () => setLiftMode(false) : requestLift}
-              disabled={!liftMode && (liftCredits <= 0 && !liftAd.isEnabled || liftAd.isShowingRewardedTip)}
-              aria-label={liftMode ? "Cancel lift mode" : "Lift a car off the board"}
-              title={liftMode ? "Tap a car to lift it off — click again to cancel" : liftCredits > 0 ? "Lift one car off the board (works any time, handy when stuck)" : liftAd.isEnabled ? "Watch an ad for one more lift" : "No lifts left"}
-            >
-              <ArrowUpFromLine className="h-4 w-4" />
-              <span className="hidden sm:inline">{liftMode ? "Cancel lift" : liftCredits > 0 ? `Lift (${liftCredits})` : liftAd.isEnabled ? (liftAd.isShowingRewardedTip ? "Ad..." : "Ad +1 lift") : "Lift"}</span>
-              <span className="text-[9px] font-bold leading-none tabular-nums sm:hidden">{liftMode ? "✕" : liftCredits > 0 ? liftCredits : liftAd.isEnabled ? "Ad" : "0"}</span>
-            </Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)}><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </div>
@@ -1230,6 +1217,19 @@ export default function TrafficJamPage() {
               { key: "out", icon: Car, value: `${totalCars - remaining}/${totalCars}`, suffix: "cars out" },
             ]}
           >
+            <Button
+              variant={liftMode ? "default" : "outline"}
+              size="sm"
+              className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+              onClick={liftMode ? () => setLiftMode(false) : requestLift}
+              disabled={!liftMode && (liftCredits <= 0 && !liftAd.isEnabled || liftAd.isShowingRewardedTip)}
+              aria-label={liftMode ? "Cancel lift mode" : "Lift a car off the board"}
+              title={liftMode ? "Tap a car to lift it off — click again to cancel" : liftCredits > 0 ? "Lift one car off the board (works any time, handy when stuck)" : liftAd.isEnabled ? "Watch an ad for one more lift" : "No lifts left"}
+            >
+              <ArrowUpFromLine className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{liftMode ? "Cancel lift" : liftCredits > 0 ? `Lift (${liftCredits})` : liftAd.isEnabled ? (liftAd.isShowingRewardedTip ? "Ad..." : "Ad +1 lift") : "Lift"}</span>
+              <span className="text-[9px] font-bold leading-none tabular-nums sm:hidden">{liftMode ? "✕" : liftCredits > 0 ? liftCredits : liftAd.isEnabled ? "Ad" : "0"}</span>
+            </Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" disabled={game.state.history.length === 0 || game.state.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" onClick={resetBoard} aria-label="Reset traffic"><RotateCcw className="h-3.5 w-3.5" /><span className="hidden sm:inline">Reset</span></Button>
           </GameStatsBar>

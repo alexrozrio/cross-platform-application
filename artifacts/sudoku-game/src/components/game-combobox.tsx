@@ -53,7 +53,7 @@ export function GameCombobox({ value, onChange, options, placeholder = "Select g
       <PopoverContent align="start" className={cn("w-[var(--radix-popover-trigger-width)] min-w-[220px] p-0", contentClassName)}>
         <Command>
           <CommandInput placeholder="Search games…" />
-          <CommandList>
+          <CommandList className="game-combobox-options">
             <CommandEmpty>No games found.</CommandEmpty>
             {(() => {
               const groups: { heading?: string; items: typeof options }[] = [];

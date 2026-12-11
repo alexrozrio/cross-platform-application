@@ -35,19 +35,20 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onH
         className,
       )}
     >
-      <Button variant="ghost" size="sm" className="relative z-10 shrink-0 px-1" onClick={onBack} data-testid={backTestId}>
-        <ArrowLeft className="mr-1 h-4 w-4" /> {backLabel}
+      <Button variant="ghost" size="sm" className="game-page-header-back relative z-10 shrink-0 px-1" onClick={onBack} aria-label={typeof backLabel === "string" ? backLabel : "Go back"} data-testid={backTestId}>
+        <ArrowLeft className="game-page-header-back-icon mr-1 h-4 w-4" />
+        <span className="game-page-header-back-label">{backLabel}</span>
       </Button>
       <div className="relative z-10 min-w-0 flex-1 text-center">
         <h1 className="break-words whitespace-normal font-serif text-lg font-bold leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl">{title}</h1>
         {subtitle ? <p className="hidden text-xs text-muted-foreground sm:block">{subtitle}</p> : null}
       </div>
-      <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
+      <div className="game-page-header-actions relative z-10 flex shrink-0 items-center gap-1 sm:gap-2">
         {onHelp ? (
           <Button
             variant="ghost"
             size="sm"
-            className="shrink-0 px-2 sm:hidden"
+            className="game-page-header-help shrink-0 px-2 sm:hidden"
             onClick={onHelp}
             aria-label="How to play"
             data-testid="button-game-help"
@@ -55,7 +56,7 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onH
             <CircleHelp className="h-5 w-5" />
           </Button>
         ) : null}
-        <FavoriteButton gameId={gameId} className="shrink-0" />
+        <FavoriteButton gameId={gameId} className="game-page-header-favorite shrink-0" />
       </div>
     </div>
   );
