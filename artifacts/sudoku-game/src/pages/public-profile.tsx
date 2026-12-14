@@ -193,7 +193,7 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
           Play as a guest on this device. Your progress is saved here automatically; sign in is only needed to sync across devices.
         </p>
         <Link href="/">
-          <Button size="lg" className="w-full gap-2 rounded-xl">
+          <Button size="lg" className="w-full gap-2 rounded-xl whitespace-normal h-auto py-2 leading-tight">
             <Gamepad2 className="w-4 h-4" />
             Play without signing in →
           </Button>

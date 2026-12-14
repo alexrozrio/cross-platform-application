@@ -9,12 +9,12 @@ import { challengeDateFrom } from "../utils/daily-date";
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const SIZES: Record<string, number> = { easy: 5, medium: 10, hard: 15, expert: 20 };
+const SIZES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
 
 const BASE_POINTS = { easy: 250, medium: 500, hard: 900, expert: 1600 } as const;
-const PAR_SECONDS = { easy: 240, medium: 600, hard: 1200, expert: 1800 } as const;
+const PAR_SECONDS = { easy: 240, medium: 400, hard: 600, expert: 900 } as const;
 // Par move counts per level (matches NONOGRAM_LEVELS parMoves).
-const PAR_MOVES = { easy: 35, medium: 90, hard: 200, expert: 350 } as const;
+const PAR_MOVES = { easy: 35, medium: 60, hard: 100, expert: 140 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
 

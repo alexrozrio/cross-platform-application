@@ -433,17 +433,17 @@ export default function MinesweeperPage() {
     const won = game.status === "won";
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-emerald-600 via-teal-600 to-cyan-500 shadow-emerald-500/20" : "from-rose-600 via-red-600 to-orange-500 shadow-rose-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🎉" : "💥"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Minesweeper" : "Minesweeper"} {won ? "complete" : "over"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Minesweeper" : "Minesweeper"} {won ? "complete" : "over"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Minefield cleared!" : "Out of luck — a mine got you!"}</h1>
-          <p className="text-sm text-white/85">{MINESWEEPER_LEVELS[game.difficulty].label} · {game.size}×{game.size} · {mineCount} mines · {game.mistakes} mistake{game.mistakes === 1 ? "" : "s"} · {flagCount} flags</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily board</p>}
-          {won && reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{MINESWEEPER_LEVELS[game.difficulty].label} · {game.size}×{game.size} · {mineCount} mines · {game.mistakes} mistake{game.mistakes === 1 ? "" : "s"} · {flagCount} flags</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily board</p>}
+          {won && reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -498,12 +498,12 @@ export default function MinesweeperPage() {
   if (pendingLoss && game) {
     const mineCount = game.mines.filter(Boolean).length;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
-      <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-rose-600 via-red-600 to-orange-500 p-5 text-center text-white shadow-xl sm:p-6">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">💥</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">Minesweeper · mine hit</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">Minesweeper · mine hit</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">Keep sweeping?</h1>
-          <p className="text-sm text-white/85">{MINESWEEPER_LEVELS[game.difficulty].label} · {game.size}×{game.size} · {mineCount} mines · {game.mistakes} mine hits · {game.revealedCount} safe cells cleared</p>
+          <p className="text-sm text-primary-foreground/85">{MINESWEEPER_LEVELS[game.difficulty].label} · {game.size}×{game.size} · {mineCount} mines · {game.mistakes} mine hits · {game.revealedCount} safe cells cleared</p>
         </div>
       </section>
       <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
@@ -554,7 +554,7 @@ export default function MinesweeperPage() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=minesweeper")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><Flag className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best times & progress</span></span></button>
             <button onClick={() => setLocation("/leaderboard/minesweeper")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-emerald-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-emerald-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top sweepers</span></span></button>
           </div>
@@ -704,7 +704,7 @@ export default function MinesweeperPage() {
             <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setGame(null)} aria-label="New game"><RotateCcw className="h-4 w-4"/></Button>
           </GameStatsBar>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>{game.revealedCount} of {game.size * game.size - game.mines.filter(Boolean).length} safe cells cleared · {game.mistakes} mine hit{game.mistakes === 1 ? "" : "s"} · first free, then ads · {game.hintsUsed}/{MAX_HINTS} hints</span>
+            <span>{game.revealedCount} of {game.size * game.size - game.mines.filter(Boolean).length} safe cells cleared · {game.mistakes} mine hit{game.mistakes === 1 ? "" : "s"} · {game.hintsUsed}/{MAX_HINTS} hints</span>
           </div>
         </section>}
       </section>

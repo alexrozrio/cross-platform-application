@@ -26,9 +26,9 @@ export interface NonogramLevel {
 
 export const NONOGRAM_LEVELS: Record<NonogramDifficulty, NonogramLevel> = {
   easy: { id: "easy", label: "Easy", size: 5, parMoves: 35, parSeconds: 240, basePoints: 250, xp: 1, gems: 1, mode: "baby" },
-  medium: { id: "medium", label: "Medium", size: 10, parMoves: 90, parSeconds: 600, basePoints: 500, xp: 2, gems: 2, mode: "baby" },
-  hard: { id: "hard", label: "Hard", size: 15, parMoves: 200, parSeconds: 1200, basePoints: 900, xp: 3, gems: 3, mode: "adult" },
-  expert: { id: "expert", label: "Expert", size: 20, parMoves: 350, parSeconds: 1800, basePoints: 1600, xp: 4, gems: 5, mode: "adult" },
+  medium: { id: "medium", label: "Medium", size: 8, parMoves: 60, parSeconds: 400, basePoints: 500, xp: 2, gems: 2, mode: "baby" },
+  hard: { id: "hard", label: "Hard", size: 10, parMoves: 100, parSeconds: 600, basePoints: 900, xp: 3, gems: 3, mode: "adult" },
+  expert: { id: "expert", label: "Expert", size: 12, parMoves: 140, parSeconds: 900, basePoints: 1600, xp: 4, gems: 5, mode: "adult" },
 };
 
 export const NONOGRAM_DIFFICULTIES = Object.keys(NONOGRAM_LEVELS) as NonogramDifficulty[];

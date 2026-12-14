@@ -1180,11 +1180,11 @@ export default function Guides() {
         icon={Nonogram}
         intro={[
           "Nonogram is a classic picture-logic puzzle. Every row and column is annotated with clues that list the lengths of its filled runs in order — for example, a clue of 3 1 means three filled cells, at least one gap, then one more filled cell.",
-          "Tap a cell to fill it or mark it empty until every row and column's runs match its clues exactly. Choose a level — Easy (5×5 grid), Medium (10×10), Hard (15×15), or Expert (20×20). Easy suits Kids mode; the bigger grids are the Adult challenges. Points reward fast, efficient solves.",
+          "Tap a cell to fill it or mark it empty until every row and column's runs match its clues exactly. Choose a level — Easy (5×5 grid), Medium (8×8), Hard (10×10), or Expert (12×12). Easy suits Kids mode; the bigger grids are the Adult challenges. Points reward fast, efficient solves.",
         ]}
         cards={[
           { title: "Easy · Kids", detail: "A 5×5 grid with chunky clues — learn how run-length clues constrain a row." },
-          { title: "Medium / Hard / Expert · Adult", detail: "10×10 up to 20×20 grids — long clue chains and tight overlaps make every deduction count." },
+          { title: "Medium / Hard / Expert · Adult", detail: "8×8 up to 12×12 grids — long clue chains and tight overlaps make every deduction count." },
         ]}
         details="Points scale with the level base, completion speed against par time, and tap efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded puzzle, and friend challenges compare points head-to-head."
         tips="Start with the clues that are nearly full — a row whose clue lengths nearly cover the grid leaves almost no room for gaps. Cross off cells that are forced by a column clue, then check which row clues become easier. When a run is ambiguous, mark the cells that can never be filled first — eliminating is often faster than filling."
@@ -1200,7 +1200,7 @@ export default function Guides() {
             heading: "A reliable solving routine",
             paragraphs: [
               "Work line by line, but alternate directions: finish reasoning about a row's possible placements, then let those deductions feed the columns. Any cell that is filled in every possible placement of a row must be filled; any cell empty in every placement must be marked empty.",
-              "On the 15×15 and 20×20 grids the clues get long — resist the urge to track every run mentally. Focus on the first and last cells of each line and the gaps between runs; the middle usually resolves itself once the edges are pinned down.",
+              "On the 10×10 and 12×12 grids the clues get long — resist the urge to track every run mentally. Focus on the first and last cells of each line and the gaps between runs; the middle usually resolves itself once the edges are pinned down.",
             ],
           },
         ]}

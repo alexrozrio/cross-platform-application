@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -431,17 +431,17 @@ export default function AptitudePage() {
     const finalScore = aptitudeScore(game.difficulty, elapsed, game.correct, cfg.questions, game.wrongAttempts);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-indigo-500 via-violet-500 to-purple-500 shadow-indigo-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🧮"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Aptitude" : "Aptitude"} {won ? "round complete" : "round finished"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Aptitude" : "Aptitude"} {won ? "round complete" : "round finished"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{game.correct}/{cfg.questions} correct</h1>
-          <p className="text-sm text-white/85">{cfg.label} · {fmt(elapsed)} · {game.wrongAttempts} wrong {game.wrongAttempts === 1 ? "answer" : "answers"} · Score {finalScore.toLocaleString()}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily round</p>}
-          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best score!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.wrongAttempts} wrong {game.wrongAttempts === 1 ? "answer" : "answers"} · Score {finalScore.toLocaleString()}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily round</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -531,7 +531,7 @@ export default function AptitudePage() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=aptitude")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-indigo-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-indigo-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & accuracy</span></span></button>
             <button onClick={() => setLocation("/leaderboard/aptitude")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-indigo-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-indigo-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -592,13 +592,6 @@ export default function AptitudePage() {
           </MobileContentDisclosure>
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          {/* Top controls */}
-          <GameActionBar placement="primary" className="mb-2 border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-100 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-card dark:to-violet-950/60 text-xs">
-
-            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-
-          </GameActionBar>
-
           {/* Progress dots */}
           <div className="mb-3 flex items-center gap-1.5 px-1" aria-label="Round progress">
             {Array.from({ length: cfg?.questions ?? 0 }).map((_, i) => (
@@ -662,6 +655,7 @@ export default function AptitudePage() {
             ]}
           >
             <GameSoundToggle sounds={sounds} />
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as AptitudeDifficulty)} className="flex h-8 shrink-0 items-center rounded-lg border border-indigo-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-indigo-400 dark:border-indigo-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{APTITUDE_LEVELS[id].label}</option>)}
@@ -682,7 +676,7 @@ export default function AptitudePage() {
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this round?</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Your progress ({game?.correct ?? 0}/{cfg?.questions ?? 0} correct) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
-        <div className="flex gap-2 pt-2">
+        <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End round</Button>
         </div>

@@ -574,7 +574,7 @@ export default function SudokuHome({
       <div className="flex min-w-0 flex-col gap-4 sm:gap-8">
 
       {/* ── Quick links ── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+      <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
         <button
           onClick={() => setLocation('/profile?tab=sudoku')}
           className="flex items-center gap-3 rounded-xl border bg-card p-3 sm:p-4 hover:bg-muted/50 hover:border-primary/30 transition-all text-left"

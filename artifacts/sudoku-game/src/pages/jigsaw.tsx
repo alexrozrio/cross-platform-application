@@ -197,6 +197,7 @@ export default function JigsawPage() {
   const [shareToken, setShareToken] = useState<string | null>(params.get("shareToken"));
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const hasLinkedChallenge = challengeId !== null;
+  const hasFixedPuzzle = hasLinkedChallenge || Boolean(config.dailyDate);
   const [phase, setPhase] = useState<Phase>("setup");
   const [infoModal, setInfoModal] = useState<InfoModal>(null);
   const [board, setBoard] = useState<(number | null)[]>([]);
@@ -653,7 +654,16 @@ export default function JigsawPage() {
 
   const handleShare = async () => {
     if (!result) return;
-    const inviteToken = shareToken;
+    // The invite link names the challenger, so only share it when the current
+    // player created the challenge — an invitee's shareToken belongs to the
+    // opponent's challenge and would show the other user's name.
+    let inviteToken: string | null = null;
+    if (shareToken) {
+      const detail = await customFetch<JigsawChallengeResult>(
+        `/api/jigsaw-challenges/invite/${encodeURIComponent(shareToken)}`,
+      ).catch(() => null);
+      if (detail?.challengerId === profileId) inviteToken = shareToken;
+    }
     const url = appShareUrlForPath(inviteToken ? `/jigsaw-invite/${inviteToken}` : "/jigsaw");
     const rank = profile ? getLevelFromXp(profile.xp ?? 0).name : null;
     const lines = [
@@ -868,7 +878,7 @@ export default function JigsawPage() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
 
         {/* Quick links — Stats & Leaderboard */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+        <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
           <Link
             href="/profile?tab=jigsaw"
             className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-amber-300 hover:bg-muted/50"
@@ -1296,7 +1306,7 @@ export default function JigsawPage() {
         {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
 
         <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />
-        {!hasLinkedChallenge && availableSizes.length > 1 && (
+        {!hasFixedPuzzle && availableSizes.length > 1 && (
           <select
             aria-label="Board size"
             title="Changing board size starts a new game"
@@ -1309,7 +1319,7 @@ export default function JigsawPage() {
             ))}
           </select>
         )}
-        {!hasLinkedChallenge && (
+        {!hasFixedPuzzle && (
             <Popover open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
               <PopoverTrigger asChild>
                 <button

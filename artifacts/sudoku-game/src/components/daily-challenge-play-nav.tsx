@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { CalendarDays, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { customFetch } from "@workspace/api-client-react";
 
@@ -28,7 +27,6 @@ type DailyChallengePlayNavProps = {
  * fetching that date's shared config and navigating to its play URL.
  */
 export function DailyChallengePlayNav({ dailyDate, endpoint, hrefFor }: DailyChallengePlayNavProps) {
-  const [, setLocation] = useLocation();
   const [loadingDate, setLoadingDate] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
@@ -44,7 +42,10 @@ export function DailyChallengePlayNav({ dailyDate, endpoint, hrefFor }: DailyCha
       // today back — navigating then would silently replay the wrong day.
       const echoedDate = config?.date ?? config?.daily?.period;
       if (echoedDate !== date) throw new Error("Daily config did not match the requested date");
-      setLocation(hrefFor(config, date));
+      // Full navigation, not SPA routing: game pages parse the daily params
+      // once on mount and guard auto-start with once-only refs, so changing
+      // only the search string on the same route would keep the old puzzle.
+      window.location.assign(hrefFor(config, date));
     } catch {
       setError(true);
       setLoadingDate(null);

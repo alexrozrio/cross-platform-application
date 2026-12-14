@@ -679,17 +679,17 @@ export default function RingSortPage() {
     const sortedCount = game.state.pegs.filter((t) => t.length === cfg.capacity && t.every((c) => c === t[0])).length;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-violet-500 via-purple-500 to-blue-600 shadow-violet-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "💍"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Ring Sort" : "Ring Sort"} {won ? "sorted" : "ended"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Ring Sort" : "Ring Sort"} {won ? "sorted" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Every peg sorted!" : "Run ended"}</h1>
-          <p className="text-sm text-white/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} moves · {sortedCount}/{game.state.pegs.length} pegs clean · Score {finalScore.toLocaleString()}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
-          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-violet-100">🏆 New personal best score!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} moves · {sortedCount}/{game.state.pegs.length} pegs clean · Score {finalScore.toLocaleString()}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -796,7 +796,7 @@ export default function RingSortPage() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=ring-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/ring-sort")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-violet-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-violet-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -870,7 +870,8 @@ export default function RingSortPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-900 via-slate-900 to-slate-950 px-3 pb-3 pt-12 shadow-lg shadow-slate-900/30 sm:px-4 sm:pb-4 sm:pt-14 lg:pt-28">
               <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-violet-400/10 blur-3xl" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-fuchsia-500/10 blur-3xl" />
-              <div className="ring-sort-peg-row relative flex items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
+              <div className="overflow-x-auto overflow-y-hidden">
+              <div className="ring-sort-peg-row relative mx-auto flex w-max min-w-full items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
                 {(viewPegs ?? game.state.pegs).map((peg, index) => {
                   const uniform = peg.length === 0 || peg.every((c) => c === peg[0]);
                   const isSelected = selectedPeg === index;
@@ -906,7 +907,7 @@ export default function RingSortPage() {
                       ref={(el) => { pegRefs.current[index] = el; }}
                       onClick={() => tapPeg(index)}
                       aria-label={`Peg ${index + 1}${empty ? " (empty)" : `, top color ${peg[peg.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
-                      className={`group relative flex w-12 flex-col justify-end px-[3px] pb-[3px] pt-1 transition-all duration-150 sm:w-14 lg:w-16 ${
+                      className={`group relative flex w-12 shrink-0 flex-col justify-end px-[3px] pb-[3px] pt-1 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isHintSrc || isHintDst || isSelected
                           ? "-translate-y-1"
                           : "hover:-translate-y-0.5"
@@ -959,6 +960,7 @@ export default function RingSortPage() {
               {/* Base rail the pegs stand on */}
               <div className="relative mx-1 mt-1 h-2.5 rounded-full bg-gradient-to-r from-slate-600/80 via-slate-400/70 to-slate-600/80 shadow-[0_2px_4px_rgba(0,0,0,0.4)]" aria-hidden="true">
                 <span className="absolute inset-x-2 top-0 h-px rounded-full bg-white/20" aria-hidden="true" />
+              </div>
               </div>
             </div>
             {moveAnim && (() => {
@@ -1034,7 +1036,7 @@ export default function RingSortPage() {
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Your progress ({game?.state.moves ?? 0} moves, {sortedCount} peg{sortedCount === 1 ? "" : "s"} sorted) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
-        <div className="flex gap-2 pt-2">
+        <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
         </div>

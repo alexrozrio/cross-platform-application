@@ -66,12 +66,12 @@ export function LoginRewardModal({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-sm p-0 overflow-hidden rounded-2xl border border-border shadow-2xl bg-card">
+      <DialogContent className="max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 rounded-2xl border border-border shadow-2xl bg-card">
         <DialogTitle className="sr-only">Daily Login Reward</DialogTitle>
         <DialogDescription className="sr-only">You earned gems for logging in today.</DialogDescription>
 
         {/* Header banner */}
-        <div className="bg-primary px-6 pt-8 pb-10 text-center text-primary-foreground relative overflow-hidden">
+        <div className="rounded-t-2xl bg-primary px-6 pt-8 pb-10 text-center text-primary-foreground relative overflow-hidden">
           <div
             className="absolute inset-0 opacity-[0.08] pointer-events-none select-none"
             style={{

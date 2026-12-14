@@ -2192,7 +2192,7 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
               <button onClick={() => setLocation("/nonogram")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
                 <div className="flex items-center gap-3"><GameCover game="nonogram" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Nonogram</h2><p className="text-xs text-muted-foreground">Fill the grid, match the clues</p></div></div>
-                <p className="text-sm leading-relaxed text-muted-foreground">Numbers beside every row and column list the lengths of its filled runs in order — tap cells to fill or empty them until all the clues line up and a hidden picture emerges. Four grid sizes from a quick 5×5 up to a brain-melting 20×20 expert board.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">Numbers beside every row and column list the lengths of its filled runs in order — tap cells to fill or empty them until all the clues line up and a hidden picture emerges. Four grid sizes from a quick 5×5 up to a brain-melting 12×12 expert board.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
                 <div className="grid grid-cols-2 gap-2">

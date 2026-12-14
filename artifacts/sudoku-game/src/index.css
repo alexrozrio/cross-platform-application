@@ -1421,6 +1421,23 @@
   [data-font-size="large"] .ring-sort-peg-row,
   [data-font-size="extra-large"] .ring-sort-peg-row {
     flex-wrap: wrap;
+    width: 100%;
+    row-gap: 1.25rem;
+  }
+
+  [data-font-size="large"] .ring-sort-peg-row > button,
+  [data-font-size="extra-large"] .ring-sort-peg-row > button {
+    width: 46px;
+  }
+
+  [data-font-size="large"] .game-home-actions,
+  [data-font-size="extra-large"] .game-home-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-font-size="large"] .end-run-actions,
+  [data-font-size="extra-large"] .end-run-actions {
+    flex-direction: column;
   }
 }
 
@@ -2012,6 +2029,15 @@ button, [role="button"] {
 }
 .rs-settle {
   animation: rs-settle 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Spider: stock deal cards flip in one-by-one from the stock pile */
+@keyframes spider-deal-in {
+  0% { opacity: 0; transform: translate(-130%, -55%) scale(0.92); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+.spider-deal-in {
+  animation: spider-deal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Reduce motion: manual toggle (profile → This device) or OS preference */

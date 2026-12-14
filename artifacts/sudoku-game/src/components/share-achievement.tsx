@@ -121,7 +121,7 @@ export function ShareAchievementButton({
           <Button
             variant="outline"
             size="sm"
-            className="gap-2 rounded-xl h-10 w-full border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/30"
+            className="gap-2 rounded-xl h-10 w-full border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/30 whitespace-normal h-auto py-2 leading-tight"
             onClick={(e) => e.stopPropagation()}
           >
             <Share2 className="w-4 h-4" />

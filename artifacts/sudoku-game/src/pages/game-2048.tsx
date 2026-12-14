@@ -503,17 +503,17 @@ export default function Game2048Page() {
     const won = game.state.reachedTarget;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-orange-500 via-amber-500 to-yellow-500 shadow-orange-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔢"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily 2048" : "2048"} {won ? "target reached" : "run finished"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily 2048" : "2048"} {won ? "target reached" : "run finished"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? `You made ${cfg.targetTile}!` : "No moves left"}</h1>
-          <p className="text-sm text-white/85">{cfg.label} · {game.state.size}×{game.state.size} · Score {game.state.score.toLocaleString()} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily board</p>}
-          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-amber-100">🏆 New personal best score!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {game.state.size}×{game.state.size} · Score {game.state.score.toLocaleString()} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily board</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -568,12 +568,12 @@ export default function Game2048Page() {
   if (continueOffer && game) {
     const cfg = GAME_2048_LEVELS[game.difficulty];
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
-      <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500 p-5 text-center text-white shadow-xl sm:p-6">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">🔢</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">2048 · no moves left</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">2048 · no moves left</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">Continue this board?</h1>
-          <p className="text-sm text-white/85">{cfg.label} · Score {game.state.score.toLocaleString()} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · Score {game.state.score.toLocaleString()} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
         </div>
       </section>
       <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
@@ -626,7 +626,7 @@ export default function Game2048Page() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=game-2048")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><Grid3x3 className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & tiles</span></span></button>
             <button onClick={() => setLocation("/leaderboard/game-2048")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-orange-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-orange-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -722,7 +722,6 @@ export default function Game2048Page() {
             accent="orange"
             className="mx-auto mt-2 w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))] flex-wrap justify-center"
             stats={[
-              { key: "score", icon: Layers, value: game.state.score.toLocaleString(), suffix: "score" },
               { key: "max", icon: Trophy, value: game.state.maxTile, suffix: "max tile" },
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Grid3x3, value: game.state.moves, suffix: "moves" },
@@ -762,7 +761,7 @@ export default function Game2048Page() {
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Your score ({game?.state.score.toLocaleString() ?? 0}) and biggest tile ({game?.state.maxTile ?? 0}) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
-        <div className="flex gap-2 pt-2">
+        <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={() => { setEndConfirm(false); if (game) finishRun(game, elapsed); }}>End run</Button>
         </div>

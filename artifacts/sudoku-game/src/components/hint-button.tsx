@@ -25,7 +25,7 @@ export function HintButton({ used, canRequest, isShowingRewardedTip, canShowRewa
       className={className ?? "h-8 shrink-0 gap-1 px-2"}
       onClick={onClick}
       disabled={!canRequest || isShowingRewardedTip}
-      aria-label={canShowRewardedTip ? "Get a hint (watch an ad after free hints)" : `Hint, ${freeLeft} left`}
+      aria-label={canShowRewardedTip ? "Get a hint (watch an ad)" : `Hint, ${freeLeft} left`}
       title={canShowRewardedTip ? "Watch an ad for unlimited hints" : "No hints left"}
     >
       <Lightbulb className={`h-4 w-4 ${!canRequest ? "opacity-40" : ""}`} />

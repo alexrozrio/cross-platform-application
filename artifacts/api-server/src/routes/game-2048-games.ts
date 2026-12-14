@@ -11,6 +11,8 @@ const router: IRouter = Router();
 const DIFFICULTIES = ["3x3", "4x4", "5x5", "6x6"] as const;
 const SIZES: Record<string, number> = { "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6 };
 const TARGET_TILES: Record<string, number> = { "3x3": 512, "4x4": 1024, "5x5": 2048, "6x6": 2048 };
+// XP/gems unlock at half the win target so a strong run still earns rewards.
+const REWARD_TILES: Record<string, number> = { "3x3": 256, "4x4": 512, "5x5": 1024, "6x6": 1024 };
 
 const BASE_POINTS = { "3x3": 350, "4x4": 600, "5x5": 1000, "6x6": 2000 } as const;
 const PAR_SECONDS = { "3x3": 600, "4x4": 1500, "5x5": 2700, "6x6": 4500 } as const;
@@ -313,11 +315,12 @@ router.post("/game-2048-games/:id/complete", async (req, res): Promise<void> => 
   const safeScore = Math.min(1_000_000_000, Math.floor(score));
   const safeMaxTile = Math.min(1_048_576, Math.floor(maxTile));
   const reachedTarget = safeMaxTile >= TARGET_TILES[difficulty];
+  const reachedRewardTarget = safeMaxTile >= REWARD_TILES[difficulty];
   const progressFactor = reachedTarget ? 1 : Math.min(1, Math.max(0, (Math.log2(Math.max(2, safeMaxTile)) - 1) / Math.max(1, Math.log2(TARGET_TILES[difficulty]) - 1)));
   const points = Math.round(calculatePoints(difficulty, safeMaxTile, safeElapsed, safeMoves) * progressFactor);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeMoves) * tileFactor(difficulty, safeMaxTile)));
-  const xpEarned = existing.profileId && reachedTarget ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
-  const gemsEarned = existing.profileId && reachedTarget ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const xpEarned = existing.profileId && reachedRewardTarget ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
+  const gemsEarned = existing.profileId && reachedRewardTarget ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
 
   let isPersonalBest = false;
   if (existing.profileId) {

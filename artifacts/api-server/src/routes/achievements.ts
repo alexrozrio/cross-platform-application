@@ -422,7 +422,7 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastNumberSums = (difficulty: string, maxTime: number) => numberSumsWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Nonogram data ─────────────────────────────────────────────────────────
-  const NONOGRAM_PAR_MOVES: Record<string, number> = { easy: 35, medium: 90, hard: 200, expert: 350 };
+  const NONOGRAM_PAR_MOVES: Record<string, number> = { easy: 35, medium: 60, hard: 100, expert: 140 };
   const completedNonogram = await db.select({
     difficulty: nonogramGamesTable.difficulty,
     size: nonogramGamesTable.size,
@@ -1047,8 +1047,8 @@ const completedCrescent = await db.select({
     nonogram_all_levels: { unlocked: nonogramDifficultyCount === 4, progress: nonogramDifficultyCount, total: 4 },
     nonogram_clean_solve: { unlocked: hasCleanNonogram, progress: hasCleanNonogram ? 1 : 0, total: 1 },
     nonogram_speed_easy: { unlocked: hasFastNonogram("easy", 200), progress: hasFastNonogram("easy", 200) ? 1 : 0, total: 1 },
-    nonogram_speed_medium: { unlocked: hasFastNonogram("medium", 500), progress: hasFastNonogram("medium", 500) ? 1 : 0, total: 1 },
-    nonogram_speed_expert: { unlocked: hasFastNonogram("expert", 1500), progress: hasFastNonogram("expert", 1500) ? 1 : 0, total: 1 },
+    nonogram_speed_medium: { unlocked: hasFastNonogram("medium", 330), progress: hasFastNonogram("medium", 330) ? 1 : 0, total: 1 },
+    nonogram_speed_expert: { unlocked: hasFastNonogram("expert", 750), progress: hasFastNonogram("expert", 750) ? 1 : 0, total: 1 },
     nonogram_daily_7: { unlocked: nonogramDailyCount >= 7, progress: Math.min(nonogramDailyCount, 7), total: 7 },
     nonogram_daily_30: { unlocked: nonogramDailyCount >= 30, progress: Math.min(nonogramDailyCount, 30), total: 30 },
     nonogram_daily_100: { unlocked: nonogramDailyCount >= 100, progress: Math.min(nonogramDailyCount, 100), total: 100 },

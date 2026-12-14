@@ -31,7 +31,7 @@ export function GameCombobox({ value, onChange, options, placeholder = "Select g
   const [open, setOpen] = React.useState(false);
   const selected = options.find((option) => option.value === value);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <button
           type="button"

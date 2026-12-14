@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   createFindNumberGame, parseFindNumberGame, findNumberScore, serializeFindNumberGame,
-  tapFindNumberCell, undoFindNumberMove, findNumberProgress,
+  tapFindNumberCell, findNumberProgress,
   suggestFindNumberHint,
   FIND_NUMBER_LEVELS, FIND_NUMBER_DIFFICULTIES,
   type FindNumberDifficulty, type FindNumberGameState, type FindNumberHint,
@@ -204,16 +204,6 @@ export default function FindNumberPage() {
     }
   };
 
-  const undoMove = () => {
-    const current = stateRef.current;
-    if (!current || !game || runFinished || paused || current.won || current.history.length === 0) return;
-    sounds.click();
-    const next = undoFindNumberMove(current);
-    if (!next) return;
-    stateRef.current = next;
-    setGame((g) => g ? { ...g, state: next } : g);
-  };
-
   const resetBoard = () => {
     const current = game;
     if (!current || runFinished || paused) return;
@@ -242,14 +232,12 @@ export default function FindNumberPage() {
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
   React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
-  // Keyboard controls: Z or U undo, R reset.
+  // Keyboard controls: R reset.
   React.useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!game || runFinished) return;
       const key = event.key.toLowerCase();
-      if (key === "z" || key === "u") {
-        undoMove();
-      } else if (key === "r") {
+      if (key === "r") {
         resetBoard();
       } else if (key === "escape") {
         setHintCell(null); setHintMove(null);
@@ -455,17 +443,17 @@ export default function FindNumberPage() {
     const foundCount = game.state.next - 1;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-purple-500 via-purple-500 to-fuchsia-600 shadow-purple-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔢"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Find the Number" : "Find the Number"} {won ? "cleared" : "ended"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Find the Number" : "Find the Number"} {won ? "cleared" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "All numbers found!" : "Run ended"}</h1>
-          <p className="text-sm text-white/85">{cfg.label} · {cfg.size}×{cfg.size} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} taps · {foundCount}/{game.state.count} numbers · {game.state.mistakes} mistake{game.state.mistakes === 1 ? "" : "s"} · Score {finalScore.toLocaleString()}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily puzzle</p>}
-          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-purple-100">🏆 New personal best score!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {cfg.size}×{cfg.size} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} taps · {foundCount}/{game.state.count} numbers · {game.state.mistakes} mistake{game.state.mistakes === 1 ? "" : "s"} · Score {finalScore.toLocaleString()}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -521,6 +509,9 @@ export default function FindNumberPage() {
   const size = game?.state.size ?? cfg?.size ?? 4;
   const state = game?.state ?? null;
   const foundCount = state ? state.next - 1 : 0;
+  // Cell digits use px/vw sizing (like Sudoku's dense grids) so multi-digit
+  // numbers stay inside tiny cells regardless of the app font-size setting.
+  const cellFontSize = `clamp(9px, ${(30 / Math.max(size, 1)).toFixed(2)}vw, 20px)`;
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
@@ -560,7 +551,7 @@ export default function FindNumberPage() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=find-number")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-purple-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-purple-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/find-number")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-purple-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-purple-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -627,7 +618,6 @@ export default function FindNumberPage() {
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={Boolean(state?.won)} onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
 
-            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" disabled={state?.history.length === 0 || state?.won} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Undo</span></Button>
           </GameActionBar>
 
           {/* Board: plain grid of scattered numbers */}
@@ -665,7 +655,8 @@ export default function FindNumberPage() {
                           disabled={disabled || value === 0}
                           onClick={() => tapCell(r, c)}
                           aria-label={value === 0 ? `Row ${r + 1} column ${c + 1}, empty` : `Row ${r + 1} column ${c + 1}, number ${value}`}
-                          className={`grid aspect-square w-full place-items-center rounded-xl text-lg font-black tabular-nums transition-all duration-150 sm:text-xl ${
+                          style={{ fontSize: cellFontSize }}
+                          className={`grid aspect-square w-full place-items-center rounded-xl font-black tabular-nums transition-all duration-150 ${
                             value === 0
                               ? "bg-slate-700/40"
                               : "bg-slate-600/80 text-slate-100 hover:bg-purple-500/80"
@@ -714,7 +705,7 @@ export default function FindNumberPage() {
           <p className="mt-1 text-center text-[11px] text-muted-foreground">
             {hintMove
               ? `Hint: find ${hintMove.value} at row ${hintMove.row + 1}, column ${hintMove.col + 1}`
-              : "Tap numbers in order 1, 2, 3… · Z undo · R reset"}
+              : "Tap numbers in order 1, 2, 3… · R reset"}
           </p>
         </section>}
       </section>
@@ -724,7 +715,7 @@ export default function FindNumberPage() {
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Your progress ({game?.state.moves ?? 0} taps, {foundCount}/{game?.state.count ?? 0} numbers found) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
-        <div className="flex gap-2 pt-2">
+        <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
         </div>
@@ -743,7 +734,7 @@ export default function FindNumberPage() {
               "Tap the number you need next — the board highlights it in purple.",
               "Tapping a wrong number counts as a mistake and lowers your score.",
               "On Hard and Expert, the remaining numbers reshuffle to new cells after every correct pick.",
-              "Undo (Z) and reset (R) are always available.",
+              "Reset (R) is always available.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-purple-500/10 text-xs font-bold text-purple-700 dark:text-purple-300">{index + 1}</span>
@@ -768,7 +759,6 @@ export default function FindNumberPage() {
               {[
                 ["Tap a number", "Finds it if it's next in order"],
                 ["Tap a wrong number", "Counts as a mistake"],
-                ["Undo button", "Reverses the last tap"],
                 ["Reset button", "Restores the starting grid"],
                 ["Pause button", "Freezes the timer while you think"],
               ].map(([action, result]) => (
@@ -783,7 +773,6 @@ export default function FindNumberPage() {
             <p className="mb-2 font-semibold text-foreground">Keyboard</p>
             <div className="space-y-1.5 text-muted-foreground">
               {[
-                ["Z or U", "Undo the last tap"],
                 ["R", "Reset the grid to the start"],
                 ["Esc", "Clear the hint highlight"],
                 ["Space or P", "Pause / resume the timer"],

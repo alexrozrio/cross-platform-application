@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameActionBar, GameStatsBar, type GameStatsAccent } from "@/components/game-stats-bar";
+import { GameStatsBar, type GameStatsAccent } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
 import { HintButton } from "@/components/hint-button";
 import { GameSoundToggle } from "@/components/game-sound-toggle";
@@ -545,7 +545,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
         <div className="min-w-0 space-y-3 sm:space-y-4">
 
         {/* Options */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+        <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
           <button onClick={() => setLocation(`/profile?tab=${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Users className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores & progress</span></span></button>
           <button onClick={() => setLocation(`/leaderboard/${quizGameId(subjectId)}`)} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:bg-muted/50"><Trophy className={`h-5 w-5 shrink-0 ${subject.theme.text}`} /><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top quizzer</span></span></button>
         </div>
@@ -628,10 +628,6 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           </div>
           <FavoriteButton gameId={quizGameId(subjectId)} className="shrink-0" />
         </div>
-        <GameActionBar placement="primary" className={`mb-2 border ${subject.theme.border} bg-gradient-to-br ${subject.gradient} ${subject.gradientDark}`}>
-          <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
-        </GameActionBar>
-
         <div className="mb-2 flex items-center gap-2">
           <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full transition-all ${subject.theme.fill}`} style={{ width: `${((game.index + (picked !== null ? 1 : 0)) / game.questions.length) * 100}%` }} /></div>
         </div>
@@ -683,6 +679,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
           ]}
         >
           <GameSoundToggle sounds={sounds} />
+          <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} className="h-8 shrink-0 gap-1 px-2" />
           {!game.dailyDate && !game.challengeId && (
             <select value={game.level} disabled={picked !== null} onChange={(event) => startGame(event.target.value as QuizLevel)} aria-label="Change quiz level" className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:ring-2 focus:ring-primary disabled:opacity-50">
               {levels.map((level) => <option key={level} value={level}>{subject.levels[level].label}</option>)}
@@ -701,16 +698,16 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
       {showConfetti && <Confetti />}
       <div className="flex justify-end"><FavoriteButton gameId={quizGameId(subjectId)} /></div>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden rounded-2xl p-5 text-center text-white shadow-xl sm:p-6" style={{ background: `linear-gradient(135deg, ${subject.theme.hex}, ${subject.theme.hex}dd 55%, ${subject.theme.hex}bb)` }}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{subject.emoji}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? `Daily ${subject.shortName} Quiz` : subject.name} complete</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? `Daily ${subject.shortName} Quiz` : subject.name} complete</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{game.correct}/{game.questions.length} correct · {accuracy}%</h1>
-          <p className="text-sm text-white/85">{subject.levels[game.level].label} · finished in {fmt(elapsed)}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily quiz</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{subject.levels[game.level].label} · finished in {fmt(elapsed)}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily quiz</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4" /> Share your result</Button>
         </div>

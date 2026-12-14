@@ -671,17 +671,17 @@ export default function CrescentPage() {
     const cardsDown = 96 - game.state.tableau.reduce((n, pile) => n + pile.length, 0);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
       {showConfetti && <Confetti />}
-      <section className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-center text-white shadow-xl sm:p-6 ${won ? "from-sky-500 via-orange-500 to-yellow-500 shadow-sky-500/20" : "from-slate-600 via-slate-700 to-slate-800 shadow-slate-500/20"}`}>
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🌙"}</div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">{game.dailyDate ? "Daily Crescent" : "Crescent"} {won ? "won" : "ended"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Crescent" : "Crescent"} {won ? "won" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Crescent cleared!" : "Run ended"}</h1>
-          <p className="text-sm text-white/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} moves · {cardsDown}/96 cleared · Score {finalScore.toLocaleString()}</p>
-          {game.dailyDate && <p className="text-sm font-semibold text-white/90">📅 Today&apos;s shared daily deal</p>}
-          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-sky-100">🏆 New personal best score!</p>}
-          {game.challengeId && <p className="pt-1 text-sm font-bold text-white">⚔️ Challenge score submitted</p>}
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} moves · {cardsDown}/96 cleared · Score {finalScore.toLocaleString()}</p>
+          {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily deal</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
           <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
           <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4"/> Share your result</Button>
         </div>
@@ -775,7 +775,7 @@ export default function CrescentPage() {
             </div>
           </div>
           <div className="min-w-0 space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
             <button onClick={() => setLocation("/profile?tab=crescent")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
             <button onClick={() => setLocation("/leaderboard/crescent")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-sky-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-sky-600"/><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
@@ -851,7 +851,7 @@ export default function CrescentPage() {
           <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               className="overflow-x-auto rounded-2xl bg-gradient-to-br from-sky-800 via-sky-900 to-sky-950 p-2.5 shadow-lg shadow-sky-950/30 sm:p-4"
-              style={{ "--card-w": isWide ? "clamp(32px, min(5.5vw, 8dvh), 46px)" : "clamp(24px, min(8.7vw, 10dvh), 40px)" } as React.CSSProperties}
+              style={{ "--card-w": isWide ? "clamp(32px, min(5.5vw, 8dvh), 46px)" : "clamp(22px, min(7.4vw, 10dvh), 40px)" } as React.CSSProperties}
             >
               {state && cfg ? (
                 <div className="relative mx-auto w-full" style={{ maxWidth: "100%" }}>
@@ -910,7 +910,7 @@ export default function CrescentPage() {
                         })}
                       </div>
                       {/* Foundations — center deck: up row (A→K) over down row (K→A) */}
-                      <div className="absolute left-1/2 top-1/2 z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-4 justify-items-center gap-x-[0.15em] gap-y-[0.4em]" role="group" aria-label="Foundations" style={{ width: "calc(4.6 * (var(--card-w)))" }}>
+                      <div className="absolute left-1/2 top-1/2 z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-4 justify-items-center gap-x-[calc(var(--card-w)*0.05)] gap-y-[calc(var(--card-w)*0.13)]" role="group" aria-label="Foundations" style={{ width: "calc(4.6 * (var(--card-w)))" }}>
                         {[0, 1, 2, 3].map((suit) => <React.Fragment key={`u${suit}`}>{foundationButton("up", suit)}</React.Fragment>)}
                         {[0, 1, 2, 3].map((suit) => <React.Fragment key={`d${suit}`}>{foundationButton("down", suit)}</React.Fragment>)}
                       </div>
@@ -918,7 +918,7 @@ export default function CrescentPage() {
                   ) : (
                     <>
                   {/* Foundations — 4 suits × (up A→K, down K→A), inside the arc */}
-                  <div className="absolute left-1/2 top-[5%] z-10 flex -translate-x-1/2 gap-[0.1em]" role="group" aria-label="Foundations">
+                  <div className="absolute left-1/2 top-[5%] z-10 flex -translate-x-1/2 gap-[calc(var(--card-w)*0.06)]" role="group" aria-label="Foundations">
                     {[0, 1, 2, 3].map((suit) => (
                       <React.Fragment key={suit}>
                         {foundationButton("up", suit)}
@@ -1016,7 +1016,7 @@ export default function CrescentPage() {
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Your progress ({game?.state.moves ?? 0} moves, {cardsDown}/96 cleared, score {game ? crescentScore(game.state) : 0}) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
-        <div className="flex gap-2 pt-2">
+        <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
         </div>

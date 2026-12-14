@@ -9,6 +9,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
   Trophy,
   Medal,
   Award,
@@ -409,17 +415,55 @@ function PointsGuide() {
       all: "All four levels",
     },
   ] as const;
+
+  const baseTierRows: {
+    tier: keyof typeof TIER_META;
+    points: string;
+    length: string;
+    examples: string;
+  }[] = [
+    {
+      tier: "quick",
+      points: "150 · 250 · 600 · 1300",
+      length: "≤ ~7 min",
+      examples: "Quizzes, Odd Images, Memory Order, Memory Match",
+    },
+    {
+      tier: "standard",
+      points: "250 · 450 · 800 · 1600",
+      length: "~10 min",
+      examples: "Board puzzles, Pipe/Light Connect, Word Search, Minesweeper",
+    },
+    {
+      tier: "long",
+      points: "350 · 600 · 1000 · 2000",
+      length: "15–75 min",
+      examples: "Mahjong, 2048, Slide Puzzle, Jigsaw, Rubik's",
+    },
+  ];
+
+  const tierGroups = (["quick", "standard", "long"] as const).map((tier) => ({
+    ...TIER_META[tier],
+    rows: SCORE_TIER_ROWS.filter((row) => row.tier === tier),
+  }));
+
   return (
     <div className="rounded-2xl border border-border overflow-hidden">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-4 bg-card hover:bg-muted/40 transition-colors text-left"
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-4 px-5 py-4 bg-card hover:bg-muted/40 transition-colors text-left"
       >
-        <div>
-          <p className="font-semibold text-sm">How points are calculated</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Speed, difficulty, mistakes and hints all matter
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Calculator className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-semibold text-sm">How points are calculated</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Speed, difficulty, mistakes and hints all matter
+            </p>
+          </div>
         </div>
         {open ? (
           <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -428,169 +472,161 @@ function PointsGuide() {
         )}
       </button>
       {open && (
-        <div className="border-t border-border px-5 py-4 bg-muted space-y-4">
-          {/* Modifiers */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Score modifiers
-            </p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-              <span>⚡ Fast finish bonus</span>
-              <span className="font-mono text-right text-green-600 font-semibold">
-                up to +50%
-              </span>
-              <span>❌ Per mistake penalty</span>
-              <span className="font-mono text-right text-red-500">
-                −5% each
-              </span>
-              <span>💡 Per hint penalty</span>
-              <span className="font-mono text-right text-orange-500">
-                −10% each
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2 italic">
-              Fast bonus: finish before par time to earn up to +50%. The faster,
-              the higher the bonus.
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Base point tiers
-            </p>
-            <p className="text-xs text-muted-foreground mb-2">
-              Every game's base points scale with expected effort — quick games
-              pay less, longer games pay more. Easy → Expert base points:
-            </p>
-            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-              <div className="rounded-lg border px-2 py-1.5">
-                <p className="font-semibold text-green-700">Quick</p>
-                <p className="font-mono text-muted-foreground">150 · 250 · 600 · 1300</p>
-                <p className="text-[9px] text-muted-foreground">≤ ~7 min · quizzes, Odd Images, Memory Order, Memory Match</p>
-              </div>
-              <div className="rounded-lg border px-2 py-1.5">
-                <p className="font-semibold text-blue-700">Standard</p>
-                <p className="font-mono text-muted-foreground">250 · 450 · 800 · 1600</p>
-                <p className="text-[9px] text-muted-foreground">~10 min · board puzzles, Pipe/Light Connect, quiz games, Word Search, Minesweeper</p>
-              </div>
-              <div className="rounded-lg border px-2 py-1.5">
-                <p className="font-semibold text-orange-700">Long</p>
-                <p className="font-mono text-muted-foreground">350 · 600 · 1000 · 2000</p>
-                <p className="text-[9px] text-muted-foreground">15–75 min · Mahjong, 2048, Slide Puzzle, Jigsaw, Rubik's</p>
-              </div>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2 italic">
-              Sudoku keeps its own grid×difficulty scale (its 16×16 Expert is
-              the app's hardest content). Within each tier, faster finishes,
-              fewer mistakes/hints and better efficiency still multiply the
-              base — see each game's formula below.
-            </p>
-          </div>
-          {/* Base points & XP — every game, grouped by tier */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Base points &amp; XP — every game
-            </p>
-            <p className="text-xs text-muted-foreground mb-2">
-              Each cell shows base points with the XP awarded per win below.
-              XP builds your rank — it's added after every completed game
-              regardless of speed or mistakes, and harder levels reward more.
-              ①–④ = progression order (Easy → Expert, or size order for games
-              with custom level names). Full formulas are in each game's
-              leaderboard tab.
-            </p>
-            <div className="rounded-xl border overflow-x-auto text-xs">
-              <div className="min-w-[560px]">
-                <div className="grid grid-cols-[1.4fr_0.8fr_repeat(4,1fr)] bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                  <span>Game</span>
-                  <span className="text-center">Tier</span>
-                  <span className="text-center">①</span>
-                  <span className="text-center">②</span>
-                  <span className="text-center">③</span>
-                  <span className="text-center">④</span>
-                </div>
-                {SCORE_TIER_ROWS.map((row, i) => (
-                  <div key={row.game} className={`grid grid-cols-[1.4fr_0.8fr_repeat(4,1fr)] px-3 py-1.5 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
-                    <span className="font-semibold text-foreground">{row.game}</span>
-                    <span className={`text-center font-semibold ${TIER_META[row.tier].cls}`}>{TIER_META[row.tier].label}</span>
-                    {row.bases.map((b, j) => (
-                      <span key={j} className="text-center font-mono leading-tight">
-                        {b.toLocaleString()}
-                        {row.xps?.[j] != null && (
-                          <span className="block text-[9px] font-semibold text-amber-600">
-                            +{row.xps[j]} XP
-                          </span>
-                        )}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              ①–④ = Easy → Expert for most games; board/grid/puzzle size order
-              for the rest. Exceptions: <span className="font-semibold text-foreground">Sudoku</span> XP is per
-              difficulty (Easy 1 · Med 2 · Hard 3 · Expert 5) on every grid;
-              <span className="font-semibold text-foreground"> Jigsaw</span> XP is per board size
-              (2×2 → 1 XP · 3×3 → 2 XP · 4×4 → 3 XP · 5×5 → 4 XP); Memory Match, Word
-              Search &amp; Minesweeper only award XP on wins.
-            </p>
-          </div>
+        <div className="border-t border-border bg-muted px-4 py-5 sm:px-6 space-y-5">
+          <p className="text-sm text-muted-foreground">
+            Points reward faster, cleaner runs. XP is tracked separately and is
+            awarded for every completed game.
+          </p>
 
-          {/* Formulas at a glance */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Formulas at a glance
-            </p>
-            <div className="rounded-xl border px-4 py-3 space-y-1.5">
-              {SCORE_FORMULAS.map((f) => (
-                <p key={f.game} className="text-[11px] text-muted-foreground leading-relaxed">
-                  <span className="font-semibold text-foreground">{f.game}</span>
-                  {" — "}
-                  <span className="font-mono">{f.formula}</span>
-                </p>
-              ))}
-              <p className="text-[10px] text-muted-foreground italic pt-1">
-                Every formula ends with a 10-point minimum. Time bonus = up to
-                +50% for finishing under par. Daily &amp; friend challenges use
-                the same formulas with shared seeds.
+          <section className="space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold">What affects score</h3>
+              <p className="text-xs text-muted-foreground">
+                Base points are adjusted by speed, mistakes, and hints.
               </p>
             </div>
-          </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-border bg-background/80 p-4">
+                <p className="text-xs font-semibold text-muted-foreground">Fast finish</p>
+                <p className="mt-1 font-mono text-xl font-bold text-green-600">Up to +50%</p>
+                <p className="mt-1 text-xs text-muted-foreground">Beat par time; faster finishes earn more.</p>
+              </div>
+              <div className="rounded-xl border border-border bg-background/80 p-4">
+                <p className="text-xs font-semibold text-muted-foreground">Mistakes</p>
+                <p className="mt-1 font-mono text-xl font-bold text-red-500">−5% each</p>
+                <p className="mt-1 text-xs text-muted-foreground">Applied per mistake where the game tracks them.</p>
+              </div>
+              <div className="rounded-xl border border-border bg-background/80 p-4">
+                <p className="text-xs font-semibold text-muted-foreground">Hints</p>
+                <p className="mt-1 font-mono text-xl font-bold text-orange-500">−10% each</p>
+                <p className="mt-1 text-xs text-muted-foreground">Applied per hint where the game tracks them.</p>
+              </div>
+            </div>
+          </section>
 
-          {/* Game Modes */}
-          <div>
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              🎮 Game Modes
-            </p>
-            <p className="text-xs text-muted-foreground mb-3">
-              Your Game Mode (set in Profile) controls which grid sizes and difficulties are available to you across all games and challenges.
-            </p>
-            <div className="rounded-xl border overflow-x-auto text-xs">
-              <div className="min-w-[420px]">
-                <div className="grid grid-cols-4 bg-muted-foreground/15 text-[10px] font-semibold text-muted-foreground px-3 py-2">
-                  <span>Game</span>
-                  <span className="text-center text-green-700">👶 Kids</span>
-                  <span className="text-center text-blue-700">🧑 Adult</span>
-                  <span className="text-center text-violet-700">🌍 4 All</span>
+          <section className="rounded-xl border border-border bg-background/80 p-4 space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold">Base points by effort</h3>
+              <p className="text-xs text-muted-foreground">
+                Every game's base points scale with expected effort — quick games pay less, longer games pay more.
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="min-w-[620px]">
+                <div className="grid grid-cols-[0.7fr_1.2fr_0.8fr_1.6fr] bg-muted/50 text-[11px] font-semibold text-muted-foreground px-3 py-2">
+                  <span>Tier</span>
+                  <span>Base points · Easy → Expert</span>
+                  <span>Length</span>
+                  <span>Example games</span>
                 </div>
-                {gameModeRows.map((row, i) => (
-                  <div
-                    key={row.game}
-                    className={`grid grid-cols-4 px-3 py-2 ${i % 2 !== 0 ? "bg-muted/20" : ""}`}
-                  >
-                    <span className="font-semibold text-foreground">{row.game}</span>
-                    <span className="text-center text-muted-foreground">{row.kids}</span>
-                    <span className="text-center text-muted-foreground">{row.adult}</span>
-                    <span className="text-center text-muted-foreground">{row.all}</span>
+                {baseTierRows.map((row) => (
+                  <div key={row.tier} className="grid grid-cols-[0.7fr_1.2fr_0.8fr_1.6fr] border-t border-border px-3 py-2 text-xs">
+                    <span className={`font-semibold ${TIER_META[row.tier].cls}`}>{TIER_META[row.tier].label}</span>
+                    <span className="font-mono text-muted-foreground">{row.points}</span>
+                    <span className="text-muted-foreground">{row.length}</span>
+                    <span className="text-muted-foreground">{row.examples}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2 italic">
-              Leaderboard scores from all modes appear together — a Kids-mode player and an Adult-mode player can both rank on the same board.
-              Change your mode anytime under Profile → Game Mode.
+            <p className="text-[11px] text-muted-foreground">
+              Sudoku keeps its own grid×difficulty scale (its 16×16 Expert is the app's hardest content). Within each tier, faster finishes, fewer mistakes/hints and better efficiency still multiply the base.
             </p>
-          </div>
+          </section>
+
+          <Accordion type="multiple" defaultValue={["points-xp"]} className="space-y-3">
+            <AccordionItem value="points-xp" className="rounded-xl border border-border bg-background/80 px-4 border-b-0">
+              <AccordionTrigger className="py-3 text-sm font-semibold hover:no-underline">Base points &amp; XP by game</AccordionTrigger>
+              <AccordionContent>
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Each cell shows base points with the XP awarded per win below. XP builds your rank — it's added after every completed game regardless of speed or mistakes, and harder levels reward more. ①–④ = progression order (Easy → Expert, or size order for games with custom level names).
+                </p>
+                <div className="space-y-4">
+                  {tierGroups.map((group) => (
+                    <div key={group.label} className="overflow-hidden rounded-lg border border-border">
+                      <div className="bg-muted/50 px-3 py-2 text-xs font-semibold">{group.label} games</div>
+                      <div className="overflow-x-auto">
+                        <div className="min-w-[560px]">
+                          <div className="grid grid-cols-[1.5fr_repeat(4,1fr)] bg-muted-foreground/10 text-[11px] font-semibold text-muted-foreground px-3 py-2">
+                            <span>Game</span>
+                            <span className="text-center">①</span>
+                            <span className="text-center">②</span>
+                            <span className="text-center">③</span>
+                            <span className="text-center">④</span>
+                          </div>
+                          {group.rows.map((row, i) => (
+                            <div key={row.game} className={`grid grid-cols-[1.5fr_repeat(4,1fr)] px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
+                              <span className="font-semibold text-foreground">{row.game}</span>
+                              {row.bases.map((b, j) => (
+                                <span key={j} className="text-center font-mono leading-tight">
+                                  {b.toLocaleString()}
+                                  {row.xps?.[j] != null && (
+                                    <span className="block text-[10px] font-semibold text-amber-600">
+                                      +{row.xps[j]} XP
+                                    </span>
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">
+                  ①–④ = Easy → Expert for most games; board/grid/puzzle size order for the rest. Exceptions: <span className="font-semibold text-foreground">Sudoku</span> XP is per difficulty (Easy 1 · Med 2 · Hard 3 · Expert 5) on every grid; <span className="font-semibold text-foreground">Jigsaw</span> XP is per board size (2×2 → 1 XP · 3×3 → 2 XP · 4×4 → 3 XP · 5×5 → 4 XP); Memory Match, Word Search &amp; Minesweeper only award XP on wins.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="formulas" className="rounded-xl border border-border bg-background/80 px-4 border-b-0">
+              <AccordionTrigger className="py-3 text-sm font-semibold hover:no-underline">Scoring formulas</AccordionTrigger>
+              <AccordionContent>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {SCORE_FORMULAS.map((f) => (
+                    <div key={f.game} className="rounded-lg border border-border bg-muted/30 p-3">
+                      <p className="text-xs font-semibold">{f.game}</p>
+                      <p className="mt-1 font-mono text-[11px] text-muted-foreground leading-relaxed">{f.formula}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">
+                  Every formula ends with a 10-point minimum. Time bonus = up to +50% for finishing under par. Daily &amp; friend challenges use the same formulas with shared seeds.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="modes" className="rounded-xl border border-border bg-background/80 px-4 border-b-0">
+              <AccordionTrigger className="py-3 text-sm font-semibold hover:no-underline">Game modes</AccordionTrigger>
+              <AccordionContent>
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Your Game Mode (set in Profile) controls which grid sizes and difficulties are available across all games and challenges.
+                </p>
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <div className="min-w-[420px]">
+                    <div className="grid grid-cols-4 bg-muted/50 text-[11px] font-semibold text-muted-foreground px-3 py-2">
+                      <span>Game</span>
+                      <span className="text-center text-green-700">Kids</span>
+                      <span className="text-center text-blue-700">Adult</span>
+                      <span className="text-center text-violet-700">All modes</span>
+                    </div>
+                    {gameModeRows.map((row, i) => (
+                      <div key={row.game} className={`grid grid-cols-4 border-t border-border px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
+                        <span className="font-semibold text-foreground">{row.game}</span>
+                        <span className="text-center text-muted-foreground">{row.kids}</span>
+                        <span className="text-center text-muted-foreground">{row.adult}</span>
+                        <span className="text-center text-muted-foreground">{row.all}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">
+                  Leaderboard scores from all modes appear together — a Kids-mode player and an Adult-mode player can both rank on the same board. Change your mode anytime under Profile → Game Mode.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       )}
     </div>
@@ -2682,7 +2718,7 @@ function NonogramScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "5×5 grid", par: "4:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "10×10 grid", par: "10:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "15×15 grid", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "20×20 grid", par: "30:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Kids", tubes: "5×5 grid", par: "4:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "8×8 grid", par: "6:40", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "10×10 grid", par: "10:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "12×12 grid", par: "15:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>

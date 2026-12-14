@@ -47,7 +47,7 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onH
           <Button
             variant="ghost"
             size="sm"
-            className="game-page-header-help shrink-0 px-2 sm:hidden"
+            className="game-page-header-help shrink-0 px-2"
             onClick={onHelp}
             aria-label="How to play"
             data-testid="button-game-help"

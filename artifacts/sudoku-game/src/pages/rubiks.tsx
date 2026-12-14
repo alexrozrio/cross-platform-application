@@ -339,7 +339,7 @@ export default function RubiksPage() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
 
         {/* Quick links — Stats & Leaderboard */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+        <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
           <button
             onClick={() => setLocation("/profile?tab=rubiks")}
             className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left sm:p-3 transition hover:border-rose-300 hover:bg-muted/50"

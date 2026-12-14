@@ -148,7 +148,7 @@ const NUMBER_SUMS_FEATURES = [
 
 const NONOGRAM_FEATURES = [
   { icon: Grid3x3, label: "Fill cells, match clues", desc: "Row and column clues list the lengths of filled runs — tap cells to fill or empty them until every clue matches." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Easy is a 5×5 grid; Medium 10×10, Hard 15×15, and Expert 20×20 scale the deduction challenge." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Easy is a 5×5 grid; Medium 8×8, Hard 10×10, and Expert 12×12 scale the deduction challenge." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded puzzle each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient taps — fewer wasted moves, bigger score." },
 ];
