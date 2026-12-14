@@ -30,7 +30,7 @@ export function GamePageHeader({ title, subtitle, backLabel, onBack, gameId, onH
   return (
     <div
       className={cn(
-        "relative isolate mb-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 px-3 py-2 shadow-lg sm:mb-4 sm:px-4 sm:py-3",
+        "relative isolate mb-2 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 px-3 py-2 shadow-lg sm:mb-3 sm:px-4 sm:py-3",
         className,
       )}
     >

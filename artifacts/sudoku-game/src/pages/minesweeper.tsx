@@ -431,7 +431,7 @@ export default function MinesweeperPage() {
     const mineCount = game.mines.filter(Boolean).length;
     const flagCount = game.flagged.filter(Boolean).length;
     const won = game.status === "won";
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -497,7 +497,7 @@ export default function MinesweeperPage() {
 
   if (pendingLoss && game) {
     const mineCount = game.mines.filter(Boolean).length;
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">💥</div>

@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
 import { useThemeImageSrc } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { Confetti } from "@/components/confetti";
 import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -788,7 +788,7 @@ export default function JigsawPage() {
 
   if (phase === "setup") {
     return (
-      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-5">
+      <main className="mx-auto flex min-h-0 w-full min-w-0 max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 text-foreground sm:gap-5 sm:px-5 sm:pt-4">
         {/* Top bar */}
         <GamePageHeader
           title="Jigsaw Puzzle"
@@ -1085,7 +1085,7 @@ export default function JigsawPage() {
               <ReferenceImage themeId={puzzleThemeId} imageKey={result.imageKey} className="h-full w-full object-cover" />
             </div>
           </div>
-          {!config.dailyDate && <Link href="/jigsaw-challenge" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:border-primary"><CalendarDays size={16} /> Try today&apos;s daily challenge</Link>}
+          {!config.dailyDate && !hasLinkedChallenge && <Link href="/jigsaw-challenge" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:border-primary"><CalendarDays size={16} /> Try today&apos;s daily challenge</Link>}
         </section>
 
         {hasLinkedChallenge && <section className="mt-3 rounded-xl border border-primary/25 bg-card p-4 text-center" aria-live="polite">
@@ -1206,47 +1206,6 @@ export default function JigsawPage() {
         onHelp={() => setInfoModal("rules")}
       />
 
-      {/* Top controls — single line */}
-      <GameActionBar placement="primary" className="mb-3 border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-100 text-xs sm:mb-4 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60">
-
-          {!hasLinkedChallenge && (
-            <button
-              type="button"
-              onClick={openCluePreview}
-              disabled={referencePeeksUsed >= JIGSAW_MAX_REFERENCE_PEEKS || clueOpen}
-              aria-label={`Show picture clue, ${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining`}
-              title={`${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining · 5s preview`}
-              data-testid="button-jigsaw-clue"
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-1.5 text-[11px] font-semibold text-sky-800 transition hover:border-sky-500 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-2 sm:text-xs dark:bg-sky-950/30 dark:text-sky-200"
-            >
-              <Eye size={13} className="sm:size-[14px]" />
-              <span className="hidden sm:inline">Clue</span>
-              <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed)}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS ? () => revealPieceNumber() : handleRewardedTip}
-            disabled={
-              isShowingRewardedTip ||
-              (revealedPieceNumbers.length >= JIGSAW_MAX_PIECE_NUMBER_HINTS && !canEarnExtraTip) ||
-              hintablePieces.length === 0
-            }
-            aria-label={canEarnExtraTip ? "Watch an ad for one extra piece tip" : `Reveal a piece number, ${Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)} tips remaining`}
-            title={revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS ? "Reveal the number of one unmatched piece" : "Watch an ad to reveal one extra piece number"}
-            data-testid="button-jigsaw-tip"
-            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 text-[11px] font-semibold text-amber-800 transition hover:border-amber-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-950/30 dark:text-amber-200 sm:h-9 sm:px-2 sm:text-xs"
-          >
-            <Lightbulb size={13} className="sm:size-[14px]" />
-            <span className="hidden sm:inline">
-              {revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS
-                ? "Tip"
-                : !canShowRewardedTip ? "0" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}
-            </span>
-            <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)}</span>
-          </button>
-      </GameActionBar>
-
       {/* Loose pieces tray — compact strip above the board */}
       <section className="mb-3 rounded-2xl border border-border bg-card px-3 py-2">
         <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -1303,6 +1262,43 @@ export default function JigsawPage() {
           { key: "left", icon: Grip, value: tray.length, suffix: "loose" },
         ]}
       >
+        {!hasLinkedChallenge && (
+          <button
+            type="button"
+            onClick={openCluePreview}
+            disabled={referencePeeksUsed >= JIGSAW_MAX_REFERENCE_PEEKS || clueOpen}
+            aria-label={`Show picture clue, ${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining`}
+            title={`${JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed} clues remaining · 5s preview`}
+            data-testid="button-jigsaw-clue"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2 text-xs font-semibold text-sky-800 transition hover:border-sky-500 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-2.5 dark:bg-sky-950/30 dark:text-sky-200"
+          >
+            <Eye size={14} />
+            <span className="hidden sm:inline">Clue</span>
+            <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_REFERENCE_PEEKS - referencePeeksUsed)}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS ? () => revealPieceNumber() : handleRewardedTip}
+          disabled={
+            isShowingRewardedTip ||
+            (revealedPieceNumbers.length >= JIGSAW_MAX_PIECE_NUMBER_HINTS && !canEarnExtraTip) ||
+            hintablePieces.length === 0
+          }
+          aria-label={canEarnExtraTip ? "Watch an ad for one extra piece tip" : `Reveal a piece number, ${Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)} tips remaining`}
+          title={revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS ? "Reveal the number of one unmatched piece" : "Watch an ad to reveal one extra piece number"}
+          data-testid="button-jigsaw-tip"
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 text-xs font-semibold text-amber-800 transition hover:border-amber-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-amber-950/30 dark:text-amber-200 sm:h-9 sm:px-2.5"
+        >
+          <Lightbulb size={14} />
+          <span className="hidden sm:inline">
+            {revealedPieceNumbers.length < JIGSAW_MAX_PIECE_NUMBER_HINTS
+              ? "Tip"
+              : !canShowRewardedTip ? "0" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}
+          </span>
+          <span className="tabular-nums">{Math.max(0, JIGSAW_MAX_PIECE_NUMBER_HINTS - revealedPieceNumbers.length)}</span>
+        </button>
+
         {!hasLinkedChallenge && <button type="button" onClick={() => startGame(undefined, undefined, false)} aria-label="Restart puzzle" data-testid="button-restart-jigsaw" className="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-background text-foreground transition hover:border-primary hover:text-primary sm:h-auto sm:w-auto sm:px-4 sm:py-2 sm:text-sm"><RotateCcw size={13} /><span className="hidden sm:inline">Restart</span></button>}
 
         <GameSoundToggle sounds={sounds} testId="button-jigsaw-sound" />

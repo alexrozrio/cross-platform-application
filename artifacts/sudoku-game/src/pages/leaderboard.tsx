@@ -511,7 +511,18 @@ function PointsGuide() {
                 Every game's base points scale with expected effort — quick games pay less, longer games pay more.
               </p>
             </div>
-            <div className="overflow-x-auto rounded-lg border border-border">
+            <div className="space-y-2 sm:hidden">
+              {baseTierRows.map((row) => (
+                <div key={row.tier} className="rounded-lg border border-border bg-background/80 px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-semibold ${TIER_META[row.tier].cls}`}>{TIER_META[row.tier].label}</span>
+                    <span className="font-mono text-xs font-semibold text-muted-foreground">{row.points}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">{row.length} · {row.examples}</p>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
               <div className="min-w-[620px]">
                 <div className="grid grid-cols-[0.7fr_1.2fr_0.8fr_1.6fr] bg-muted/50 text-[11px] font-semibold text-muted-foreground px-3 py-2">
                   <span>Tier</span>
@@ -545,7 +556,22 @@ function PointsGuide() {
                   {tierGroups.map((group) => (
                     <div key={group.label} className="overflow-hidden rounded-lg border border-border">
                       <div className="bg-muted/50 px-3 py-2 text-xs font-semibold">{group.label} games</div>
-                      <div className="overflow-x-auto">
+                      <div className="sm:hidden">
+                        {group.rows.map((row, i) => (
+                          <div key={row.game} className={`px-3 py-2 text-xs ${i % 2 !== 0 ? "bg-muted/20" : ""}`}>
+                            <p className="font-semibold text-foreground">{row.game}</p>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {row.bases.map((b, j) => (
+                                <span key={j} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                  {j + 1}. {b.toLocaleString()}
+                                  {row.xps?.[j] != null && <span className="font-semibold text-amber-600"> +{row.xps[j]} XP</span>}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="hidden overflow-x-auto sm:block">
                         <div className="min-w-[560px]">
                           <div className="grid grid-cols-[1.5fr_repeat(4,1fr)] bg-muted-foreground/10 text-[11px] font-semibold text-muted-foreground px-3 py-2">
                             <span>Game</span>
@@ -603,7 +629,19 @@ function PointsGuide() {
                 <p className="mb-3 text-xs text-muted-foreground">
                   Your Game Mode (set in Profile) controls which grid sizes and difficulties are available across all games and challenges.
                 </p>
-                <div className="overflow-x-auto rounded-lg border border-border">
+                <div className="space-y-2 sm:hidden">
+                  {gameModeRows.map((row) => (
+                    <div key={row.game} className="rounded-lg border border-border bg-background/80 px-3 py-2.5">
+                      <p className="text-xs font-semibold text-foreground">{row.game}</p>
+                      <dl className="mt-1.5 space-y-1 text-[11px] text-muted-foreground">
+                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-green-700">Kids</dt><dd>{row.kids}</dd></div>
+                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-blue-700">Adult</dt><dd>{row.adult}</dd></div>
+                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-violet-700">All modes</dt><dd>{row.all}</dd></div>
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
                   <div className="min-w-[420px]">
                     <div className="grid grid-cols-4 bg-muted/50 text-[11px] font-semibold text-muted-foreground px-3 py-2">
                       <span>Game</span>
@@ -4456,7 +4494,7 @@ export default function Leaderboard({
                     : "Weekly, monthly, and all-time rankings across all games.";
 
   return (
-    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-3 sm:space-y-8 animate-in fade-in duration-500">
+    <div className="max-w-2xl md:max-w-3xl lg:max-w-6xl mx-auto w-full space-y-3 sm:space-y-6 animate-in fade-in duration-500">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 bg-card rounded-xl sm:rounded-2xl px-3 py-2.5 sm:px-5 sm:py-4 border border-border">
           <div className="space-y-0.5 min-w-0 flex-1">

@@ -280,8 +280,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   ? "max-w-4xl"
                   : "max-w-4xl lg:max-w-6xl",
             isGamePage
-              ? "px-2 py-2 sm:px-4 md:px-8 md:pt-4 md:pb-8"
-              : "px-2 py-4 sm:px-4 md:px-8 md:pt-4 md:pb-8",
+              ? "px-2 py-2 sm:px-4 md:px-8 md:pt-2 md:pb-8"
+              : "px-2 pt-2 pb-4 sm:px-4 md:px-8 md:pt-2 md:pb-8",
           ].join(" ")}
           style={{ paddingBottom: "calc(5rem + max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px)))" }}
         >

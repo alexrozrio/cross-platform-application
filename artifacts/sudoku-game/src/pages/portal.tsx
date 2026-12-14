@@ -3401,7 +3401,7 @@ function PortalGameEntries({
                       <span className="text-center text-sm font-black leading-tight text-slate-900 dark:text-white">{game.name}</span>
                     </span>
                   )}
-                  <FavoriteButton gameId={game.id} className="absolute right-1.5 top-1.5 z-10 h-7 w-7 bg-white/70 dark:bg-slate-950/60" />
+                  <FavoriteButton gameId={game.id} className="absolute right-0 top-0 z-10 h-7 w-7 bg-white/70 dark:bg-slate-950/60" />
                 </div>
               );
             })}

@@ -1634,7 +1634,7 @@ export default function Game({ id }: { id: string }) {
   // ── Full-page Game Over result screen ────────────────────────────────────────
   if (isGameOver) {
     return (
-      <div className="max-w-lg mx-auto w-full space-y-6 animate-in fade-in duration-500 pt-4">
+      <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2">
         <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
         <div className="rounded-2xl bg-destructive text-destructive-foreground p-6 text-center space-y-3 shadow-lg">
           <div className="text-5xl mb-1">💀</div>
@@ -1763,7 +1763,7 @@ export default function Game({ id }: { id: string }) {
   // ── Full-page Completion result screen ───────────────────────────────────────
   if (isCompleted) {
     return (
-      <div className="max-w-lg mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500 pt-2 sm:pt-4">
+      <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2 sm:pt-3">
         <Confetti />
         <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
 

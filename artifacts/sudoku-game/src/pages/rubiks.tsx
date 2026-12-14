@@ -269,7 +269,7 @@ export default function RubiksPage() {
   // ── select screen ────────────────────────────────────────────────────────
   if (status === "select" || status === "loading") {
     return (
-      <main className="mx-auto flex w-full max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 sm:gap-5 sm:px-5 sm:pt-5">
+      <main className="mx-auto flex w-full max-w-lg md:max-w-2xl lg:max-w-6xl flex-col gap-4 px-3 pb-6 pt-3 sm:gap-5 sm:px-5 sm:pt-4">
         <GamePageHeader
           title="Rubik's Cube"
           subtitle={profile ? `Welcome back, ${profile.username}` : "Twist, turn and solve — beat the clock."}
@@ -358,7 +358,7 @@ export default function RubiksPage() {
 
         {/* Daily challenge banner */}
         <button
-          onClick={() => setLocation("/rubiks?daily=1")}
+          onClick={() => window.location.assign("/rubiks?daily=1")}
           className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-left transition hover:bg-rose-100 sm:px-4 sm:py-3 dark:border-rose-800/40 dark:bg-rose-950/40 dark:hover:bg-rose-950/30"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-100 text-rose-500 dark:bg-rose-900/30"><Flame className="h-4 w-4 sm:h-5 sm:w-5" /></span>
@@ -431,7 +431,7 @@ export default function RubiksPage() {
 
   // ── game screen ──────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-3 py-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-3 pt-2 pb-4">
       <div className="flex items-center justify-between gap-2">
         <button onClick={() => setLocation("/rubiks")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Puzzles
@@ -498,6 +498,11 @@ export default function RubiksPage() {
                   </div>
                 )}
                 {dailyInfo && <DailyChallengePlayNav dailyDate={dailyInfo.date} endpoint="/api/rubiks-daily-challenge" hrefFor={(c) => `/rubiks?daily=${c.date}`} />}
+                {!dailyInfo && !challenge && (
+                  <Button variant="outline" className="w-full gap-2" onClick={() => window.location.assign("/rubiks?daily=1")}>
+                    <Flame className="h-4 w-4" /> Try today&apos;s daily challenge
+                  </Button>
+                )}
                 <div className="flex gap-2">
                   <Button variant="outline" className="flex-1" onClick={() => setLocation("/rubiks")}>Back</Button>
                   <Button className="flex-1" onClick={() => { setGame(null); setStatus("select"); setLocation("/rubiks"); }}>Play again</Button>

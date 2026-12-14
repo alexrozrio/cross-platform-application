@@ -508,7 +508,7 @@ export default function JumblePage() {
   const finished = Boolean(game && (roundDone || game.endedEarly) && !awaitingFinish && game.reviewIndex == null);
 
   if (awaitingFinish && game) {
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       <section className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-sky-50 p-5 text-center shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-cyan-950/50 dark:via-card dark:to-sky-950/40 sm:p-6">
         <div className="relative z-10 space-y-3">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-cyan-500/15 text-3xl">🔤</div>
@@ -527,7 +527,7 @@ export default function JumblePage() {
   if (finished && game) {
     const cfg = JUMBLE_LEVELS[game.difficulty];
     const won = game.index >= game.questions.length;
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />

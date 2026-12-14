@@ -1113,7 +1113,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   // ── Win screen ───────────────────────────────────────────────────────────────
   if (phase === 'won') {
     return (
-      <div className="max-w-lg mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500 pt-2 sm:pt-4">
+      <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2 sm:pt-3">
         <Confetti />
         <div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setInfoModal('rules')} aria-label="How to play"><CircleHelp className="h-5 w-5" /></Button><FavoriteButton gameId={"memory"} /></div>
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">

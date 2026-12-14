@@ -630,7 +630,7 @@ export default function MahjongPage() {
   // ---------- Result screen ----------
   if (game && game.status !== "playing") {
     const doneConfig = MAHJONG_LEVELS[game.level];
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <div className="flex justify-end"><FavoriteButton gameId={"mahjong"} /></div>
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">

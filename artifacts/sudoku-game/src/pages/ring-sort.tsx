@@ -677,7 +677,7 @@ export default function RingSortPage() {
     const won = game.state.won;
     const finalScore = ringSortScore(game.difficulty, elapsed, game.state.moves);
     const sortedCount = game.state.pegs.filter((t) => t.length === cfg.capacity && t.every((c) => c === t[0])).length;
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -870,7 +870,7 @@ export default function RingSortPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-900 via-slate-900 to-slate-950 px-3 pb-3 pt-12 shadow-lg shadow-slate-900/30 sm:px-4 sm:pb-4 sm:pt-14 lg:pt-28">
               <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-violet-400/10 blur-3xl" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-fuchsia-500/10 blur-3xl" />
-              <div className="overflow-x-auto overflow-y-hidden">
+              <div className="ring-sort-pegs-scroll overflow-x-auto overflow-y-hidden pt-6">
               <div className="ring-sort-peg-row relative mx-auto flex w-max min-w-full items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
                 {(viewPegs ?? game.state.pegs).map((peg, index) => {
                   const uniform = peg.length === 0 || peg.every((c) => c === peg[0]);

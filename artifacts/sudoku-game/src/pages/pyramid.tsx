@@ -113,12 +113,14 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
-      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : dimmed ? "opacity-80" : ""}`}
+          : dimmed === "soft"
+            ? `bg-slate-200 shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+            : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
-        <>
+        <span className={`absolute inset-0 ${dimmed === "soft" ? "opacity-60" : ""}`}>
           <span className="absolute left-[6%] top-[4%] flex flex-col items-center leading-none">
             <span className="text-[clamp(9px,2.6vw,13px)] font-black">{RANK_LABELS[cardRank(card)]}</span>
             <span className="text-[clamp(8px,2.2vw,11px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
@@ -128,7 +130,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
             <span className="text-[clamp(9px,2.6vw,13px)] font-black">{RANK_LABELS[cardRank(card)]}</span>
             <span className="text-[clamp(8px,2.2vw,11px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
           </span>
-        </>
+        </span>
       )}
     </button>
   );
@@ -622,7 +624,7 @@ export default function PyramidPage() {
     const won = game.state.won;
     const finalScore = pyramidScore(game.state);
     const cardsDown = game.state.removed.filter(Boolean).length;
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />

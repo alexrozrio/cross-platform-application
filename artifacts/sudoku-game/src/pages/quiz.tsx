@@ -498,7 +498,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
     const dailyConfig = dailyQuizConfig(subject, new Date().toISOString().slice(0, 10));
     const dailyHref = `/quiz-challenge/${subjectId}`;
     return (
-      <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-3 px-3 pt-2 pb-4 sm:space-y-3 sm:px-6 sm:pt-4 sm:pb-8">
         {/* Header banner */}
         <GamePageHeader
           title={`${subject.shortName} Quiz`}
@@ -694,7 +694,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
   // ---------- Result screen ----------
   const accuracy = game.questions.length ? Math.round((game.correct / game.questions.length) * 100) : 0;
   return (
-    <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <div className="flex justify-end"><FavoriteButton gameId={quizGameId(subjectId)} /></div>
       {/* Hero */}

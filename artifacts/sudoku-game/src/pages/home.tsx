@@ -369,7 +369,7 @@ export default function SudokuHome({
   };
 
   return (
-    <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-8">
+    <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full animate-in fade-in duration-500 flex flex-col gap-4 sm:gap-5">
 
       {/* ── Page header ── */}
       <GamePageHeader
@@ -424,7 +424,7 @@ export default function SudokuHome({
       {/* ══════════════════════════════════════════
           New-game hero card — unified responsive layout
           ══════════════════════════════════════════ */}
-      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="relative isolate overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-white via-sky-50 to-indigo-50 p-3 shadow-xl shadow-sky-500/10 dark:border-sky-800/50 dark:from-card dark:via-sky-950/35 dark:to-indigo-950/45 sm:p-5">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-indigo-300/20 blur-2xl dark:bg-indigo-400/10" />
@@ -571,7 +571,7 @@ export default function SudokuHome({
         )}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4 sm:gap-8">
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
 
       {/* ── Quick links ── */}
       <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">

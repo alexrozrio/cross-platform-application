@@ -660,7 +660,7 @@ export default function SpiderPage() {
     const won = game.state.won;
     const finalScore = spiderScore(game.state);
     const runsDown = game.state.foundationsCleared;
-    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-4 px-3 py-5 sm:px-6 sm:py-8">
+    return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
@@ -841,7 +841,7 @@ export default function SpiderPage() {
           <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               ref={boardRef}
-              className="max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:max-h-none"
+              className="min-h-[calc(100dvh-30rem)] max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:min-h-0 lg:max-h-none"
               style={{ "--card-w": "clamp(18px, min(calc((100cqw - 54px) / 10), 9dvh), 66px)", containerType: "inline-size" } as React.CSSProperties}
             >
               {state && cfg ? (
