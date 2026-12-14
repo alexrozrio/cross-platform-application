@@ -8,6 +8,30 @@ interface InterstitialAdsPlugin {
 
 const interstitialAds = registerPlugin<InterstitialAdsPlugin>("InterstitialAds");
 
+// Frequency cap: an interstitial may show at most once per N completed games
+// and no more often than MIN_INTERVAL — blocks back-to-back ads while keeping
+// fill high for a low-activity app.
+const INTERSTITIAL_MIN_INTERVAL_MS = 3 * 60 * 1000;
+const INTERSTITIAL_EVERY_N_GAMES = 2;
+const LAST_SHOWN_KEY = "brain-games-interstitial-last-shown";
+const GAMES_KEY = "brain-games-interstitial-games";
+
+function readStoredNumber(key: string): number {
+  try {
+    return Number(localStorage.getItem(key) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeStoredNumber(key: string, value: number) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Ignore storage failures; capping simply won't persist.
+  }
+}
+
 export async function showInterstitialAfterGame() {
   if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
     return;
@@ -15,6 +39,17 @@ export async function showInterstitialAfterGame() {
 
   const configuration = await getAdsConfiguration();
   if (!configuration.interstitial) return;
+
+  const gamesCompleted = readStoredNumber(GAMES_KEY) + 1;
+  const intervalOk = Date.now() - readStoredNumber(LAST_SHOWN_KEY) >= INTERSTITIAL_MIN_INTERVAL_MS;
+
+  if (gamesCompleted < INTERSTITIAL_EVERY_N_GAMES || !intervalOk) {
+    writeStoredNumber(GAMES_KEY, gamesCompleted);
+    return;
+  }
+
+  writeStoredNumber(GAMES_KEY, 0);
+  writeStoredNumber(LAST_SHOWN_KEY, String(Date.now()));
 
   await interstitialAds.showAfterGame();
 }
