@@ -100,6 +100,7 @@ export const INVITE_GAME_META: Record<string, InviteGameMeta> = {
   "animal-escape": { name: "Animal Escape", apiPath: "/animal-escape-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("animal-escape"), chips: difficultyChips },
   "game-2048": { name: "2048", apiPath: "/game-2048-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("game-2048"), chips: difficultyChips },
   "pipe-connect": { name: "Pipe Connect", apiPath: "/pipe-connect-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("pipe-connect"), chips: difficultyChips },
+  "ball-roll": { name: "Ball Roll", apiPath: "/ball-roll-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("ball-roll"), chips: difficultyChips },
   "light-connect": { name: "Light Connect", apiPath: "/light-connect-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("light-connect"), chips: difficultyChips },
   "box-push": { name: "Box Push", apiPath: "/box-push-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("box-push"), chips: difficultyChips },
   "liquid-tube": { name: "Liquid Tube", apiPath: "/liquid-tube-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("liquid-tube"), chips: difficultyChips },

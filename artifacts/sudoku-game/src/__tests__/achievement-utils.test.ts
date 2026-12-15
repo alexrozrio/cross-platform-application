@@ -38,11 +38,13 @@ describe('ACHIEVEMENT_META', () => {
     const supported = [
       'sudoku', 'memory', 'jigsaw', 'word-search', 'minesweeper',
       'slide-puzzle', 'odd-images', 'memory-order', 'mahjong', 'snake',
+      'find-number',
       'science-quiz', 'maths-quiz', 'gk-quiz',
       'game-2048', 'jumble',
-      'pipe-connect', 'maths-operator', 'light-connect', 'aptitude',
+      'pipe-connect', 'ball-roll', 'maths-operator', 'light-connect', 'aptitude',
       'box-push', 'liquid-tube', 'ball-sort', 'number-sums', 'nonogram', 'color-loops', 'color-fill', 'shikaku', 'ring-sort', 'bolt-sort',
       'traffic-jam', 'animal-escape',
+      'solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'crescent', 'rubiks',
     ];
     for (const a of ACHIEVEMENT_META) {
       expect(supported).toContain(a.game);

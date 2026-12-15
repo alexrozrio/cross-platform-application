@@ -21,10 +21,10 @@ const GAME_CATEGORY_MEMBERS: Record<GameCategory, readonly string[]> = {
   memory: ["memory", "memory-order", "odd-images"],
   tiles: ["jigsaw", "mahjong"],
   sliding: ["slide-puzzle", "traffic-jam", "animal-escape"],
-  connect: ["pipe-connect", "light-connect", "color-loops", "color-fill", "shikaku"],
+  connect: ["pipe-connect", "light-connect", "ball-roll", "color-loops", "color-fill", "shikaku"],
   sorting: ["box-push", "liquid-tube", "ball-sort", "ring-sort", "bolt-sort"],
   cards: ["solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent"],
-  arcade: ["minesweeper", "snake", "rubiks"],
+  arcade: ["minesweeper", "snake", "maze", "rubiks"],
   quiz: ["aptitude", "science-quiz", "maths-quiz", "gk-quiz"],
 };
 

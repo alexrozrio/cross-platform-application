@@ -20,6 +20,8 @@ export * from "./game-2048-games";
 export * from "./jumble-games";
 export * from "./snake-games";
 export * from "./pipe-connect-games";
+export * from "./ball-roll-games";
+export * from "./maze-games";
 export * from "./maths-operator-games";
 export * from "./aptitude-games";
 export * from "./box-push-games";

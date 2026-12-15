@@ -35,6 +35,7 @@ const APP_LINK_PATHS = [
   /^\/pipe-connect(?:-challenge)?$/,
   /^\/maths-operator(?:-challenge)?$/,
   /^\/light-connect(?:-challenge)?$/,
+  /^\/ball-roll(?:-challenge)?$/,
   /^\/aptitude(?:-challenge)?$/,
   /^\/box-push(?:-challenge)?$/,
   /^\/liquid-tube(?:-challenge)?$/,

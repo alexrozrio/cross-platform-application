@@ -139,6 +139,7 @@ const publicPages = [
       ["/game-2048", "Play 2048 online"],
       ["/jumble", "Play Jumble Words online"],
       ["/snake", "Play Snake online"],
+      ["/maze", "Play Maze online"],
       ["/pipe-connect", "Play Pipe Connect online"],
       ["/maths-operator", "Play Maths Operator online"],
       ["/light-connect", "Play Light Connect online"],
@@ -707,6 +708,7 @@ const publicPages = [
       ["/game-2048", "Play 2048"],
       ["/jumble", "Play Jumble Words"],
       ["/snake", "Play Snake"],
+      ["/maze", "Play Maze"],
       ["/pipe-connect", "Play Pipe Connect"],
       ["/maths-operator", "Play Maths Operator"],
       ["/light-connect", "Play Light Connect"],
@@ -2752,6 +2754,67 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/color-fill", "Play Color Fill"],
       ["/color-fill-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/maze",
+    title: "Play Maze Online Free | Find the Exit",
+    description:
+      "Navigate a freshly generated maze from the green start to the red exit. Play four difficulty levels with keyboard or on-screen controls, undo, hints, daily challenges, and leaderboards.",
+    heading: "Play Maze Online Free",
+    intro:
+      "Find your way through a generated maze. Move from the green starting cell to the red exit using the arrow keys, WASD, or the on-screen controls.",
+    sections: [
+      ["Four levels, growing boards", "Choose Easy 8×8, Medium 12×12, Hard 16×16, or Expert 20×20 mazes. Game Mode controls which levels are available."],
+      ["Navigate and plan", "Open passages connect every maze cell. Undo a move, reset the same maze, or use a hint to highlight the solution route."],
+      ["How scoring works", "Points reward faster completion and efficient routes. Completed wins can earn profile XP and gems."],
+      ["Daily shared maze", "The daily challenge gives everyone the same seeded maze for that UTC day and includes its own leaderboard."],
+      ["Play as a guest or save progress", "Start without an account. Optional sign-in connects your results, stats, and rewards to your profile."],
+    ],
+    links: [
+      ["/maze-challenge", "Play today's Maze challenge"],
+      ["/leaderboard/maze/", "View the Maze leaderboard"],
+      ["/guides", "Read the puzzle guides"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/maze-challenge",
+    title: "Daily Maze Challenge | Play Brain Games . Online",
+    description:
+      "Navigate today's shared Maze — the same seeded layout for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Maze Challenge",
+    intro:
+      "Everyone gets the same generated maze each UTC day. Find the route from the green start to the red exit and compare your completion with other players.",
+    sections: [
+      ["One shared maze each day", "The daily Maze challenge uses a stable seed so every player gets the same layout for that date."],
+      ["Score by speed and efficiency", "Faster completions and shorter routes earn more points. Finishing the maze also earns profile rewards."],
+      ["Replay past daily mazes", "Choose a previous date to replay its shared maze and compare results on that day's leaderboard."],
+    ],
+    links: [
+      ["/maze", "Play Maze"],
+      ["/leaderboard/maze/", "View the Maze leaderboard"],
+      ["/guides", "Read the puzzle guides"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/maze",
+    title: "Maze Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Maze points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Maze Leaderboard",
+    intro:
+      "See the players with the highest points across completed mazes of every level.",
+    sections: [
+      ["Scores across every level", "Completed wins rank by points, which reward fast and efficient routes."],
+      ["Compare daily results", "Each daily Maze challenge also has a leaderboard for that day's shared layout."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/maze", "Play Maze"],
+      ["/maze-challenge", "Try today's Maze challenge"],
     ],
     schemaType: "CollectionPage",
   },

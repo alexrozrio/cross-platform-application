@@ -60,6 +60,7 @@ import { GAME_2048_LEVELS } from "@/lib/game-2048";
 import { JUMBLE_LEVELS } from "@/lib/jumble-words";
 import { SNAKE_LEVELS } from "@/lib/snake";
 import { PIPE_CONNECT_LEVELS } from "@/lib/pipe-connect";
+import { BALL_ROLL_LEVELS } from "@/lib/ball-roll";
 import { MATHS_OPERATOR_LEVELS } from "@/lib/maths-operator";
 import { LIGHT_CONNECT_LEVELS } from "@/lib/light-connect";
 import { APTITUDE_LEVELS } from "@/lib/aptitude";
@@ -767,6 +768,7 @@ interface BreakdownData {
   jumble: { difficulty: string; points: number; games: number }[];
   snake: { difficulty: string; points: number; games: number }[];
   pipeConnect: { difficulty: string; points: number; games: number }[];
+  ballRoll: { difficulty: string; points: number; games: number }[];
   mathsOperator: { difficulty: string; points: number; games: number }[];
   lightConnect: { difficulty: string; points: number; games: number }[];
   aptitude: { difficulty: string; points: number; games: number }[];
@@ -842,6 +844,7 @@ function GameSummaryPanel({
     { id: "jumble", label: "Jumble Words", icon: GAME_ICONS.jumble, ...sum(data?.jumble) },
     { id: "snake", label: "Snake", icon: GAME_ICONS.snake, ...sum(data?.snake) },
     { id: "pipe-connect", label: "Pipe Connect", icon: GAME_ICONS["pipe-connect"], ...sum(data?.pipeConnect) },
+    { id: "ball-roll", label: "Ball Roll", icon: GAME_ICONS["ball-roll"], ...sum(data?.ballRoll) },
     { id: "maths-operator", label: "Maths Operator", icon: GAME_ICONS["maths-operator"], ...sum(data?.mathsOperator) },
     { id: "light-connect", label: "Light Connect", icon: GAME_ICONS["light-connect"], ...sum(data?.lightConnect) },
     { id: "aptitude", label: "Aptitude", icon: GAME_ICONS.aptitude, ...sum(data?.aptitude) },
@@ -2423,6 +2426,51 @@ function PipeConnectBoard({ myProfileId }: { myProfileId?: number }) {
       </CardContent>
     </Card>
     <PipeConnectScoringGuide />
+  </div>;
+}
+
+type BallRollLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function BallRollBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/ball-roll-games/leaderboard"],
+    queryFn: () => customFetch<BallRollLeaderboardEntry[]>("/api/ball-roll-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-emerald-200/60 dark:border-emerald-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="ball-roll" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Ball Roll — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Ball Roll leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Ball Roll puzzles yet.</p><p className="mt-1 text-sm">Connect the pipes and guide the ball to the goal to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-emerald-50/70 dark:bg-emerald-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-4 sm:gap-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><LevelBadge xp={entry.xp} size="xs" />{isMe && <span className="rounded-full bg-emerald-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="shrink-0 text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <BallRollScoringGuide />
+  </div>;
+}
+
+function BallRollScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
+    <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+      <div><p className="text-sm font-semibold">How Ball Roll points &amp; XP are calculated</p><p className="mt-0.5 text-xs text-muted-foreground">Board size, completion time, and rotation efficiency count.</p></div>
+      {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+    </button>
+    {open && <div className="space-y-3 border-t border-border bg-muted px-5 py-4 text-sm">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.values(BALL_ROLL_LEVELS).map((level) => <div key={level.difficulty} className="rounded-xl border border-border bg-background p-3"><p className="font-bold">{level.label}</p><p className="mt-1 text-xs text-muted-foreground">{level.cols}×{level.rows} maze</p><p className="text-xs text-muted-foreground">{level.basePoints.toLocaleString()} base · {level.xp} XP · {level.gems} 💎</p></div>)}</div>
+      <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground"><p className="font-semibold text-foreground">Score formula</p><p className="mt-1 font-mono">base points × time factor × rotation efficiency</p><p className="mt-1">Connect the top source to the bottom destination to score. Faster solves and fewer turns score more, with a 10-point minimum.</p></div>
+    </div>}
   </div>;
 }
 
@@ -4204,7 +4252,7 @@ function AptitudeBoard({ myProfileId }: { myProfileId?: number }) {
 function LeaderboardScopeLinks({
   active,
 }: {
-  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 }) {
   const [, setLocation] = useLocation();
   const links = ([
@@ -4219,6 +4267,7 @@ function LeaderboardScopeLinks({
     { id: "jumble", href: "/leaderboard/jumble/", label: "Jumble Words", icon: GAME_ICONS.jumble },
     { id: "snake", href: "/leaderboard/snake/", label: "Snake", icon: GAME_ICONS.snake },
     { id: "pipe-connect", href: "/leaderboard/pipe-connect/", label: "Pipe Connect", icon: GAME_ICONS["pipe-connect"] },
+    { id: "ball-roll", href: "/leaderboard/ball-roll/", label: "Ball Roll", icon: GAME_ICONS["ball-roll"] },
     { id: "maths-operator", href: "/leaderboard/maths-operator/", label: "Maths Operator", icon: GAME_ICONS["maths-operator"] },
     { id: "light-connect", href: "/leaderboard/light-connect/", label: "Light Connect", icon: GAME_ICONS["light-connect"] },
     { id: "aptitude", href: "/leaderboard/aptitude/", label: "Aptitude", icon: GAME_ICONS.aptitude },
@@ -4304,7 +4353,7 @@ function LeaderboardScopeLinks({
 }
 
 const PLAY_LINKS: Record<
-  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
+  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
   { href: string; label: string; ariaLabel: string; icon: typeof Zap; borderClass: string; iconClass: string }
 > = {
   sudoku: { href: "/sudoku", label: "Play Sudoku", ariaLabel: "Play Sudoku", icon: GAME_ICONS.sudoku, borderClass: "border-border", iconClass: "text-primary" },
@@ -4317,6 +4366,7 @@ const PLAY_LINKS: Record<
   jumble: { href: "/jumble", label: "Jumble Words", ariaLabel: "Play Jumble Words", icon: GAME_ICONS.jumble, borderClass: "border-cyan-200 dark:border-cyan-800", iconClass: "text-cyan-600" },
   snake: { href: "/snake", label: "Snake", ariaLabel: "Play Snake", icon: GAME_ICONS.snake, borderClass: "border-green-200 dark:border-green-800", iconClass: "text-green-600" },
   "pipe-connect": { href: "/pipe-connect", label: "Pipe Connect", ariaLabel: "Play Pipe Connect", icon: GAME_ICONS["pipe-connect"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
+  "ball-roll": { href: "/ball-roll", label: "Ball Roll", ariaLabel: "Play Ball Roll", icon: GAME_ICONS["ball-roll"], borderClass: "border-emerald-200 dark:border-emerald-800", iconClass: "text-emerald-600" },
   "maths-operator": { href: "/maths-operator", label: "Maths Operator", ariaLabel: "Play Maths Operator", icon: GAME_ICONS["maths-operator"], borderClass: "border-indigo-200 dark:border-indigo-800", iconClass: "text-indigo-600" },
   "light-connect": { href: "/light-connect", label: "Light Connect", ariaLabel: "Play Light Connect", icon: GAME_ICONS["light-connect"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-500" },
   aptitude: { href: "/aptitude", label: "Aptitude", ariaLabel: "Play Aptitude", icon: GAME_ICONS.aptitude, borderClass: "border-purple-200 dark:border-purple-800", iconClass: "text-purple-600" },
@@ -4351,13 +4401,13 @@ const PLAY_LINKS: Record<
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
-  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 } = {}) {
   const search = useSearch();
   const requestedTab = new URLSearchParams(search).get("tab");
   const gamePage =
     routeGamePage ??
-    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
+    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "ball-roll" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
   const initialTab: MainTab =
     requestedTab === "monthly" || requestedTab === "alltime"
       ? requestedTab
@@ -4384,6 +4434,8 @@ export default function Leaderboard({
                   ? "Snake Leaderboard | Play Brain Games . Online"
                 : gamePage === "pipe-connect"
                   ? "Pipe Connect Leaderboard | Play Brain Games . Online"
+                : gamePage === "ball-roll"
+                  ? "Ball Roll Leaderboard | Play Brain Games . Online"
                 : gamePage === "maths-operator"
                   ? "Maths Operator Leaderboard | Play Brain Games . Online"
                 : gamePage === "light-connect"
@@ -4464,6 +4516,8 @@ export default function Leaderboard({
                   ? "Compare all-time Snake points across every level on Play Brain Games . Online."
                 : gamePage === "pipe-connect"
                   ? "Compare all-time Pipe Connect points across every level on Play Brain Games . Online."
+                : gamePage === "ball-roll"
+                  ? "Compare all-time Ball Roll points across every maze size on Play Brain Games . Online."
                 : gamePage === "maths-operator"
                   ? "Compare all-time Maths Operator points across every level on Play Brain Games . Online."
                 : gamePage === "light-connect"
@@ -4549,6 +4603,8 @@ export default function Leaderboard({
                 ? "Snake Leaderboard"
               : gamePage === "pipe-connect"
                 ? "Pipe Connect Leaderboard"
+              : gamePage === "ball-roll"
+                ? "Ball Roll Leaderboard"
               : gamePage === "maths-operator"
                 ? "Maths Operator Leaderboard"
               : gamePage === "light-connect"
@@ -4629,6 +4685,8 @@ export default function Leaderboard({
                 ? "All-time points across every Snake level."
               : gamePage === "pipe-connect"
                 ? "All-time points across every Pipe Connect level."
+              : gamePage === "ball-roll"
+                ? "All-time points across every Ball Roll maze size."
               : gamePage === "maths-operator"
                 ? "All-time points across every Maths Operator level."
               : gamePage === "light-connect"
@@ -4742,6 +4800,8 @@ export default function Leaderboard({
         <SnakeBoard myProfileId={myProfileId} />
       ) : gamePage === "pipe-connect" ? (
         <PipeConnectBoard myProfileId={myProfileId} />
+      ) : gamePage === "ball-roll" ? (
+        <BallRollBoard myProfileId={myProfileId} />
       ) : gamePage === "maths-operator" ? (
         <MathsOperatorBoard myProfileId={myProfileId} />
       ) : gamePage === "light-connect" ? (

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -282,6 +282,24 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const pipeConnectDailyCount = new Set(pipeConnectWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
   const hasCleanPipeConnect = completedPipeConnect.some((game) => game.won === 1 && game.size > 0 && game.moves <= game.size * game.size);
   const hasFastPipeConnect = (difficulty: string, maxTime: number) => pipeConnectWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Ball Roll data ────────────────────────────────────────────────────────
+  const completedBallRoll = await db.select({
+    difficulty: ballRollGamesTable.difficulty,
+    cells: ballRollGamesTable.cells,
+    won: ballRollGamesTable.won,
+    moves: ballRollGamesTable.moves,
+    elapsedSeconds: ballRollGamesTable.elapsedSeconds,
+    dailyDate: ballRollGamesTable.dailyDate,
+  }).from(ballRollGamesTable).where(and(
+    eq(ballRollGamesTable.profileId, profileId), eq(ballRollGamesTable.status, "completed"),
+  ));
+  const ballRollWins = completedBallRoll.filter((game) => game.won === 1);
+  const ballRollWinCount = ballRollWins.length;
+  const ballRollDifficultyCount = new Set(ballRollWins.map(({ difficulty }) => difficulty)).size;
+  const ballRollDailyCount = new Set(ballRollWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const hasCleanBallRoll = ballRollWins.some((game) => game.cells > 0 && game.moves <= Math.round(Math.sqrt(game.cells) * 25));
+  const hasFastBallRoll = (difficulty: string, maxTime: number) => ballRollWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Maths Operator data ──────────────────────────────────────────────────
   const completedMathsOperator = await db.select({
@@ -992,6 +1010,20 @@ const completedCrescent = await db.select({
     pipe_connect_daily_7: { unlocked: pipeConnectDailyCount >= 7, progress: Math.min(pipeConnectDailyCount, 7), total: 7 },
     pipe_connect_daily_30: { unlocked: pipeConnectDailyCount >= 30, progress: Math.min(pipeConnectDailyCount, 30), total: 30 },
     pipe_connect_daily_100: { unlocked: pipeConnectDailyCount >= 100, progress: Math.min(pipeConnectDailyCount, 100), total: 100 },
+
+    // ── Ball Roll ───────────────────────────────────────────────────────────
+    ball_roll_first: { unlocked: ballRollWinCount >= 1, progress: Math.min(ballRollWinCount, 1), total: 1 },
+    ball_roll_10: { unlocked: ballRollWinCount >= 10, progress: Math.min(ballRollWinCount, 10), total: 10 },
+    ball_roll_50: { unlocked: ballRollWinCount >= 50, progress: Math.min(ballRollWinCount, 50), total: 50 },
+    ball_roll_100: { unlocked: ballRollWinCount >= 100, progress: Math.min(ballRollWinCount, 100), total: 100 },
+    ball_roll_all_levels: { unlocked: ballRollDifficultyCount === 4, progress: ballRollDifficultyCount, total: 4 },
+    ball_roll_clean_solve: { unlocked: hasCleanBallRoll, progress: hasCleanBallRoll ? 1 : 0, total: 1 },
+    ball_roll_speed_easy: { unlocked: hasFastBallRoll("easy", 60), progress: hasFastBallRoll("easy", 60) ? 1 : 0, total: 1 },
+    ball_roll_speed_medium: { unlocked: hasFastBallRoll("medium", 120), progress: hasFastBallRoll("medium", 120) ? 1 : 0, total: 1 },
+    ball_roll_speed_expert: { unlocked: hasFastBallRoll("expert", 420), progress: hasFastBallRoll("expert", 420) ? 1 : 0, total: 1 },
+    ball_roll_daily_7: { unlocked: ballRollDailyCount >= 7, progress: Math.min(ballRollDailyCount, 7), total: 7 },
+    ball_roll_daily_30: { unlocked: ballRollDailyCount >= 30, progress: Math.min(ballRollDailyCount, 30), total: 30 },
+    ball_roll_daily_100: { unlocked: ballRollDailyCount >= 100, progress: Math.min(ballRollDailyCount, 100), total: 100 },
 
     // ── Maths Operator ──────────────────────────────────────────────────────
     maths_operator_first: { unlocked: mathsOperatorWinCount >= 1, progress: Math.min(mathsOperatorWinCount, 1), total: 1 },

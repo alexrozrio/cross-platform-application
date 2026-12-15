@@ -4,7 +4,7 @@ export interface AchievementMeta {
   title: string;
   description: string;
   group: string;
-  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
+  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'ball-roll' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
 }
 
 const QUIZ_SUBJECT_ACHIEVEMENTS = [
@@ -209,6 +209,20 @@ export const ACHIEVEMENT_META: AchievementMeta[] = [
   { id: 'pipe_connect_daily_7', game: 'pipe-connect', emoji: '📅', title: 'Daily Plumber', description: 'Complete 7 daily Pipe Connect challenges', group: 'Pipe Connect Daily' },
   { id: 'pipe_connect_daily_30', game: 'pipe-connect', emoji: '🗓️', title: 'Daily Pipeline', description: 'Complete 30 daily Pipe Connect challenges', group: 'Pipe Connect Daily' },
   { id: 'pipe_connect_daily_100', game: 'pipe-connect', emoji: '🏅', title: 'Daily Flow Master', description: 'Complete 100 daily Pipe Connect challenges', group: 'Pipe Connect Daily' },
+
+  // ── Ball Roll ────────────────────────────────────────────────────────────
+  { id: 'ball_roll_first', game: 'ball-roll', emoji: '⚽', title: 'First Roll', description: 'Guide your first ball to the goal', group: 'Ball Roll Milestones' },
+  { id: 'ball_roll_10', game: 'ball-roll', emoji: '🎮', title: 'Maze Runner', description: 'Complete 10 Ball Roll mazes', group: 'Ball Roll Milestones' },
+  { id: 'ball_roll_50', game: 'ball-roll', emoji: '🏆', title: 'Maze Veteran', description: 'Complete 50 Ball Roll mazes', group: 'Ball Roll Milestones' },
+  { id: 'ball_roll_100', game: 'ball-roll', emoji: '🌟', title: 'Maze Master', description: 'Complete 100 Ball Roll mazes', group: 'Ball Roll Milestones' },
+  { id: 'ball_roll_all_levels', game: 'ball-roll', emoji: '🌈', title: 'Path Explorer', description: 'Complete a maze on all four levels', group: 'Ball Roll Skills' },
+  { id: 'ball_roll_clean_solve', game: 'ball-roll', emoji: '💯', title: 'Smooth Roll', description: 'Complete a maze with an efficient path', group: 'Ball Roll Skills' },
+  { id: 'ball_roll_speed_easy', game: 'ball-roll', emoji: '🐇', title: 'Quick Roll', description: 'Complete an Easy maze in under one minute', group: 'Ball Roll Skills' },
+  { id: 'ball_roll_speed_medium', game: 'ball-roll', emoji: '⚡', title: 'Fast Track', description: 'Complete a Medium maze in under two minutes', group: 'Ball Roll Skills' },
+  { id: 'ball_roll_speed_expert', game: 'ball-roll', emoji: '🚀', title: 'Expert Sprint', description: 'Complete an Expert maze in under seven minutes', group: 'Ball Roll Skills' },
+  { id: 'ball_roll_daily_7', game: 'ball-roll', emoji: '📅', title: 'Daily Roller', description: 'Complete 7 daily Ball Roll challenges', group: 'Ball Roll Daily' },
+  { id: 'ball_roll_daily_30', game: 'ball-roll', emoji: '🗓️', title: 'Daily Navigator', description: 'Complete 30 daily Ball Roll challenges', group: 'Ball Roll Daily' },
+  { id: 'ball_roll_daily_100', game: 'ball-roll', emoji: '🏅', title: 'Daily Path Master', description: 'Complete 100 daily Ball Roll challenges', group: 'Ball Roll Daily' },
 
   // ── Maths Operator ────────────────────────────────────────────────────────
   { id: 'maths_operator_first', game: 'maths-operator', emoji: '➗', title: 'First Equation', description: 'Complete your first Maths Operator round', group: 'Maths Operator Milestones' },

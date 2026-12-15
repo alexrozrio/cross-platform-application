@@ -7,6 +7,7 @@ import {
   animalEscapeGamesTable,
   aptitudeGamesTable,
   ballSortGamesTable,
+  ballRollGamesTable,
   boltSortGamesTable,
   boxPushGamesTable,
   colorLoopsGamesTable,
@@ -44,6 +45,7 @@ import {
   animalEscapeChallengesTable,
   aptitudeChallengesTable,
   ballSortChallengesTable,
+  ballRollChallengesTable,
   boltSortChallengesTable,
   boxPushChallengesTable,
   colorLoopsChallengesTable,
@@ -81,7 +83,7 @@ import {
 const router: IRouter = Router();
 
 const GAME_TABLES = [
-  gamesTable, animalEscapeGamesTable, aptitudeGamesTable, ballSortGamesTable, boltSortGamesTable,
+  gamesTable, animalEscapeGamesTable, aptitudeGamesTable, ballSortGamesTable, ballRollGamesTable, boltSortGamesTable,
   boxPushGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, game2048GamesTable, jigsawGamesTable,
   jumbleGamesTable, lightConnectGamesTable, liquidTubeGamesTable, mahjongGamesTable,
   mathsOperatorGamesTable, memoryGamesTable, memoryOrderGamesTable, minesweeperGamesTable,
@@ -92,7 +94,7 @@ const GAME_TABLES = [
 
 const CHALLENGE_TABLES = [
   challengesTable, animalEscapeChallengesTable, aptitudeChallengesTable,
-  ballSortChallengesTable, boltSortChallengesTable, boxPushChallengesTable, colorLoopsChallengesTable, colorFillChallengesTable, shikakuChallengesTable,
+  ballSortChallengesTable, ballRollChallengesTable, boltSortChallengesTable, boxPushChallengesTable, colorLoopsChallengesTable, colorFillChallengesTable, shikakuChallengesTable,
   jigsawChallengesTable, jumbleChallengesTable, lightConnectChallengesTable,
   liquidTubeChallengesTable, mahjongChallengesTable, mathsOperatorChallengesTable,
   memoryOrderChallengesTable, minesweeperChallengesTable, nonogramChallengesTable, findNumberChallengesTable, numberSumsChallengesTable, oddImageChallengesTable,

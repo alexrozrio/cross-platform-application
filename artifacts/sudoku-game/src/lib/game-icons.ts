@@ -13,6 +13,7 @@ import {
   Layers,
   ListOrdered,
   Puzzle,
+  Route as RouteIcon,
   WholeWord,
   LetterText,
   type LucideIcon,
@@ -41,6 +42,7 @@ import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
 import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
 import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
 import { AnimalEscape as AnimalEscapeIcon } from "@/components/animal-escape-icon";
+import { BallRoll as BallRollIcon } from "@/components/ball-roll-icon";
 
 /**
  * Shared game icons used across the app (challenges, leaderboards, home).
@@ -59,6 +61,8 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   "pipe-connect": PipeConnectIcon,
   "maths-operator": MathsOperatorIcon,
   "light-connect": LightConnectIcon,
+  "ball-roll": BallRollIcon,
+  maze: RouteIcon,
   aptitude: AptitudeIcon,
   "box-push": BoxPushIcon,
   "liquid-tube": LiquidTubeIcon,
@@ -106,6 +110,8 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   "pipe-connect": "text-blue-600",
   "maths-operator": "text-indigo-600",
   "light-connect": "text-amber-500",
+  "ball-roll": "text-sky-600",
+  maze: "text-teal-600",
   aptitude: "text-purple-600",
   "box-push": "text-lime-600",
   "liquid-tube": "text-cyan-600",

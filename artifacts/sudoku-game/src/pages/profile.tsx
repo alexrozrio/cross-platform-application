@@ -101,6 +101,7 @@ import {
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
+import { BallRoll } from "@/components/ball-roll-icon";
 import { MathsOperator } from "@/components/maths-operator-icon";
 import { LightConnect } from "@/components/light-connect-icon";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -123,6 +124,8 @@ import { SNAKE_LEVELS } from "@/lib/snake";
 import { PIPE_CONNECT_LEVELS } from "@/lib/pipe-connect";
 import { getSnakeHistory, summarizeSnakeStats, SNAKE_STATS_UPDATED } from "@/lib/snake-stats";
 import { getPipeConnectHistory, summarizePipeConnectStats, PIPE_CONNECT_STATS_UPDATED } from "@/lib/pipe-connect-stats";
+import { getBallRollHistory, summarizeBallRollStats, BALL_ROLL_STATS_UPDATED } from "@/lib/ball-roll-stats";
+import { BALL_ROLL_LEVELS } from "@/lib/ball-roll";
 import { MATHS_OPERATOR_LEVELS } from "@/lib/maths-operator";
 import { LIGHT_CONNECT_LEVELS } from "@/lib/light-connect";
 import { APTITUDE_LEVELS } from "@/lib/aptitude";
@@ -540,7 +543,7 @@ function JigsawDailyCalendar({ profileId }: { profileId: number }) {
 
 // ─── Achievements Card ────────────────────────────────────────────────────────
 
-function AchievementsCard({ profileId, game }: { profileId: number; game: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "science-quiz" | "maths-quiz" | "gk-quiz" }) {
+function AchievementsCard({ profileId, game }: { profileId: number; game: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "science-quiz" | "maths-quiz" | "gk-quiz" }) {
   const { data } = useQuery({
     queryKey: [`/api/achievements/${profileId}`],
     queryFn: () => customFetch<AchievementsData>(`/api/achievements/${profileId}`),
@@ -882,7 +885,7 @@ interface TournamentStreakData {
   totalTop3Finishes: number;
 }
 
-type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 
 const profileSchema = z.object({
   username: z.string().min(2, "At least 2 characters").max(30),
@@ -1438,6 +1441,72 @@ function PipeConnectDailyCalendar({ profileId }: { profileId: number }) {
     <CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-base"><PipeConnect className="h-4 w-4 text-sky-600" /> Daily Pipe Connect</CardTitle><Link href="/pipe-connect-challenge" className="text-right text-xs text-sky-600 underline underline-offset-2">Play today →</Link></div></CardHeader>
     <CardContent className="space-y-3"><div className="flex items-center justify-between"><button onClick={previous} disabled={prevDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button><p className="text-sm font-semibold">{MONTH_NAMES[viewMonth]} {viewYear}</p><button onClick={next} disabled={nextDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button></div>
       <div className="grid grid-cols-7 gap-1">{WEEKDAYS.map((day) => <div key={day} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{day}</div>)}{Array.from({ length: startWeekday }, (_, index) => <div key={`empty-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => { const day = index + 1; const date = `${month}-${String(day).padStart(2, "0")}`; const done = completed.has(date); const isToday = date === today; const future = date > today; return <div key={day} title={done ? `Completed ${date}` : undefined} className={`aspect-square flex items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-sky-500 text-white" : isToday ? "ring-2 ring-sky-400" : future ? "text-muted-foreground/40" : "text-muted-foreground"}`}>{done ? "🔧" : day}</div>; })}</div>
+      <p className="text-center text-[11px] text-muted-foreground">{completed.size} day{completed.size !== 1 ? "s" : ""} completed this month</p>
+    </CardContent>
+  </Card>;
+}
+
+function BallRollStatsPanel({ profileId }: { profileId: number | null }) {
+  const [history, setHistory] = useState(() => getBallRollHistory(profileId));
+  useEffect(() => {
+    const refresh = (event?: Event) => {
+      const changedProfileId = (event as CustomEvent<number | null> | undefined)?.detail;
+      if (changedProfileId === undefined || changedProfileId === (profileId ?? null)) setHistory(getBallRollHistory(profileId));
+    };
+    window.addEventListener(BALL_ROLL_STATS_UPDATED, refresh);
+    return () => window.removeEventListener(BALL_ROLL_STATS_UPDATED, refresh);
+  }, [profileId]);
+  const stats = summarizeBallRollStats(history);
+  const format = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const bestMoves = Object.values(stats.bestMoves).filter((value): value is number => value != null);
+  const bestTimes = Object.values(stats.bestTimes).filter((value): value is number => value != null);
+  return <div className="space-y-4 animate-in fade-in duration-300">
+    {profileId && <BallRollDailyCalendar profileId={profileId} />}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-emerald-100 p-2.5 text-emerald-700"><BallRoll className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Mazes played</p><p className="text-2xl font-bold">{stats.totalGames}</p></CardContent></Card>
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-amber-100 p-2.5 text-amber-700"><Trophy className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Mazes completed</p><p className="text-2xl font-bold">{stats.wins}</p></CardContent></Card>
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-emerald-100 p-2.5 text-emerald-700"><TrendingUp className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Best score</p><p className="text-2xl font-bold">{stats.bestScore.toLocaleString()}</p></CardContent></Card>
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-emerald-100 p-2.5 text-emerald-700"><Check className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Fewest moves</p><p className="text-2xl font-bold">{bestMoves.length ? Math.min(...bestMoves) : "—"}</p></CardContent></Card>
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-emerald-100 p-2.5 text-emerald-700"><Clock className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Fastest completion</p><p className="text-2xl font-bold">{bestTimes.length ? format(Math.min(...bestTimes)) : "—"}</p></CardContent></Card>
+      <Card className="border-emerald-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-amber-100 p-2.5 text-amber-700"><Flame className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Day streak</p><p className="text-2xl font-bold">{stats.currentStreak}/{stats.bestStreak}</p></CardContent></Card>
+    </div>
+    <Card className="overflow-hidden border-emerald-200/60 dark:border-emerald-800/40">
+      <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Trophy className="h-4 w-4 text-emerald-600" />Best by level</CardTitle></CardHeader>
+      <CardContent className="space-y-2">{(Object.keys(BALL_ROLL_LEVELS) as (keyof typeof BALL_ROLL_LEVELS)[]).map((difficulty) => {
+        const bestTime = stats.bestTimes[difficulty];
+        const bestMove = stats.bestMoves[difficulty];
+        const level = BALL_ROLL_LEVELS[difficulty];
+        return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.cols}×{level.rows} maze · {level.mode === "baby" ? "Kids" : "Adult"}</span><span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+      })}</CardContent>
+    </Card>
+    {profileId && <AchievementsCard profileId={profileId} game="ball-roll" />}
+  </div>;
+}
+
+function BallRollDailyCalendar({ profileId }: { profileId: number }) {
+  const now = new Date();
+  const utcYear = now.getUTCFullYear();
+  const utcMonth = now.getUTCMonth();
+  const [viewYear, setViewYear] = useState(utcYear);
+  const [viewMonth, setViewMonth] = useState(utcMonth);
+  const month = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
+  const { data } = useQuery({
+    queryKey: [`/api/ball-roll-daily-challenge/history/${profileId}`, month],
+    queryFn: () => customFetch<{ month: string; completedDates: string[] }>(`/api/ball-roll-daily-challenge/history/${profileId}?month=${month}`),
+    enabled: Boolean(profileId),
+  });
+  const completed = new Set(data?.completedDates ?? []);
+  const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+  const startWeekday = new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay();
+  const today = now.toISOString().slice(0, 10);
+  const previous = () => viewMonth === 0 ? (setViewYear((year) => year - 1), setViewMonth(11)) : setViewMonth((monthIndex) => monthIndex - 1);
+  const next = () => viewMonth === 11 ? (setViewYear((year) => year + 1), setViewMonth(0)) : setViewMonth((monthIndex) => monthIndex + 1);
+  const prevDisabled = viewYear < utcYear - 1 || (viewYear === utcYear - 1 && viewMonth <= utcMonth);
+  const nextDisabled = viewYear === utcYear && viewMonth >= utcMonth;
+  return <Card className="border-emerald-200/60 shadow-sm dark:border-emerald-800/40">
+    <CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-base"><BallRoll className="h-4 w-4 text-emerald-600" />Daily Ball Roll</CardTitle><Link href="/ball-roll-challenge" className="text-right text-xs text-emerald-600 underline underline-offset-2">Play today →</Link></div></CardHeader>
+    <CardContent className="space-y-3"><div className="flex items-center justify-between"><button onClick={previous} disabled={prevDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button><p className="text-sm font-semibold">{MONTH_NAMES[viewMonth]} {viewYear}</p><button onClick={next} disabled={nextDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button></div>
+      <div className="grid grid-cols-7 gap-1">{WEEKDAYS.map((day) => <div key={day} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{day}</div>)}{Array.from({ length: startWeekday }, (_, index) => <div key={`empty-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => { const day = index + 1; const date = `${month}-${String(day).padStart(2, "0")}`; const done = completed.has(date); const isToday = date === today; const future = date > today; return <div key={day} title={done ? `Completed ${date}` : undefined} className={`aspect-square flex items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-emerald-500 text-white" : isToday ? "ring-2 ring-emerald-400" : future ? "text-muted-foreground/40" : "text-muted-foreground"}`}>{done ? "⚽" : day}</div>; })}</div>
       <p className="text-center text-[11px] text-muted-foreground">{completed.size} day{completed.size !== 1 ? "s" : ""} completed this month</p>
     </CardContent>
   </Card>;
@@ -3389,7 +3458,7 @@ export default function Profile() {
   usePageMeta({
     title: "Your Game Profile & Stats | Play Brain Games . Online",
     description:
-      "Review your progress, personal bests, achievements, and game preferences across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes.",
+      "Review your progress, personal bests, achievements, and game preferences across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes.",
     path: "/profile",
   });
   const search = useSearch();
@@ -3405,7 +3474,7 @@ export default function Profile() {
 
   // Stats tab
   const tabGameId: GameTab | null =
-    tabParam === "memory" || tabParam === "jigsaw" || tabParam === "word-search" || tabParam === "minesweeper" || tabParam === "slide-puzzle" || tabParam === "game-2048" || tabParam === "jumble" || tabParam === "snake" || tabParam === "pipe-connect" || tabParam === "maths-operator" || tabParam === "light-connect" || tabParam === "aptitude" || tabParam === "box-push" || tabParam === "liquid-tube" || tabParam === "ball-sort" || tabParam === "number-sums" || tabParam === "nonogram" || tabParam === "find-number" || tabParam === "solitaire" || tabParam === "color-loops" || tabParam === "color-fill" || tabParam === "shikaku" || tabParam === "ring-sort" || tabParam === "bolt-sort" || tabParam === "traffic-jam" || tabParam === "animal-escape" || tabParam === "odd-images" || tabParam === "memory-order" || tabParam === "mahjong" || tabParam === "sudoku" || tabParam === "science-quiz" || tabParam === "maths-quiz" || tabParam === "gk-quiz"
+    tabParam === "memory" || tabParam === "jigsaw" || tabParam === "word-search" || tabParam === "minesweeper" || tabParam === "slide-puzzle" || tabParam === "game-2048" || tabParam === "jumble" || tabParam === "snake" || tabParam === "pipe-connect" || tabParam === "ball-roll" || tabParam === "maths-operator" || tabParam === "light-connect" || tabParam === "aptitude" || tabParam === "box-push" || tabParam === "liquid-tube" || tabParam === "ball-sort" || tabParam === "number-sums" || tabParam === "nonogram" || tabParam === "find-number" || tabParam === "solitaire" || tabParam === "color-loops" || tabParam === "color-fill" || tabParam === "shikaku" || tabParam === "ring-sort" || tabParam === "bolt-sort" || tabParam === "traffic-jam" || tabParam === "animal-escape" || tabParam === "odd-images" || tabParam === "memory-order" || tabParam === "mahjong" || tabParam === "sudoku" || tabParam === "science-quiz" || tabParam === "maths-quiz" || tabParam === "gk-quiz"
       ? tabParam as GameTab
       : null;
   const [gameTab, setGameTab] = useState<GameTab>(tabGameId ?? "sudoku");
@@ -3424,6 +3493,7 @@ export default function Profile() {
     else if (tabParam === "jumble") setGameTab("jumble");
     else if (tabParam === "snake") setGameTab("snake");
     else if (tabParam === "pipe-connect") setGameTab("pipe-connect");
+    else if (tabParam === "ball-roll") setGameTab("ball-roll");
     else if (tabParam === "maths-operator") setGameTab("maths-operator");
     else if (tabParam === "light-connect") setGameTab("light-connect");
     else if (tabParam === "aptitude") setGameTab("aptitude");
@@ -4098,6 +4168,7 @@ export default function Profile() {
                 ["jigsaw", "Jigsaw"],
                 ["slide-puzzle", "Slide Puzzle"],
                 ["pipe-connect", "Pipe Connect"],
+                ["ball-roll", "Ball Roll"],
                 ["light-connect", "Light Connect"],
                 ["box-push", "Box Push"],
                 ["liquid-tube", "Liquid Tube"],
@@ -4309,6 +4380,9 @@ export default function Profile() {
           )}
           {!statsLoading && gameTab === "pipe-connect" && (
             <PipeConnectStatsPanel profileId={profileId} />
+          )}
+          {!statsLoading && gameTab === "ball-roll" && (
+            <BallRollStatsPanel profileId={profileId} />
           )}
           {!statsLoading && gameTab === "maths-operator" && (
             <MathsOperatorStatsPanel profileId={profileId} />

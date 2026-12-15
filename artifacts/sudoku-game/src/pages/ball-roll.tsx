@@ -17,11 +17,11 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  ballRollPuzzleFromSeed, ballRollWallSegments, ballRollExtendPath,
-  ballRollReachedDestination, ballRollScore,
-  ballRollParMoves, ballRollSolutionPoints, ballRollPathIndexNear,
-  BALL_ROLL_LEVELS, BALL_ROLL_DIFFICULTIES, CELL, WALL_HALF,
-  type BallRollDifficulty, type BallRollPuzzle,
+  ballRollScore, ballRollParMoves, ballRollProgress,
+  ballRollRoutePoints, ballRollTileMask, createBallRollGame, parseBallRollGame,
+  rotateBallRollTile, undoBallRollMove,
+  BALL_ROLL_LEVELS, BALL_ROLL_DIFFICULTIES, type BallRollDifficulty,
+  type BallRollGameState, type BallRollPuzzle, type BallRollTile,
 } from "@/lib/ball-roll";
 import { recordBallRollCompletion } from "@/lib/ball-roll-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
@@ -42,12 +42,7 @@ type Point = { x: number; y: number };
 type BallRollReward = { points: number; xpEarned: number; gemsEarned: number; moves: number; score: number; won?: boolean; isPersonalBest?: boolean; offline?: boolean };
 type BallRollChallengeResult = { id: number; status: string; challengerId: number; challengedId: number; winnerId: number | null; challengerUsername: string; challengedUsername: string; challengerPoints: number | null; challengedPoints: number | null; challengerScore: number | null; challengedScore: number | null; challengerWon: boolean | null; challengedWon: boolean | null; challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null };
 
-type Stroke = { pathLenAtStart: number };
-type BoardState = {
-  path: Point[];
-  /** Per-stroke snapshots for undo (path length before each stroke). */
-  strokes: Stroke[];
-};
+type BoardState = BallRollGameState;
 
 type SavedGame = {
   difficulty: BallRollDifficulty;
@@ -69,33 +64,23 @@ function polylineLength(points: Point[]): number {
   return len;
 }
 
-function pathPointsAttr(points: Point[]): string {
-  return points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-}
-
 function loadSaved(): SavedGame | null {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null") as (Omit<SavedGame, "board"> & { board?: unknown }) | null;
     if (!raw || typeof raw.difficulty !== "string" || !BALL_ROLL_LEVELS[raw.difficulty as BallRollDifficulty]) return null;
     if (typeof raw.seed !== "number" || !Number.isInteger(raw.seed) || raw.seed <= 0) return null;
-    const boardRaw = raw.board as { path?: unknown; strokes?: unknown } | undefined;
-    if (!boardRaw || !Array.isArray(boardRaw.path)) return null;
-    const path = (boardRaw.path as unknown[])
-      .map((p) => p as Partial<Point>)
-      .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
-      .map((p) => ({ x: p.x!, y: p.y! }))
-      .slice(0, 20000);
-    const strokes = Array.isArray(boardRaw.strokes)
-      ? (boardRaw.strokes as unknown[])
-          .map((s) => s as Partial<Stroke>)
-          .filter((s) => Number.isFinite(s.pathLenAtStart))
-          .map((s) => ({ pathLenAtStart: Math.max(0, Math.floor(s.pathLenAtStart!)) }))
-          .slice(-100)
-      : [];
+    const boardRaw = raw.board as { puzzle?: { tiles?: unknown[] }; moves?: unknown; history?: unknown } | undefined;
+    if (!boardRaw || !Array.isArray(boardRaw.puzzle?.tiles)) return null;
+    const board = parseBallRollGame(JSON.stringify({
+      rotations: boardRaw.puzzle.tiles.map((tile) => (tile as Partial<BallRollTile>).rot),
+      moves: boardRaw.moves,
+      history: boardRaw.history,
+    }), raw.difficulty as BallRollDifficulty, raw.seed);
+    if (!board) return null;
     return {
       difficulty: raw.difficulty as BallRollDifficulty,
       seed: raw.seed,
-      board: { path, strokes },
+      board,
       elapsed: Number.isFinite(raw.elapsed) ? raw.elapsed : 0,
       savedAt: Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now(),
       ...(typeof raw.gameId === "number" ? { gameId: raw.gameId } : {}),
@@ -104,6 +89,38 @@ function loadSaved(): SavedGame | null {
       hintsUsed: Number.isFinite(raw.hintsUsed) ? Math.max(0, Math.floor(raw.hintsUsed as number)) : 0,
     };
   } catch { return null; }
+}
+
+const PORT_SEGMENTS: Record<number, Array<[number, number, number, number]>> = {
+  1: [[50, 50, 50, 8]],
+  2: [[50, 50, 92, 50]],
+  4: [[50, 50, 50, 92]],
+  8: [[50, 50, 8, 50]],
+};
+
+function BallRollTileSvg({ tile }: { tile: BallRollTile }) {
+  const segments = Object.entries(PORT_SEGMENTS)
+    .filter(([bit]) => tile.mask & Number(bit))
+    .flatMap(([, lines]) => lines);
+  return (
+    <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+      <g
+        style={{
+          transform: `rotate(${tile.rot * 90}deg)`,
+          transformOrigin: "50% 50%",
+          transition: "transform 160ms ease",
+        }}
+      >
+        {segments.map(([x1, y1, x2, y2], index) => (
+          <line key={index} x1={x1} y1={y1} x2={x2} y2={y2}
+            stroke="#38bdf8" strokeWidth={20} strokeLinecap="round" />
+        ))}
+        <circle cx="50" cy="50" r="13" fill="#e0f2fe" />
+      </g>
+      {tile.terminal === "source" && <circle cx="50" cy="50" r="6" fill="#10b981" />}
+      {tile.terminal === "destination" && <circle cx="50" cy="50" r="6" fill="#f43f5e" />}
+    </svg>
+  );
 }
 
 export default function BallRollPage() {
@@ -130,7 +147,7 @@ export default function BallRollPage() {
   const [challengeResult, setChallengeResult] = React.useState<BallRollChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
   const [endConfirm, setEndConfirm] = React.useState(false);
-  const [hintPoints, setHintPoints] = React.useState<Point[] | null>(null);
+  const [hintTile, setHintTile] = React.useState<number | null>(null);
   const hintTimerRef = React.useRef<number | null>(null);
   const [ballPos, setBallPos] = React.useState<Point | null>(null);
   const [rolling, setRolling] = React.useState(false);
@@ -145,23 +162,17 @@ export default function BallRollPage() {
   const finishedRef = React.useRef(false);
   const winTimerRef = React.useRef<number | null>(null);
   const rollRafRef = React.useRef<number | null>(null);
-  const svgRef = React.useRef<SVGSVGElement | null>(null);
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
   const pausedRef = React.useRef(false);
   pausedRef.current = paused;
-  const drawingRef = React.useRef(false);
-  const strokeStartLenRef = React.useRef(0);
   const boardStateRef = React.useRef<BoardState | null>(null);
 
-  const puzzle: BallRollPuzzle | null = React.useMemo(() => {
-    if (!game) return null;
-    return ballRollPuzzleFromSeed(game.difficulty, game.seed);
-  }, [game?.difficulty, game?.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const puzzle: BallRollPuzzle | null = game?.board.puzzle ?? null;
 
   usePageMeta({
     title: "Ball Roll Game | Play Brain Games",
-    description: "Draw a curved path through the maze so the ball rolls from the top gate to the bottom goal. Four difficulty levels, daily challenges, and duels.",
+    description: "Rotate pipe tiles to connect the top source to the bottom goal, then watch the ball roll. Four difficulty levels, daily challenges, and duels.",
     path: "/ball-roll",
   });
 
@@ -201,14 +212,7 @@ export default function BallRollPage() {
     if (rollRafRef.current) cancelAnimationFrame(rollRafRef.current);
   }, []);
 
-  const wallSegments = React.useMemo(() => (puzzle ? ballRollWallSegments(puzzle) : []), [puzzle]);
-
-  const progress01 = React.useMemo(() => {
-    if (!puzzle || !game?.board.path.length) return 0;
-    const drawn = polylineLength(game.board.path);
-    const sol = polylineLength(ballRollSolutionPoints(puzzle));
-    return sol > 0 ? Math.min(1, drawn / sol) : 0;
-  }, [puzzle, game?.board.path]);
+  const progress01 = game ? ballRollProgress(game.board) : 0;
 
   const finishRound = React.useCallback((finalBoard: BoardState, won: boolean) => {
     const current = activeGameRef.current;
@@ -217,29 +221,33 @@ export default function BallRollPage() {
     const score = ballRollScore({
       difficulty: current.difficulty,
       elapsedSeconds: elapsedRef.current,
-      moves: finalBoard.path.length,
+      moves: finalBoard.moves,
       won,
-      parCells: puzzle?.parCells ?? 10,
+      parMoves: ballRollParMoves(finalBoard.puzzle),
+      progress: ballRollProgress(finalBoard),
     });
     const updated: SavedGame = { ...current, board: finalBoard };
     setGame(updated);
     setRunFinished(true);
-    drawingRef.current = false;
     setRolling(false);
     if (rollRafRef.current) { cancelAnimationFrame(rollRafRef.current); rollRafRef.current = null; }
     if (won) {
       setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
     }
-    recordBallRollCompletion(profileId, current.difficulty, puzzle ? puzzle.cols * puzzle.rows : 16, finalBoard.path.length, elapsedRef.current, score, won);
+    recordBallRollCompletion(profileId, current.difficulty, puzzle ? puzzle.cols * puzzle.rows : 16, finalBoard.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);
     setHasSavedGame(false);
     void completeGame(updated, elapsedRef.current, score, won);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, puzzle]);
 
-  /** Animate the ball along the drawn path, then finish. */
+  /** Animate the ball along the connected pipe route before showing results. */
   const rollBallToGoal = React.useCallback((path: Point[]) => {
-    if (path.length < 2 || !puzzle) { finishRound(boardStateRef.current ?? { path, strokes: [] }, false); return; }
+    if (path.length < 2 || !puzzle) {
+      const current = boardStateRef.current;
+      if (current) finishRound(current, false);
+      return;
+    }
     setRolling(true);
     const total = polylineLength(path);
     const duration = Math.min(2600, Math.max(900, total * 1.4));
@@ -279,204 +287,76 @@ export default function BallRollPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puzzle, finishRound, sounds]);
 
-  const pointFromEvent = (clientX: number, clientY: number): Point | null => {
-    const svg = svgRef.current;
-    const pz = puzzle;
-    if (!svg || !pz) return null;
-    const rect = svg.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return null;
-    return {
-      x: ((clientX - rect.left) / rect.width) * pz.width,
-      y: ((clientY - rect.top) / rect.height) * pz.height,
-    };
-  };
-
-  const nearSource = (p: Point) => {
-    const pz = puzzle;
-    if (!pz) return false;
-    const d = Math.hypot(p.x - pz.source.x, p.y - pz.source.y);
-    return d <= CELL * 1.1;
-  };
-
-  const onPointerDown = (event: React.PointerEvent) => {
-    const current = activeGameRef.current;
-    const board = boardStateRef.current;
-    const pz = puzzle;
-    if (!current || !board || !pz || runFinished || paused || rolling) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const pt = pointFromEvent(event.clientX, event.clientY);
-    if (!pt) return;
-
-    // Backtrack: pressing on the drawn path truncates to that point.
-    const idx = ballRollPathIndexNear(board.path, pt.x, pt.y, CELL * 0.55);
-    if (idx >= 0 && idx < board.path.length - 1) {
-      const next: BoardState = {
-        path: board.path.slice(0, idx + 1),
-        strokes: [...board.strokes.slice(-99), { pathLenAtStart: idx }],
-      };
-      boardStateRef.current = next;
-      setGame((g) => g ? { ...g, board: next } : g);
-      strokeStartLenRef.current = idx;
-      drawingRef.current = true;
-      sounds.click();
-      setStarted(true);
-      return;
-    }
-
-    if (!nearSource(pt)) return;
-    // Restart the path from the source.
-    const fresh: BoardState = { path: [pz.source], strokes: board.strokes.slice(-99) };
-    boardStateRef.current = fresh;
-    setGame((g) => g ? { ...g, board: fresh } : g);
-    strokeStartLenRef.current = 1;
-    drawingRef.current = true;
-    sounds.click();
-    setStarted(true);
-  };
-
-  const updateDraw = (clientX: number, clientY: number) => {
-    if (!drawingRef.current || finishedRef.current || pausedRef.current || rolling) return;
-    const board = boardStateRef.current;
-    const pz = puzzle;
-    if (!board || !pz) return;
-    const pt = pointFromEvent(clientX, clientY);
-    if (!pt) return;
-
-    // Erase when dragging back over an earlier vertex.
-    const idx = ballRollPathIndexNear(board.path, pt.x, pt.y, CELL * 0.4);
-    if (idx >= 0 && idx < board.path.length - 2) {
-      const next: BoardState = { path: board.path.slice(0, idx + 1), strokes: board.strokes };
-      boardStateRef.current = next;
-      setGame((g) => g ? { ...g, board: next } : g);
-      return;
-    }
-
-    const nextPath = ballRollExtendPath(pz, wallSegments, board.path, pt.x, pt.y);
-    if (nextPath !== board.path && nextPath.length > board.path.length) {
-      const next: BoardState = { path: nextPath, strokes: board.strokes };
-      boardStateRef.current = next;
-      setGame((g) => g ? { ...g, board: next } : g);
-      if (ballRollReachedDestination(pz, nextPath)) {
-        drawingRef.current = false;
-        sounds.note();
-        rollBallToGoal(nextPath);
-      }
-    }
-  };
-
-  const endDraw = () => {
-    if (!drawingRef.current) return;
-    drawingRef.current = false;
-    const board = boardStateRef.current;
-    if (board && board.path.length > strokeStartLenRef.current) {
-      const next: BoardState = {
-        path: board.path,
-        strokes: [...board.strokes.slice(-99), { pathLenAtStart: strokeStartLenRef.current }],
-      };
-      boardStateRef.current = next;
-      setGame((g) => g ? { ...g, board: next } : g);
-    }
-  };
-
-  const dragApiRef = React.useRef<{ advance: (x: number, y: number) => void; end: () => void } | null>(null);
-  dragApiRef.current = { advance: updateDraw, end: endDraw };
   React.useEffect(() => {
-    const onPointerMove = (event: PointerEvent) => dragApiRef.current?.advance(event.clientX, event.clientY);
-    const onPointerUp = (event: PointerEvent) => { dragApiRef.current?.advance(event.clientX, event.clientY); dragApiRef.current?.end(); };
-    const onPointerCancel = () => { drawingRef.current = false; };
-    const onTouchMove = (event: TouchEvent) => {
-      if (!drawingRef.current) return;
-      event.preventDefault();
-      const touch = event.touches[0];
-      if (touch) dragApiRef.current?.advance(touch.clientX, touch.clientY);
-    };
-    const onTouchEnd = (event: TouchEvent) => {
-      const touch = event.changedTouches[0];
-      if (touch) dragApiRef.current?.advance(touch.clientX, touch.clientY);
-      dragApiRef.current?.end();
-    };
-    const onTouchCancel = () => { drawingRef.current = false; };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerCancel);
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd);
-    window.addEventListener("touchcancel", onTouchCancel);
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerCancel);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchCancel);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (query.get("resume") !== "1" || !game?.board.connected || started || runFinished) return;
+    setStarted(true);
+    setRolling(true);
+    rollBallToGoal(ballRollRoutePoints(game.board.puzzle));
+  }, [search, game?.savedAt, game?.board.connected, started, runFinished, rollBallToGoal]);
 
-  const undoStroke = () => {
+  const rotateTile = (index: number) => {
     const board = boardStateRef.current;
-    if (!board || !game || runFinished || paused || rolling || board.strokes.length === 0) return;
+    if (!board || !game || runFinished || paused || rolling || board.connected) return;
+    setStarted(true);
     sounds.click();
-    const last = board.strokes[board.strokes.length - 1];
-    const next: BoardState = {
-      path: board.path.slice(0, Math.min(last.pathLenAtStart + 1, board.path.length)),
-      strokes: board.strokes.slice(0, -1),
-    };
+    const next = rotateBallRollTile(board, index);
+    if (next === board) return;
+    boardStateRef.current = next;
+    setGame((g) => g ? { ...g, board: next } : g);
+    if (next.connected) {
+      sounds.note();
+      setRolling(true);
+      rollBallToGoal(ballRollRoutePoints(next.puzzle));
+    }
+  };
+
+  const undoMove = () => {
+    const current = boardStateRef.current;
+    if (!current || !game || runFinished || paused || rolling) return;
+    const next = undoBallRollMove(current);
+    if (next === current) return;
+    sounds.click();
     boardStateRef.current = next;
     setGame((g) => g ? { ...g, board: next } : g);
   };
 
   const resetBoard = () => {
-    const current = game;
-    const pz = puzzle;
-    if (!current || !pz || runFinished || paused || rolling) return;
+    if (!game || runFinished || paused || rolling) return;
     sounds.click();
-    const next: BoardState = { path: [pz.source], strokes: [] };
+    const next = createBallRollGame(game.difficulty, game.seed);
     boardStateRef.current = next;
-    drawingRef.current = false;
+    setGame((current) => current ? { ...current, board: next } : current);
     setBallPos(null);
-    setGame((g) => g ? { ...g, board: next } : g);
+    setHintTile(null);
   };
 
-  const clearPath = () => {
-    const current = game;
-    const pz = puzzle;
-    if (!current || !pz || runFinished || paused || rolling) return;
-    sounds.click();
-    const next: BoardState = { path: [pz.source], strokes: [] };
-    boardStateRef.current = next;
-    drawingRef.current = false;
-    setBallPos(null);
-    setGame((g) => g ? { ...g, board: next } : g);
-  };
-
-  // Hint: reveal the solution route as a dashed guide for a few seconds.
+  // Highlight a pipe that is not in its solved orientation.
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
     const current = activeGameRef.current;
     const pz = puzzle;
     if (!current || !pz || runFinished || paused || rolling) return;
     sounds.click();
-    setHintPoints(ballRollSolutionPoints(pz));
+    const index = pz.tiles.findIndex((tile) => !tile.terminal && ballRollTileMask(tile) !== tile.mask);
+    if (index < 0) return;
+    setHintTile(index);
     if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
-    hintTimerRef.current = window.setTimeout(() => setHintPoints(null), 4000);
+    hintTimerRef.current = window.setTimeout(() => setHintTile(null), 2600);
     setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puzzle, runFinished, paused, rolling, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
   React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
-  // Keyboard controls: Z/U undo, R reset, Esc cancel draw.
+  // Keyboard controls: Z/U undo and R reset.
   React.useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!game || runFinished) return;
       const key = event.key.toLowerCase();
       if (key === "z" || key === "u") {
-        undoStroke();
+        undoMove();
       } else if (key === "r") {
         resetBoard();
-      } else if (key === "escape") {
-        drawingRef.current = false;
       }
     };
     window.addEventListener("keydown", handler);
@@ -527,10 +407,10 @@ export default function BallRollPage() {
           method: "POST",
           body: JSON.stringify({
             elapsedSeconds: finalElapsed,
-            moves: completed.board.path.length,
+            moves: completed.board.moves,
             score: finalScore,
             won,
-            progress: progress01,
+            progress: ballRollProgress(completed.board),
           }),
           signal: controller.signal,
         });
@@ -550,7 +430,7 @@ export default function BallRollPage() {
     } catch (error) {
       console.error("[BallRoll] Could not save completion rewards:", error);
       if (activeGameRef.current?.savedAt === completed.savedAt) {
-        setReward({ points: 0, xpEarned: 0, gemsEarned: 0, moves: completed.board.path.length, score: finalScore, won, offline: true });
+        setReward({ points: 0, xpEarned: 0, gemsEarned: 0, moves: completed.board.moves, score: finalScore, won, offline: true });
         setRewardError(error instanceof Error ? error.message : "Unknown API error");
       }
     } finally {
@@ -563,10 +443,9 @@ export default function BallRollPage() {
     directStartHandledRef.current = true;
     const savedAt = Date.now();
     const boardSeed = seed ?? Math.floor(Math.random() * 2_147_483_647) + 1;
-    const pz = ballRollPuzzleFromSeed(level, boardSeed);
     const nextGame: SavedGame = {
       difficulty: level, seed: boardSeed,
-      board: { path: [pz.source], strokes: [] },
+      board: createBallRollGame(level, boardSeed),
       elapsed: 0, savedAt,
       ...(dailyDate ? { dailyDate } : {}), ...(existingGameId ? { gameId: existingGameId } : {}), ...(challengeId ? { challengeId } : {}),
     };
@@ -574,8 +453,8 @@ export default function BallRollPage() {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     if (rollRafRef.current) { cancelAnimationFrame(rollRafRef.current); rollRafRef.current = null; }
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
-    setBallPos(null); setRolling(false); drawingRef.current = false;
-    setElapsed(0); setChallengeResult(null); finishedRef.current = false; setHintPoints(null);
+    setBallPos(null); setRolling(false);
+    setElapsed(0); setChallengeResult(null); finishedRef.current = false; setHintTile(null);
     setLocation(dailyDate
       ? `/ball-roll?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
       : challengeId
@@ -651,12 +530,12 @@ export default function BallRollPage() {
     const url = appShareUrlForPath("/ball-roll");
     const cfg = BALL_ROLL_LEVELS[game.difficulty];
     const rank = profile ? getLevelFromXp(profile.xp ?? 0).name : null;
-    const won = ballRollReachedDestination(puzzle!, game.board.path);
+    const won = game.board.connected;
     const rewardLine = reward && !reward.offline
       ? `+${reward.points.toLocaleString()} pts · +${reward.xpEarned} XP · +${reward.gemsEarned} 💎`
       : null;
     const lines = [
-      `🔴 ${cfg.label} Ball Roll: ${won ? "ball reached the goal!" : "gave up"} in ${fmt(elapsed)} with a ${game.board.path.length.toLocaleString()}-point path!`,
+      `🔴 ${cfg.label} Ball Roll: ${won ? "ball reached the goal!" : "gave up"} in ${fmt(elapsed)} after ${game.board.moves} rotations!`,
       rewardLine,
       rank ? `🏅 ${rank} · Play Brain Games . Online` : "🧠 Play Brain Games . Online",
       `🔗 ${url}`,
@@ -684,9 +563,16 @@ export default function BallRollPage() {
 
   if (finished && game) {
     const cfg = BALL_ROLL_LEVELS[game.difficulty];
-    const won = ballRollReachedDestination(puzzle!, game.board.path);
-    const finalScore = ballRollScore({ difficulty: game.difficulty, elapsedSeconds: elapsed, moves: game.board.path.length, won, parCells: puzzle?.parCells ?? 10 });
-    const parMoves = ballRollParMoves(puzzle?.parCells ?? 10);
+    const won = game.board.connected;
+    const parMoves = puzzle ? ballRollParMoves(puzzle) : 1;
+    const finalScore = ballRollScore({
+      difficulty: game.difficulty,
+      elapsedSeconds: elapsed,
+      moves: game.board.moves,
+      won,
+      parMoves,
+      progress: progress01,
+    });
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -696,7 +582,7 @@ export default function BallRollPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔴"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Ball Roll" : "Ball Roll"} {won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Ball reached the goal!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.path.length.toLocaleString()} path points · {Math.round(progress01 * 100)}% of route · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.moves} rotations · {Math.round(progress01 * 100)}% of tiles aligned · Score {finalScore.toLocaleString()}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -732,7 +618,7 @@ export default function BallRollPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           {icon: Timer, label: "Time", value: fmt(elapsed) },
-          { icon: Check, label: "Path points", value: `${game.board.path.length.toLocaleString()}` },
+          { icon: Check, label: "Rotations", value: `${game.board.moves.toLocaleString()}` },
           { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Par", value: `${parMoves}` },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
@@ -740,7 +626,7 @@ export default function BallRollPage() {
 
       {game.challengeId && <section className="rounded-xl border border-sky-200 bg-card p-4 text-center dark:border-sky-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
-        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished with a {game.board.path.length.toLocaleString()}-point path. Waiting for your opponent to finish…</p> : (() => {
+        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished in {game.board.moves} rotations. Waiting for your opponent to finish…</p> : (() => {
           const mine = challengeResult.challengerId === profileId ? challengeResult.challengerPoints : challengeResult.challengedPoints;
           const theirs = challengeResult.challengerId === profileId ? challengeResult.challengedPoints : challengeResult.challengerPoints;
           const opponent = challengeResult.challengerId === profileId ? challengeResult.challengedUsername : challengeResult.challengerUsername;
@@ -753,13 +639,13 @@ export default function BallRollPage() {
 
   const cfg = game ? BALL_ROLL_LEVELS[game.difficulty] : null;
   const board = game?.board ?? null;
-  const pathLen = board?.path.length ?? 0;
+  const moves = board?.moves ?? 0;
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Ball Roll"}
-      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Draw the path, roll the ball"}
+      subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Rotate the tiles, roll the ball"}
       backLabel={game ? "Back" : "Home"}
       onBack={() => (game ? setGame(null) : setLocation("/"))}
       gameId={"ball-roll"}
@@ -769,13 +655,13 @@ export default function BallRollPage() {
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/ball-roll?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-sky-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-sky-50 dark:border-sky-800/50 dark:hover:bg-sky-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-sky-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-sky-700 dark:text-sky-300">Resume Ball Roll</span><span className="block text-xs text-muted-foreground">{BALL_ROLL_LEVELS[saved.difficulty].label} · {saved.board.path.length} path points</span></span><span className="text-lg text-sky-600">→</span></button> : null; })()}
+          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/ball-roll?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-sky-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-sky-50 dark:border-sky-800/50 dark:hover:bg-sky-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-sky-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-sky-700 dark:text-sky-300">Resume Ball Roll</span><span className="block text-xs text-muted-foreground">{BALL_ROLL_LEVELS[saved.difficulty].label} · {saved.board.moves} rotations</span></span><span className="text-lg text-sky-600">→</span></button> : null; })()}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-white via-sky-50 to-cyan-50 p-3 shadow-xl shadow-sky-500/10 dark:border-sky-800/50 dark:from-card dark:via-sky-950/35 dark:to-cyan-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-3 dark:border-sky-800/50 dark:bg-slate-950/20 sm:flex">
               <GameCover game="ball-roll" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
-              <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to roll?</h2><p className="text-xs leading-relaxed text-muted-foreground">Draw a curved path through the maze — walls block the tube. Reach the bottom goal and the ball rolls!</p></div>
+              <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to roll?</h2><p className="text-xs leading-relaxed text-muted-foreground">Rotate the pipe tiles to connect the top source to the bottom goal. When the path connects, the ball rolls!</p></div>
             </div>
             <p className="relative z-10 mb-2 hidden text-xs font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300 sm:block">Choose Difficulty</p>
             <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5">
@@ -823,28 +709,27 @@ export default function BallRollPage() {
               <div>
                 <h2 className="font-serif text-xl font-bold text-foreground">How to play and improve at Ball Roll</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                  Every maze has one source gate at the top and one destination
-                  at the bottom. Drag a curved path from the source through the
-                  corridors — walls block the tube — and reach the goal to send
-                  the ball rolling.
+                  Every board has one source at the top and one destination
+                  at the bottom. Rotate the pipe tiles to connect them and send
+                  the ball rolling through the finished route.
                 </p>
               </div>
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
                 <article>
-                  <h3 className="font-semibold text-foreground">Walls are absolute</h3>
-                  <p className="mt-1">The path cannot cross a wall — if your line stops growing, you&apos;ve hit one. Backtrack along your own path to erase and try another corridor.</p>
+                  <h3 className="font-semibold text-foreground">Rotate each tile</h3>
+                  <p className="mt-1">Tap or click a pipe to turn it clockwise. Match neighboring openings to carry the route from the top source to the bottom goal.</p>
                 </article>
                 <article>
-                  <h3 className="font-semibold text-foreground">Dead ends waste time</h3>
-                  <p className="mt-1">A perfect maze has exactly one route. When a corridor ends in a wall, you&apos;ve taken a wrong turn — erase back to the junction and pick the other opening.</p>
+                  <h3 className="font-semibold text-foreground">Watch the connected flow</h3>
+                  <p className="mt-1">The live path shows which pipes connect to the source. Align the last gaps and the ball automatically rolls to the destination.</p>
                 </article>
                 <article>
-                  <h3 className="font-semibold text-foreground">Shorter paths score higher</h3>
-                  <p className="mt-1">Score rewards fast solves and a tight path — wandering corridors cost both time and move-efficiency points.</p>
+                  <h3 className="font-semibold text-foreground">Efficient turns score higher</h3>
+                  <p className="mt-1">Score rewards fast solves and fewer rotations. Use undo if a tile turns the wrong way.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Daily and duels share a seed</h3>
-                  <p className="mt-1">The daily challenge and head-to-head duels deal everyone the identical maze — pure route-finding decides the winner.</p>
+                  <p className="mt-1">The daily challenge and head-to-head duels deal everyone the identical tile layout — pure puzzle solving decides the winner.</p>
                 </article>
               </div>
             </section>
@@ -854,7 +739,7 @@ export default function BallRollPage() {
           {/* Top controls */}
           <GameActionBar placement="primary" className="mb-2 border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-100 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-cyan-950/60 text-xs">
 
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={board ? board.strokes.length === 0 : true} onClick={undoStroke} aria-label="Undo stroke"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={!board?.history.length || rolling || paused} onClick={undoMove} aria-label="Undo rotation"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-sky-100 px-2.5 font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -866,59 +751,48 @@ export default function BallRollPage() {
             <div className="rounded-2xl bg-gradient-to-br from-sky-900 via-slate-900 to-slate-950 p-3 shadow-lg shadow-slate-900/30 sm:p-4">
               {game && puzzle && board ? (
                 <div className="relative mx-auto w-full max-w-[560px]">
-                  <svg
-                    ref={svgRef}
-                    viewBox={`0 0 ${puzzle.width} ${puzzle.height}`}
-                    className="block w-full touch-none select-none rounded-xl"
-                    style={{ touchAction: "none", background: "#0b1220" }}
-                    onPointerDown={onPointerDown}
-                    role="application"
-                    aria-label="Ball Roll maze"
+                  <div
+                    role="grid"
+                    aria-label="Ball Roll pipe puzzle"
+                    className="relative grid overflow-hidden rounded-xl border-2 border-slate-400/80 bg-slate-950"
+                    style={{ gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))` }}
                   >
-                    {/* floor grid tint */}
-                    <defs>
-                      <pattern id="br-grid" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
-                        <path d={`M ${CELL} 0 L 0 0 0 ${CELL}`} fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="2" />
-                      </pattern>
-                    </defs>
-                    <rect x={0} y={0} width={puzzle.width} height={puzzle.height} fill="url(#br-grid)" />
-                    {/* walls */}
-                    {wallSegments.map((s, i) => (
-                      <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
-                        stroke="#cbd5e1" strokeWidth={WALL_HALF * 2} strokeLinecap="round" opacity={0.9} />
-                    ))}
-                    {/* hint route */}
-                    {hintPoints && (
-                      <path d={pathPointsAttr(hintPoints)} fill="none" stroke="#fbbf24" strokeWidth={10}
-                        strokeLinecap="round" strokeLinejoin="round" strokeDasharray="18 14" opacity={0.85} />
-                    )}
-                    {/* drawn path */}
-                    {board.path.length > 1 && (
-                      <path d={pathPointsAttr(board.path)} fill="none" stroke="#38bdf8" strokeWidth={16}
-                        strokeLinecap="round" strokeLinejoin="round" opacity={0.95} />
-                    )}
-                    {board.path.length > 1 && (
-                      <path d={pathPointsAttr(board.path)} fill="none" stroke="#e0f2fe" strokeWidth={5}
-                        strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
-                    )}
-                    {/* source gate */}
-                    <circle cx={puzzle.source.x} cy={puzzle.source.y} r={CELL * 0.42} fill="#10b981" stroke="#a7f3d0" strokeWidth={4} />
-                    <circle cx={puzzle.source.x} cy={puzzle.source.y} r={CELL * 0.16} fill="#064e3b" />
-                    {/* destination gate */}
-                    <circle cx={puzzle.destination.x} cy={puzzle.destination.y} r={CELL * 0.5} fill="none" stroke="#f43f5e" strokeWidth={6} />
-                    <circle cx={puzzle.destination.x} cy={puzzle.destination.y} r={CELL * 0.3} fill="#f43f5e" opacity={0.9} />
-                    <circle cx={puzzle.destination.x} cy={puzzle.destination.y} r={CELL * 0.12} fill="#fff1f2" />
-                    {/* ball */}
-                    {(ballPos || (!rolling && board.path.length > 1)) && (() => {
-                      const pos = ballPos ?? board.path[board.path.length - 1];
+                    {puzzle.tiles.map((tile, index) => {
+                      const row = Math.floor(index / puzzle.cols);
+                      const col = index % puzzle.cols;
+                      const isHint = hintTile === index;
+                      const label = tile.terminal === "source" ? "source" : tile.terminal === "destination" ? "destination" : "pipe";
                       return (
-                        <g>
-                          <circle cx={pos.x} cy={pos.y} r={CELL * 0.3} fill="#f97316" stroke="#fed7aa" strokeWidth={4} />
-                          <circle cx={pos.x - CELL * 0.08} cy={pos.y - CELL * 0.08} r={CELL * 0.09} fill="#fff7ed" opacity={0.9} />
-                        </g>
+                        <button
+                          key={index}
+                          type="button"
+                          role="gridcell"
+                          aria-label={`${label} pipe, row ${row + 1}, column ${col + 1}${tile.terminal ? "" : ", rotate clockwise"}`}
+                          aria-disabled={Boolean(tile.terminal || paused || rolling || board.connected)}
+                          onClick={() => rotateTile(index)}
+                          disabled={Boolean(tile.terminal || paused || rolling || board.connected)}
+                          className={`relative aspect-square min-w-0 border border-slate-600/70 p-0.5 transition-colors ${
+                            tile.terminal === "source" ? "bg-emerald-950/70" :
+                              tile.terminal === "destination" ? "bg-rose-950/70" :
+                                isHint ? "bg-amber-400/30 ring-2 ring-inset ring-amber-300" :
+                                  "bg-slate-900 hover:bg-slate-800 active:bg-sky-950"
+                          }`}
+                        >
+                          <BallRollTileSvg tile={tile} />
+                        </button>
                       );
-                    })()}
-                  </svg>
+                    })}
+                    {ballPos && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute z-10 h-[7%] w-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-orange-100 bg-orange-500 shadow-lg shadow-orange-500/50"
+                        style={{
+                          left: `${(ballPos.x / puzzle.width) * 100}%`,
+                          top: `${(ballPos.y / puzzle.height) * 100}%`,
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -929,11 +803,11 @@ export default function BallRollPage() {
             stats={[
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
-              { key: "points", icon: Check, value: pathLen, suffix: "pts" },
-              { key: "route", icon: Zap, value: `${Math.round(progress01 * 100)}%` },
+              { key: "moves", icon: Check, value: moves, suffix: "turns" },
+              { key: "aligned", icon: Zap, value: `${Math.round(progress01 * 100)}%` },
             ]}
           >
-            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={clearPath} aria-label="Clear path" title="Clear path"><RotateCcw className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} disabled={rolling || paused} aria-label="Reset board" title="Reset board"><RotateCcw className="h-4 w-4" /></Button>
 
             <GameSoundToggle sounds={sounds} />
             {!game.dailyDate && !game.challengeId ? (
@@ -942,13 +816,15 @@ export default function BallRollPage() {
               </select>
             ) : null}
 
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} disabled={rolling} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
           </GameStatsBar>
 
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {paused
-              ? "Paused — resume to keep drawing"
-              : "Drag from the green gate and draw a path to the red goal · walls block the tube · drag back over your path to erase · Z undo · R reset"}
+              ? "Paused — resume to keep rotating tiles"
+              : rolling
+                ? "The ball is rolling through your connected pipe route!"
+                : "Tap or click pipe tiles to rotate clockwise and connect the top source to the bottom destination · Z undo · R reset"}
           </p>
         </section>}
       </section>
@@ -957,7 +833,7 @@ export default function BallRollPage() {
     <Dialog open={endConfirm} onOpenChange={setEndConfirm}>
       <DialogContent className="max-w-sm">
         <DialogHeader><DialogTitle>End this run?</DialogTitle></DialogHeader>
-        <p className="text-sm text-muted-foreground">Your progress ({pathLen.toLocaleString()} path points, {Math.round(progress01 * 100)}% of the route) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
+        <p className="text-sm text-muted-foreground">Your progress ({moves} rotations, {Math.round(progress01 * 100)}% of pipes aligned) will be saved now. Only points for progress made are earned — no XP, gems, or achievements.</p>
         <div className="end-run-actions flex gap-2 pt-2">
           <Button variant="outline" className="flex-1" onClick={() => setEndConfirm(false)}>Keep playing</Button>
           <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={endRunEarly}>End run</Button>
@@ -970,14 +846,14 @@ export default function BallRollPage() {
           <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-          <p>Guide the ball from the green source gate to the red destination gate by drawing a path through the maze.</p>
+          <p>Rotate the pipe tiles to guide the ball from the green source gate at the top to the red destination gate at the bottom.</p>
           <ul className="list-none space-y-2">
             {[
               "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-              "Press on the green gate and drag to draw a curved path.",
-              "Walls block the path — route through the corridors only.",
-              "Reach the red goal and the ball rolls to the finish.",
-              "Drag back over your own path to erase; Z undoes a stroke, R resets.",
+              "Tap or click a pipe tile to rotate it 90° clockwise.",
+              "Connect matching pipe openings from the source at the top to the destination at the bottom.",
+              "When the pipe route connects, watch the ball roll to the goal.",
+              "Use Undo to reverse the last rotation, or R to reset the board.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
@@ -985,7 +861,7 @@ export default function BallRollPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and path efficiency.</p>
+          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, and rotation efficiency.</p>
         </div>
       </DialogContent>
     </Dialog>
@@ -1000,10 +876,9 @@ export default function BallRollPage() {
             <p className="mb-2 font-semibold text-foreground">Touch / Mouse</p>
             <div className="space-y-1.5 text-muted-foreground">
               {[
-                ["Drag from the green gate", "Draws the ball's path"],
-                ["Drag back over path", "Erases the path behind that point"],
-                ["Undo button", "Removes the last stroke"],
-                ["Clear button", "Removes the whole path"],
+                ["Tap or click a pipe", "Rotates it clockwise"],
+                ["Undo button", "Reverses the last rotation"],
+                ["Reset button", "Restarts the same puzzle"],
                 ["Pause button", "Freezes the timer while you think"],
               ].map(([action, result]) => (
                 <div key={action} className="flex justify-between gap-4">
@@ -1017,9 +892,8 @@ export default function BallRollPage() {
             <p className="mb-2 font-semibold text-foreground">Keyboard</p>
             <div className="space-y-1.5 text-muted-foreground">
               {[
-                ["Z or U", "Undo the last stroke"],
+                ["Z or U", "Undo the last rotation"],
                 ["R", "Reset the board"],
-                ["Esc", "Stop drawing"],
               ].map(([key, result]) => (
                 <div key={key} className="flex justify-between gap-4">
                   <span className="font-medium text-foreground">{key}</span>
@@ -1039,20 +913,19 @@ export default function BallRollPage() {
         </DialogHeader>
         <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <p>
-            Ball Roll is the digital descendant of marble-run toys and tube
-            maze puzzles. A steel ball waits at the top gate; your job is to
-            lay a track through the corridors so it can reach the goal below.
+            Ball Roll is a tile-rotation puzzle inspired by pipe-connection
+            games. A steel ball waits at the top gate; rotate the track pieces
+            until a continuous route reaches the goal below.
           </p>
           <p>
-            Every maze is a perfect maze — exactly one route connects the two
-            gates. Wrong turns dead-end against walls, so the puzzle is
-            reading the corridors: follow a wall with your finger and the
-            path will always lead home.
+            Every board has one route between the gates. The trick is to
+            rotate each pipe so its openings match its neighbors, then watch
+            the ball roll along the completed route.
           </p>
           <p>
             Daily challenges and friend duels deal everyone the same seeded
-            maze, so the leaderboard rewards route intuition and a steady
-            hand — every bend of the tube counts.
+            board, so the leaderboard rewards good planning and efficient
+            rotations — every bend of the tube counts.
           </p>
         </div>
       </DialogContent>

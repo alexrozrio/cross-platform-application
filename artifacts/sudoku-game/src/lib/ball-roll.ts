@@ -1,8 +1,6 @@
-// Ball Roll engine: a draw-the-path puzzle. Each board is a perfect maze
-// (recursive backtracker) with a source gate on the top edge and a
-// destination gate on the bottom edge. The player drags a curved path from
-// the source through the corridors to the destination — walls block the
-// path — then the ball rolls along it to the goal.
+// Ball Roll engine: rotate pipe tiles to connect a top source to a bottom
+// destination. Each board is a perfect maze, so the solved pipe network has
+// one route between the gates.
 // Puzzles are generated from a deterministic seed so (seed, difficulty)
 // always produces the same board — daily challenges and duels stay fair.
 
@@ -81,10 +79,8 @@ export function ballRollLevelById(id: string): BallRollLevel | undefined {
 
 export const BALL_ROLL_LEVELS_BY_ID = BALL_ROLL_LEVELS;
 
-// Logical board units — the SVG viewBox is cols*CELL × rows*CELL.
+// Logical board units for tile centers and the roll animation.
 export const CELL = 100;
-export const WALL_HALF = 9; // half-thickness of a wall in units
-export const DRAW_STEP = 4; // min distance between recorded path points
 
 // Wall bit flags per cell.
 const WALL_N = 1;
@@ -102,21 +98,44 @@ export interface BallRollPuzzle {
   difficulty: BallRollDifficulty;
   cols: number;
   rows: number;
-  /** Wall bitmask per cell, index = row * cols + col. */
-  walls: number[];
-  /** Entrance: top-edge cell column and its x center in units. */
+  tiles: BallRollTile[];
   entranceCol: number;
-  /** Exit: bottom-edge cell column and its x center in units. */
   exitCol: number;
-  /** Source point (just inside the top edge). */
+  sourceIndex: number;
+  destinationIndex: number;
   source: { x: number; y: number };
-  /** Destination point (just inside the bottom edge). */
   destination: { x: number; y: number };
   width: number;
   height: number;
-  /** BFS shortest-path length in cells (for par-move scoring). */
-  parCells: number;
 }
+
+export type BallRollTerminal = "source" | "destination" | null;
+
+export interface BallRollTile {
+  /** Port mask in the solved orientation. */
+  mask: number;
+  /** Clockwise quarter-turns from the solved orientation. */
+  rot: number;
+  terminal: BallRollTerminal;
+}
+
+export interface BallRollGameState {
+  puzzle: BallRollPuzzle;
+  moves: number;
+  connected: boolean;
+  history: { index: number; rotation: number }[];
+}
+
+const PORT_N = 1;
+const PORT_E = 2;
+const PORT_S = 4;
+const PORT_W = 8;
+const PORT_DIRS = [
+  { bit: PORT_N, dx: 0, dy: -1, opposite: PORT_S },
+  { bit: PORT_E, dx: 1, dy: 0, opposite: PORT_W },
+  { bit: PORT_S, dx: 0, dy: 1, opposite: PORT_N },
+  { bit: PORT_W, dx: -1, dy: 0, opposite: PORT_E },
+] as const;
 
 export function ballRollRng(seed: number): () => number {
   let state = (seed >>> 0) || 0x9e3779b9;
@@ -192,93 +211,197 @@ function oppositeBit(bit: number): number {
   }
 }
 
-/** BFS cell path from entrance cell to exit cell (indices into walls). */
-function bfsCellPath(
-  walls: number[],
-  cols: number,
-  rows: number,
-  entranceCol: number,
-  exitCol: number,
-): number[] {
-  const start = cellIndex(entranceCol, 0, cols);
-  const goal = cellIndex(exitCol, rows - 1, cols);
-  const prev = new Array<number>(cols * rows).fill(-1);
-  const seen = new Array<boolean>(cols * rows).fill(false);
-  const queue = [start];
-  seen[start] = true;
-  let head = 0;
-  while (head < queue.length) {
-    const idx = queue[head++];
-    if (idx === goal) break;
-    const cx = idx % cols;
-    const cy = Math.floor(idx / cols);
-    for (const d of CELL_DIRS) {
-      const nx = cx + d.dx;
-      const ny = cy + d.dy;
-      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-      if (walls[idx] & d.bit) continue;
-      const nidx = cellIndex(nx, ny, cols);
-      if (seen[nidx]) continue;
-      seen[nidx] = true;
-      prev[nidx] = idx;
-      queue.push(nidx);
-    }
-  }
-  const path: number[] = [];
-  for (let idx = goal; idx !== -1; idx = prev[idx]) path.push(idx);
-  return path.reverse();
-}
-
-/** BFS shortest-path length in cells (for par-move scoring). */
-function shortestCells(
-  walls: number[],
-  cols: number,
-  rows: number,
-  entranceCol: number,
-  exitCol: number,
-): number {
-  return bfsCellPath(walls, cols, rows, entranceCol, exitCol).length;
-}
-
-/**
- * The guaranteed solution route as board-unit waypoints: source → cell
- * centers along the BFS path → destination. Used for hints.
- */
-export function ballRollSolutionPoints(puzzle: BallRollPuzzle): { x: number; y: number }[] {
-  const cells = bfsCellPath(puzzle.walls, puzzle.cols, puzzle.rows, puzzle.entranceCol, puzzle.exitCol);
-  const points: { x: number; y: number }[] = [puzzle.source];
-  for (const idx of cells) {
-    const c = idx % puzzle.cols;
-    const r = Math.floor(idx / puzzle.cols);
-    points.push({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 });
-  }
-  points.push(puzzle.destination);
-  return points;
-}
-
 export function ballRollPuzzleFromSeed(
   difficulty: BallRollDifficulty,
   seed: number,
 ): BallRollPuzzle {
   const level = ballRollLevelById(difficulty) ?? BALL_ROLL_LEVELS.easy;
-  const { walls, entranceCol, exitCol } = generateBallRollMaze(level.cols, level.rows, seed);
   const width = level.cols * CELL;
   const height = level.rows * CELL;
-  const source = { x: entranceCol * CELL + CELL / 2, y: WALL_HALF + 4 };
-  const destination = { x: exitCol * CELL + CELL / 2, y: height - WALL_HALF - 4 };
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const puzzleSeed = (seed + attempt * 7919) >>> 0;
+    const { walls, entranceCol, exitCol } = generateBallRollMaze(level.cols, level.rows, puzzleSeed);
+    const sourceIndex = cellIndex(entranceCol, 0, level.cols);
+    const destinationIndex = cellIndex(exitCol, level.rows - 1, level.cols);
+    const rng = ballRollRng(puzzleSeed ^ 0xa5a5a5a5);
+    const tiles = walls.map((wall, index): BallRollTile => {
+      const mask =
+        (!(wall & WALL_N) ? PORT_N : 0) |
+        (!(wall & WALL_E) ? PORT_E : 0) |
+        (!(wall & WALL_S) ? PORT_S : 0) |
+        (!(wall & WALL_W) ? PORT_W : 0);
+      const terminal = index === sourceIndex ? "source" : index === destinationIndex ? "destination" : null;
+      return { mask, rot: terminal ? 0 : 1 + Math.floor(rng() * 3), terminal };
+    });
+    const puzzle: BallRollPuzzle = {
+      difficulty,
+      cols: level.cols,
+      rows: level.rows,
+      tiles,
+      entranceCol,
+      exitCol,
+      sourceIndex,
+      destinationIndex,
+      source: { x: entranceCol * CELL + CELL / 2, y: CELL / 2 },
+      destination: { x: exitCol * CELL + CELL / 2, y: height - CELL / 2 },
+      width,
+      height,
+    };
+    if (!isBallRollConnected(puzzle)) return puzzle;
+  }
+  throw new Error(`Could not generate an unsolved Ball Roll puzzle for seed ${seed}.`);
+}
+
+export function ballRollTileMask(tile: BallRollTile): number {
+  let mask = tile.mask;
+  for (let turn = 0; turn < tile.rot; turn++) {
+    mask = ((mask << 1) & 0b1110) | (mask >> 3);
+  }
+  return mask & 0b1111;
+}
+
+export function ballRollReachableIndices(puzzle: BallRollPuzzle): Set<number> {
+  const visited = new Set<number>([puzzle.sourceIndex]);
+  const stack = [puzzle.sourceIndex];
+  while (stack.length) {
+    const index = stack.pop()!;
+    const col = index % puzzle.cols;
+    const row = Math.floor(index / puzzle.cols);
+    const mask = ballRollTileMask(puzzle.tiles[index]);
+    for (const dir of PORT_DIRS) {
+      if (!(mask & dir.bit)) continue;
+      const nextCol = col + dir.dx;
+      const nextRow = row + dir.dy;
+      if (nextCol < 0 || nextRow < 0 || nextCol >= puzzle.cols || nextRow >= puzzle.rows) continue;
+      const nextIndex = nextRow * puzzle.cols + nextCol;
+      if (visited.has(nextIndex) || !(ballRollTileMask(puzzle.tiles[nextIndex]) & dir.opposite)) continue;
+      visited.add(nextIndex);
+      stack.push(nextIndex);
+    }
+  }
+  return visited;
+}
+
+export function isBallRollConnected(puzzle: BallRollPuzzle): boolean {
+  return ballRollReachableIndices(puzzle).has(puzzle.destinationIndex);
+}
+
+export function ballRollConnectedRoute(puzzle: BallRollPuzzle): number[] {
+  const previous = new Array<number>(puzzle.tiles.length).fill(-1);
+  previous[puzzle.sourceIndex] = puzzle.sourceIndex;
+  const queue = [puzzle.sourceIndex];
+  for (let head = 0; head < queue.length && previous[puzzle.destinationIndex] === -1; head++) {
+    const index = queue[head];
+    const col = index % puzzle.cols;
+    const row = Math.floor(index / puzzle.cols);
+    const mask = ballRollTileMask(puzzle.tiles[index]);
+    for (const dir of PORT_DIRS) {
+      if (!(mask & dir.bit)) continue;
+      const nextCol = col + dir.dx;
+      const nextRow = row + dir.dy;
+      if (nextCol < 0 || nextRow < 0 || nextCol >= puzzle.cols || nextRow >= puzzle.rows) continue;
+      const nextIndex = nextRow * puzzle.cols + nextCol;
+      if (previous[nextIndex] !== -1 || !(ballRollTileMask(puzzle.tiles[nextIndex]) & dir.opposite)) continue;
+      previous[nextIndex] = index;
+      queue.push(nextIndex);
+    }
+  }
+  if (previous[puzzle.destinationIndex] === -1) return [];
+  const route: number[] = [];
+  for (let index = puzzle.destinationIndex; index !== puzzle.sourceIndex; index = previous[index]) route.push(index);
+  route.push(puzzle.sourceIndex);
+  return route.reverse();
+}
+
+export function ballRollRoutePoints(puzzle: BallRollPuzzle): { x: number; y: number }[] {
+  return [
+    puzzle.source,
+    ...ballRollConnectedRoute(puzzle).map((index) => ({
+      x: (index % puzzle.cols) * CELL + CELL / 2,
+      y: Math.floor(index / puzzle.cols) * CELL + CELL / 2,
+    })),
+    puzzle.destination,
+  ];
+}
+
+export function createBallRollGame(difficulty: BallRollDifficulty, seed: number): BallRollGameState {
+  const puzzle = ballRollPuzzleFromSeed(difficulty, seed);
+  return { puzzle, moves: 0, connected: false, history: [] };
+}
+
+export function rotateBallRollTile(state: BallRollGameState, index: number): BallRollGameState {
+  const tile = state.puzzle.tiles[index];
+  if (!tile || tile.terminal || state.connected) return state;
+  const tiles = state.puzzle.tiles.slice();
+  tiles[index] = { ...tile, rot: (tile.rot + 1) % 4 };
+  const puzzle = { ...state.puzzle, tiles };
   return {
-    difficulty,
-    cols: level.cols,
-    rows: level.rows,
-    walls,
-    entranceCol,
-    exitCol,
-    source,
-    destination,
-    width,
-    height,
-    parCells: shortestCells(walls, level.cols, level.rows, entranceCol, exitCol),
+    puzzle,
+    moves: state.moves + 1,
+    connected: isBallRollConnected(puzzle),
+    history: [...state.history, { index, rotation: tile.rot }],
   };
+}
+
+export function undoBallRollMove(state: BallRollGameState): BallRollGameState {
+  const last = state.history[state.history.length - 1];
+  if (!last || state.connected) return state;
+  const tiles = state.puzzle.tiles.slice();
+  tiles[last.index] = { ...tiles[last.index], rot: last.rotation };
+  const puzzle = { ...state.puzzle, tiles };
+  return {
+    puzzle,
+    moves: Math.max(0, state.moves - 1),
+    connected: isBallRollConnected(puzzle),
+    history: state.history.slice(0, -1),
+  };
+}
+
+export function ballRollProgress(state: BallRollGameState): number {
+  const rotatable = state.puzzle.tiles.filter((tile) => !tile.terminal);
+  if (!rotatable.length) return 1;
+  return rotatable.filter((tile) => ballRollTileMask(tile) === tile.mask).length / rotatable.length;
+}
+
+export function parseBallRollGame(
+  raw: string | null,
+  difficulty: BallRollDifficulty,
+  seed: number,
+): BallRollGameState | null {
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw) as { rotations?: unknown; moves?: unknown; history?: unknown };
+    const rotations = saved.rotations;
+    if (!Array.isArray(rotations)) return null;
+    const base = ballRollPuzzleFromSeed(difficulty, seed);
+    if (rotations.length !== base.tiles.length) return null;
+    const tiles = base.tiles.map((tile, index) => ({
+      ...tile,
+      rot: tile.terminal ? 0 : Math.min(3, Math.max(0, Math.floor(Number(rotations[index]) || 0))),
+    }));
+    const puzzle = { ...base, tiles };
+    const history = Array.isArray(saved.history)
+      ? saved.history
+          .filter((entry): entry is { index: number; rotation: number } =>
+            !!entry && typeof entry === "object" &&
+            Number.isInteger((entry as { index?: unknown }).index) &&
+            Number.isInteger((entry as { rotation?: unknown }).rotation))
+          .map(({ index, rotation }) => ({
+            index,
+            rotation: Math.max(0, Math.min(3, rotation)),
+          }))
+          .filter(({ index }) => index >= 0 && index < tiles.length && !tiles[index].terminal)
+          .slice(-500)
+      : [];
+    return {
+      puzzle,
+      moves: Number.isFinite(saved.moves) ? Math.max(0, Math.floor(saved.moves as number)) : 0,
+      connected: isBallRollConnected(puzzle),
+      history,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Deterministic seed per (date, difficulty) for daily challenges. */
@@ -296,129 +419,9 @@ export function ballRollTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-// ─── Geometry / collision ────────────────────────────────────────────────
-
-export interface WallSegment {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-/** Expand the per-cell wall bitmasks into drawable/checkable segments. */
-export function ballRollWallSegments(puzzle: BallRollPuzzle): WallSegment[] {
-  const { cols, rows, walls } = puzzle;
-  const segs: WallSegment[] = [];
-  const push = (x1: number, y1: number, x2: number, y2: number) => segs.push({ x1, y1, x2, y2 });
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const idx = cellIndex(c, r, cols);
-      const w = walls[idx];
-      const x0 = c * CELL;
-      const y0 = r * CELL;
-      if (w & WALL_N) push(x0, y0, x0 + CELL, y0);
-      if (w & WALL_E) push(x0 + CELL, y0, x0 + CELL, y0 + CELL);
-      if (w & WALL_S) push(x0, y0 + CELL, x0 + CELL, y0 + CELL);
-      if (w & WALL_W) push(x0, y0, x0, y0 + CELL);
-    }
-  }
-  return segs;
-}
-
-function distToSegment(
-  px: number, py: number,
-  x1: number, y1: number, x2: number, y2: number,
-): number {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lenSq = dx * dx + dy * dy;
-  let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
-  t = Math.max(0, Math.min(1, t));
-  const cx = x1 + t * dx;
-  const cy = y1 + t * dy;
-  return Math.hypot(px - cx, py - cy);
-}
-
-/** Is a single point inside a wall (or outside the board)? */
-export function ballRollPointBlocked(
-  puzzle: BallRollPuzzle,
-  walls: WallSegment[],
-  x: number,
-  y: number,
-): boolean {
-  if (x < 0 || y < 0 || x > puzzle.width || y > puzzle.height) return true;
-  for (const s of walls) {
-    if (distToSegment(x, y, s.x1, s.y1, s.x2, s.y2) < WALL_HALF) return true;
-  }
-  return false;
-}
-
-/** Can the path draw a segment from (x1,y1) to (x2,y2)? Samples every 2 units. */
-export function ballRollSegmentClear(
-  puzzle: BallRollPuzzle,
-  walls: WallSegment[],
-  x1: number, y1: number, x2: number, y2: number,
-): boolean {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(1, Math.ceil(dist / 2));
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    if (ballRollPointBlocked(puzzle, walls, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) return false;
-  }
-  return true;
-}
-
-/**
- * Append a pointer position to the path. Returns the new path (same array
- * mutated copy semantics left to caller). Rejects moves through walls and
- * points closer than DRAW_STEP to the last point.
- */
-export function ballRollExtendPath(
-  puzzle: BallRollPuzzle,
-  walls: WallSegment[],
-  path: { x: number; y: number }[],
-  x: number,
-  y: number,
-): { x: number; y: number }[] {
-  const last = path[path.length - 1];
-  if (!last) return path;
-  const dist = Math.hypot(x - last.x, y - last.y);
-  if (dist < DRAW_STEP) return path;
-  if (!ballRollSegmentClear(puzzle, walls, last.x, last.y, x, y)) return path;
-  return [...path, { x, y }];
-}
-
-/** Find the earliest path index within `radius` of (x,y) — for backtracking. */
-export function ballRollPathIndexNear(
-  path: { x: number; y: number }[],
-  x: number,
-  y: number,
-  radius: number,
-): number {
-  for (let i = path.length - 1; i >= 0; i--) {
-    const dx = path[i].x - x;
-    const dy = path[i].y - y;
-    if (dx * dx + dy * dy <= radius * radius) return i;
-  }
-  return -1;
-}
-
-/** Win check: path end reached the destination gate. */
-export function ballRollReachedDestination(
-  puzzle: BallRollPuzzle,
-  path: { x: number; y: number }[],
-): boolean {
-  if (path.length < 2) return false;
-  const end = path[path.length - 1];
-  const dx = end.x - puzzle.destination.x;
-  const dy = end.y - puzzle.destination.y;
-  return dx * dx + dy * dy <= (CELL * 0.9) * (CELL * 0.9);
-}
-
-/** Par moves ≈ resampled BFS route length in DRAW_STEP units. */
-export function ballRollParMoves(parCells: number): number {
-  return Math.max(20, Math.round((parCells * CELL) / DRAW_STEP));
+/** Minimum number of turns needed to return all pipes to their solution. */
+export function ballRollParMoves(puzzle: BallRollPuzzle): number {
+  return Math.max(1, Math.round(puzzle.tiles.filter((tile) => !tile.terminal).length * 1.25));
 }
 
 export interface BallRollScoreInput {
@@ -426,8 +429,8 @@ export interface BallRollScoreInput {
   elapsedSeconds: number;
   moves: number;
   won: boolean;
-  /** BFS shortest-path cell count from the puzzle (for move par). */
-  parCells: number;
+  parMoves: number;
+  progress?: number;
 }
 
 /** Client-side estimate; the server recomputes authoritatively. */
@@ -437,9 +440,10 @@ export function ballRollScore(input: BallRollScoreInput): number {
   const timeFactor = input.elapsedSeconds <= par
     ? 1
     : Math.max(0.5, par / Math.max(1, input.elapsedSeconds));
-  const parMoves = ballRollParMoves(input.parCells);
+  const parMoves = Math.max(1, input.parMoves);
   const ratio = Math.min(1.2, parMoves / Math.max(1, input.moves));
   const moveFactor = 0.6 + 0.4 * Math.min(1, ratio);
   const raw = level.basePoints * timeFactor * moveFactor;
-  return Math.max(10, Math.round(raw * (input.won ? 1 : 0.25)));
+  const progress = Math.min(1, Math.max(0, input.progress ?? 1));
+  return Math.max(10, Math.round(raw * (input.won ? 1 : 0.25) * (input.won ? 1 : progress)));
 }
