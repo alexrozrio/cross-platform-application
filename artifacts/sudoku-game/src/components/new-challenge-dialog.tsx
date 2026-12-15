@@ -63,6 +63,7 @@ import { SHIKAKU_LEVELS, type ShikakuDifficulty } from "@/lib/shikaku";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
+import { PARKING_LOT_LEVELS, type ParkingLotDifficulty } from "@/lib/parking-lot";
 import { ANIMAL_ESCAPE_LEVELS, type AnimalEscapeDifficulty } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
@@ -112,6 +113,7 @@ import {
   type RingSortChallengeDetail,
   type BoltSortChallengeDetail,
   type TrafficJamChallengeDetail,
+  type ParkingLotChallengeDetail,
   type AnimalEscapeChallengeDetail,
   type LightConnectChallengeDetail,
   type MathsOperatorChallengeDetail,
@@ -239,6 +241,8 @@ export function NewChallengeDialog({
   const defaultBoltSortDifficulty: BoltSortDifficulty = boltSortLevels[0] ?? "easy";
   const trafficJamLevels = (Object.keys(TRAFFIC_JAM_LEVELS) as TrafficJamDifficulty[]).filter((level) => gameMode === "children" ? TRAFFIC_JAM_LEVELS[level].mode === "baby" : gameMode === "adult" ? TRAFFIC_JAM_LEVELS[level].mode === "adult" : true);
   const defaultTrafficJamDifficulty: TrafficJamDifficulty = trafficJamLevels[0] ?? "easy";
+  const parkingLotLevels = (Object.keys(PARKING_LOT_LEVELS) as ParkingLotDifficulty[]).filter((level) => gameMode === "children" ? PARKING_LOT_LEVELS[level].mode === "baby" : gameMode === "adult" ? PARKING_LOT_LEVELS[level].mode === "adult" : true);
+  const defaultParkingLotDifficulty: ParkingLotDifficulty = parkingLotLevels[0] ?? "easy";
   const animalEscapeLevels = (Object.keys(ANIMAL_ESCAPE_LEVELS) as AnimalEscapeDifficulty[]).filter((level) => gameMode === "children" ? ANIMAL_ESCAPE_LEVELS[level].mode === "baby" : gameMode === "adult" ? ANIMAL_ESCAPE_LEVELS[level].mode === "adult" : true);
   const defaultAnimalEscapeDifficulty: AnimalEscapeDifficulty = animalEscapeLevels[0] ?? "easy";
   const defaultRingSortDifficulty: RingSortDifficulty = ringSortLevels[0] ?? "easy";
@@ -283,6 +287,7 @@ export function NewChallengeDialog({
   const [shikakuDifficulty, setShikakuDifficulty] = useState<ShikakuDifficulty>(defaultShikakuDifficulty);
   const [boltSortDifficulty, setBoltSortDifficulty] = useState<BoltSortDifficulty>(defaultBoltSortDifficulty);
   const [trafficJamDifficulty, setTrafficJamDifficulty] = useState<TrafficJamDifficulty>(defaultTrafficJamDifficulty);
+  const [parkingLotDifficulty, setParkingLotDifficulty] = useState<ParkingLotDifficulty>(defaultParkingLotDifficulty);
   const [animalEscapeDifficulty, setAnimalEscapeDifficulty] = useState<AnimalEscapeDifficulty>(defaultAnimalEscapeDifficulty);
   const [ringSortDifficulty, setRingSortDifficulty] = useState<RingSortDifficulty>(defaultRingSortDifficulty);
   const [oddImageLevel, setOddImageLevel] = useState<OddImageLevel>(defaultOddImageLevel);
@@ -357,6 +362,7 @@ export function NewChallengeDialog({
       if (initialData.shikakuDifficulty && shikakuLevels.includes(initialData.shikakuDifficulty)) setShikakuDifficulty(initialData.shikakuDifficulty);
       if (initialData.boltSortDifficulty && boltSortLevels.includes(initialData.boltSortDifficulty)) setBoltSortDifficulty(initialData.boltSortDifficulty);
       if (initialData.trafficJamDifficulty && trafficJamLevels.includes(initialData.trafficJamDifficulty)) setTrafficJamDifficulty(initialData.trafficJamDifficulty);
+      if (initialData.parkingLotDifficulty && parkingLotLevels.includes(initialData.parkingLotDifficulty)) setParkingLotDifficulty(initialData.parkingLotDifficulty);
       if (initialData.animalEscapeDifficulty && animalEscapeLevels.includes(initialData.animalEscapeDifficulty)) setAnimalEscapeDifficulty(initialData.animalEscapeDifficulty);
       if (initialData.ringSortDifficulty && ringSortLevels.includes(initialData.ringSortDifficulty)) setRingSortDifficulty(initialData.ringSortDifficulty);
       if (initialData.oddImageLevel && oddImageLevels.includes(initialData.oddImageLevel)) setOddImageLevel(initialData.oddImageLevel);
@@ -871,6 +877,20 @@ export function NewChallengeDialog({
     onError: () => toast.error("Failed to send Traffic Jam challenge"),
   });
 
+  const createParkingLotMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: ParkingLotDifficulty }) =>
+      customFetch<ParkingLotChallengeDetail>("/api/parking-lot-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["parking-lot-challenges"] });
+      toast.success(`Parking Lot challenge sent to ${selected?.username}!`, { description: "Solve the same puzzle while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/parking-lot?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Parking Lot challenge"),
+  });
+
   const createAnimalEscapeMutation = useMutation({
     mutationFn: (data: { challengerId: number; challengedId: number; difficulty: AnimalEscapeDifficulty }) =>
       customFetch<AnimalEscapeChallengeDetail>("/api/animal-escape-challenges", { method: "POST", data }),
@@ -1091,6 +1111,9 @@ export function NewChallengeDialog({
     } else if (gameType === "traffic-jam") {
       const validDifficulty = trafficJamLevels.includes(trafficJamDifficulty) ? trafficJamDifficulty : (trafficJamLevels[0] ?? "easy");
       createTrafficJamMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "parking-lot") {
+      const validDifficulty = parkingLotLevels.includes(parkingLotDifficulty) ? parkingLotDifficulty : (parkingLotLevels[0] ?? "easy");
+      createParkingLotMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
     } else if (gameType === "animal-escape") {
       const validDifficulty = animalEscapeLevels.includes(animalEscapeDifficulty) ? animalEscapeDifficulty : (animalEscapeLevels[0] ?? "easy");
       createAnimalEscapeMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
@@ -1246,6 +1269,10 @@ export function NewChallengeDialog({
       const validDifficulty = trafficJamLevels.includes(trafficJamDifficulty) ? trafficJamDifficulty : (trafficJamLevels[0] ?? "easy");
       endpoint = "/api/traffic-jam-challenges"; queryKey = "traffic-jam-challenges";
       data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "parking-lot") {
+      const validDifficulty = parkingLotLevels.includes(parkingLotDifficulty) ? parkingLotDifficulty : (parkingLotLevels[0] ?? "easy");
+      endpoint = "/api/parking-lot-challenges"; queryKey = "parking-lot-challenges";
+      data = { ...data, difficulty: validDifficulty };
     } else if (gameType === "animal-escape") {
       const validDifficulty = animalEscapeLevels.includes(animalEscapeDifficulty) ? animalEscapeDifficulty : (animalEscapeLevels[0] ?? "easy");
       endpoint = "/api/animal-escape-challenges"; queryKey = "animal-escape-challenges";
@@ -1325,6 +1352,7 @@ export function NewChallengeDialog({
                       ["ring-sort", "Ring Sort"],
                       ["bolt-sort", "Bolt Sort"],
                       ["traffic-jam", "Traffic Jam"],
+                      ["parking-lot", "Parking Lot"],
                       ["animal-escape", "Animal Escape"],
                       ["mahjong", "Mahjong Solitaire"],
                       ["minesweeper", "Minesweeper"],
@@ -1433,7 +1461,7 @@ export function NewChallengeDialog({
 
               {gameType === "word-search" && (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5"><label className="text-sm font-medium">Difficulty</label><Select value={wordSearchDifficulty} onValueChange={(value) => setWordSearchDifficulty(value as WordSearchDifficulty)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{wordSearchLevels.map((level) => <SelectItem key={level} value={level}>{WORD_SEARCH_LEVELS[level].label} · {WORD_SEARCH_LEVELS[level].size}×{WORD_SEARCH_LEVELS[level].size}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-1.5"><label className="text-sm font-medium">Difficulty</label><Select value={wordSearchDifficulty} onValueChange={(value) => setWordSearchDifficulty(value as WordSearchDifficulty)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{wordSearchLevels.map((level) => <SelectItem key={level} value={level}>{WORD_SEARCH_LEVELS[level].label}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-1.5"><label className="text-sm font-medium">Theme</label><Select value={wordSearchTheme} onValueChange={(value) => setWordSearchTheme(value as WordSearchTheme)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{WORD_SEARCH_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</SelectItem>)}</SelectContent></Select></div>
                 </div>
               )}
@@ -1443,7 +1471,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Board</label>
                   <Select value={minesweeperDifficulty} onValueChange={(value) => setMinesweeperDifficulty(value as MinesweeperDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{minesweeperLevels.map((level) => <SelectItem key={level} value={level}>{MINESWEEPER_LEVELS[level].label} · {MINESWEEPER_LEVELS[level].size}×{MINESWEEPER_LEVELS[level].size} · {MINESWEEPER_LEVELS[level].mines} mines</SelectItem>)}</SelectContent>
+                    <SelectContent>{minesweeperLevels.map((level) => <SelectItem key={level} value={level}>{MINESWEEPER_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1454,7 +1482,7 @@ export function NewChallengeDialog({
                     <label className="text-sm font-medium">Board</label>
                     <Select value={slidePuzzleDifficulty} onValueChange={(value) => setSlidePuzzleDifficulty(value as SlidePuzzleDifficulty)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{slidePuzzleLevels.map((level) => <SelectItem key={level} value={level}>{SLIDE_PUZZLE_LEVELS[level].label} · {SLIDE_PUZZLE_LEVELS[level].size}×{SLIDE_PUZZLE_LEVELS[level].size} · {SLIDE_PUZZLE_LEVELS[level].tiles} tiles</SelectItem>)}</SelectContent>
+                      <SelectContent>{slidePuzzleLevels.map((level) => <SelectItem key={level} value={level}>{SLIDE_PUZZLE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -1469,7 +1497,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Board</label>
                   <Select value={game2048Difficulty} onValueChange={(value) => setGame2048Difficulty(value as Game2048Difficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{game2048Levels.map((level) => <SelectItem key={level} value={level}>{GAME_2048_LEVELS[level].label} · {GAME_2048_LEVELS[level].size}×{GAME_2048_LEVELS[level].size} · target {GAME_2048_LEVELS[level].targetTile} · {GAME_2048_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{game2048Levels.map((level) => <SelectItem key={level} value={level}>{GAME_2048_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1479,7 +1507,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={jumbleDifficulty} onValueChange={(value) => setJumbleDifficulty(value as JumbleDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{jumbleLevels.map((level) => <SelectItem key={level} value={level}>{JUMBLE_LEVELS[level].label} · {JUMBLE_LEVELS[level].questions} words · {JUMBLE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{jumbleLevels.map((level) => <SelectItem key={level} value={level}>{JUMBLE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1489,7 +1517,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={snakeDifficulty} onValueChange={(value) => setSnakeDifficulty(value as SnakeDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{snakeLevels.map((level) => <SelectItem key={level} value={level}>{SNAKE_LEVELS[level].label} · {SNAKE_LEVELS[level].gridSize}×{SNAKE_LEVELS[level].gridSize} · endless · {SNAKE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{snakeLevels.map((level) => <SelectItem key={level} value={level}>{SNAKE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1499,7 +1527,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={pipeConnectDifficulty} onValueChange={(value) => setPipeConnectDifficulty(value as PipeConnectDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{pipeConnectLevels.map((level) => <SelectItem key={level} value={level}>{PIPE_CONNECT_LEVELS[level].label} · {PIPE_CONNECT_LEVELS[level].size}×{PIPE_CONNECT_LEVELS[level].size} · same pipeline · {PIPE_CONNECT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{pipeConnectLevels.map((level) => <SelectItem key={level} value={level}>{PIPE_CONNECT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1509,7 +1537,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={ballRollDifficulty} onValueChange={(value) => setBallRollDifficulty(value as BallRollDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{ballRollLevels.map((level) => <SelectItem key={level} value={level}>{BALL_ROLL_LEVELS[level].label} · {BALL_ROLL_LEVELS[level].cols}×{BALL_ROLL_LEVELS[level].rows} maze · {BALL_ROLL_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{ballRollLevels.map((level) => <SelectItem key={level} value={level}>{BALL_ROLL_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1519,7 +1547,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={mazeDifficulty} onValueChange={(value) => setMazeDifficulty(value as MazeDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{mazeLevels.map((level) => <SelectItem key={level} value={level}>{MAZE_LEVELS[level].label} · {MAZE_LEVELS[level].size}×{MAZE_LEVELS[level].size} maze · {MAZE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{mazeLevels.map((level) => <SelectItem key={level} value={level}>{MAZE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1529,7 +1557,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={lightConnectDifficulty} onValueChange={(value) => setLightConnectDifficulty(value as LightConnectDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{lightConnectLevels.map((level) => <SelectItem key={level} value={level}>{LIGHT_CONNECT_LEVELS[level].label} · {LIGHT_CONNECT_LEVELS[level].size}×{LIGHT_CONNECT_LEVELS[level].size} · {LIGHT_CONNECT_LEVELS[level].lights} 💡 · same wiring · {LIGHT_CONNECT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{lightConnectLevels.map((level) => <SelectItem key={level} value={level}>{LIGHT_CONNECT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1539,7 +1567,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={mathsOperatorDifficulty} onValueChange={(value) => setMathsOperatorDifficulty(value as MathsOperatorDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{mathsOperatorLevels.map((level) => <SelectItem key={level} value={level}>{MATHS_OPERATOR_LEVELS[level].label} · {MATHS_OPERATOR_LEVELS[level].questions} questions · same equations · {MATHS_OPERATOR_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{mathsOperatorLevels.map((level) => <SelectItem key={level} value={level}>{MATHS_OPERATOR_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1549,7 +1577,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={aptitudeDifficulty} onValueChange={(value) => setAptitudeDifficulty(value as AptitudeDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{aptitudeLevels.map((level) => <SelectItem key={level} value={level}>{APTITUDE_LEVELS[level].label} · {APTITUDE_LEVELS[level].questions} questions · same set · {APTITUDE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{aptitudeLevels.map((level) => <SelectItem key={level} value={level}>{APTITUDE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1559,7 +1587,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={boxPushDifficulty} onValueChange={(value) => setBoxPushDifficulty(value as BoxPushDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{boxPushLevels.map((level) => <SelectItem key={level} value={level}>{BOX_PUSH_LEVELS[level].label} · {BOX_PUSH_LEVELS[level].width}×{BOX_PUSH_LEVELS[level].height} · {BOX_PUSH_LEVELS[level].boxes} boxes · same puzzle · {BOX_PUSH_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{boxPushLevels.map((level) => <SelectItem key={level} value={level}>{BOX_PUSH_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1569,7 +1597,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={liquidTubeDifficulty} onValueChange={(value) => setLiquidTubeDifficulty(value as LiquidTubeDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{liquidTubeLevels.map((level) => <SelectItem key={level} value={level}>{LIQUID_TUBE_LEVELS[level].label} · {LIQUID_TUBE_LEVELS[level].colors} colors · {LIQUID_TUBE_LEVELS[level].tubes} tubes · same puzzle · {LIQUID_TUBE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{liquidTubeLevels.map((level) => <SelectItem key={level} value={level}>{LIQUID_TUBE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1579,7 +1607,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={ballSortDifficulty} onValueChange={(value) => setBallSortDifficulty(value as BallSortDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{ballSortLevels.map((level) => <SelectItem key={level} value={level}>{BALL_SORT_LEVELS[level].label} · {BALL_SORT_LEVELS[level].colors} colors · {BALL_SORT_LEVELS[level].tubes} tubes · same puzzle · {BALL_SORT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{ballSortLevels.map((level) => <SelectItem key={level} value={level}>{BALL_SORT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1589,7 +1617,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={numberSumsDifficulty} onValueChange={(value) => setNumberSumsDifficulty(value as NumberSumsDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{numberSumsLevels.map((level) => <SelectItem key={level} value={level}>{NUMBER_SUMS_LEVELS[level].label} · {NUMBER_SUMS_LEVELS[level].size}×{NUMBER_SUMS_LEVELS[level].size} grid · same puzzle · {NUMBER_SUMS_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{numberSumsLevels.map((level) => <SelectItem key={level} value={level}>{NUMBER_SUMS_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1599,7 +1627,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={nonogramDifficulty} onValueChange={(value) => setNonogramDifficulty(value as NonogramDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{nonogramLevels.map((level) => <SelectItem key={level} value={level}>{NONOGRAM_LEVELS[level].label} · {NONOGRAM_LEVELS[level].size}×{NONOGRAM_LEVELS[level].size} grid · same puzzle · {NONOGRAM_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{nonogramLevels.map((level) => <SelectItem key={level} value={level}>{NONOGRAM_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1609,7 +1637,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={findNumberDifficulty} onValueChange={(value) => setFindNumberDifficulty(value as FindNumberDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{findNumberLevels.map((level) => <SelectItem key={level} value={level}>{FIND_NUMBER_LEVELS[level].label} · {FIND_NUMBER_LEVELS[level].size}×{FIND_NUMBER_LEVELS[level].size} board · {FIND_NUMBER_LEVELS[level].count} numbers{FIND_NUMBER_LEVELS[level].reshuffle ? " · reshuffles" : ""} · {FIND_NUMBER_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{findNumberLevels.map((level) => <SelectItem key={level} value={level}>{FIND_NUMBER_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1619,7 +1647,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={solitaireDifficulty} onValueChange={(value) => setSolitaireDifficulty(value as SolitaireDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{solitaireLevels.map((level) => <SelectItem key={level} value={level}>{SOLITAIRE_LEVELS[level].label} · Draw {SOLITAIRE_LEVELS[level].drawCount} · {SOLITAIRE_LEVELS[level].maxRedeals === -1 ? "Unlimited redeals" : `${SOLITAIRE_LEVELS[level].maxRedeals} redeals`} · same deal · {SOLITAIRE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{solitaireLevels.map((level) => <SelectItem key={level} value={level}>{SOLITAIRE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1629,7 +1657,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={spiderDifficulty} onValueChange={(value) => setSpiderDifficulty(value as SpiderDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{spiderLevels.map((level) => <SelectItem key={level} value={level}>{SPIDER_LEVELS[level].label} · {SPIDER_LEVELS[level].suitCount} suit{SPIDER_LEVELS[level].suitCount === 1 ? "" : "s"} · {SPIDER_LEVELS[level].stockDeals} stock deals · same deal · {SPIDER_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{spiderLevels.map((level) => <SelectItem key={level} value={level}>{SPIDER_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1639,7 +1667,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={freecellDifficulty} onValueChange={(value) => setFreecellDifficulty(value as FreecellDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{freecellLevels.map((level) => <SelectItem key={level} value={level}>{FREECELL_LEVELS[level].label} · {FREECELL_LEVELS[level].freeCells} free cells · same deal · {FREECELL_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{freecellLevels.map((level) => <SelectItem key={level} value={level}>{FREECELL_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1649,7 +1677,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={pyramidDifficulty} onValueChange={(value) => setPyramidDifficulty(value as PyramidDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{pyramidLevels.map((level) => <SelectItem key={level} value={level}>{PYRAMID_LEVELS[level].label} · {PYRAMID_LEVELS[level].maxPasses === -1 ? "Unlimited passes" : `${PYRAMID_LEVELS[level].maxPasses} pass${PYRAMID_LEVELS[level].maxPasses === 1 ? "" : "es"}`} · same deal · {PYRAMID_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{pyramidLevels.map((level) => <SelectItem key={level} value={level}>{PYRAMID_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1659,7 +1687,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={tripeaksDifficulty} onValueChange={(value) => setTripeaksDifficulty(value as TripeaksDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{tripeaksLevels.map((level) => <SelectItem key={level} value={level}>{TRIPEAKS_LEVELS[level].label} · {TRIPEAKS_LEVELS[level].maxPasses === -1 ? "Unlimited passes" : `${TRIPEAKS_LEVELS[level].maxPasses} pass${TRIPEAKS_LEVELS[level].maxPasses === 1 ? "" : "es"}`} · same deal · {TRIPEAKS_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{tripeaksLevels.map((level) => <SelectItem key={level} value={level}>{TRIPEAKS_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1669,7 +1697,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={crescentDifficulty} onValueChange={(value) => setCrescentDifficulty(value as CrescentDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{crescentLevels.map((level) => <SelectItem key={level} value={level}>{CRESCENT_LEVELS[level].label} · {CRESCENT_LEVELS[level].redeals === -1 ? "Unlimited redeals" : `${CRESCENT_LEVELS[level].redeals} redeal${CRESCENT_LEVELS[level].redeals === 1 ? "" : "s"}`} · same deal · {CRESCENT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{crescentLevels.map((level) => <SelectItem key={level} value={level}>{CRESCENT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1679,7 +1707,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={colorLoopsDifficulty} onValueChange={(value) => setColorLoopsDifficulty(value as ColorLoopsDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{colorLoopsLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_LOOPS_LEVELS[level].label} · {COLOR_LOOPS_LEVELS[level].size}×{COLOR_LOOPS_LEVELS[level].size} · {COLOR_LOOPS_LEVELS[level].pairs} pairs · same puzzle · {COLOR_LOOPS_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{colorLoopsLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_LOOPS_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1689,7 +1717,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={colorFillDifficulty} onValueChange={(value) => setColorFillDifficulty(value as ColorFillDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{colorFillLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_FILL_LEVELS[level].label} · {COLOR_FILL_LEVELS[level].size}×{COLOR_FILL_LEVELS[level].size} · {COLOR_FILL_LEVELS[level].colors} colors · same puzzle · {COLOR_FILL_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{colorFillLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_FILL_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1699,7 +1727,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={shikakuDifficulty} onValueChange={(value) => setShikakuDifficulty(value as ShikakuDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{shikakuLevels.map((level) => <SelectItem key={level} value={level}>{SHIKAKU_LEVELS[level].label} · {SHIKAKU_LEVELS[level].size}×{SHIKAKU_LEVELS[level].size} · {SHIKAKU_LEVELS[level].minRects}–{SHIKAKU_LEVELS[level].maxRects} rectangles · same puzzle · {SHIKAKU_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{shikakuLevels.map((level) => <SelectItem key={level} value={level}>{SHIKAKU_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1709,7 +1737,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={boltSortDifficulty} onValueChange={(value) => setBoltSortDifficulty(value as BoltSortDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{boltSortLevels.map((level) => <SelectItem key={level} value={level}>{BOLT_SORT_LEVELS[level].label} · {BOLT_SORT_LEVELS[level].colors} colors · {BOLT_SORT_LEVELS[level].pegs} pegs · same puzzle · {BOLT_SORT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{boltSortLevels.map((level) => <SelectItem key={level} value={level}>{BOLT_SORT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1719,7 +1747,17 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={trafficJamDifficulty} onValueChange={(value) => setTrafficJamDifficulty(value as TrafficJamDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{trafficJamLevels.map((level) => <SelectItem key={level} value={level}>{TRAFFIC_JAM_LEVELS[level].label} · {TRAFFIC_JAM_LEVELS[level].size}×{TRAFFIC_JAM_LEVELS[level].size} · {TRAFFIC_JAM_LEVELS[level].cars} cars · same puzzle · {TRAFFIC_JAM_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{trafficJamLevels.map((level) => <SelectItem key={level} value={level}>{TRAFFIC_JAM_LEVELS[level].label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "parking-lot" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={parkingLotDifficulty} onValueChange={(value) => setParkingLotDifficulty(value as ParkingLotDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{parkingLotLevels.map((level) => <SelectItem key={level} value={level}>{PARKING_LOT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1729,7 +1767,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={animalEscapeDifficulty} onValueChange={(value) => setAnimalEscapeDifficulty(value as AnimalEscapeDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{animalEscapeLevels.map((level) => <SelectItem key={level} value={level}>{ANIMAL_ESCAPE_LEVELS[level].label} · {ANIMAL_ESCAPE_LEVELS[level].size}×{ANIMAL_ESCAPE_LEVELS[level].size} · {ANIMAL_ESCAPE_LEVELS[level].animals} animals · same puzzle · {ANIMAL_ESCAPE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{animalEscapeLevels.map((level) => <SelectItem key={level} value={level}>{ANIMAL_ESCAPE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1739,7 +1777,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={ringSortDifficulty} onValueChange={(value) => setRingSortDifficulty(value as RingSortDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{ringSortLevels.map((level) => <SelectItem key={level} value={level}>{RING_SORT_LEVELS[level].label} · {RING_SORT_LEVELS[level].colors} colors · {RING_SORT_LEVELS[level].pegs} pegs · same puzzle · {RING_SORT_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{ringSortLevels.map((level) => <SelectItem key={level} value={level}>{RING_SORT_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1749,7 +1787,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level</label>
                   <Select value={mahjongLevel} onValueChange={(value) => setMahjongLevel(value as MahjongLevel)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{mahjongLevels.map((level) => <SelectItem key={level} value={level}>{MAHJONG_LEVELS[level].label} · {MAHJONG_LEVELS[level].detail} · {MAHJONG_LEVELS[level].hints} hints · {MAHJONG_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                    <SelectContent>{mahjongLevels.map((level) => <SelectItem key={level} value={level}>{MAHJONG_LEVELS[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1760,7 +1798,7 @@ export function NewChallengeDialog({
                     <label className="text-sm font-medium">Level</label>
                     <Select value={oddImageLevel} onValueChange={(value) => setOddImageLevel(value as OddImageLevel)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{oddImageLevels.map((level) => <SelectItem key={level} value={level}>{ODD_IMAGE_LEVELS[level].label} · {ODD_IMAGE_LEVELS[level].gridSize}×{ODD_IMAGE_LEVELS[level].gridSize} · {ODD_IMAGE_LEVELS[level].questions} questions</SelectItem>)}</SelectContent>
+                      <SelectContent>{oddImageLevels.map((level) => <SelectItem key={level} value={level}>{ODD_IMAGE_LEVELS[level].label}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
@@ -1779,7 +1817,7 @@ export function NewChallengeDialog({
                     <label className="text-sm font-medium">Level</label>
                     <Select value={memoryOrderLevel} onValueChange={(value) => setMemoryOrderLevel(value as MemoryOrderLevel)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{memoryOrderLevels.map((level) => <SelectItem key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label} · {MEMORY_ORDER_LEVELS[level].sequenceLength} images · {MEMORY_ORDER_LEVELS[level].questions} rounds</SelectItem>)}</SelectContent>
+                      <SelectContent>{memoryOrderLevels.map((level) => <SelectItem key={level} value={level}>{MEMORY_ORDER_LEVELS[level].label}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
@@ -1797,7 +1835,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Puzzle</label>
                   <Select value={rubiksPuzzle} onValueChange={(value) => setRubiksPuzzle(value as RubiksPuzzle)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{RUBIKS_LEVELS.map((level) => <SelectItem key={level.puzzle} value={level.puzzle}>{level.name} · {level.puzzle === "pyraminx" ? "Pyramid" : level.puzzle}</SelectItem>)}</SelectContent>
+                    <SelectContent>{RUBIKS_LEVELS.map((level) => <SelectItem key={level.puzzle} value={level.puzzle}>{level.name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
@@ -1807,7 +1845,7 @@ export function NewChallengeDialog({
                   <label className="text-sm font-medium">Level · {QUIZ_SUBJECTS[quizGameSubject].emoji} {QUIZ_SUBJECTS[quizGameSubject].name}</label>
                   <Select value={quizLevel} onValueChange={(value) => setQuizLevel(value as QuizLevel)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{quizLevels.map((level) => <SelectItem key={level} value={level}>{QUIZ_SUBJECTS[quizGameSubject].levels[level].label} · {QUIZ_SUBJECTS[quizGameSubject].levels[level].detail}</SelectItem>)}</SelectContent>
+                    <SelectContent>{quizLevels.map((level) => <SelectItem key={level} value={level}>{QUIZ_SUBJECTS[quizGameSubject].levels[level].label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}

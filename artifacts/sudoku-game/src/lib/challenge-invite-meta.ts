@@ -97,6 +97,7 @@ export const INVITE_GAME_META: Record<string, InviteGameMeta> = {
   jumble: { name: "Jumble Words", apiPath: "/jumble-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("jumble"), chips: difficultyChips },
   "maths-operator": { name: "Maths Operator", apiPath: "/maths-operator-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("maths-operator"), chips: difficultyChips },
   "traffic-jam": { name: "Traffic Jam", apiPath: "/traffic-jam-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("traffic-jam"), chips: difficultyChips },
+  "parking-lot": { name: "Parking Lot", apiPath: "/parking-lot-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("parking-lot"), chips: difficultyChips },
   "animal-escape": { name: "Animal Escape", apiPath: "/animal-escape-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("animal-escape"), chips: difficultyChips },
   "game-2048": { name: "2048", apiPath: "/game-2048-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("game-2048"), chips: difficultyChips },
   "pipe-connect": { name: "Pipe Connect", apiPath: "/pipe-connect-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("pipe-connect"), chips: difficultyChips },

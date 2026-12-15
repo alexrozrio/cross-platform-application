@@ -13,7 +13,7 @@ import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
-import { applyMahjongMatch, isMahjongCleared, isMahjongTileFree, MAHJONG_LEVEL_ORDER, MAHJONG_LEVELS, mahjongAvailablePairs, mahjongHint, mahjongLayout, mahjongRemainingCount, mahjongShuffle, type MahjongLevel, type MahjongTile } from "@/lib/mahjong";
+import { applyMahjongMatch, isMahjongCleared, MAHJONG_LEVEL_ORDER, MAHJONG_LEVELS, mahjongAvailablePairs, mahjongFreeTiles, mahjongHint, mahjongLayout, mahjongRemainingCount, mahjongShuffle, type MahjongLevel, type MahjongTile } from "@/lib/mahjong";
 import { getMahjongHistory, recordMahjongCompletion, summarizeMahjongStats } from "@/lib/mahjong-stats";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { useRewardedInterstitialTip } from "@/lib/rewarded-interstitial-tips";
@@ -84,6 +84,10 @@ function loadSaved(): SavedGame | null {
   try {
     const value = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null") as unknown;
     if (isSavedGame(value)) {
+      if (value.tiles.length !== mahjongLayout(value.level, value.seed).length) {
+        localStorage.removeItem(SAVE_KEY);
+        return null;
+      }
       value.history = Array.isArray(value.history) ? value.history.filter((pair): pair is [number, number] => Array.isArray(pair) && pair.length === 2 && pair.every((id) => Number.isInteger(id))) : [];
       value.hintsUsed = Number.isFinite(value.hintsUsed) ? Math.max(0, value.hintsUsed) : 0;
       value.undos = Number.isFinite(value.undos) ? Math.max(0, value.undos) : 0;
@@ -153,6 +157,8 @@ export default function MahjongPage() {
     isEnabled: canShowRewardedTip,
   } = useRewardedInterstitialTip();
   const [elapsed, setElapsed] = React.useState(0);
+  const elapsedRef = React.useRef(elapsed);
+  elapsedRef.current = elapsed;
   const [hintIds, setHintIds] = React.useState<number[]>([]);
   const [vanishing, setVanishing] = React.useState<MahjongTile[]>([]);
   const vanishTimerRef = React.useRef<number | null>(null);
@@ -207,7 +213,7 @@ export default function MahjongPage() {
   const remaining = game ? mahjongRemainingCount(game.tiles) : 0;
   const freeIds = React.useMemo(() => {
     if (!game || game.status !== "playing") return new Set<number>();
-    return new Set(game.tiles.filter((tile) => isMahjongTileFree(tile, game.tiles)).map((tile) => tile.id));
+    return new Set(mahjongFreeTiles(game.tiles).map((tile) => tile.id));
   }, [game?.tiles, game?.status]);
   const availablePairs = React.useMemo(() => (game && game.status === "playing" ? mahjongAvailablePairs(game.tiles) : []), [game?.tiles, game?.status]);
   const deadlocked = game?.status === "playing" && remaining > 0 && availablePairs.length === 0;
@@ -496,7 +502,7 @@ export default function MahjongPage() {
       setGame(next);
       if (isMahjongCleared(nextTiles)) {
         sounds.complete();
-        finishRound(next, elapsed);
+        finishRound(next, elapsedRef.current);
       }
       return;
     }
@@ -698,7 +704,7 @@ export default function MahjongPage() {
   // ---------- Setup / gameplay ----------
   const playing = game && game.status === "playing" && config;
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-6xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     {header}
     <div className={`grid gap-4 sm:gap-5 ${game ? "lg:grid-cols-[minmax(0,1fr)_280px]" : "grid-cols-1"}`}>
@@ -767,7 +773,7 @@ export default function MahjongPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Pick the right level</h3>
-                  <p className="mt-1">Easy is a small two-layer stack, Medium adds a third layer, Hard is a dense three-layer stack of 248 tiles, and Expert is the full five-layer pyramid with 440 tiles.</p>
+                  <p className="mt-1">Easy is a 52-tile two-layer stack, Medium is a 100-tile two-layer board, Hard is a dense three-layer stack of 152 tiles, and Expert is the four-layer pyramid with 216 tiles.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Watch for deadlocks</h3>
@@ -978,8 +984,8 @@ export default function MahjongPage() {
             the board with no legal moves left.
           </p>
           <p>
-            This version adds four layouts from a gentle two-layer stack
-            to the full five-layer pyramid, daily challenges with shared
+            This version adds four layouts from a gentle 52-tile two-layer stack
+            to the 216-tile four-layer Expert pyramid, daily challenges with shared
             seeds, leaderboards, and head-to-head friend challenges.
           </p>
         </div>
@@ -989,7 +995,7 @@ export default function MahjongPage() {
   </main>;
 }
 
-function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: { game: SavedGame; freeIds: Set<number>; matchIds: Set<number>; hintIds: number[]; vanishing: MahjongTile[]; onPick: (id: number) => void }) {
+function MahjongBoardBase({ game, freeIds, matchIds, hintIds, vanishing, onPick }: { game: SavedGame; freeIds: Set<number>; matchIds: Set<number>; hintIds: number[]; vanishing: MahjongTile[]; onPick: (id: number) => void }) {
   const visible = game.tiles.filter((tile) => !tile.removed);
   if (!visible.length) return null;
   const zCount = Math.max(...game.tiles.map((tile) => tile.z)) + 1;
@@ -1005,24 +1011,25 @@ function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: {
   const posY = (tile: MahjongTile) => tile.y + (zCount - 1 - tile.z) * 0.1;
   // Normalise to the full board bounds (all tiles, removed included) so positions
   // stay fixed as tiles are cleared — holes remain where pairs were matched.
-  const PAD = 0.09;
+  const PAD_X = 0.05;
+  const PAD_Y = 0.4;
   const minX = Math.min(...game.tiles.map(posX));
   const maxX = Math.max(...game.tiles.map((tile) => posX(tile) + boxW));
   const minY = Math.min(...game.tiles.map(posY));
   const maxY = Math.max(...game.tiles.map((tile) => posY(tile) + boxH));
-  const W = maxX - minX + PAD * 2;
-  const H = maxY - minY + PAD * 2;
+  const W = maxX - minX + PAD_X * 2;
+  const H = maxY - minY + PAD_Y * 2;
   const sorted = [...visible].sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
   const place = (tile: MahjongTile) => ({
-    left: `${((posX(tile) - minX + PAD) / W) * 100}%`,
-    top: `${((posY(tile) - minY + PAD) / H) * 100}%`,
+    left: `${((posX(tile) - minX + PAD_X) / W) * 100}%`,
+    top: `${((posY(tile) - minY + PAD_Y) / H) * 100}%`,
     width: `${(boxW / W) * 100}%`,
     height: `${(boxH / H) * 100}%`,
   });
   return (
     <div
       className="relative mx-auto w-full select-none"
-      style={{ aspectRatio: `${W} / ${H}`, maxWidth: `min(94vw, 620px, calc((100dvh - 19rem) * ${(W / H).toFixed(3)}))` }}
+      style={{ aspectRatio: `${W} / ${H}`, maxWidth: `min(96vw, 760px, calc((100dvh - 16rem) * ${(W / H).toFixed(3)}))` }}
       role="grid"
       aria-label="Mahjong tile board"
     >
@@ -1083,3 +1090,13 @@ function MahjongBoard({ game, freeIds, matchIds, hintIds, vanishing, onPick }: {
     </div>
   );
 }
+
+// The board only needs to re-render when its own data changes — not on every
+// timer tick — so the elapsed-time update doesn't re-render every tile.
+const MahjongBoard = React.memo(MahjongBoardBase, (prev, next) =>
+  prev.game === next.game &&
+  prev.freeIds === next.freeIds &&
+  prev.matchIds === next.matchIds &&
+  prev.hintIds === next.hintIds &&
+  prev.vanishing === next.vanishing
+);

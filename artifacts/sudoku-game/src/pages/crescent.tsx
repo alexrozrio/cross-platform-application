@@ -118,17 +118,10 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
-        <>
-          <span className="absolute left-[6%] top-[4%] flex flex-col items-center leading-none">
-            <span className="text-[clamp(9px,2.6vw,13px)] font-black">{RANK_LABELS[cardRank(card)]}</span>
-            <span className="text-[clamp(8px,2.2vw,11px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
-          </span>
-          <span className="absolute inset-0 grid place-items-center text-[clamp(14px,4vw,22px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
-          <span className="absolute bottom-[4%] right-[6%] rotate-180 flex flex-col items-center leading-none">
-            <span className="text-[clamp(9px,2.6vw,13px)] font-black">{RANK_LABELS[cardRank(card)]}</span>
-            <span className="text-[clamp(8px,2.2vw,11px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
-          </span>
-        </>
+        <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+          <span className="font-black" style={{ fontSize: "calc(var(--card-w) * 0.38)" }}>{RANK_LABELS[cardRank(card)]}</span>
+          <span style={{ fontSize: "calc(var(--card-w) * 0.42)" }}>{SUIT_SYMBOLS[cardSuit(card)]}</span>
+        </span>
       )}
     </button>
   );

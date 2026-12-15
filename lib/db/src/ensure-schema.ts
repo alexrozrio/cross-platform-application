@@ -1396,6 +1396,49 @@ export async function ensureDatabaseSchema(): Promise<void> {
     )`,
     `CREATE INDEX IF NOT EXISTS traffic_jam_challenges_challenger_id_idx ON traffic_jam_challenges(challenger_id)`,
     `CREATE INDEX IF NOT EXISTS traffic_jam_challenges_challenged_id_idx ON traffic_jam_challenges(challenged_id)`,
+    `CREATE TABLE IF NOT EXISTS parking_lot_games (
+      id serial PRIMARY KEY,
+      profile_id integer REFERENCES profiles(id),
+      difficulty text NOT NULL,
+      vehicles integer NOT NULL DEFAULT 0,
+      moves integer NOT NULL DEFAULT 0,
+      seed integer NOT NULL,
+      daily_date text,
+      challenge_id integer,
+      status text NOT NULL DEFAULT 'active',
+      won integer NOT NULL DEFAULT 0,
+      elapsed_seconds integer NOT NULL DEFAULT 0,
+      score integer NOT NULL DEFAULT 0,
+      points integer,
+      xp_earned integer,
+      gems_earned integer,
+      completed_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_games_profile_id_idx
+      ON parking_lot_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_games_status_completed_at_idx
+      ON parking_lot_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_games_daily_date_idx
+      ON parking_lot_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_games_challenge_id_idx
+      ON parking_lot_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS parking_lot_challenges (
+      id serial PRIMARY KEY,
+      challenger_id integer NOT NULL REFERENCES profiles(id),
+      challenged_id integer NOT NULL REFERENCES profiles(id),
+      difficulty text NOT NULL,
+      vehicles integer NOT NULL DEFAULT 0,
+      seed integer NOT NULL,
+      status text NOT NULL DEFAULT 'pending',
+      challenger_game_id integer REFERENCES parking_lot_games(id),
+      challenged_game_id integer REFERENCES parking_lot_games(id),
+      winner_id integer REFERENCES profiles(id),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_challenges_challenger_id_idx ON parking_lot_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS parking_lot_challenges_challenged_id_idx ON parking_lot_challenges(challenged_id)`,
     `CREATE TABLE IF NOT EXISTS animal_escape_games (
       id serial PRIMARY KEY,
       profile_id integer REFERENCES profiles(id),
@@ -1749,6 +1792,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `ALTER TABLE IF EXISTS spider_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS traffic_jam_games ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS traffic_jam_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS parking_lot_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS parking_lot_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS tripeaks_games ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS tripeaks_challenges ENABLE ROW LEVEL SECURITY`,
     // Open (shareable) friend challenges: share token + optional opponent.
@@ -1788,6 +1833,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "solitaire_challenges",
       "spider_challenges",
       "traffic_jam_challenges",
+      "parking_lot_challenges",
       "word_search_challenges",
     ].flatMap((table) => [
       `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS share_token text`,

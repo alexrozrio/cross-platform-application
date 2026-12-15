@@ -405,17 +405,6 @@ export default function SolitairePage() {
     setSelection(null);
   };
 
-  const resetBoard = () => {
-    const current = game;
-    if (!current || runFinished || paused) return;
-    sounds.click();
-    const fresh = createSolitaireGame(current.difficulty, current.seed);
-    stateRef.current = fresh;
-    setSelection(null);
-    setHintFlash(null);
-    setGame((g) => g ? { ...g, state: fresh } : g);
-  };
-
   // Hint: applies the engine's suggested move, then flashes what happened.
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
@@ -458,7 +447,7 @@ export default function SolitairePage() {
       if (key === "z" || key === "u") {
         undoMove();
       } else if (key === "r") {
-        resetBoard();
+        startGame(game.difficulty);
       } else if (key === "escape") {
         setSelection(null); setHintFlash(null);
       }
@@ -466,7 +455,7 @@ export default function SolitairePage() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, runFinished, paused]);
+  }, [game, runFinished, paused, profileId]);
 
   const completeGame = async (completed: SavedGame, finalElapsed: number, finalScore: number, won: boolean) => {
     if (finishedRef.current && reward) return;
@@ -842,7 +831,7 @@ export default function SolitairePage() {
           {/* Felt board */}
           <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
-              className="overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
+              className="min-h-[calc(100dvh-25rem)] overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:min-h-0"
               style={{ "--card-w": "clamp(36px, min(11vw, 11dvh), 78px)" } as React.CSSProperties}
             >
               {state && cfg ? (
@@ -937,7 +926,7 @@ export default function SolitairePage() {
                                   faceDown={faceDown}
                                   selected={selCard}
                                   hinted={hintedCard}
-                                  dimmed={paused || Boolean(state.won) || (!faceDown && !selHere && selection !== null && selection.kind !== "tableau")}
+                                  dimmed={paused || Boolean(state.won)}
                                   onClick={faceDown ? undefined : () => tapTableauCard(ci, idx)}
                                   label={faceDown ? `Column ${ci + 1}, face-down card` : `Column ${ci + 1}: ${RANK_LABELS[cardRank(card)]}${SUIT_SYMBOLS[cardSuit(card)]}`}
                                 />
@@ -964,7 +953,7 @@ export default function SolitairePage() {
             ]}
           >
 
-            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={resetBoard} aria-label="Redeal"><RotateCcw className="h-3.5 w-3.5" /> Redeal</Button>
+            <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px]" onClick={() => startGame(game.difficulty)} aria-label="New game"><RotateCcw className="h-3.5 w-3.5" /> New game</Button>
             {autoFinishReady && !state?.won && (
               <Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 px-2 text-[11px] text-emerald-700 dark:text-emerald-300" onClick={runAutoFinish} aria-label="Auto-finish"><Wand2 className="h-3.5 w-3.5" /> Auto</Button>
             )}
@@ -992,7 +981,7 @@ export default function SolitairePage() {
               ? `Hint: ${hintFlash.label}`
               : selection
                 ? "Now click a destination — Esc to cancel"
-                : "Click a card to pick it up · Z undo · R redeal"}
+                : "Click a card to pick it up · Z undo · R new game"}
           </p>
         </section>}
       </section>
@@ -1021,7 +1010,7 @@ export default function SolitairePage() {
               "Click the stock to turn cards onto the waste. Click a card to pick it up, then click where it should go.",
               "Tableau piles build down in alternating colors (red on black, black on red). Only Kings start an empty column.",
               "Foundations build up from Ace to King, one suit per pile. Empty foundation slots take any Ace.",
-              "You win when all 52 cards reach the foundations. Stuck? Undo (Z), reset (R), or use a hint.",
+              "You win when all 52 cards reach the foundations. Stuck? Undo (Z), start a new game (R), or use a hint.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
@@ -1063,7 +1052,7 @@ export default function SolitairePage() {
             <div className="space-y-1.5 text-muted-foreground">
               {[
                 ["Z or U", "Undo the last move"],
-                ["R", "Redeal the same layout from scratch"],
+                ["R", "Start a new game"],
                 ["Esc", "Put the picked-up cards down"],
                 ["Space or P", "Pause / resume the timer"],
               ].map(([key, result]) => (

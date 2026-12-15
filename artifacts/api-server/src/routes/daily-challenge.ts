@@ -74,6 +74,72 @@ router.get("/daily-challenge", async (req, res): Promise<void> => {
   }
 });
 
+router.get("/daily-challenge/for-puzzle/:puzzleId", async (req, res): Promise<void> => {
+  try {
+    const puzzleId = Number(req.params.puzzleId);
+    if (!Number.isInteger(puzzleId) || puzzleId <= 0) {
+      res.status(400).json({ error: "Invalid puzzleId" });
+      return;
+    }
+    const [row] = await db
+      .select({ date: dailyChallengesTable.date })
+      .from(dailyChallengesTable)
+      .where(eq(dailyChallengesTable.puzzleId, puzzleId));
+    res.json({ date: row?.date ?? null });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to look up daily challenge" });
+  }
+});
+
+router.get("/daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+  try {
+    const profileId = Number(req.params.profileId);
+    if (isNaN(profileId)) { res.status(400).json({ error: "Invalid profileId" }); return; }
+    const date = resolveChallengeDate(req);
+    if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
+
+    const [challenge] = await db
+      .select({ puzzleId: dailyChallengesTable.puzzleId })
+      .from(dailyChallengesTable)
+      .where(eq(dailyChallengesTable.date, date));
+    if (!challenge) {
+      res.json({ date, completed: false, best: null });
+      return;
+    }
+
+    const [best] = await db
+      .select({
+        elapsedSeconds: gamesTable.elapsedSeconds,
+        mistakeCount: gamesTable.mistakeCount,
+        completedAt: gamesTable.completedAt,
+      })
+      .from(gamesTable)
+      .where(
+        and(
+          eq(gamesTable.profileId, profileId),
+          eq(gamesTable.puzzleId, challenge.puzzleId),
+          eq(gamesTable.status, "completed"),
+        ),
+      )
+      .orderBy(asc(gamesTable.elapsedSeconds))
+      .limit(1);
+
+    res.json({
+      date,
+      completed: Boolean(best),
+      best: best
+        ? {
+            elapsedSeconds: best.elapsedSeconds,
+            mistakeCount: best.mistakeCount,
+            completedAt: best.completedAt ? best.completedAt.toISOString() : null,
+          }
+        : null,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to get challenge status" });
+  }
+});
+
 router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
   try {
     const date = resolveChallengeDate(req);
@@ -100,10 +166,9 @@ router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
       .orderBy(asc(gamesTable.elapsedSeconds))
       .limit(20);
 
-    const filtered = entries.filter((e) => {
-      if (!e.completedAt) return false;
-      return e.completedAt.toISOString().slice(0, 10) === date;
-    });
+    // The puzzle id uniquely identifies the challenge date, so replays of past
+    // daily challenges count even when completed on a later calendar day.
+    const filtered = entries.filter((e) => Boolean(e.completedAt));
 
     res.json(
       filtered.map((e, i) => ({

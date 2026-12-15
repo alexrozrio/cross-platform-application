@@ -1,4 +1,5 @@
 import React from "react";
+import { useChallengeDate } from "@/hooks/use-challenge-date";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
@@ -273,7 +274,7 @@ export default function MemoryChallengePage() {
   });
   const { profileId } = useAuth();
   const queryClient = useQueryClient();
-  const [challengeDate, setChallengeDate] = React.useState("");
+  const [challengeDate, setChallengeDate] = useChallengeDate();
   const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
 
   const { data: status, isLoading: statusLoading } = useQuery<ChallengeStatus>({

@@ -50,6 +50,7 @@ export const GAME_NAV_ITEMS: GameNavItem[] = [
   { id: "ring-sort", name: "Ring Sort", href: "/ring-sort" },
   { id: "bolt-sort", name: "Bolt Sort", href: "/bolt-sort" },
   { id: "traffic-jam", name: "Traffic Jam", href: "/traffic-jam" },
+  { id: "parking-lot", name: "Parking Lot", href: "/parking-lot" },
   { id: "animal-escape", name: "Animal Escape", href: "/animal-escape" },
   { id: "odd-images", name: "Odd Images", href: "/odd-images" },
   { id: "memory-order", name: "Memory Order", href: "/memory-order" },

@@ -107,7 +107,7 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
       "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, pipe-connecting, power-the-bulbs wire puzzles, missing-operator maths, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
@@ -162,6 +162,7 @@ const publicPages = [
       ["/ring-sort", "Play Ring Sort online"],
       ["/bolt-sort", "Play Bolt Sort online"],
       ["/traffic-jam", "Play Traffic Jam online"],
+      ["/parking-lot", "Play Parking Lot online"],
       ["/animal-escape", "Play Animal Escape online"],
       ["/odd-images", "Play Odd Images online"],
       ["/memory-order", "Play Memory Order online"],
@@ -177,7 +178,7 @@ const publicPages = [
     faq: [
       [
         "What games can I play on Play Brain Games . Online?",
-        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
+        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
       ],
       [
         "Is Play Brain Games . Online free?",
@@ -279,7 +280,7 @@ const publicPages = [
     route: "/guides",
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -410,6 +411,8 @@ const publicPages = [
       ["/bolt-sort-challenge", "Try the Bolt Sort daily challenge"],
       ["/traffic-jam", "Play Traffic Jam"],
       ["/traffic-jam-challenge", "Try the Traffic Jam daily challenge"],
+      ["/parking-lot", "Play Parking Lot"],
+      ["/parking-lot-challenge", "Try the Parking Lot daily challenge"],
       ["/animal-escape", "Play Animal Escape"],
       ["/animal-escape-challenge", "Try the Animal Escape daily challenge"],
       ["/odd-images", "Play Odd Images"],
@@ -565,13 +568,13 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
     sections: [
       ["Weekly and monthly tournaments", "Follow changing tournament standings and compete for a place near the top."],
-      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
+      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
       ["Game-specific leaderboards", "Open separate all-time boards to compare scores for any individual game."],
     ],
     links: [
@@ -606,6 +609,7 @@ const publicPages = [
       ["/leaderboard/ring-sort/", "View all-time Ring Sort scores"],
       ["/leaderboard/bolt-sort/", "View all-time Bolt Sort scores"],
       ["/leaderboard/traffic-jam/", "View all-time Traffic Jam scores"],
+      ["/leaderboard/parking-lot/", "View all-time Parking Lot scores"],
       ["/leaderboard/animal-escape/", "View all-time Animal Escape scores"],
       ["/leaderboard/odd-images/", "View all-time Odd Images scores"],
       ["/leaderboard/memory-order/", "View all-time Memory Order scores"],
@@ -661,13 +665,13 @@ const publicPages = [
     route: "/challenges",
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
     heading: "Game Challenges & Duels",
     intro:
       "Create a head-to-head challenge in any game. Share an invitation link, complete the same round, and compare results.",
     sections: [
       ["What challenges are", "Challenges let two players compete on the same puzzle, board, or quiz. Each player completes a round, then the higher score wins bonus gems."],
-      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
+      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
     ],
@@ -687,7 +691,7 @@ const publicPages = [
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
@@ -731,6 +735,7 @@ const publicPages = [
       ["/ring-sort", "Play Ring Sort"],
       ["/bolt-sort", "Play Bolt Sort"],
       ["/traffic-jam", "Play Traffic Jam"],
+      ["/parking-lot", "Play Parking Lot"],
       ["/animal-escape", "Play Animal Escape"],
       ["/odd-images", "Play Odd Images"],
       ["/memory-order", "Play Memory Order"],
@@ -743,7 +748,7 @@ const publicPages = [
     faq: [
       [
         "What is Play Brain Games . Online?",
-        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
       ],
       [
         "Is Play Brain Games . Online safe for children?",
@@ -802,7 +807,7 @@ const publicPages = [
       "Read the terms for using Play Brain Games . Online, including guest play, accounts, family-friendly use, acceptable behavior, and game content.",
     heading: "Terms of Service",
     intro:
-      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
+      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
     sections: [
       ["Using the service", "By using the games, you agree to these terms. The service is general-audience and family-friendly, with optional child-friendly modes."],
       ["Fair play", "Do not use bots or automated tools to manipulate scores, disrupt the service, impersonate another user, or violate applicable laws."],
@@ -3087,6 +3092,73 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/traffic-jam", "Play Traffic Jam"],
       ["/traffic-jam-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/parking-lot",
+    title: "Play Parking Lot Online Free | Car Exit Puzzle",
+    description:
+      "Play free Parking Lot online — slide buses, trucks, trailers, and cars along their lanes to clear a path and drive your target car out through the exit. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Parking Lot Online Free",
+    intro:
+      "Your car is boxed in on a crowded 6×6 lot. Buses, trucks, trailers, and other cars are locked to their lanes — horizontal vehicles slide left and right, vertical vehicles slide up and down. Move the blockers aside, open a clear lane, and drive your car out through the exit on the right edge.",
+    sections: [
+      ["Four levels, growing difficulty", "All four levels use a 6×6 lot: Easy packs 9 vehicles, Medium 11, Hard 12, and Expert 13 — your Game Mode controls which levels appear. Pick your target car emoji on the home screen."],
+      ["Lane-locked sliding mechanics", "Each vehicle only moves along its own row or column and occupies its exact cells — plan which blockers must move first to open the exit lane."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Escaping the lot awards XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Parking Lot challenge gives everyone the same seeded lot each day, and you can challenge friends to beat your score head-to-head."],
+      ["Parking Lot strategy", "Trace your target car's row to the exit — every vehicle in that lane has to move first. Vertical trucks need empty cells above or below before they can leave the row, so clear that space early."],
+    ],
+    faq: [
+      ["Is Parking Lot free?", "Yes — all levels are free, with daily challenges."],
+      ["What is the goal in Parking Lot?", "Move the buses, trucks, trailers, and cars blocking your car, then drive your target car out through the exit on the right."],
+    ],
+    links: [
+      ["/parking-lot-challenge", "Play today's Parking Lot challenge"],
+      ["/leaderboard/parking-lot/", "View the Parking Lot leaderboard"],
+      ["/guides", "Read the Parking Lot guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/parking-lot-challenge",
+    title: "Daily Parking Lot Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Parking Lot board — the same seeded lot for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Parking Lot Challenge",
+    intro:
+      "Everyone gets the same seeded parking lot each day, refreshed at 00:00 UTC. Move the blockers aside and drive your target car out to post your score.",
+    sections: [
+      ["One shared lot each day", "The daily Parking Lot challenge gives every player the same grid, vehicles, and exit row."],
+      ["Score by speed and efficiency", "Points reward fast escapes and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your route."],
+    ],
+    links: [
+      ["/parking-lot", "Play Parking Lot"],
+      ["/leaderboard/parking-lot/", "View the Parking Lot leaderboard"],
+      ["/guides", "Read the Parking Lot guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/parking-lot",
+    title: "Parking Lot Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Parking Lot scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Parking Lot Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Parking Lot boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/parking-lot", "Play Parking Lot"],
+      ["/parking-lot-challenge", "Try today's challenge"],
     ],
     schemaType: "CollectionPage",
   },

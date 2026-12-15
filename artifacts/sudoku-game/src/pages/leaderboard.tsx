@@ -81,6 +81,7 @@ import { COLOR_LOOPS_LEVELS } from "@/lib/color-loops";
 import { RING_SORT_LEVELS } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS } from "@/lib/traffic-jam";
+import { PARKING_LOT_LEVELS } from "@/lib/parking-lot";
 import { ANIMAL_ESCAPE_LEVELS } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
@@ -230,6 +231,7 @@ const SCORE_TIER_ROWS: {
   { game: "Ring Sort", tier: "standard", bases: levelBases(RING_SORT_LEVELS), xps: levelXps(RING_SORT_LEVELS) },
   ...(BOLT_SORT_VISIBLE ? [{ game: "Bolt Sort", tier: "standard" as const, bases: levelBases(BOLT_SORT_LEVELS), xps: levelXps(BOLT_SORT_LEVELS) }] : []),
   { game: "Traffic Jam", tier: "standard", bases: levelBases(TRAFFIC_JAM_LEVELS), xps: levelXps(TRAFFIC_JAM_LEVELS) },
+  { game: "Parking Lot", tier: "standard", bases: levelBases(PARKING_LOT_LEVELS), xps: levelXps(PARKING_LOT_LEVELS) },
   { game: "Animal Escape", tier: "standard", bases: levelBases(ANIMAL_ESCAPE_LEVELS), xps: levelXps(ANIMAL_ESCAPE_LEVELS) },
   { game: "Word Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
   { game: "Minesweeper", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
@@ -248,7 +250,7 @@ const TIER_META = {
 
 const SCORE_FORMULAS: { game: string; formula: string }[] = [
   { game: "Quiz · Odd Images · Memory Order", formula: "base × (0.5 + 0.5 × accuracy) × (1 + time bonus ≤ +50%)" },
-  { game: "Board puzzles (Box Push · Liquid Tube · Color Loops · Ring Sort · Traffic Jam · Animal Escape · Bolt Sort)", formula: "base × time factor × move factor · win ×1, give-up ×0.25" },
+  { game: "Board puzzles (Box Push · Liquid Tube · Color Loops · Ring Sort · Traffic Jam · Parking Lot · Animal Escape · Bolt Sort)", formula: "base × time factor × move factor · win ×1, give-up ×0.25" },
   { game: "Pipe Connect · Light Connect", formula: "base × time factor (1.0× under par → 0.5×) × move factor · solved boards only" },
   { game: "Snake", formula: "base × food factor × (1 + time bonus) × move efficiency · endless run" },
   { game: "Jumble · Maths Operator · Aptitude", formula: "base × accuracy factor × speed factor × attempt factor" },
@@ -388,6 +390,12 @@ function PointsGuide() {
     },
     {
       game: "Traffic Jam",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Parking Lot",
       kids: "Easy · Medium",
       adult: "Hard · Expert",
       all: "All four levels",
@@ -792,6 +800,7 @@ interface BreakdownData {
   ringSort: { difficulty: string; points: number; games: number }[];
   boltSort: { difficulty: string; points: number; games: number }[];
   trafficJam: { difficulty: string; points: number; games: number }[];
+  parkingLot: { difficulty: string; points: number; games: number }[];
   animalEscape: { difficulty: string; points: number; games: number }[];
   oddImages: { level: OddImageLevel; points: number; games: number }[];
   memoryOrder: { level: MemoryOrderLevel; points: number; games: number }[];
@@ -869,6 +878,7 @@ function GameSummaryPanel({
     { id: "ring-sort", label: "Ring Sort", icon: GAME_ICONS["ring-sort"], ...sum(data?.ringSort) },
     { id: "bolt-sort", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"], ...sum(data?.boltSort) },
     { id: "traffic-jam", label: "Traffic Jam", icon: GAME_ICONS["traffic-jam"], ...sum(data?.trafficJam) },
+    { id: "parking-lot", label: "Parking Lot", icon: GAME_ICONS["parking-lot"], ...sum(data?.parkingLot) },
     { id: "animal-escape", label: "Animal Escape", icon: GAME_ICONS["animal-escape"], ...sum(data?.animalEscape) },
     { id: "odd-images", label: "Odd Images", icon: GAME_ICONS["odd-images"], ...sum(data?.oddImages) },
     { id: "memory-order", label: "Memory Order", icon: GAME_ICONS["memory-order"], ...sum(data?.memoryOrder) },
@@ -1045,7 +1055,7 @@ function TournamentBoard({
                   : `No games yet this ${type === "weekly" ? "week" : "month"}.`}
               </p>
               <p className="text-sm mt-1">
-                Complete games in any title — from Sudoku and Snake to Traffic Jam and Animal Escape — to earn points and climb the rankings!
+                Complete games in any title — from Sudoku and Snake to Traffic Jam, Parking Lot, and Animal Escape — to earn points and climb the rankings!
               </p>
             </div>
           ) : (
@@ -2126,7 +2136,7 @@ function Game2048ScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 3×3", mode: "Kids", base: 350, par: "10:00", target: 512, gems: 1 }, { level: "Medium · 4×4", mode: "Kids", base: 600, par: "25:00", target: 1024, gems: 2 }, { level: "Hard · 5×5", mode: "Adult", base: 1000, par: "45:00", target: 2048, gems: 3 }, { level: "Expert · 6×6", mode: "Adult", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
+            {[{ level: "Easy · 3×3", mode: "Kids", base: 350, par: "10:00", target: 256, gems: 1 }, { level: "Medium · 4×4", mode: "Kids", base: 600, par: "25:00", target: 512, gems: 2 }, { level: "Hard · 5×5", mode: "Adult", base: 1000, par: "45:00", target: 1024, gems: 3 }, { level: "Expert · 6×6", mode: "Adult", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3894,6 +3904,87 @@ function BoltSortBoard({ myProfileId }: { myProfileId?: number }) {
   </div>;
 }
 
+function ParkingLotScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-orange-200/70 dark:border-orange-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Parking Lot points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Move efficiency and speed both count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {Object.values(PARKING_LOT_LEVELS).map((level) => (
+              <div key={level.id} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{level.label}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{level.mode === "baby" ? "Kids" : "Adult"} mode</p>
+                <p className="mt-1 text-xs text-muted-foreground">{level.size}×{level.size} · {level.vehicles} vehicles</p>
+                <p className="text-xs text-muted-foreground">Par {Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</p>
+                <p className="text-xs text-muted-foreground">{level.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {Object.values(PARKING_LOT_LEVELS).map((level, index) => (
+                <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.vehicles} vehicles</span>
+                  <span className="text-center font-semibold text-orange-600">{level.xp} XP</span>
+                  <span className="text-center font-mono">{level.gems} 💎</span>
+                  <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once your target car has driven out through the exit gate. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par move counts are calibrated per level. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ParkingLotLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function ParkingLotBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/parking-lot-games/leaderboard"],
+    queryFn: () => customFetch<ParkingLotLeaderboardEntry[]>("/api/parking-lot-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-orange-200/60 dark:border-orange-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="parking-lot" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Parking Lot — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Parking Lot leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Parking Lot puzzles yet.</p><p className="mt-1 text-sm">Move the blockers and drive your target car to the exit to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-orange-50/70 dark:bg-orange-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-orange-800 dark:text-orange-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-orange-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-orange-700 dark:text-orange-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <ParkingLotScoringGuide />
+  </div>;
+}
+
+
 function TrafficJamScoringGuide() {
   const [open, setOpen] = useState(false);
   return (
@@ -4300,7 +4391,7 @@ function AptitudeBoard({ myProfileId }: { myProfileId?: number }) {
 function LeaderboardScopeLinks({
   active,
 }: {
-  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 }) {
   const [, setLocation] = useLocation();
   const links = ([
@@ -4338,6 +4429,7 @@ function LeaderboardScopeLinks({
     { id: "ring-sort", href: "/leaderboard/ring-sort/", label: "Ring Sort", icon: GAME_ICONS["ring-sort"] },
     { id: "bolt-sort", href: "/leaderboard/bolt-sort/", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"] },
     { id: "traffic-jam", href: "/leaderboard/traffic-jam/", label: "Traffic Jam", icon: GAME_ICONS["traffic-jam"] },
+    { id: "parking-lot", href: "/leaderboard/parking-lot/", label: "Parking Lot", icon: GAME_ICONS["parking-lot"] },
     { id: "animal-escape", href: "/leaderboard/animal-escape/", label: "Animal Escape", icon: GAME_ICONS["animal-escape"] },
     { id: "odd-images", href: "/leaderboard/odd-images/", label: "Odd Images", icon: GAME_ICONS["odd-images"] },
     { id: "memory-order", href: "/leaderboard/memory-order/", label: "Memory Order", icon: GAME_ICONS["memory-order"] },
@@ -4402,7 +4494,7 @@ function LeaderboardScopeLinks({
 }
 
 const PLAY_LINKS: Record<
-  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
+  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
   { href: string; label: string; ariaLabel: string; icon: typeof Zap; borderClass: string; iconClass: string }
 > = {
   sudoku: { href: "/sudoku", label: "Play Sudoku", ariaLabel: "Play Sudoku", icon: GAME_ICONS.sudoku, borderClass: "border-border", iconClass: "text-primary" },
@@ -4438,6 +4530,7 @@ const PLAY_LINKS: Record<
   "ring-sort": { href: "/ring-sort", label: "Ring Sort", ariaLabel: "Play Ring Sort", icon: GAME_ICONS["ring-sort"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
   "bolt-sort": { href: "/bolt-sort", label: "Bolt Sort", ariaLabel: "Play Bolt Sort", icon: GAME_ICONS["bolt-sort"], borderClass: "border-orange-200 dark:border-orange-800", iconClass: "text-orange-600" },
   "traffic-jam": { href: "/traffic-jam", label: "Traffic Jam", ariaLabel: "Play Traffic Jam", icon: GAME_ICONS["traffic-jam"], borderClass: "border-red-200 dark:border-red-800", iconClass: "text-red-600" },
+  "parking-lot": { href: "/parking-lot", label: "Parking Lot", ariaLabel: "Play Parking Lot", icon: GAME_ICONS["parking-lot"], borderClass: "border-orange-200 dark:border-orange-800", iconClass: "text-orange-600" },
   "animal-escape": { href: "/animal-escape", label: "Animal Escape", ariaLabel: "Play Animal Escape", icon: GAME_ICONS["animal-escape"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-500" },
   "odd-images": { href: "/odd-images", label: "Odd Images", ariaLabel: "Play Odd Images", icon: GAME_ICONS["odd-images"], borderClass: "border-teal-200 dark:border-teal-800", iconClass: "text-teal-600" },
   "memory-order": { href: "/memory-order", label: "Memory Order", ariaLabel: "Play Memory Order", icon: GAME_ICONS["memory-order"], borderClass: "border-fuchsia-200 dark:border-fuchsia-800", iconClass: "text-fuchsia-600" },
@@ -4451,13 +4544,13 @@ const PLAY_LINKS: Record<
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
-  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 } = {}) {
   const search = useSearch();
   const requestedTab = new URLSearchParams(search).get("tab");
   const gamePage =
     routeGamePage ??
-    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "ball-roll" || requestedTab === "maze" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
+    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "ball-roll" || requestedTab === "maze" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "parking-lot" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
   const initialTab: MainTab =
     requestedTab === "monthly" || requestedTab === "alltime"
       ? requestedTab
@@ -4530,6 +4623,8 @@ export default function Leaderboard({
                   ? "Bolt Sort Leaderboard | Play Brain Games . Online"
                 : gamePage === "traffic-jam"
                   ? "Traffic Jam Leaderboard | Play Brain Games . Online"
+                : gamePage === "parking-lot"
+                  ? "Parking Lot Leaderboard | Play Brain Games . Online"
                 : gamePage === "animal-escape"
                   ? "Animal Escape Leaderboard | Play Brain Games . Online"
                 : gamePage === "odd-images"
@@ -4614,6 +4709,8 @@ export default function Leaderboard({
                   ? "Compare all-time Bolt Sort points across every level on Play Brain Games . Online."
                 : gamePage === "traffic-jam"
                   ? "Compare all-time Traffic Jam points across every level on Play Brain Games . Online."
+                : gamePage === "parking-lot"
+                  ? "Compare all-time Parking Lot points across every level on Play Brain Games . Online."
                 : gamePage === "animal-escape"
                   ? "Compare all-time Animal Escape points across every level on Play Brain Games . Online."
                 : gamePage === "odd-images"
@@ -4703,6 +4800,8 @@ export default function Leaderboard({
                 ? "Bolt Sort Leaderboard"
               : gamePage === "traffic-jam"
                 ? "Traffic Jam Leaderboard"
+              : gamePage === "parking-lot"
+                ? "Parking Lot Leaderboard"
               : gamePage === "animal-escape"
                 ? "Animal Escape Leaderboard"
               : gamePage === "odd-images"
@@ -4787,6 +4886,8 @@ export default function Leaderboard({
                 ? "All-time points across every Bolt Sort level."
               : gamePage === "traffic-jam"
                 ? "All-time points across every Traffic Jam level."
+              : gamePage === "parking-lot"
+                ? "All-time points across every Parking Lot level."
               : gamePage === "animal-escape"
                 ? "All-time points across every Animal Escape level."
               : gamePage === "odd-images"
@@ -4904,6 +5005,8 @@ export default function Leaderboard({
         <BoltSortBoard myProfileId={myProfileId} />
       ) : gamePage === "traffic-jam" ? (
         <TrafficJamBoard myProfileId={myProfileId} />
+      ) : gamePage === "parking-lot" ? (
+        <ParkingLotBoard myProfileId={myProfileId} />
       ) : gamePage === "animal-escape" ? (
         <AnimalEscapeBoard myProfileId={myProfileId} />
       ) : gamePage === "odd-images" ? (

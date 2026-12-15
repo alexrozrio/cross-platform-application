@@ -84,6 +84,10 @@
     "table": "traffic_jam_challenges"
   },
   {
+    "file": "parking-lot-games.ts",
+    "table": "parking_lot_challenges"
+  },
+  {
     "file": "word-search-games.ts",
     "table": "word_search_challenges"
   }

@@ -57,6 +57,7 @@ import ringSortGamesRouter from "./ring-sort-games";
 import boltSortGamesRouter from "./bolt-sort-games";
 import trafficJamGamesRouter from "./traffic-jam-games";
 import animalEscapeGamesRouter from "./animal-escape-games";
+import parkingLotGamesRouter from "./parking-lot-games";
 import cleanupRouter from "./cleanup";
 
 const router: IRouter = Router();
@@ -116,6 +117,7 @@ router.use(ringSortGamesRouter);
 router.use(boltSortGamesRouter);
 router.use(trafficJamGamesRouter);
 router.use(animalEscapeGamesRouter);
+router.use(parkingLotGamesRouter);
 router.use(cleanupRouter);
 router.use(testEmailRouter);
 router.use(inviteRouter);

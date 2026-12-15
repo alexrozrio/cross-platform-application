@@ -347,6 +347,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
 
   // Restore from localStorage on mount (before URL auto-start)
   useEffect(() => {
+    if (hasSpecialGameQuery) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
@@ -380,17 +381,17 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       localStorage.removeItem(STORAGE_KEY);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookmarkedSize]);
+  }, [bookmarkedSize, hasSpecialGameQuery]);
 
   // Save to localStorage on every move during playing phase
   useEffect(() => {
-    if (phase !== 'playing' || cards.length === 0) return;
+    if (phase !== 'playing' || cards.length === 0 || hasSpecialGameQuery) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         gridSize, cards, flips, elapsed, gameId, tipsUsed, hintedIds, savedAt: Date.now(),
       }));
     } catch { /* quota exceeded — ignore */ }
-  }, [phase, gridSize, cards, flips, elapsed, gameId, tipsUsed, hintedIds]);
+  }, [phase, gridSize, cards, flips, elapsed, gameId, tipsUsed, hintedIds, hasSpecialGameQuery]);
 
   // Timer
   useEffect(() => {
@@ -442,7 +443,11 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       updateMemoryBookmarkUrl(size, true);
     }
     setGridSize(size);
-    setCards(buildDeck(size));
+    const dailySeed =
+      challengeType === 'daily'
+        ? `${challengeDate ?? new Date().toISOString().slice(0, 10)}-${size}`
+        : undefined;
+    setCards(buildDeck(size, dailySeed));
     setFlippedIds([]);
     setMatchedCount(0);
     setFlips(0);
@@ -481,7 +486,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     } finally {
       window.clearTimeout(timeoutId);
     }
-  }, [profileId, search, bookmarkedSize, updateMemoryBookmarkUrl]);
+  }, [profileId, search, bookmarkedSize, updateMemoryBookmarkUrl, challengeType, challengeDate]);
 
   // Auto-start when ?size= or ?duelGameId= is in the URL (skip if restored from localStorage)
   const startGameRef = useRef(startGame);
@@ -639,7 +644,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     setPhase('won');
     sounds.complete();
     if (timerRef.current) clearInterval(timerRef.current);
-    localStorage.removeItem('brain-games-memory-session');
+    if (!hasSpecialGameQuery) localStorage.removeItem('brain-games-memory-session');
 
     // Pick a congratulation message based on grid difficulty
     const diffBySize: Record<GridSize, string> = { 2: 'easy', 4: 'medium', 6: 'hard', 8: 'expert' };
@@ -738,7 +743,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         }
       } catch { /* non-fatal */ }
     }
-  }, [gameId, elapsed, flips, challengeType, challengeDate, profileId, gridSize, tipsUsed, queryClient]);
+  }, [gameId, elapsed, flips, challengeType, challengeDate, profileId, gridSize, tipsUsed, queryClient, hasSpecialGameQuery]);
 
   // Wrap completeGame in a ref so the card-click closure captures it fresh
   const completeGameRef = useRef(completeGame);
@@ -1375,7 +1380,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
               Keep Playing
             </Button>
             <Button variant="destructive" className="flex-1" onClick={() => {
-              localStorage.removeItem('brain-games-memory-session');
+              if (!hasSpecialGameQuery) localStorage.removeItem('brain-games-memory-session');
               setShowAbandonConfirm(false);
               setPhase('setup');
             }}>

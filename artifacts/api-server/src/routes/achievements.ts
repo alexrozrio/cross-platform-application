@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -14,7 +14,7 @@ const router: IRouter = Router();
 
 // Mirrors the win thresholds in game-2048-games.ts / snake-games.ts so
 // ended-early runs (which still earn reduced points) don't count as wins.
-const GAME_2048_TARGET_TILES: Record<string, number> = { "3x3": 512, "4x4": 1024, "5x5": 2048, "6x6": 2048 };
+const GAME_2048_TARGET_TILES: Record<string, number> = { "3x3": 256, "4x4": 512, "5x5": 1024, "6x6": 2048 };
 const SNAKE_TARGET_FOODS: Record<string, number> = { easy: 8, medium: 12, hard: 16, expert: 20 };
 // Quiz-style rounds (aptitude/jumble/maths) have no lose state: answering every
 // question completes the round and earns rewards, so xpEarned > 0 is the win
@@ -734,6 +734,26 @@ const completedCrescent = await db.select({
   const hasCleanTrafficJam = completedTrafficJam.some((game) => game.won === 1 && game.cars > 0 && game.moves <= (TRAFFIC_JAM_PAR_MOVES[game.difficulty] ?? Infinity));
   const hasFastTrafficJam = (difficulty: string, maxTime: number) => trafficJamWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
+  // ── Parking Lot data ──────────────────────────────────────────────────────
+  const PARKING_LOT_PAR_MOVES: Record<string, number> = { easy: 6, medium: 9, hard: 12, expert: 20 };
+  const completedParkingLot = await db.select({
+    difficulty: parkingLotGamesTable.difficulty,
+    vehicles: parkingLotGamesTable.vehicles,
+    won: parkingLotGamesTable.won,
+    moves: parkingLotGamesTable.moves,
+    elapsedSeconds: parkingLotGamesTable.elapsedSeconds,
+    points: parkingLotGamesTable.points,
+    dailyDate: parkingLotGamesTable.dailyDate,
+  }).from(parkingLotGamesTable).where(and(
+    eq(parkingLotGamesTable.profileId, profileId), eq(parkingLotGamesTable.status, "completed"),
+  ));
+  const parkingLotWins = completedParkingLot.filter((game) => game.won === 1);
+  const parkingLotWinCount = parkingLotWins.length;
+  const parkingLotDifficultyCount = new Set(parkingLotWins.map(({ difficulty }) => difficulty)).size;
+  const parkingLotDailyCount = new Set(parkingLotWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const hasCleanParkingLot = completedParkingLot.some((game) => game.won === 1 && game.vehicles > 0 && game.moves <= (PARKING_LOT_PAR_MOVES[game.difficulty] ?? Infinity));
+  const hasFastParkingLot = (difficulty: string, maxTime: number) => parkingLotWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
   // ── Animal Escape data ──────────────────────────────────────────────────────
   const ANIMAL_ESCAPE_PAR_MOVES: Record<string, number> = { easy: 22, medium: 38, hard: 48, expert: 66 };
   const completedAnimalEscape = await db.select({
@@ -1312,6 +1332,18 @@ const completedCrescent = await db.select({
     traffic_jam_daily_7: { unlocked: trafficJamDailyCount >= 7, progress: Math.min(trafficJamDailyCount, 7), total: 7 },
     traffic_jam_daily_30: { unlocked: trafficJamDailyCount >= 30, progress: Math.min(trafficJamDailyCount, 30), total: 30 },
     traffic_jam_daily_100: { unlocked: trafficJamDailyCount >= 100, progress: Math.min(trafficJamDailyCount, 100), total: 100 },
+    parking_lot_first: { unlocked: parkingLotWinCount >= 1, progress: Math.min(parkingLotWinCount, 1), total: 1 },
+    parking_lot_10: { unlocked: parkingLotWinCount >= 10, progress: Math.min(parkingLotWinCount, 10), total: 10 },
+    parking_lot_50: { unlocked: parkingLotWinCount >= 50, progress: Math.min(parkingLotWinCount, 50), total: 50 },
+    parking_lot_100: { unlocked: parkingLotWinCount >= 100, progress: Math.min(parkingLotWinCount, 100), total: 100 },
+    parking_lot_all_levels: { unlocked: parkingLotDifficultyCount === 4, progress: parkingLotDifficultyCount, total: 4 },
+    parking_lot_clean_solve: { unlocked: hasCleanParkingLot, progress: hasCleanParkingLot ? 1 : 0, total: 1 },
+    parking_lot_speed_easy: { unlocked: hasFastParkingLot("easy", 60), progress: hasFastParkingLot("easy", 60) ? 1 : 0, total: 1 },
+    parking_lot_speed_medium: { unlocked: hasFastParkingLot("medium", 150), progress: hasFastParkingLot("medium", 150) ? 1 : 0, total: 1 },
+    parking_lot_speed_expert: { unlocked: hasFastParkingLot("expert", 420), progress: hasFastParkingLot("expert", 420) ? 1 : 0, total: 1 },
+    parking_lot_daily_7: { unlocked: parkingLotDailyCount >= 7, progress: Math.min(parkingLotDailyCount, 7), total: 7 },
+    parking_lot_daily_30: { unlocked: parkingLotDailyCount >= 30, progress: Math.min(parkingLotDailyCount, 30), total: 30 },
+    parking_lot_daily_100: { unlocked: parkingLotDailyCount >= 100, progress: Math.min(parkingLotDailyCount, 100), total: 100 },
     animal_escape_first: { unlocked: animalEscapeWinCount >= 1, progress: Math.min(animalEscapeWinCount, 1), total: 1 },
     animal_escape_10: { unlocked: animalEscapeWinCount >= 10, progress: Math.min(animalEscapeWinCount, 10), total: 10 },
     animal_escape_50: { unlocked: animalEscapeWinCount >= 50, progress: Math.min(animalEscapeWinCount, 50), total: 50 },

@@ -41,6 +41,7 @@ import { Shikaku as ShikakuIcon } from "@/components/shikaku-icon";
 import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
 import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
 import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
+import { ParkingLot as ParkingLotIcon } from "@/components/parking-lot-icon";
 import { AnimalEscape as AnimalEscapeIcon } from "@/components/animal-escape-icon";
 import { BallRoll as BallRollIcon } from "@/components/ball-roll-icon";
 
@@ -82,6 +83,7 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   "ring-sort": RingSortIcon,
   "bolt-sort": BoltSortIcon,
   "traffic-jam": TrafficJamIcon,
+  "parking-lot": ParkingLotIcon,
   "animal-escape": AnimalEscapeIcon,
   rubiks: Box,
   "science-quiz": FlaskConical,
@@ -131,6 +133,7 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   "ring-sort": "text-indigo-600",
   "bolt-sort": "text-orange-600",
   "traffic-jam": "text-red-600",
+  "parking-lot": "text-orange-600",
   "animal-escape": "text-amber-500",
   rubiks: "text-rose-600",
   "science-quiz": "text-indigo-600",

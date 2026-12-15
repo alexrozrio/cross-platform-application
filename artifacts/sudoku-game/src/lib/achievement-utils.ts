@@ -4,7 +4,7 @@ export interface AchievementMeta {
   title: string;
   description: string;
   group: string;
-  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'ball-roll' | 'maze' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
+  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'ball-roll' | 'maze' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'parking-lot' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
 }
 
 const QUIZ_SUBJECT_ACHIEVEMENTS = [
@@ -489,6 +489,18 @@ export const ACHIEVEMENT_META: AchievementMeta[] = [
   { id: 'traffic_jam_daily_7', game: 'traffic-jam', emoji: '📅', title: 'Daily Driver', description: 'Complete 7 daily Traffic Jam challenges', group: 'Traffic Jam Daily' },
   { id: 'traffic_jam_daily_30', game: 'traffic-jam', emoji: '🗓️', title: 'Daily Commuter', description: 'Complete 30 daily Traffic Jam challenges', group: 'Traffic Jam Daily' },
   { id: 'traffic_jam_daily_100', game: 'traffic-jam', emoji: '🏅', title: 'Daily Legend', description: 'Complete 100 daily Traffic Jam challenges', group: 'Traffic Jam Daily' },
+  { id: 'parking_lot_first', game: 'parking-lot', emoji: '🚗', title: 'Ticket Out', description: 'Complete your first Parking Lot puzzle', group: 'Parking Lot Milestones' },
+  { id: 'parking_lot_10', game: 'parking-lot', emoji: '🎯', title: 'Valet Rookie', description: 'Complete 10 Parking Lot puzzles', group: 'Parking Lot Milestones' },
+  { id: 'parking_lot_50', game: 'parking-lot', emoji: '🏆', title: 'Parking Lot Veteran', description: 'Complete 50 Parking Lot puzzles', group: 'Parking Lot Milestones' },
+  { id: 'parking_lot_100', game: 'parking-lot', emoji: '🌟', title: 'Parking Lot Legend', description: 'Complete 100 Parking Lot puzzles', group: 'Parking Lot Milestones' },
+  { id: 'parking_lot_all_levels', game: 'parking-lot', emoji: '🚙', title: 'Lot Cleared', description: 'Win a puzzle on all four levels', group: 'Parking Lot Skills' },
+  { id: 'parking_lot_clean_solve', game: 'parking-lot', emoji: '✨', title: 'Smooth Exit', description: 'Solve a puzzle within the par move count', group: 'Parking Lot Skills' },
+  { id: 'parking_lot_speed_easy', game: 'parking-lot', emoji: '🐇', title: 'Quick Getaway', description: 'Solve an Easy puzzle in under 1 minute', group: 'Parking Lot Skills' },
+  { id: 'parking_lot_speed_medium', game: 'parking-lot', emoji: '⚡', title: 'Swift Valet', description: 'Solve a Medium puzzle in under 2.5 minutes', group: 'Parking Lot Skills' },
+  { id: 'parking_lot_speed_expert', game: 'parking-lot', emoji: '🚀', title: 'Gridlock Guru', description: 'Solve an Expert puzzle in under 7 minutes', group: 'Parking Lot Skills' },
+  { id: 'parking_lot_daily_7', game: 'parking-lot', emoji: '📅', title: 'Daily Parker', description: 'Complete 7 daily Parking Lot challenges', group: 'Parking Lot Daily' },
+  { id: 'parking_lot_daily_30', game: 'parking-lot', emoji: '🗓️', title: 'Daily Commuter', description: 'Complete 30 daily Parking Lot challenges', group: 'Parking Lot Daily' },
+  { id: 'parking_lot_daily_100', game: 'parking-lot', emoji: '🏅', title: 'Daily Legend', description: 'Complete 100 daily Parking Lot challenges', group: 'Parking Lot Daily' },
   { id: 'animal_escape_first', game: 'animal-escape', emoji: '🐾', title: 'First Escape', description: 'Complete your first Animal Escape puzzle', group: 'Animal Escape Milestones' },
   { id: 'animal_escape_10', game: 'animal-escape', emoji: '🎯', title: 'Pen Runner', description: 'Complete 10 Animal Escape puzzles', group: 'Animal Escape Milestones' },
   { id: 'animal_escape_50', game: 'animal-escape', emoji: '🏆', title: 'Animal Escape Veteran', description: 'Complete 50 Animal Escape puzzles', group: 'Animal Escape Milestones' },

@@ -11,13 +11,33 @@ export interface Card {
   matched: boolean;
 }
 
-export function shuffle<T>(arr: T[]): T[] {
+function shuffleWith<T>(arr: T[], random: () => number): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+export function shuffle<T>(arr: T[]): T[] {
+  return shuffleWith(arr, Math.random);
+}
+
+function seededRandom(seed: string | number): () => number {
+  const text = String(seed);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return () => {
+    h += 0x6d2b79f5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 export function getPairs(gridSize: GridSize): number {
@@ -27,11 +47,12 @@ export function getPairs(gridSize: GridSize): number {
   return 32;                     // 8×8  = 64 cards = 32 pairs
 }
 
-export function buildDeck(gridSize: GridSize): Card[] {
+export function buildDeck(gridSize: GridSize, seed?: string | number): Card[] {
   const pairs = getPairs(gridSize);
   const values = Array.from({ length: pairs }, (_, i) => i + 1);
   const doubled = [...values, ...values];
-  return shuffle(doubled).map((value, id) => ({ id, value, flipped: false, matched: false }));
+  const ordered = seed === undefined ? shuffle(doubled) : shuffleWith(doubled, seededRandom(seed));
+  return ordered.map((value, id) => ({ id, value, flipped: false, matched: false }));
 }
 
 export function formatTime(s: number): string {

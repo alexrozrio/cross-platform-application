@@ -146,6 +146,8 @@ const BoltSortGame = lazy(() => import("@/pages/bolt-sort"));
 const BoltSortDailyChallengePage = lazy(() => import("@/pages/bolt-sort-challenge"));
 const TrafficJamGame = lazy(() => import("@/pages/traffic-jam"));
 const TrafficJamDailyChallengePage = lazy(() => import("@/pages/traffic-jam-challenge"));
+const ParkingLotGame = lazy(() => import("@/pages/parking-lot"));
+const ParkingLotDailyChallengePage = lazy(() => import("@/pages/parking-lot-challenge"));
 const AnimalEscapeGame = lazy(() => import("@/pages/animal-escape"));
 const AnimalEscapeDailyChallengePage = lazy(() => import("@/pages/animal-escape-challenge"));
 const LightConnectGame = lazy(() => import("@/pages/light-connect"));
@@ -519,6 +521,11 @@ function Router() {
               </Route>
               <Route path="/traffic-jam" component={TrafficJamGame} />
               <Route path="/traffic-jam-challenge" component={TrafficJamDailyChallengePage} />
+              <Route path="/leaderboard/parking-lot">
+                {() => <Leaderboard gamePage="parking-lot" />}
+              </Route>
+              <Route path="/parking-lot" component={ParkingLotGame} />
+              <Route path="/parking-lot-challenge" component={ParkingLotDailyChallengePage} />
               <Route path="/leaderboard/animal-escape">
                 {() => <Leaderboard gamePage="animal-escape" />}
               </Route>

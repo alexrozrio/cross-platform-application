@@ -43,7 +43,7 @@ describe('ACHIEVEMENT_META', () => {
       'game-2048', 'jumble',
       'pipe-connect', 'ball-roll', 'maths-operator', 'light-connect', 'aptitude',
       'box-push', 'liquid-tube', 'ball-sort', 'number-sums', 'nonogram', 'color-loops', 'color-fill', 'shikaku', 'ring-sort', 'bolt-sort',
-      'traffic-jam', 'animal-escape',
+      'traffic-jam', 'parking-lot', 'animal-escape',
       'solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'crescent', 'rubiks',
     ];
     for (const a of ACHIEVEMENT_META) {

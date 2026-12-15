@@ -24,6 +24,7 @@ import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
 import { TrafficJam } from "@/components/traffic-jam-icon";
+import { ParkingLot } from "@/components/parking-lot-icon";
 import { AnimalEscape } from "@/components/animal-escape-icon";
 import { BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { Card, CardContent } from "@/components/ui/card";
@@ -73,7 +74,7 @@ const SLIDE_PUZZLE_FEATURES = [
 
 const GAME_2048_FEATURES = [
   { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the 3×3 and 4×4 boards; Adult mode unlocks the demanding 5×5 and 6×6." },
-  { icon: Trophy, label: "Chase the target tile", desc: "Reach 512 on 3×3 up to 2048 on the larger boards — then keep merging for a higher max tile." },
+  { icon: Trophy, label: "Chase the target tile", desc: "Reach 256 on 3×3 up to 2048 on the larger boards — then keep merging for a higher max tile." },
   { icon: Flame, label: "Daily challenge", desc: "One shared seed each day — every player gets the same opening tiles." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward your max tile, fast finishes, and efficient moves." },
 ];
@@ -246,6 +247,13 @@ const TRAFFIC_JAM_FEATURES = [
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast clears and few moves — plan the order and every car drives out." },
 ];
 
+const PARKING_LOT_FEATURES = [
+  { icon: Car, label: "Free your car from the lot", desc: "Move buses, trucks, trailers, and cars along their lanes to open a path so your car can drive out through the exit." },
+  { icon: Puzzle, label: "Four levels on a 6×6 lot", desc: "Easy to Expert adds more vehicles (9 to 13) and longer move chains — pick your target car emoji and start solving." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Tackle the same seeded parking lot each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast exits against par time and efficient moves — fewer wasted slides, bigger score." },
+];
+
 const ANIMAL_ESCAPE_FEATURES = [
   { icon: PawPrint, label: "Guide animals to freedom", desc: "Each animal points the only way it can go — slide it along its arrow and it escapes the moment its lane is clear." },
   { icon: Puzzle, label: "Four board sizes", desc: "Kids mode frees 8 animals on a 5×5 pen; Adult mode tackles up to 20 on a 7×7." },
@@ -268,7 +276,7 @@ const MEMORY_ORDER_FEATURES = [
 ];
 
 const MAHJONG_FEATURES = [
-  { icon: Layers, label: "Four stacked layouts", desc: "From a quick 72-tile two-layer board to a dense five-layer Expert pyramid." },
+  { icon: Layers, label: "Four stacked layouts", desc: "From a quick 52-tile two-layer board to a dense four-layer Expert pyramid." },
   { icon: Brain, label: "Match free tiles", desc: "Only uncovered tiles with free sides can be picked — match identical pairs to clear the board." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Race the same seeded layout each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast clears and efficient play — hints and undos cost efficiency." },
@@ -291,7 +299,7 @@ export default function About() {
   usePageMeta({
       title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
+        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
     path: "/about",
   });
   const [, setLocation] = useLocation();
@@ -315,7 +323,7 @@ export default function About() {
 
       <div className="space-y-4 text-sm text-muted-foreground leading-relaxed bg-card rounded-2xl border border-border px-5 py-4">
         <p>
-          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
+          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
         </p>
         <p>
           In Sudoku, beyond the standard 9×9, we support child-friendly Baby and Mini grids as well as pro-level 16×16 boards that will challenge experienced players. You can play with numbers, letters, or swappable image themes — keeping every session feeling fresh.
@@ -460,6 +468,18 @@ export default function About() {
           efficient move counts.
         </p>
         <p>
+          In Parking Lot, your car waits on the middle row of a 6×6 lot and
+          can only leave through the exit on the right edge. Buses, trucks,
+          trailers, and other cars are locked to their lanes — horizontal
+          vehicles slide left and right, vertical vehicles slide up and down —
+          and each one stays in the way until you move it. Slide the blockers
+          aside to open a clear lane and drive your car out. Four levels run
+          from 9 vehicles on Easy up to 13 on Expert, all on the same 6×6
+          lot with Kids and Adult modes controlling which are offered. Pick
+          your target car emoji on the home screen, and every layout is
+          guaranteed solvable. Points reward fast exits and efficient moves.
+        </p>
+        <p>
           In Animal Escape, a pen holds a crowd of one-way animals — each
           creature wears an arrow showing the only direction it can slide.
           Animals only move toward their arrow, and the moment the lane ahead
@@ -489,8 +509,8 @@ export default function About() {
           In Mahjong Solitaire, a pyramid of face tiles is stacked in layers —
           a tile can be picked only when nothing sits on top of it and at
           least one side is open. Match two identical free tiles to
-          remove them and clear the board. Layouts grow from a 72-tile
-          two-layer Easy board (Kids) to a dense five-layer Expert pyramid
+          remove them and clear the board. Layouts grow from a 52-tile
+          two-layer Easy board (Kids) to a dense four-layer Expert pyramid
           (Adult), and points reward fast, efficient clears.
         </p>
         <p>
@@ -1158,6 +1178,27 @@ export default function About() {
 
 <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <ParkingLot className="w-4 h-4 text-primary" /> Parking Lot
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {PARKING_LOT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <AnimalEscape className="w-4 h-4 text-primary" /> Animal Escape
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1311,7 +1352,7 @@ export default function About() {
           same board. Every other game has a shared daily challenge too —
           Memory Match offers daily and weekly challenges, Jigsaw and Word
           Search share a daily puzzle plus friend challenges, Minesweeper,
-          Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
+          Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
           board, grid, or word set, and the Science, Maths &amp; GK quizzes
           each post a shared daily quiz. Weekly,
           monthly, and all-time

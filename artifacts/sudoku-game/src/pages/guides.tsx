@@ -45,6 +45,7 @@ import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
 import { TrafficJam } from "@/components/traffic-jam-icon";
+import { ParkingLot } from "@/components/parking-lot-icon";
 import { AnimalEscape } from "@/components/animal-escape-icon";
 import { BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { usePageMeta } from "@/components/page-meta";
@@ -250,6 +251,12 @@ const THEMES: Record<string, GuideTheme> = {
     card: "border-red-200/70 bg-red-50/60 dark:border-red-900/50 dark:bg-red-950/20",
     btn: "bg-red-700 text-white hover:bg-red-800",
   },
+  "parking-lot": {
+    section: "border-orange-200/70 dark:border-orange-900/50",
+    icon: "text-orange-700 dark:text-orange-300",
+    card: "border-orange-200/70 bg-orange-50/60 dark:border-orange-900/50 dark:bg-orange-950/20",
+    btn: "bg-orange-700 text-white hover:bg-orange-800",
+  },
   "animal-escape": {
     section: "border-amber-200/70 dark:border-amber-900/50",
     icon: "text-amber-700 dark:text-amber-300",
@@ -394,7 +401,7 @@ export default function Guides() {
   usePageMeta({
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -459,6 +466,7 @@ export default function Guides() {
           <a href="#bolt-sort-guide-title" className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1.5 text-sm font-semibold text-orange-700 dark:text-orange-300">Bolt Sort guide</a>
           )}
           <a href="#traffic-jam-guide-title" className="rounded-full border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-700 dark:text-red-300">Traffic Jam guide</a>
+          <a href="#parking-lot-guide-title" className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1.5 text-sm font-semibold text-orange-700 dark:text-orange-300">Parking Lot guide</a>
           <a href="#animal-escape-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Animal Escape guide</a>
           <a href="#odd-images-guide-title" className="rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1.5 text-sm font-semibold text-teal-700 dark:text-teal-300">Odd Images guide</a>
           <a href="#memory-order-guide-title" className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1.5 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">Memory Order guide</a>
@@ -509,7 +517,7 @@ export default function Guides() {
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every puzzle game — Sudoku, Memory, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every puzzle game — Sudoku, Memory, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -1725,6 +1733,44 @@ export default function Guides() {
       />
 
       <GuideSection
+        id="parking-lot"
+        title="Parking Lot guide"
+        themeKey="parking-lot"
+        icon={ParkingLot}
+        intro={[
+          "Parking Lot is a sliding-block exit puzzle. Your car sits on the middle row of a 6×6 lot and can only leave through the exit on the right edge. Buses, trucks, trailers, and other cars are locked to their lanes — horizontal vehicles slide left and right, vertical vehicles slide up and down — and each one blocks your path until you move it out of the way.",
+          "Choose a level — Easy (9 vehicles), Medium (11 vehicles), Hard (12 vehicles), or Expert (13 vehicles). Every level uses a 6×6 lot with a curated, guaranteed-solvable layout. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Pick your target car emoji on the home screen, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "9–11 vehicles on a 6×6 lot — learn which blockers must move first to open a clear exit lane." },
+          { title: "Hard / Expert · Adult", detail: "12–13 vehicles tightly packed into the same 6×6 lot — the target car only gets out after a carefully ordered chain of moves." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency against the par move count. Driving your car out through the exit gate awards XP and gems scaled by level. Daily challenges give every player the same seeded lot, and friend challenges compare points head-to-head."
+        tips="Start from your target car and trace its lane to the exit — every vehicle sitting in that lane has to move first. Vertical vehicles need free space above or below before they can slide out of the lane, so clear those spaces early. If you get stuck, undo a few moves rather than restarting; deadlocks usually begin with one vehicle parked in a corridor a vertical truck still needs."
+        article={[
+          {
+            heading: "Think in blockers, not moves",
+            paragraphs: [
+              "The target car can only travel right along its row, so the real puzzle is every vehicle currently sitting in that row. A horizontal bus in the lane can be nudged left or right out of the way, but a vertical truck can only leave the lane if its column has empty cells above or below it — which usually means moving another vehicle first.",
+              "Trace the dependency chain from the exit backwards. If a truck blocks your row and cannot move because another car is parked behind it, that second car is your real first move. Solving the chain in order avoids the aimless shuffling that fills the lot's free cells.",
+            ],
+          },
+          {
+            heading: "A reliable clearing routine",
+            paragraphs: [
+              "Before moving anything, scan the target row and list every blocker from the exit back toward your car. Clear the blockers nearest the exit first when possible, because each vehicle that moves out of the row gives the others more room to manoeuvre.",
+              "Keep vertical vehicles from sliding into the target row unless they have to — a tall truck parked in that row is much harder to remove later. Every slide costs a move and affects your score, so move with a purpose: free a lane, open space for a truck, or clear the exit path. If the lot jams completely, undo back to the last productive move instead of starting fresh.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/parking-lot", label: "Play Parking Lot", primary: true },
+          { href: "/parking-lot-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/parking-lot", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
         id="animal-escape"
         title="Animal Escape guide"
         themeKey="animal-escape"
@@ -1846,10 +1892,10 @@ export default function Guides() {
         icon={Layers}
         intro={[
           "Mahjong Solitaire is the classic tile-matching puzzle. A pyramid-style layout of face tiles is stacked in layers — a tile can only be picked when nothing sits on top of it and at least one side is open. Match two identical free tiles to remove them and clear the board.",
-          "Choose from four layouts that grow in size and density: Easy (72 tiles, 2 layers, Kids), Medium (three layers, Kids), Hard (three layers, denser, Adult), and Expert (five layers, Adult). Your Game Mode controls which levels are offered — Kids mode has Easy and Medium, Adult mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Choose from four layouts that grow in size and density: Easy (52 tiles, 2 layers, Kids), Medium (100 tiles, 2 layers, Kids), Hard (152 tiles, 3 layers, Adult), and Expert (216 tiles, 4 layers, Adult). Your Game Mode controls which levels are offered — Kids mode has Easy and Medium, Adult mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={[
-          { title: "Easy / Medium · Kids", detail: "Smaller two- and three-layer layouts with generous hints — learn to spot which tiles are free." },
+          { title: "Easy / Medium · Kids", detail: "Smaller two-layer layouts with generous hints — learn to spot which tiles are free." },
           { title: "Hard / Expert · Adult", detail: "Denser multi-layer boards demand planning — clearing the wrong pair can wall off the tiles beneath it." },
         ]}
         details="Points start from a base set by level and adjust for completion and speed — faster clears earn more, while hints and undos reduce efficiency. Each level awards XP and gems that scale with its size. Daily challenges deal the same seeded layout to every player, and friend challenges compare points head-to-head."

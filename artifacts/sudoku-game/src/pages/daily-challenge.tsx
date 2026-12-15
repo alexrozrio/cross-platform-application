@@ -47,6 +47,11 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
 
+function formatShortDate(dateStr: string) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 function RankBadge({ rank }: { rank: number }) {
   if (rank === 1) return <div className="w-9 h-9 rounded-full flex items-center justify-center bg-yellow-100 text-yellow-700 ring-1 ring-yellow-300 shrink-0"><Trophy className="w-4 h-4" /></div>;
   if (rank === 2) return <div className="w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 ring-1 ring-slate-300 shrink-0"><Medal className="w-4 h-4" /></div>;
@@ -54,7 +59,15 @@ function RankBadge({ rank }: { rank: number }) {
   return <div className="w-9 h-9 rounded-full flex items-center justify-center bg-secondary text-secondary-foreground font-bold text-sm shrink-0">{rank}</div>;
 }
 
-function StreakDisplay({ streak }: { streak: StreakData }) {
+function StreakDisplay({
+  streak,
+  selectedLabel,
+  selectedCompleted,
+}: {
+  streak: StreakData;
+  selectedLabel: string;
+  selectedCompleted: boolean;
+}) {
   const flames = Math.min(streak.currentStreak, 7);
   return (
     <div className="flex items-stretch gap-3">
@@ -78,10 +91,10 @@ function StreakDisplay({ streak }: { streak: StreakData }) {
         <div className="text-xs text-muted-foreground font-medium">best streak</div>
       </div>
       <div className="flex-1 rounded-xl border bg-card p-4 text-center">
-        <div className={`text-xs font-bold px-2 py-0.5 rounded-full inline-block mb-1 ${streak.completedToday ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-muted text-muted-foreground'}`}>
-          {streak.completedToday ? '✓ Done' : 'Pending'}
+        <div className={`text-xs font-bold px-2 py-0.5 rounded-full inline-block mb-1 ${selectedCompleted ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-muted text-muted-foreground'}`}>
+          {selectedCompleted ? '✓ Done' : 'Pending'}
         </div>
-        <div className="text-xs text-muted-foreground font-medium mt-1">today</div>
+        <div className="text-xs text-muted-foreground font-medium mt-1">{selectedLabel}</div>
       </div>
     </div>
   );
@@ -98,10 +111,20 @@ export default function DailyChallenge() {
   const { profileId } = useAuth();
   const createGame = useCreateGame();
   const search = useSearch();
-  const [challengeDate, setChallengeDate] = React.useState(() => {
+  const [challengeDate, setChallengeDateState] = React.useState(() => {
     const d = new URLSearchParams(search).get('date');
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
   });
+  const setChallengeDate = React.useCallback((value: string) => {
+    const next = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+    setChallengeDateState(next);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (next) url.searchParams.set('date', next);
+      else url.searchParams.delete('date');
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
   const dateQuery = challengeDate ? `?date=${challengeDate}` : '';
 
   const { data: challenge, isLoading: challengeLoading } = useQuery<DailyChallenge>({
@@ -124,14 +147,33 @@ export default function DailyChallenge() {
     refetchInterval: 30_000,
   });
 
-  const completedToday = streak?.completedToday ?? leaderboard.some((e) => e.profileId === profileId);
+  const {
+    data: dayStatus,
+    isLoading: statusLoading,
+  } = useQuery<{
+    date: string;
+    completed: boolean;
+    best: { elapsedSeconds: number; mistakeCount: number; completedAt: string | null } | null;
+  }>({
+    queryKey: ['daily-challenge-status', profileId, challengeDate],
+    queryFn: () => customFetch(`/api/daily-challenge/status/${profileId}${dateQuery}`),
+    enabled: !!profileId,
+  });
+
+  const completedSelected =
+    dayStatus?.completed ??
+    leaderboard.some((e) => e.profileId === profileId);
 
   const handlePlay = async () => {
     if (!profileId || !challenge) return;
-    const game = await createGame.mutateAsync({
-      data: { profileId, puzzleId: challenge.puzzleId, difficulty: challenge.difficulty as any },
-    });
-    setLocation(`/game/${game.id}`);
+    try {
+      const game = await createGame.mutateAsync({
+        data: { profileId, puzzleId: challenge.puzzleId, difficulty: challenge.difficulty as any },
+      });
+      setLocation(`/game/${game.id}?dailyDate=${challenge.date}`);
+    } catch {
+      // keep the user on the challenge page if creating the game fails
+    }
   };
 
   return (
@@ -169,7 +211,11 @@ export default function DailyChallenge() {
               <Skeleton className="flex-1 h-24 rounded-xl" />
             </div>
           ) : streak ? (
-            <StreakDisplay streak={streak} />
+            <StreakDisplay
+              streak={streak}
+              selectedLabel={challengeDate ? formatShortDate(challengeDate) : 'today'}
+              selectedCompleted={challengeDate ? completedSelected : streak.completedToday || completedSelected}
+            />
           ) : null}
         </div>
       )}
@@ -183,28 +229,30 @@ export default function DailyChallenge() {
               <Skeleton className="h-5 w-24" />
             </div>
           ) : (
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="text-sm font-medium text-muted-foreground">Today's puzzle</div>
+                <div className="text-sm font-medium text-muted-foreground">
+                  {challengeDate ? `Puzzle for ${formatDate(challenge?.date ?? challengeDate)}` : "Today's puzzle"}
+                </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold capitalize bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
                     {challenge?.difficulty}
                   </span>
                   <span className="text-sm text-muted-foreground">9×9 Classic</span>
                 </div>
-                {completedToday && (
+                {completedSelected && !statusLoading && (
                   <div className="text-xs text-green-600 font-medium flex items-center gap-1 mt-1">
-                    <Trophy className="w-3 h-3" /> You've completed today's challenge!
+                    <Trophy className="w-3 h-3" /> You've completed this challenge!
                   </div>
                 )}
               </div>
               <Button
                 onClick={handlePlay}
-                disabled={createGame.isPending}
-                className="gap-2 bg-orange-500 hover:bg-orange-600 text-white"
+                disabled={!profileId || !challenge || createGame.isPending}
+                className="gap-2 bg-orange-500 hover:bg-orange-600 text-white shrink-0"
               >
                 <Play className="w-4 h-4" />
-                {completedToday ? 'Play Again' : 'Play'}
+                {createGame.isPending ? 'Starting…' : completedSelected ? 'Play Again' : 'Play'}
               </Button>
             </div>
           )}
@@ -220,7 +268,7 @@ export default function DailyChallenge() {
       <div className="space-y-3">
         <h2 className="font-semibold text-base flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2 shadow-sm">
           <Trophy className="w-4 h-4 text-yellow-500" />
-          Today's Leaderboard
+          {challengeDate ? `Leaderboard — ${formatDate(challenge?.date ?? challengeDate)}` : "Today's Leaderboard"}
           <span className="text-xs text-muted-foreground font-normal ml-auto">{leaderboard.length} completion{leaderboard.length !== 1 ? 's' : ''}</span>
         </h2>
 
@@ -241,7 +289,9 @@ export default function DailyChallenge() {
           ) : leaderboard.length === 0 ? (
             <CardContent className="pt-8 pb-8 text-center">
               <Trophy className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-              <p className="text-sm font-medium text-muted-foreground">No completions yet today</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {challengeDate ? 'No completions yet for this day' : 'No completions yet today'}
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">Be the first to finish!</p>
             </CardContent>
           ) : (

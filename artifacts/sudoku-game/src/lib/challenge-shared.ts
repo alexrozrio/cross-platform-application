@@ -31,6 +31,7 @@ import type { ShikakuDifficulty } from "@/lib/shikaku";
 import type { RingSortDifficulty } from "@/lib/ring-sort";
 import type { BoltSortDifficulty } from "@/lib/bolt-sort";
 import type { TrafficJamDifficulty } from "@/lib/traffic-jam";
+import type { ParkingLotDifficulty } from "@/lib/parking-lot";
 import type { AnimalEscapeDifficulty } from "@/lib/animal-escape";
 import type { OddImageLevel } from "@/lib/odd-images";
 import type { MemoryOrderLevel } from "@/lib/memory-order";
@@ -50,7 +51,7 @@ export type MemoryGridSize = 2 | 4 | 6 | 8;
 export type JigsawGridSize = 2 | 3 | 4 | 5;
 export type JigsawLevel = 1 | 2 | 3;
 export type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 export type ChallengeTab = "recent" | GameType;
 
 export interface ChallengeDetail {
@@ -410,6 +411,17 @@ export interface TrafficJamChallengeDetail {
   createdAt: string; expiresAt?: string; gameId?: number;
 }
 
+export interface ParkingLotChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: ParkingLotDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
 export interface AnimalEscapeChallengeDetail {
   id: number; challengerId: number; challengedId: number; difficulty: AnimalEscapeDifficulty; seed: number;
   status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
@@ -554,6 +566,7 @@ export interface RematchData {
   ringSortDifficulty?: RingSortDifficulty;
   boltSortDifficulty?: BoltSortDifficulty;
   trafficJamDifficulty?: TrafficJamDifficulty;
+  parkingLotDifficulty?: ParkingLotDifficulty;
   animalEscapeDifficulty?: AnimalEscapeDifficulty;
   oddImageLevel?: OddImageLevel;
   oddImageTheme?: string;
@@ -662,6 +675,7 @@ const BASE_GAME_NAMES: Record<Exclude<GameType, QuizGameId>, string> = {
   "ring-sort": "Ring Sort",
   "bolt-sort": "Bolt Sort",
   "traffic-jam": "Traffic Jam",
+  "parking-lot": "Parking Lot",
   "animal-escape": "Animal Escape",
   "odd-images": "Odd Images",
   "memory-order": "Memory Order",

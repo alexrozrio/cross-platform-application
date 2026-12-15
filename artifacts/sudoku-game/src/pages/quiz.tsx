@@ -238,7 +238,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
     };
     setGame(nextGame); setReward(null); setPicked(null); setRewardLoading(false); setElapsed(0); setChallengeResult(null);
     setLocation(dailyDate
-      ? `/quiz/${subjectId}?play=1&dailyDate=${dailyDate}&level=${level}&seed=${seed}`
+      ? `/quiz/${subjectId}?play=1&dailyDate=${dailyDate}&level=${level}&seed=${gameSeed}`
       : challengeId
         ? `/quiz/${subjectId}?play=1&challengeId=${challengeId}&gameId=${existingGameId}&level=${level}&seed=${seed}`
         : `/quiz/${subjectId}?play=1&level=${level}&seed=${gameSeed}`);

@@ -53,7 +53,7 @@ import {
   useRewardedInterstitialTip,
 } from "@/lib/rewarded-interstitial-tips";
 
-interface DailyChallengeInfo { puzzleId: number; date: string; }
+interface DailyChallengeLookup { date: string | null; }
 interface StreakData { currentStreak: number; longestStreak: number; completedToday: boolean; }
 
 function milestoneMessage(streak: number): string | null {
@@ -422,8 +422,8 @@ export default function Game({ id }: { id: string }) {
   // navigating here, so 2 s extra is more than enough for a working API.
   const [apiTimedOut, setApiTimedOut] = useState(false);
   useEffect(() => {
-    if (isOffline || !apiLoading) return;
     setApiTimedOut(false);
+    if (isOffline || !apiLoading) return;
     const t = setTimeout(() => setApiTimedOut(true), 2000);
     return () => clearTimeout(t);
   }, [isOffline, apiLoading, gameId]);
@@ -467,14 +467,20 @@ export default function Game({ id }: { id: string }) {
   const completeGame = useCompleteGame();
   const queryClient = useQueryClient();
 
-  const { data: dailyChallenge } = useQuery<DailyChallengeInfo>({
-    queryKey: ["daily-challenge"],
-    queryFn: () => customFetch<DailyChallengeInfo>("/api/daily-challenge"),
+  const urlDailyDateParam = params.get("dailyDate");
+  const urlDailyDate =
+    urlDailyDateParam && /^\d{4}-\d{2}-\d{2}$/.test(urlDailyDateParam)
+      ? urlDailyDateParam
+      : null;
+  const gamePuzzleId = game?.puzzle?.id;
+  const { data: dailyChallengeLookup } = useQuery<DailyChallengeLookup>({
+    queryKey: ["daily-challenge-for-puzzle", gamePuzzleId],
+    queryFn: () => customFetch<DailyChallengeLookup>(`/api/daily-challenge/for-puzzle/${gamePuzzleId}`),
+    enabled: Boolean(gamePuzzleId && gamePuzzleId > 0),
     staleTime: 5 * 60 * 1000,
   });
-  const isDailyChallengeGame = Boolean(
-    profileId && dailyChallenge && game?.puzzle?.id === dailyChallenge.puzzleId,
-  );
+  const dailyChallengeDate = dailyChallengeLookup?.date ?? urlDailyDate;
+  const isDailyChallengeGame = Boolean(profileId && dailyChallengeDate);
 
   const gridSize = game?.puzzle?.gridSize ?? 9;
   const totalCells = gridSize * gridSize;
@@ -1127,7 +1133,7 @@ export default function Game({ id }: { id: string }) {
         );
       }
     },
-    [gameId, seconds, mistakes, hints, formattedTime, completeGame, profileId, dailyChallenge, game, queryClient, offlineMode, isDailyChallengeGame],
+    [gameId, seconds, mistakes, hints, formattedTime, completeGame, profileId, game, queryClient, offlineMode, isDailyChallengeGame],
   );
 
   const handleNumberInput = useCallback(
@@ -1995,9 +2001,9 @@ export default function Game({ id }: { id: string }) {
                 </p>
               </div>
             </div>
-            {dailyChallenge && (
+            {dailyChallengeDate && (
               <DailyChallengePlayNav
-                dailyDate={dailyChallenge.date}
+                dailyDate={dailyChallengeDate}
                 endpoint="/api/daily-challenge"
                 hrefFor={(c, d) => `/daily-challenge?date=${d}`}
               />
@@ -2005,7 +2011,7 @@ export default function Game({ id }: { id: string }) {
             <Button
               variant="outline"
               className="w-full gap-2 border-orange-300/70 bg-background/70 hover:bg-orange-100/70 dark:border-orange-700/60 dark:hover:bg-orange-900/40"
-              onClick={() => setLocation("/daily-challenge")}
+              onClick={() => setLocation(dailyChallengeDate ? `/daily-challenge?date=${dailyChallengeDate}` : "/daily-challenge")}
             >
               View Daily Challenge
               <ArrowRight className="w-4 h-4" />

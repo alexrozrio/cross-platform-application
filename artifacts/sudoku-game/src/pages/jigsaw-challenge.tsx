@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useChallengeDate } from "@/hooks/use-challenge-date";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowLeft, CalendarDays, Clock3, Flame, Puzzle, Share2, Trophy } from "lucide-react";
@@ -28,7 +28,7 @@ export default function JigsawDailyChallengePage() {
     description: "Play today's shared picture puzzle, earn points, and compare your time on the daily Jigsaw leaderboard.",
     path: "/jigsaw-challenge",
   });
-  const [challengeDate, setChallengeDate] = useState("");
+  const [challengeDate, setChallengeDate] = useChallengeDate();
   const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
   const configQuery = useQuery({
     queryKey: ["/api/jigsaw-daily-challenge", challengeDate],
@@ -124,7 +124,7 @@ export default function JigsawDailyChallengePage() {
 
       <div className="space-y-3">
         <h2 className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-base font-semibold shadow-sm">
-          <Trophy className="h-4 w-4 text-amber-500" /> Today's Leaderboard
+          <Trophy className="h-4 w-4 text-amber-500" /> Leaderboard
           <span className="ml-auto text-xs font-normal text-muted-foreground">{leaderboard.length} completion{leaderboard.length !== 1 ? "s" : ""}</span>
         </h2>
         <Card className="border-primary/10 shadow-md">

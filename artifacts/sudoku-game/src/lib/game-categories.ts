@@ -20,7 +20,7 @@ const GAME_CATEGORY_MEMBERS: Record<GameCategory, readonly string[]> = {
   word: ["word-search", "jumble"],
   memory: ["memory", "memory-order", "odd-images"],
   tiles: ["jigsaw", "mahjong"],
-  sliding: ["slide-puzzle", "traffic-jam", "animal-escape"],
+  sliding: ["slide-puzzle", "traffic-jam", "parking-lot", "animal-escape"],
   connect: ["pipe-connect", "light-connect", "ball-roll", "color-loops", "color-fill", "shikaku"],
   sorting: ["box-push", "liquid-tube", "ball-sort", "ring-sort", "bolt-sort"],
   cards: ["solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent"],

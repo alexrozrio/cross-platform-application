@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useChallengeDate } from "@/hooks/use-challenge-date";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowLeft, CalendarDays, Check, Clock3, Flag, Trophy } from "lucide-react";
@@ -16,7 +16,7 @@ type DailyEntry = { rank: number; profileId: number; username: string; avatar: s
 
 export default function MazeDailyChallengePage() {
   const { profileId } = useAuth();
-  const [challengeDate, setChallengeDate] = useState("");
+  const [challengeDate, setChallengeDate] = useChallengeDate();
   const dateQuery = challengeDate ? `?date=${challengeDate}` : "";
   usePageMeta({
     title: "Daily Maze Challenge | Play Brain Games",
@@ -77,7 +77,7 @@ export default function MazeDailyChallengePage() {
           <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-100 text-sm font-bold text-teal-800 dark:bg-teal-900/40 dark:text-teal-200">{entry.rank}</span>
           <div className="min-w-0 flex-1"><Link href={`/player/${entry.profileId}`} className="truncate text-sm font-semibold hover:underline">{entry.username}{entry.profileId === profileId ? " (you)" : ""}</Link><p className="text-xs text-muted-foreground"><Check size={11} className="mr-0.5 inline" />{entry.score.toLocaleString()} score · {formatTime(entry.elapsedSeconds)}</p></div>
           <div className="text-right"><p className="font-mono text-sm font-bold">{entry.points.toLocaleString()}</p><p className="text-xs text-muted-foreground">points</p></div>
-        </div>) : <p className="py-6 text-center text-sm text-muted-foreground">No completions yet today. Be the first!</p>}
+        </div>) : <p className="py-6 text-center text-sm text-muted-foreground">No completions yet. Be the first!</p>}
       </CardContent></Card>
     </section>
   </main>;

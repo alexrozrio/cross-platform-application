@@ -886,7 +886,7 @@ export default function FreecellPage() {
           {/* Felt board */}
           <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
-              className="freecell-board overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4"
+              className="freecell-board min-h-[calc(100dvh-25rem)] overflow-x-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:min-h-0"
             >
               {state && cfg ? (
                 <div className="mx-auto w-full" style={{ maxWidth: "calc(8 * var(--card-w) + 7 * 10px + 24px)", containerType: "inline-size" }}>
@@ -967,7 +967,7 @@ export default function FreecellPage() {
                           {col.map((card, idx) => {
                             const selCard = selHere && selection?.kind === "tableau" && idx >= selection.startIdx;
                             const hintedCard = hintFlash?.selection?.kind === "tableau" && hintFlash.selection.col === ci && idx >= hintFlash.selection.startIdx;
-                            const overlap = idx === 0 ? 0 : "calc(var(--card-w) * -0.62)";
+                            const overlap = idx === 0 ? 0 : "calc(var(--card-w) * -1.02)";
                             return (
                               <div key={`${ci}-${idx}`} className={idx === 0 ? "" : "relative"} style={idx === 0 ? undefined : { marginTop: overlap }}>
                                 <PlayingCard

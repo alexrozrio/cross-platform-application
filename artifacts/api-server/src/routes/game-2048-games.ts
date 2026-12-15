@@ -10,9 +10,9 @@ const router: IRouter = Router();
 
 const DIFFICULTIES = ["3x3", "4x4", "5x5", "6x6"] as const;
 const SIZES: Record<string, number> = { "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6 };
-const TARGET_TILES: Record<string, number> = { "3x3": 512, "4x4": 1024, "5x5": 2048, "6x6": 2048 };
+const TARGET_TILES: Record<string, number> = { "3x3": 256, "4x4": 512, "5x5": 1024, "6x6": 2048 };
 // XP/gems unlock at half the win target so a strong run still earns rewards.
-const REWARD_TILES: Record<string, number> = { "3x3": 256, "4x4": 512, "5x5": 1024, "6x6": 1024 };
+const REWARD_TILES: Record<string, number> = { "3x3": 128, "4x4": 256, "5x5": 512, "6x6": 1024 };
 
 const BASE_POINTS = { "3x3": 350, "4x4": 600, "5x5": 1000, "6x6": 2000 } as const;
 const PAR_SECONDS = { "3x3": 600, "4x4": 1500, "5x5": 2700, "6x6": 4500 } as const;

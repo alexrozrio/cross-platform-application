@@ -45,10 +45,10 @@ function buildConfig(
 }
 
 export const MAHJONG_LEVELS: Record<MahjongLevel, MahjongLevelConfig> = {
-  easy: buildConfig("Easy", [{ w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 300, 350, 1, 1),
-  medium: buildConfig("Medium", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "baby", 600, 600, 2, 2),
-  hard: buildConfig("Hard", [{ w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }], 2, "adult", 900, 1000, 3, 3),
-  expert: buildConfig("Expert", [{ w: 12, h: 14 }, { w: 10, h: 12 }, { w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 1500, 2000, 4, 4),
+  easy: buildConfig("Easy", [{ w: 6, h: 6 }, { w: 4, h: 4 }], 2, "baby", 300, 350, 1, 1),
+  medium: buildConfig("Medium", [{ w: 8, h: 8 }, { w: 6, h: 6 }], 2, "baby", 600, 600, 2, 2),
+  hard: buildConfig("Hard", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 900, 1000, 3, 3),
+  expert: buildConfig("Expert", [{ w: 10, h: 10 }, { w: 8, h: 8 }, { w: 6, h: 6 }, { w: 4, h: 4 }], 2, "adult", 1500, 2000, 4, 4),
 };
 
 export interface MahjongTile {
@@ -158,7 +158,17 @@ export function isMahjongTileFree(tile: MahjongTile, tiles: MahjongTile[]): bool
 
 /** All currently playable tiles. */
 export function mahjongFreeTiles(tiles: MahjongTile[]): MahjongTile[] {
-  return tiles.filter((tile) => isMahjongTileFree(tile, tiles));
+  const occupied = new Set<string>();
+  for (const other of tiles) {
+    if (!other.removed) occupied.add(posKey(other.x, other.y, other.z));
+  }
+  return tiles.filter((tile) => {
+    if (tile.removed) return false;
+    if (occupied.has(posKey(tile.x, tile.y, tile.z + 1))) return false;
+    const leftBlocked = occupied.has(posKey(tile.x - 1, tile.y, tile.z));
+    const rightBlocked = occupied.has(posKey(tile.x + 1, tile.y, tile.z));
+    return !(leftBlocked && rightBlocked);
+  });
 }
 
 /** Faces that have at least two free tiles — each yields a legal move. */

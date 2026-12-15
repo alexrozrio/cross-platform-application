@@ -40,6 +40,7 @@ import {
   solitaireGamesTable,
   spiderGamesTable,
   trafficJamGamesTable,
+  parkingLotGamesTable,
   wordSearchGamesTable,
   challengesTable,
   animalEscapeChallengesTable,
@@ -76,6 +77,7 @@ import {
   solitaireChallengesTable,
   spiderChallengesTable,
   trafficJamChallengesTable,
+  parkingLotChallengesTable,
   wordSearchChallengesTable,
   memoryDuelsTable,
 } from "@workspace/db";
@@ -88,7 +90,7 @@ const GAME_TABLES = [
   jumbleGamesTable, lightConnectGamesTable, liquidTubeGamesTable, mahjongGamesTable,
   mathsOperatorGamesTable, memoryGamesTable, memoryOrderGamesTable, minesweeperGamesTable,
   nonogramGamesTable, findNumberGamesTable, numberSumsGamesTable, oddImageGamesTable, pipeConnectGamesTable, quizGamesTable, ringSortGamesTable,
-  rubiksGamesTable, slidePuzzleGamesTable, snakeGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, trafficJamGamesTable,
+  rubiksGamesTable, slidePuzzleGamesTable, snakeGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, trafficJamGamesTable, parkingLotGamesTable,
   wordSearchGamesTable,
 ] as const;
 
@@ -100,7 +102,7 @@ const CHALLENGE_TABLES = [
   memoryOrderChallengesTable, minesweeperChallengesTable, nonogramChallengesTable, findNumberChallengesTable, numberSumsChallengesTable, oddImageChallengesTable,
   pipeConnectChallengesTable, quizChallengesTable, ringSortChallengesTable,
   rubiksChallengesTable, slidePuzzleChallengesTable, snakeChallengesTable,
-  solitaireChallengesTable, spiderChallengesTable, freecellChallengesTable, pyramidChallengesTable, tripeaksChallengesTable, crescentChallengesTable, trafficJamChallengesTable, wordSearchChallengesTable, memoryDuelsTable,
+  solitaireChallengesTable, spiderChallengesTable, freecellChallengesTable, pyramidChallengesTable, tripeaksChallengesTable, crescentChallengesTable, trafficJamChallengesTable, parkingLotChallengesTable, wordSearchChallengesTable, memoryDuelsTable,
 ] as const;
 
 const ACTIVE_GAME_MAX_AGE_DAYS = 7;

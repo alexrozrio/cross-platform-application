@@ -17,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  createGame2048, deserialize2048, GAME_2048_LEVELS, GAME_2048_TARGET_TILE,
+  createGame2048, deserialize2048, GAME_2048_LEVELS,
   move2048, reviveGame2048, serialize2048, suggestMove2048, type Game2048Direction, type Game2048Difficulty, type Game2048State,
 } from "@/lib/game-2048";
 import { recordGame2048Completion } from "@/lib/game-2048-stats";
@@ -779,7 +779,7 @@ export default function Game2048Page() {
               "Choose a board size — 3×3, 4×4, 5×5, or 6×6.",
               "Swipe, use arrow keys, WASD, or the on-screen pad to slide.",
               "Two equal tiles merge into one tile worth double.",
-              `Reach ${GAME_2048_TARGET_TILE} (or the level target) to win — but you can keep playing for a bigger tile.`,
+              "Reach the level's target tile to win — but you can keep playing for a bigger tile.",
               "The run ends when no moves remain; your biggest tile and time set your score.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">

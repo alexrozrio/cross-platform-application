@@ -56,6 +56,7 @@ import { COLOR_FILL_LEVELS_BY_ID, type ColorFillDifficulty } from "@/lib/color-f
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
+import { PARKING_LOT_LEVELS, type ParkingLotDifficulty } from "@/lib/parking-lot";
 import { ANIMAL_ESCAPE_LEVELS, type AnimalEscapeDifficulty } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
@@ -123,7 +124,7 @@ interface PortalGameEntry {
   category: PortalGameCategory;
 }
 
-const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "color-fill", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "animal-escape"]);
+const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "color-fill", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "parking-lot", "animal-escape"]);
 
 const PORTAL_GAMES: PortalGameEntry[] = [
   {
@@ -391,6 +392,14 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     keywords: "traffic jam cars parking rush hour puzzle slide gridlock",
   },
   {
+    id: "parking-lot", category: "sliding", name: "Parking Lot", href: "/parking-lot",
+    icon: GAME_ICONS["parking-lot"], color: gameIconColor("parking-lot"), chip: "bg-orange-100 dark:bg-orange-950/60",
+    gradient: "from-orange-100 via-amber-50 to-yellow-100 dark:from-orange-950/75 dark:via-amber-950/70 dark:to-yellow-950/60",
+    tagline: "Parking-lot puzzle",
+    desc: "Move buses, trucks, trailers, and cars out of the way to drive your car to the exit. Four levels, Kids and Adult modes, daily challenges and duels.",
+    keywords: "parking lot car rush hour exit blocker puzzle slide vehicles",
+  },
+  {
     id: "animal-escape", category: "sliding", name: "Animal Escape", href: "/animal-escape",
     icon: GAME_ICONS["animal-escape"], color: gameIconColor("animal-escape"), chip: "bg-amber-100 dark:bg-amber-950/60",
     gradient: "from-amber-100 via-orange-50 to-orange-100 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-orange-950/60",
@@ -484,6 +493,7 @@ const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
   { gameId: "shikaku", name: "Shikaku", category: "connect", href: "/shikaku-challenge", description: "One shared rectangle puzzle each day" },
   { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
   { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
+  { gameId: "parking-lot", name: "Parking Lot", category: "sliding", href: "/parking-lot-challenge", description: "One shared parking puzzle each day" },
   { gameId: "odd-images", name: "Odd Images", category: "memory", href: "/odd-images-challenge", description: "One shared image grid each day" },
   { gameId: "memory-order", name: "Memory Order", category: "memory", href: "/memory-order-challenge", description: "One shared image sequence each day" },
   { gameId: "mahjong", name: "Mahjong Solitaire", category: "tiles", href: "/mahjong-challenge", description: "One shared tile layout each day" },
@@ -698,6 +708,11 @@ export default function Portal() {
   );
   const launchTrafficJam = (difficulty: TrafficJamDifficulty) =>
     setLocation(`/traffic-jam?start=1&difficulty=${difficulty}`);
+  const visibleParkingLotLevels: ParkingLotDifficulty[] = (["easy", "medium", "hard", "expert"] as ParkingLotDifficulty[]).filter((level) =>
+    gameMode === "children" ? PARKING_LOT_LEVELS[level].mode === "baby" : gameMode === "adult" ? PARKING_LOT_LEVELS[level].mode === "adult" : true,
+  );
+  const launchParkingLot = (difficulty: ParkingLotDifficulty) =>
+    setLocation(`/parking-lot?start=1&difficulty=${difficulty}`);
   const visibleAnimalEscapeLevels: AnimalEscapeDifficulty[] = (["easy", "medium", "hard", "expert"] as AnimalEscapeDifficulty[]).filter((level) =>
     gameMode === "children" ? ANIMAL_ESCAPE_LEVELS[level].mode === "baby" : gameMode === "adult" ? ANIMAL_ESCAPE_LEVELS[level].mode === "adult" : true,
   );
@@ -1450,6 +1465,17 @@ export default function Portal() {
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Slide cars along their lanes — reach an edge and drive them out.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleTrafficJamLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleTrafficJamLevels.map((level) => <button key={level} onClick={() => launchTrafficJam(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-red-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-red-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-red-700 dark:text-red-300">{TRAFFIC_JAM_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{TRAFFIC_JAM_LEVELS[level].size}×{TRAFFIC_JAM_LEVELS[level].size} · {TRAFFIC_JAM_LEVELS[level].cars} cars</span></button>)}
+          </div>
+        </section>
+
+        {/* Parking Lot quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-orange-400/60 bg-gradient-to-br from-orange-100 via-amber-50 to-orange-100 p-4 shadow-xl shadow-orange-500/20 ring-1 ring-inset ring-white/70 dark:from-orange-950/75 dark:via-amber-950/70 dark:to-orange-950/60 dark:ring-white/10 ${matchesGame("parking-lot") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="parking-lot" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Parking Lot</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700 shadow-sm dark:bg-slate-950/30 dark:text-orange-300">Parking-lot puzzle</span></div></div><FavoriteButton gameId="parking-lot" className="shrink-0" /><button onClick={() => setLocation("/parking-lot")} className="rounded-full bg-orange-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-orange-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Move the blocking vehicles aside and drive your car out through the exit.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleParkingLotLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleParkingLotLevels.map((level) => <button key={level} onClick={() => launchParkingLot(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-orange-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-orange-700 dark:text-orange-300">{PARKING_LOT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PARKING_LOT_LEVELS[level].size}×{PARKING_LOT_LEVELS[level].size} · {PARKING_LOT_LEVELS[level].vehicles} vehicles</span></button>)}
           </div>
         </section>
 
@@ -2581,6 +2607,25 @@ export default function Portal() {
                 title="Available"
               />
             </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-orange-400/60 bg-gradient-to-br from-orange-100 via-amber-50 to-orange-100 text-left shadow-xl shadow-orange-500/20 ring-1 ring-inset ring-white/70 transition hover:border-orange-500/80 dark:from-orange-950/75 dark:via-amber-950/70 dark:to-orange-950/60 dark:ring-white/10 ${matchesGame("parking-lot") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
+              <button onClick={() => setLocation("/parking-lot")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="parking-lot" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Parking Lot</h2><p className="text-xs text-muted-foreground">Parking-lot puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">Move buses, trucks, trailers, and cars out of the way so your car can reach the exit gate. Each vehicle can only slide along its own lane or column. Four levels from a gentle 6×6 starter to a packed Expert lot.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleParkingLotLevels.map((level) => <button key={level} onClick={() => launchParkingLot(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-orange-400/20 bg-orange-500/5 px-1 py-2 text-center transition-all hover:border-orange-400/40 hover:bg-orange-500/15"><span className="text-xs font-bold leading-none text-orange-700 dark:text-orange-300">{PARKING_LOT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PARKING_LOT_LEVELS[level].size}×{PARKING_LOT_LEVELS[level].size} · {PARKING_LOT_LEVELS[level].vehicles} vehicles</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/parking-lot")} className="mt-3 text-xs font-semibold text-orange-800 underline underline-offset-2 dark:text-orange-200">More options</button>
+              </div>
+              <FavoriteButton gameId="parking-lot" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-orange-400"
+                title="Available"
+              />
+            </section>
             <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-teal-400/60 bg-gradient-to-br from-teal-100 via-cyan-50 to-sky-100 text-left shadow-xl shadow-teal-500/20 ring-1 ring-inset ring-white/70 transition hover:border-teal-500/80 dark:from-teal-950/75 dark:via-cyan-950/70 dark:to-sky-950/60 dark:ring-white/10 ${matchesGame("odd-images") ? "" : "hidden"}`}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-400" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
@@ -3001,8 +3046,8 @@ export default function Portal() {
               In Mahjong Solitaire, identical face tiles are stacked in layers
               — a tile can be picked only when nothing sits on top of it and
               at least one side is open. Match two free tiles to remove them
-              and clear the whole board. Layouts grow from a 72-tile two-layer
-              Easy stack to a 440-tile five-layer Expert pyramid, with fewer
+              and clear the whole board. Layouts grow from a 52-tile two-layer
+              Easy stack to a 216-tile four-layer Expert pyramid, with fewer
               hints on harder levels. Clear the board quickly with few hints
               and undos for the best points.
             </p>
@@ -3123,6 +3168,9 @@ export default function Portal() {
           <Link href="/traffic-jam" className="font-semibold text-primary underline-offset-2 hover:underline">
             Traffic Jam setup
           </Link>
+          <Link href="/parking-lot" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Parking Lot setup
+          </Link>
           <Link href="/odd-images" className="font-semibold text-primary underline-offset-2 hover:underline">
             Odd Images setup
           </Link>
@@ -3238,6 +3286,9 @@ export default function Portal() {
           )}
           <Link href="/traffic-jam-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Traffic Jam challenge
+          </Link>
+          <Link href="/parking-lot-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Parking Lot challenge
           </Link>
           <Link href="/odd-images-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Odd Images challenge

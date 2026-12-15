@@ -49,3 +49,4 @@ export * from "./ring-sort-games";
 export * from "./bolt-sort-games";
 export * from "./traffic-jam-games";
 export * from "./animal-escape-games";
+export * from "./parking-lot-games";

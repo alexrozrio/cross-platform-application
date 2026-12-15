@@ -63,6 +63,7 @@ import { SHIKAKU_LEVELS, type ShikakuDifficulty } from "@/lib/shikaku";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
+import { PARKING_LOT_LEVELS, type ParkingLotDifficulty } from "@/lib/parking-lot";
 import { ANIMAL_ESCAPE_LEVELS, type AnimalEscapeDifficulty } from "@/lib/animal-escape";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
@@ -115,6 +116,7 @@ import {
   type RingSortChallengeDetail,
   type BoltSortChallengeDetail,
   type TrafficJamChallengeDetail,
+  type ParkingLotChallengeDetail,
   type AnimalEscapeChallengeDetail,
   type LightConnectChallengeDetail,
   type MathsOperatorChallengeDetail,
@@ -1505,6 +1507,31 @@ function TrafficJamChallengeCard({ challenge, myProfileId, onAccept, onDecline, 
   </div></CardContent></Card>;
 }
 
+function ParkingLotChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: ParkingLotChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: ParkingLotChallengeDetail) => void; onRematch?: (challenge: ParkingLotChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = PARKING_LOT_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-orange-200/70 dark:border-orange-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-orange-200 bg-orange-100 text-orange-700">Parking Lot</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.vehicles} vehicles · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
 function AnimalEscapeChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
   challenge: AnimalEscapeChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
   onPlay: (challenge: AnimalEscapeChallengeDetail) => void; onRematch?: (challenge: AnimalEscapeChallengeDetail) => void; isResponding: boolean;
@@ -1753,7 +1780,7 @@ export default function Challenges() {
   usePageMeta({
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
     path: "/challenges",
   });
   const queryClient = useQueryClient();
@@ -1769,7 +1796,7 @@ export default function Challenges() {
     }
     const quizTabSubject = quizSubjectForGameId(tab);
     if (quizTabSubject) return quizGameId(quizTabSubject);
-    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "pipe-connect" || tab === "ball-roll" || tab === "maze" || tab === "maths-operator" || tab === "light-connect" || tab === "aptitude" || tab === "box-push" || tab === "liquid-tube" || tab === "ball-sort" || tab === "number-sums" || tab === "nonogram" || tab === "find-number" || tab === "solitaire" || tab === "spider" || tab === "freecell" || tab === "pyramid" || tab === "tripeaks" || tab === "crescent" || tab === "color-loops" || tab === "color-fill" || tab === "shikaku" || tab === "ring-sort" || tab === "bolt-sort" || tab === "traffic-jam" || tab === "animal-escape" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
+    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "pipe-connect" || tab === "ball-roll" || tab === "maze" || tab === "maths-operator" || tab === "light-connect" || tab === "aptitude" || tab === "box-push" || tab === "liquid-tube" || tab === "ball-sort" || tab === "number-sums" || tab === "nonogram" || tab === "find-number" || tab === "solitaire" || tab === "spider" || tab === "freecell" || tab === "pyramid" || tab === "tripeaks" || tab === "crescent" || tab === "color-loops" || tab === "color-fill" || tab === "shikaku" || tab === "ring-sort" || tab === "bolt-sort" || tab === "traffic-jam" || tab === "parking-lot" || tab === "animal-escape" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
   });
   const [shareSheetData, setShareSheetData] = useState<{ token: string; label: string } | null>(null);
   const [rematchData, setRematchData] = useState<RematchData | null>(null);
@@ -2030,6 +2057,13 @@ export default function Challenges() {
   const { data: trafficJamChallenges, isLoading: trafficJamLoading } = useQuery<TrafficJamChallengeDetail[]>({
     queryKey: ["traffic-jam-challenges", profileId],
     queryFn: () => customFetch<TrafficJamChallengeDetail[]>(`/api/traffic-jam-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+
+  const { data: parkingLotChallenges, isLoading: parkingLotLoading } = useQuery<ParkingLotChallengeDetail[]>({
+    queryKey: ["parking-lot-challenges", profileId],
+    queryFn: () => customFetch<ParkingLotChallengeDetail[]>(`/api/parking-lot-challenges/for/${profileId}`),
     enabled: !!profileId,
     refetchInterval: 10000,
   });
@@ -2512,6 +2546,18 @@ export default function Challenges() {
       setRespondingId(null);
       if (vars.action === "accept" && result.gameId) {
         setLocation(`/traffic-jam?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondParkingLotMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<ParkingLotChallengeDetail & { gameId?: number }>(`/api/parking-lot-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["parking-lot-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/parking-lot?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
       } else if (vars.action === "decline") toast("Challenge declined.");
     },
     onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
@@ -3460,6 +3506,33 @@ export default function Challenges() {
     setShowNew(true);
   }, [profileId]);
 
+  const handleParkingLotAccept = useCallback((id: number) => { setRespondingId(id); respondParkingLotMutation.mutate({ id, action: "accept" }); }, [respondParkingLotMutation]);
+  const handleParkingLotDecline = useCallback((id: number) => { setRespondingId(id); respondParkingLotMutation.mutate({ id, action: "decline" }); }, [respondParkingLotMutation]);
+  const handleParkingLotPlay = useCallback((challenge: ParkingLotChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/parking-lot?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleParkingLotRematch = useCallback((challenge: ParkingLotChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "parking-lot",
+      parkingLotDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
   const handleAnimalEscapeAccept = useCallback((id: number) => { setRespondingId(id); respondAnimalEscapeMutation.mutate({ id, action: "accept" }); }, [respondAnimalEscapeMutation]);
   const handleAnimalEscapeDecline = useCallback((id: number) => { setRespondingId(id); respondAnimalEscapeMutation.mutate({ id, action: "decline" }); }, [respondAnimalEscapeMutation]);
   const handleAnimalEscapePlay = useCallback((challenge: AnimalEscapeChallengeDetail) => {
@@ -3904,6 +3977,10 @@ export default function Challenges() {
   const trafficJamActive = trafficJamChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const trafficJamOutgoing = trafficJamChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
   const trafficJamFinished = trafficJamChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const parkingLotPending = parkingLotChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const parkingLotActive = parkingLotChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const parkingLotOutgoing = parkingLotChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const parkingLotFinished = parkingLotChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
   const animalEscapePending = animalEscapeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
   const animalEscapeActive = animalEscapeChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const animalEscapeOutgoing = animalEscapeChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
@@ -3981,6 +4058,7 @@ export default function Challenges() {
   const shikakuAlert = shikakuPending.length + shikakuActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const boltSortAlert = BOLT_SORT_VISIBLE ? boltSortPending.length + boltSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length : 0;
   const trafficJamAlert = trafficJamPending.length + trafficJamActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const parkingLotAlert = parkingLotPending.length + parkingLotActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const animalEscapeAlert = animalEscapePending.length + animalEscapeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const ringSortAlert = ringSortPending.length + ringSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const aptitudeAlert = aptitudePending.length + aptitudeActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
@@ -3992,7 +4070,7 @@ export default function Challenges() {
     quizPending.filter((c) => c.subject === subject).length +
     quizActive.filter((c) => c.subject === subject && (c.challengerId === profileId ? c.challengerPoints : c.challengedPoints) == null).length;
   const quizAlert = (Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).reduce((sum, s) => sum + quizAlertFor(s), 0);
-  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + pipeConnectAlert + ballRollAlert + mazeAlert + mathsOperatorAlert + lightConnectAlert + aptitudeAlert + boxPushAlert + liquidTubeAlert + ballSortAlert + numberSumsAlert + nonogramAlert + findNumberAlert + solitaireAlert + spiderAlert + freecellAlert + pyramidAlert + tripeaksAlert + crescentAlert + colorLoopsAlert + colorFillAlert + shikakuAlert + ringSortAlert + boltSortAlert + trafficJamAlert + animalEscapeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
+  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + pipeConnectAlert + ballRollAlert + mazeAlert + mathsOperatorAlert + lightConnectAlert + aptitudeAlert + boxPushAlert + liquidTubeAlert + ballSortAlert + numberSumsAlert + nonogramAlert + findNumberAlert + solitaireAlert + spiderAlert + freecellAlert + pyramidAlert + tripeaksAlert + crescentAlert + colorLoopsAlert + colorFillAlert + shikakuAlert + ringSortAlert + boltSortAlert + trafficJamAlert + parkingLotAlert + animalEscapeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
 
   // Merged cross-game feed for the "Recent" view, newest first.
   const recentItems = [
@@ -4029,6 +4107,7 @@ export default function Challenges() {
     ...(ringSortChallenges ?? []).map((challenge) => ({ game: "ring-sort" as const, createdAt: challenge.createdAt, challenge })),
     ...(BOLT_SORT_VISIBLE ? boltSortChallenges ?? [] : []).map((challenge) => ({ game: "bolt-sort" as const, createdAt: challenge.createdAt, challenge })),
     ...(trafficJamChallenges ?? []).map((challenge) => ({ game: "traffic-jam" as const, createdAt: challenge.createdAt, challenge })),
+    ...(parkingLotChallenges ?? []).map((challenge) => ({ game: "parking-lot" as const, createdAt: challenge.createdAt, challenge })),
     ...(animalEscapeChallenges ?? []).map((challenge) => ({ game: "animal-escape" as const, createdAt: challenge.createdAt, challenge })),
     ...(mahjongChallenges ?? []).map((challenge) => ({ game: "mahjong" as const, createdAt: challenge.createdAt, challenge })),
     ...(oddImageChallenges ?? []).map((challenge) => ({ game: "odd-images" as const, createdAt: challenge.createdAt, challenge })),
@@ -4107,6 +4186,8 @@ export default function Challenges() {
         return <BoltSortChallengeCard key={`bolt-sort-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleBoltSortAccept} onDecline={handleBoltSortDecline} onPlay={handleBoltSortPlay} onRematch={handleBoltSortRematch} isResponding={responding} />;
       case "traffic-jam":
         return <TrafficJamChallengeCard key={`traffic-jam-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={responding} />;
+      case "parking-lot":
+        return <ParkingLotChallengeCard key={`parking-lot-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleParkingLotAccept} onDecline={handleParkingLotDecline} onPlay={handleParkingLotPlay} onRematch={handleParkingLotRematch} isResponding={responding} />;
       case "animal-escape":
         return <AnimalEscapeChallengeCard key={`animal-escape-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleAnimalEscapeAccept} onDecline={handleAnimalEscapeDecline} onPlay={handleAnimalEscapePlay} onRematch={handleAnimalEscapeRematch} isResponding={responding} />;
       case "ring-sort":
@@ -4132,10 +4213,10 @@ export default function Challenges() {
   const recentHasData =
     challenges != null || duels != null || jigsawChallenges != null || ballRollChallenges != null || mazeChallenges != null ||
     wordSearchChallenges != null || minesweeperChallenges != null ||
-    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || pipeConnectChallenges != null || lightConnectChallenges != null || mathsOperatorChallenges != null || aptitudeChallenges != null || boxPushChallenges != null || liquidTubeChallenges != null || ballSortChallenges != null || numberSumsChallenges != null || nonogramChallenges != null || findNumberChallenges != null || solitaireChallenges != null || spiderChallenges != null || freecellChallenges != null || pyramidChallenges != null || tripeaksChallenges != null || crescentChallenges != null || colorLoopsChallenges != null || colorFillChallenges != null || shikakuChallenges != null || ringSortChallenges != null || boltSortChallenges != null || trafficJamChallenges != null || animalEscapeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
+    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || pipeConnectChallenges != null || lightConnectChallenges != null || mathsOperatorChallenges != null || aptitudeChallenges != null || boxPushChallenges != null || liquidTubeChallenges != null || ballSortChallenges != null || numberSumsChallenges != null || nonogramChallenges != null || findNumberChallenges != null || solitaireChallenges != null || spiderChallenges != null || freecellChallenges != null || pyramidChallenges != null || tripeaksChallenges != null || crescentChallenges != null || colorLoopsChallenges != null || colorFillChallenges != null || shikakuChallenges != null || ringSortChallenges != null || boltSortChallenges != null || trafficJamChallenges != null || parkingLotChallenges != null || animalEscapeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
   const isLoading = activeTab === "recent"
-    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || pipeConnectLoading || ballRollLoading || mazeLoading || lightConnectLoading || mathsOperatorLoading || aptitudeLoading || boxPushLoading || liquidTubeLoading || ballSortLoading || numberSumsLoading || nonogramLoading || findNumberLoading || solitaireLoading || spiderLoading || freecellLoading || pyramidLoading || tripeaksLoading || crescentLoading || colorLoopsLoading || colorFillLoading || shikakuLoading || ringSortLoading || boltSortLoading || trafficJamLoading || animalEscapeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
-    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "pipe-connect" ? pipeConnectLoading : activeTab === "ball-roll" ? ballRollLoading : activeTab === "maze" ? mazeLoading : activeTab === "maths-operator" ? mathsOperatorLoading : activeTab === "light-connect" ? lightConnectLoading : activeTab === "aptitude" ? aptitudeLoading : activeTab === "box-push" ? boxPushLoading : activeTab === "liquid-tube" ? liquidTubeLoading : activeTab === "ball-sort" ? ballSortLoading : activeTab === "number-sums" ? numberSumsLoading : activeTab === "nonogram" ? nonogramLoading : activeTab === "find-number" ? findNumberLoading : activeTab === "solitaire" ? solitaireLoading : activeTab === "spider" ? spiderLoading : activeTab === "freecell" ? freecellLoading : activeTab === "pyramid" ? pyramidLoading : activeTab === "tripeaks" ? tripeaksLoading : activeTab === "crescent" ? crescentLoading : activeTab === "color-loops" ? colorLoopsLoading : activeTab === "color-fill" ? colorFillLoading : activeTab === "shikaku" ? shikakuLoading : activeTab === "ring-sort" ? ringSortLoading : activeTab === "bolt-sort" ? boltSortLoading : activeTab === "traffic-jam" ? trafficJamLoading : activeTab === "animal-escape" ? animalEscapeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
+    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || pipeConnectLoading || ballRollLoading || mazeLoading || lightConnectLoading || mathsOperatorLoading || aptitudeLoading || boxPushLoading || liquidTubeLoading || ballSortLoading || numberSumsLoading || nonogramLoading || findNumberLoading || solitaireLoading || spiderLoading || freecellLoading || pyramidLoading || tripeaksLoading || crescentLoading || colorLoopsLoading || colorFillLoading || shikakuLoading || ringSortLoading || boltSortLoading || trafficJamLoading || parkingLotLoading || animalEscapeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
+    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "pipe-connect" ? pipeConnectLoading : activeTab === "ball-roll" ? ballRollLoading : activeTab === "maze" ? mazeLoading : activeTab === "maths-operator" ? mathsOperatorLoading : activeTab === "light-connect" ? lightConnectLoading : activeTab === "aptitude" ? aptitudeLoading : activeTab === "box-push" ? boxPushLoading : activeTab === "liquid-tube" ? liquidTubeLoading : activeTab === "ball-sort" ? ballSortLoading : activeTab === "number-sums" ? numberSumsLoading : activeTab === "nonogram" ? nonogramLoading : activeTab === "find-number" ? findNumberLoading : activeTab === "solitaire" ? solitaireLoading : activeTab === "spider" ? spiderLoading : activeTab === "freecell" ? freecellLoading : activeTab === "pyramid" ? pyramidLoading : activeTab === "tripeaks" ? tripeaksLoading : activeTab === "crescent" ? crescentLoading : activeTab === "color-loops" ? colorLoopsLoading : activeTab === "color-fill" ? colorFillLoading : activeTab === "shikaku" ? shikakuLoading : activeTab === "ring-sort" ? ringSortLoading : activeTab === "bolt-sort" ? boltSortLoading : activeTab === "traffic-jam" ? trafficJamLoading : activeTab === "parking-lot" ? parkingLotLoading : activeTab === "animal-escape" ? animalEscapeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
 
   const activeQuizSubject = quizSubjectForGameId(activeTab);
   const quizTabChallenges = activeQuizSubject ? (quizChallenges ?? []).filter((c) => c.subject === activeQuizSubject) : [];
@@ -4209,6 +4290,7 @@ export default function Challenges() {
               ["ring-sort", "Ring Sort", ringSortAlert],
               ["bolt-sort", "Bolt Sort", boltSortAlert],
               ["traffic-jam", "Traffic Jam", trafficJamAlert],
+              ["parking-lot", "Parking Lot", parkingLotAlert],
               ["animal-escape", "Animal Escape", animalEscapeAlert],
               ["mahjong", "Mahjong Solitaire", mahjongAlert],
               ["minesweeper", "Minesweeper", minesweeperAlert],
@@ -4595,6 +4677,14 @@ export default function Challenges() {
           {trafficJamOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({trafficJamOutgoing.length})</h2>{trafficJamOutgoing.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={respondingId === challenge.id}/>)}</section>}
           {trafficJamFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{trafficJamFinished.map((challenge) => <TrafficJamChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTrafficJamAccept} onDecline={handleTrafficJamDecline} onPlay={handleTrafficJamPlay} onRematch={handleTrafficJamRematch} isResponding={false}/>)}</section>}
           {(!trafficJamChallenges || trafficJamChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Traffic Jam challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to clear the same traffic and compare points.</p><Button className="mt-2 gap-2 bg-red-600 hover:bg-red-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Traffic Jam challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "parking-lot" ? (
+        <div className="space-y-6">
+          {parkingLotPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({parkingLotPending.length})</h2>{parkingLotPending.map((challenge) => <ParkingLotChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleParkingLotAccept} onDecline={handleParkingLotDecline} onPlay={handleParkingLotPlay} onRematch={handleParkingLotRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {parkingLotActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({parkingLotActive.length})</h2>{parkingLotActive.map((challenge) => <ParkingLotChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleParkingLotAccept} onDecline={handleParkingLotDecline} onPlay={handleParkingLotPlay} onRematch={handleParkingLotRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {parkingLotOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({parkingLotOutgoing.length})</h2>{parkingLotOutgoing.map((challenge) => <ParkingLotChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleParkingLotAccept} onDecline={handleParkingLotDecline} onPlay={handleParkingLotPlay} onRematch={handleParkingLotRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {parkingLotFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{parkingLotFinished.map((challenge) => <ParkingLotChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleParkingLotAccept} onDecline={handleParkingLotDecline} onPlay={handleParkingLotPlay} onRematch={handleParkingLotRematch} isResponding={false}/>)}</section>}
+          {(!parkingLotChallenges || parkingLotChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Parking Lot challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to free the same car and compare points.</p><Button className="mt-2 gap-2 bg-orange-600 hover:bg-orange-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Parking Lot challenge</Button></CardContent></Card>}
         </div>
       ) : activeTab === "animal-escape" ? (
         <div className="space-y-6">

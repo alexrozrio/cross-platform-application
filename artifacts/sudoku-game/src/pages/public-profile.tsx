@@ -100,6 +100,7 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
     { game: "shikaku", label: "Shikaku" },
     { game: "ring-sort", label: "Ring Sort" },
     { game: "traffic-jam", label: "Traffic Jam" },
+    { game: "parking-lot", label: "Parking Lot" },
     { game: "animal-escape", label: "Animal Escape" },
     ...(BOLT_SORT_VISIBLE ? [{ game: "bolt-sort", label: "Bolt Sort" } as const] : []),
     { game: "odd-images", label: "Odd Images" },

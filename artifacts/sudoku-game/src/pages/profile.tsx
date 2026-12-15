@@ -185,6 +185,9 @@ import { getAnimalEscapeHistory, summarizeAnimalEscapeStats, ANIMAL_ESCAPE_STATS
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
 import { TrafficJam } from "@/components/traffic-jam-icon";
+import { PARKING_LOT_LEVELS } from "@/lib/parking-lot";
+import { getParkingLotHistory, summarizeParkingLotStats, PARKING_LOT_STATS_UPDATED } from "@/lib/parking-lot-stats";
+import { ParkingLot } from "@/components/parking-lot-icon";
 import { AnimalEscape } from "@/components/animal-escape-icon";
 import { getAptitudeHistory, summarizeAptitudeStats, APTITUDE_STATS_UPDATED } from "@/lib/aptitude-stats";
 import { getBoxPushHistory, summarizeBoxPushStats, BOX_PUSH_STATS_UPDATED } from "@/lib/box-push-stats";
@@ -545,7 +548,7 @@ function JigsawDailyCalendar({ profileId }: { profileId: number }) {
 
 // ─── Achievements Card ────────────────────────────────────────────────────────
 
-function AchievementsCard({ profileId, game }: { profileId: number; game: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "science-quiz" | "maths-quiz" | "gk-quiz" }) {
+function AchievementsCard({ profileId, game }: { profileId: number; game: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "science-quiz" | "maths-quiz" | "gk-quiz" }) {
   const { data } = useQuery({
     queryKey: [`/api/achievements/${profileId}`],
     queryFn: () => customFetch<AchievementsData>(`/api/achievements/${profileId}`),
@@ -582,6 +585,7 @@ function AchievementsCard({ profileId, game }: { profileId: number; game: "sudok
   const isRingSort = game === "ring-sort";
   const isBoltSort = game === "bolt-sort";
   const isTrafficJam = game === "traffic-jam";
+  const isParkingLot = game === "parking-lot";
   const isAnimalEscape = game === "animal-escape";
   const isOddImages = game === "odd-images";
   const isMemoryOrder = game === "memory-order";
@@ -597,12 +601,12 @@ function AchievementsCard({ profileId, game }: { profileId: number; game: "sudok
   return (
     <Card
       id={`profile-achievements-${game}`}
-      className={`scroll-mt-20 shadow-sm ${isMemory ? "border-purple-200/60 dark:border-purple-800/40" : isJigsaw ? "border-amber-200/70 dark:border-amber-800/40" : isWordSearch ? "border-violet-200/70 dark:border-violet-800/40" : isMinesweeper ? "border-emerald-200/70 dark:border-emerald-800/40" : isSlidePuzzle ? "border-sky-200/70 dark:border-sky-800/40" : isGame2048 ? "border-orange-200/60 dark:border-orange-800/40" : isJumble ? "border-cyan-200/60 dark:border-cyan-800/40" : isSnake ? "border-green-200/60 dark:border-green-800/40" : isPipeConnect ? "border-sky-200/60 dark:border-sky-800/40" : isMathsOperator ? "border-indigo-200/60 dark:border-indigo-800/40" : isLightConnect ? "border-amber-200/60 dark:border-amber-800/40" : isAptitude ? "border-purple-200/60 dark:border-purple-800/40" : isBoxPush ? "border-lime-200/60 dark:border-lime-800/40" : isLiquidTube ? "border-cyan-200/60 dark:border-cyan-800/40" : isBallSort ? "border-pink-200/60 dark:border-pink-800/40" : isNumberSums ? "border-indigo-200/60 dark:border-indigo-800/40" : isNonogram ? "border-teal-200/60 dark:border-teal-800/40" : isFindNumber ? "border-purple-200/60 dark:border-purple-800/40" : isSolitaire ? "border-rose-200/60 dark:border-rose-800/40" : isSpider ? "border-violet-200/60 dark:border-violet-800/40" : isFreecell ? "border-blue-200/60 dark:border-blue-800/40" : isPyramid ? "border-amber-200/60 dark:border-amber-800/40" : isTripeaks ? "border-emerald-200/60 dark:border-emerald-800/40" : isCrescent ? "border-sky-200/60 dark:border-sky-800/40" : isColorLoops ? "border-rose-200/60 dark:border-rose-800/40" : isColorFill ? "border-violet-200/60 dark:border-violet-800/40" : isShikaku ? "border-sky-200/60 dark:border-sky-800/40" : isRingSort ? "border-violet-200/60 dark:border-violet-800/40" : isBoltSort ? "border-orange-200/60 dark:border-orange-800/40" : isTrafficJam ? "border-red-200/60 dark:border-red-800/40" : isAnimalEscape ? "border-amber-200/60 dark:border-amber-800/40" : isOddImages ? "border-teal-200/70 dark:border-teal-800/40" : isMemoryOrder ? "border-fuchsia-200/70 dark:border-fuchsia-800/40" : isMahjong ? "border-emerald-200/70 dark:border-emerald-800/40" : quizTheme ? quizTheme.border : "border-primary/10"}`}
+      className={`scroll-mt-20 shadow-sm ${isMemory ? "border-purple-200/60 dark:border-purple-800/40" : isJigsaw ? "border-amber-200/70 dark:border-amber-800/40" : isWordSearch ? "border-violet-200/70 dark:border-violet-800/40" : isMinesweeper ? "border-emerald-200/70 dark:border-emerald-800/40" : isSlidePuzzle ? "border-sky-200/70 dark:border-sky-800/40" : isGame2048 ? "border-orange-200/60 dark:border-orange-800/40" : isJumble ? "border-cyan-200/60 dark:border-cyan-800/40" : isSnake ? "border-green-200/60 dark:border-green-800/40" : isPipeConnect ? "border-sky-200/60 dark:border-sky-800/40" : isMathsOperator ? "border-indigo-200/60 dark:border-indigo-800/40" : isLightConnect ? "border-amber-200/60 dark:border-amber-800/40" : isAptitude ? "border-purple-200/60 dark:border-purple-800/40" : isBoxPush ? "border-lime-200/60 dark:border-lime-800/40" : isLiquidTube ? "border-cyan-200/60 dark:border-cyan-800/40" : isBallSort ? "border-pink-200/60 dark:border-pink-800/40" : isNumberSums ? "border-indigo-200/60 dark:border-indigo-800/40" : isNonogram ? "border-teal-200/60 dark:border-teal-800/40" : isFindNumber ? "border-purple-200/60 dark:border-purple-800/40" : isSolitaire ? "border-rose-200/60 dark:border-rose-800/40" : isSpider ? "border-violet-200/60 dark:border-violet-800/40" : isFreecell ? "border-blue-200/60 dark:border-blue-800/40" : isPyramid ? "border-amber-200/60 dark:border-amber-800/40" : isTripeaks ? "border-emerald-200/60 dark:border-emerald-800/40" : isCrescent ? "border-sky-200/60 dark:border-sky-800/40" : isColorLoops ? "border-rose-200/60 dark:border-rose-800/40" : isColorFill ? "border-violet-200/60 dark:border-violet-800/40" : isShikaku ? "border-sky-200/60 dark:border-sky-800/40" : isRingSort ? "border-violet-200/60 dark:border-violet-800/40" : isBoltSort ? "border-orange-200/60 dark:border-orange-800/40" : isTrafficJam ? "border-red-200/60 dark:border-red-800/40" : isParkingLot ? "border-orange-200/60 dark:border-orange-800/40" : isAnimalEscape ? "border-amber-200/60 dark:border-amber-800/40" : isOddImages ? "border-teal-200/70 dark:border-teal-800/40" : isMemoryOrder ? "border-fuchsia-200/70 dark:border-fuchsia-800/40" : isMahjong ? "border-emerald-200/70 dark:border-emerald-800/40" : quizTheme ? quizTheme.border : "border-primary/10"}`}
     >
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Trophy className={`w-4 h-4 ${isMemory ? "text-purple-500" : isJigsaw ? "text-amber-600" : isWordSearch ? "text-violet-600" : isMinesweeper ? "text-emerald-600" : isSlidePuzzle ? "text-sky-600" : isGame2048 ? "text-orange-600" : isJumble ? "text-cyan-600" : isSnake ? "text-green-600" : isPipeConnect ? "text-sky-600" : isMathsOperator ? "text-indigo-600" : isLightConnect ? "text-amber-500" : isAptitude ? "text-purple-600" : isBoxPush ? "text-lime-600" : isLiquidTube ? "text-cyan-600" : isBallSort ? "text-pink-600" : isNumberSums ? "text-indigo-600" : isNonogram ? "text-teal-600" : isFindNumber ? "text-purple-600" : isSolitaire ? "text-rose-600" : isSpider ? "text-violet-600" : isFreecell ? "text-blue-600" : isPyramid ? "text-amber-600" : isTripeaks ? "text-emerald-600" : isCrescent ? "text-sky-600" : isColorLoops ? "text-rose-600" : isRingSort ? "text-violet-600" : isBoltSort ? "text-orange-600" : isTrafficJam ? "text-red-600" : isAnimalEscape ? "text-amber-600" : isOddImages ? "text-teal-600" : isMemoryOrder ? "text-fuchsia-600" : isMahjong ? "text-emerald-600" : quizTheme ? quizTheme.text : "text-yellow-500"}`} />
+            <Trophy className={`w-4 h-4 ${isMemory ? "text-purple-500" : isJigsaw ? "text-amber-600" : isWordSearch ? "text-violet-600" : isMinesweeper ? "text-emerald-600" : isSlidePuzzle ? "text-sky-600" : isGame2048 ? "text-orange-600" : isJumble ? "text-cyan-600" : isSnake ? "text-green-600" : isPipeConnect ? "text-sky-600" : isMathsOperator ? "text-indigo-600" : isLightConnect ? "text-amber-500" : isAptitude ? "text-purple-600" : isBoxPush ? "text-lime-600" : isLiquidTube ? "text-cyan-600" : isBallSort ? "text-pink-600" : isNumberSums ? "text-indigo-600" : isNonogram ? "text-teal-600" : isFindNumber ? "text-purple-600" : isSolitaire ? "text-rose-600" : isSpider ? "text-violet-600" : isFreecell ? "text-blue-600" : isPyramid ? "text-amber-600" : isTripeaks ? "text-emerald-600" : isCrescent ? "text-sky-600" : isColorLoops ? "text-rose-600" : isRingSort ? "text-violet-600" : isBoltSort ? "text-orange-600" : isTrafficJam ? "text-red-600" : isParkingLot ? "text-orange-600" : isAnimalEscape ? "text-amber-600" : isOddImages ? "text-teal-600" : isMemoryOrder ? "text-fuchsia-600" : isMahjong ? "text-emerald-600" : quizTheme ? quizTheme.text : "text-yellow-500"}`} />
             Achievements
           </CardTitle>
           <span className="text-sm text-muted-foreground font-semibold">
@@ -615,7 +619,7 @@ function AchievementsCard({ profileId, game }: { profileId: number; game: "sudok
           const items = gameMeta.filter((a) => a.group === group);
           return (
             <div key={group}>
-              <p className={`text-xs font-bold uppercase tracking-widest mb-3 ${isMemory ? "text-purple-500" : isJigsaw ? "text-amber-700 dark:text-amber-300" : isWordSearch ? "text-violet-700 dark:text-violet-300" : isMinesweeper ? "text-emerald-700 dark:text-emerald-300" : isSlidePuzzle ? "text-sky-700 dark:text-sky-300" : isGame2048 ? "text-orange-700 dark:text-orange-300" : isJumble ? "text-cyan-700 dark:text-cyan-300" : isSnake ? "text-green-700 dark:text-green-300" : isPipeConnect ? "text-sky-700 dark:text-sky-300" : isBoxPush ? "text-lime-700 dark:text-lime-300" : isLiquidTube ? "text-cyan-700 dark:text-cyan-300" : isBallSort ? "text-pink-700 dark:text-pink-300" : isNumberSums ? "text-indigo-700 dark:text-indigo-300" : isNonogram ? "text-teal-700 dark:text-teal-300" : isFindNumber ? "text-purple-700 dark:text-purple-300" : isSolitaire ? "text-rose-700 dark:text-rose-300" : isSpider ? "text-violet-700 dark:text-violet-300" : isFreecell ? "text-blue-700 dark:text-blue-300" : isPyramid ? "text-amber-700 dark:text-amber-300" : isTripeaks ? "text-emerald-700 dark:text-emerald-300" : isCrescent ? "text-sky-700 dark:text-sky-300" : isColorLoops ? "text-rose-700 dark:text-rose-300" : isRingSort ? "text-violet-700 dark:text-violet-300" : isBoltSort ? "text-orange-700 dark:text-orange-300" : isTrafficJam ? "text-red-700 dark:text-red-300" : isAnimalEscape ? "text-amber-700 dark:text-amber-300" : isOddImages ? "text-teal-700 dark:text-teal-300" : isMemoryOrder ? "text-fuchsia-700 dark:text-fuchsia-300" : isMahjong ? "text-emerald-700 dark:text-emerald-300" : quizTheme ? quizTheme.strong : "text-muted-foreground"}`}>
+              <p className={`text-xs font-bold uppercase tracking-widest mb-3 ${isMemory ? "text-purple-500" : isJigsaw ? "text-amber-700 dark:text-amber-300" : isWordSearch ? "text-violet-700 dark:text-violet-300" : isMinesweeper ? "text-emerald-700 dark:text-emerald-300" : isSlidePuzzle ? "text-sky-700 dark:text-sky-300" : isGame2048 ? "text-orange-700 dark:text-orange-300" : isJumble ? "text-cyan-700 dark:text-cyan-300" : isSnake ? "text-green-700 dark:text-green-300" : isPipeConnect ? "text-sky-700 dark:text-sky-300" : isBoxPush ? "text-lime-700 dark:text-lime-300" : isLiquidTube ? "text-cyan-700 dark:text-cyan-300" : isBallSort ? "text-pink-700 dark:text-pink-300" : isNumberSums ? "text-indigo-700 dark:text-indigo-300" : isNonogram ? "text-teal-700 dark:text-teal-300" : isFindNumber ? "text-purple-700 dark:text-purple-300" : isSolitaire ? "text-rose-700 dark:text-rose-300" : isSpider ? "text-violet-700 dark:text-violet-300" : isFreecell ? "text-blue-700 dark:text-blue-300" : isPyramid ? "text-amber-700 dark:text-amber-300" : isTripeaks ? "text-emerald-700 dark:text-emerald-300" : isCrescent ? "text-sky-700 dark:text-sky-300" : isColorLoops ? "text-rose-700 dark:text-rose-300" : isRingSort ? "text-violet-700 dark:text-violet-300" : isBoltSort ? "text-orange-700 dark:text-orange-300" : isTrafficJam ? "text-red-700 dark:text-red-300" : isParkingLot ? "text-orange-700 dark:text-orange-300" : isAnimalEscape ? "text-amber-700 dark:text-amber-300" : isOddImages ? "text-teal-700 dark:text-teal-300" : isMemoryOrder ? "text-fuchsia-700 dark:text-fuchsia-300" : isMahjong ? "text-emerald-700 dark:text-emerald-300" : quizTheme ? quizTheme.strong : "text-muted-foreground"}`}>
                 {group}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -686,6 +690,8 @@ function AchievementsCard({ profileId, game }: { profileId: number; game: "sudok
                                       ? "bg-orange-50 dark:bg-orange-950/20 border-orange-200/60 shadow-sm"
                                     : isTrafficJam
                                       ? "bg-red-50 dark:bg-red-950/20 border-red-200/60 shadow-sm"
+                                    : isParkingLot
+                                      ? "bg-orange-50 dark:bg-orange-950/20 border-orange-200/60 shadow-sm"
                                     : isAnimalEscape
                                       ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200/60 shadow-sm"
                                     : isOddImages
@@ -708,7 +714,7 @@ function AchievementsCard({ profileId, game }: { profileId: number; game: "sudok
                         <div className="mt-1">
                           <div className="h-1 rounded-full bg-muted overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all ${isMemory ? "bg-purple-400/60" : isJigsaw ? "bg-amber-500/60" : isWordSearch ? "bg-violet-500/60" : isMinesweeper ? "bg-emerald-500/60" : isSlidePuzzle ? "bg-sky-500/60" : isGame2048 ? "bg-orange-500/60" : isJumble ? "bg-cyan-500/60" : isSnake ? "bg-green-500/60" : isPipeConnect ? "bg-sky-500/60" : isLightConnect ? "bg-amber-500/60" : isAptitude ? "bg-purple-500/60" : isBoxPush ? "bg-lime-500/60" : isLiquidTube ? "bg-cyan-500/60" : isBallSort ? "bg-pink-500/60" : isNumberSums ? "bg-indigo-500/60" : isNonogram ? "bg-teal-500/60" : isFindNumber ? "bg-purple-500/60" : isSolitaire ? "bg-rose-500/60" : isSpider ? "bg-violet-500/60" : isFreecell ? "bg-blue-500/60" : isPyramid ? "bg-amber-500/60" : isTripeaks ? "bg-emerald-500/60" : isCrescent ? "bg-sky-500/60" : isColorLoops ? "bg-rose-500/60" : isRingSort ? "bg-violet-500/60" : isBoltSort ? "bg-orange-500/60" : isTrafficJam ? "bg-red-500/60" : isAnimalEscape ? "bg-amber-500/60" : isOddImages ? "bg-teal-500/60" : quizTheme ? quizTheme.fillSoft : "bg-primary/50"}`}
+                              className={`h-full rounded-full transition-all ${isMemory ? "bg-purple-400/60" : isJigsaw ? "bg-amber-500/60" : isWordSearch ? "bg-violet-500/60" : isMinesweeper ? "bg-emerald-500/60" : isSlidePuzzle ? "bg-sky-500/60" : isGame2048 ? "bg-orange-500/60" : isJumble ? "bg-cyan-500/60" : isSnake ? "bg-green-500/60" : isPipeConnect ? "bg-sky-500/60" : isLightConnect ? "bg-amber-500/60" : isAptitude ? "bg-purple-500/60" : isBoxPush ? "bg-lime-500/60" : isLiquidTube ? "bg-cyan-500/60" : isBallSort ? "bg-pink-500/60" : isNumberSums ? "bg-indigo-500/60" : isNonogram ? "bg-teal-500/60" : isFindNumber ? "bg-purple-500/60" : isSolitaire ? "bg-rose-500/60" : isSpider ? "bg-violet-500/60" : isFreecell ? "bg-blue-500/60" : isPyramid ? "bg-amber-500/60" : isTripeaks ? "bg-emerald-500/60" : isCrescent ? "bg-sky-500/60" : isColorLoops ? "bg-rose-500/60" : isRingSort ? "bg-violet-500/60" : isBoltSort ? "bg-orange-500/60" : isTrafficJam ? "bg-red-500/60" : isParkingLot ? "bg-orange-500/60" : isAnimalEscape ? "bg-amber-500/60" : isOddImages ? "bg-teal-500/60" : quizTheme ? quizTheme.fillSoft : "bg-primary/50"}`}
                               style={{ width: `${Math.round((progress / total) * 100)}%` }}
                             />
                           </div>
@@ -887,7 +893,7 @@ interface TournamentStreakData {
   totalTop3Finishes: number;
 }
 
-type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+type GameTab = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 
 const profileSchema = z.object({
   username: z.string().min(2, "At least 2 characters").max(30),
@@ -2828,6 +2834,80 @@ function BoltSortDailyCalendar({ profileId }: { profileId: number }) {
   </Card>;
 }
 
+function ParkingLotStatsPanel({ profileId }: { profileId: number | null }) {
+  const [history, setHistory] = useState(() => getParkingLotHistory(profileId));
+  useEffect(() => {
+    const refresh = (event?: Event) => {
+      const changedProfileId = (event as CustomEvent<number | null> | undefined)?.detail;
+      if (changedProfileId === undefined || changedProfileId === (profileId ?? null)) setHistory(getParkingLotHistory(profileId));
+    };
+    window.addEventListener(PARKING_LOT_STATS_UPDATED, refresh);
+    return () => window.removeEventListener(PARKING_LOT_STATS_UPDATED, refresh);
+  }, [profileId]);
+
+  const stats = summarizeParkingLotStats(history);
+  const format = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const bestMoves = Object.values(stats.bestMoves).filter((v): v is number => v != null);
+  const bestTimes = Object.values(stats.bestTimes).filter((v): v is number => v != null);
+  return (
+    <div className="space-y-4 animate-in fade-in duration-300">
+      {profileId && <ParkingLotDailyCalendar profileId={profileId} />}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-orange-100 p-2.5 text-orange-700"><ParkingLot className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Puzzles solved</p><p className="text-2xl font-bold">{stats.totalGames}</p></CardContent></Card>
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-amber-100 p-2.5 text-amber-700"><Trophy className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Puzzles won</p><p className="text-2xl font-bold">{stats.wins}</p></CardContent></Card>
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-orange-100 p-2.5 text-orange-700"><TrendingUp className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Best score</p><p className="text-2xl font-bold">{stats.bestScore.toLocaleString()}</p></CardContent></Card>
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-orange-100 p-2.5 text-orange-700"><Check className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Fewest moves</p><p className="text-2xl font-bold">{bestMoves.length ? Math.min(...bestMoves) : "—"}</p></CardContent></Card>
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-orange-100 p-2.5 text-orange-700"><Clock className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Fastest win</p><p className="text-2xl font-bold">{bestTimes.length ? format(Math.min(...bestTimes)) : "—"}</p></CardContent></Card>
+        <Card className="border-orange-100"><CardContent className="flex flex-col items-center gap-2 p-4 text-center"><div className="rounded-full bg-amber-100 p-2.5 text-amber-700"><Flame className="h-5 w-5" /></div><p className="text-xs text-muted-foreground">Day streak</p><p className="text-2xl font-bold">{stats.currentStreak}/{stats.bestStreak}</p></CardContent></Card>
+      </div>
+
+      <Card className="overflow-hidden border-orange-200/60 dark:border-orange-800/40">
+        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Trophy className="h-4 w-4 text-orange-600" />Best by level</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {(Object.keys(PARKING_LOT_LEVELS) as (keyof typeof PARKING_LOT_LEVELS)[]).map((difficulty) => {
+            const bestTime = stats.bestTimes[difficulty];
+            const bestMove = stats.bestMoves[difficulty];
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PARKING_LOT_LEVELS[difficulty].label} · {PARKING_LOT_LEVELS[difficulty].size}×{PARKING_LOT_LEVELS[difficulty].size} · {PARKING_LOT_LEVELS[difficulty].vehicles} vehicles · same board · {PARKING_LOT_LEVELS[difficulty].mode === "baby" ? "Kids" : "Adult"}</span><span className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+          })}
+        </CardContent>
+      </Card>
+
+      {profileId && <AchievementsCard profileId={profileId} game="parking-lot" />}
+    </div>
+  );
+}
+
+function ParkingLotDailyCalendar({ profileId }: { profileId: number }) {
+  const now = new Date();
+  const utcYear = now.getUTCFullYear();
+  const utcMonth = now.getUTCMonth();
+  const [viewYear, setViewYear] = useState(utcYear);
+  const [viewMonth, setViewMonth] = useState(utcMonth);
+  const month = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
+  const { data } = useQuery({
+    queryKey: [`/api/parking-lot-daily-challenge/history/${profileId}`, month],
+    queryFn: () => customFetch<{ month: string; completedDates: string[] }>(`/api/parking-lot-daily-challenge/history/${profileId}?month=${month}`),
+    enabled: Boolean(profileId),
+  });
+  const completed = new Set(data?.completedDates ?? []);
+  const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+  const startWeekday = new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay();
+  const today = now.toISOString().slice(0, 10);
+  const previous = () => viewMonth === 0 ? (setViewYear((year) => year - 1), setViewMonth(11)) : setViewMonth((monthIndex) => monthIndex - 1);
+  const next = () => viewMonth === 11 ? (setViewYear((year) => year + 1), setViewMonth(0)) : setViewMonth((monthIndex) => monthIndex + 1);
+  const prevDisabled = viewYear < utcYear - 1 || (viewYear === utcYear - 1 && viewMonth <= utcMonth);
+  const nextDisabled = viewYear === utcYear && viewMonth >= utcMonth;
+  return <Card className="border-orange-200/60 shadow-sm dark:border-orange-800/40">
+    <CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-base"><ParkingLot className="h-4 w-4 text-orange-600" /> Daily Parking Lot</CardTitle><Link href="/parking-lot-challenge" className="text-right text-xs text-orange-600 underline underline-offset-2">Play today →</Link></div></CardHeader>
+    <CardContent className="space-y-3"><div className="flex items-center justify-between"><button onClick={previous} disabled={prevDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button><p className="text-sm font-semibold">{MONTH_NAMES[viewMonth]} {viewYear}</p><button onClick={next} disabled={nextDisabled} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button></div>
+      <div className="grid grid-cols-7 gap-1">{WEEKDAYS.map((day) => <div key={day} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{day}</div>)}{Array.from({ length: startWeekday }, (_, index) => <div key={`empty-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => { const day = index + 1; const date = `${month}-${String(day).padStart(2, "0")}`; const done = completed.has(date); const isToday = date === today; const future = date > today; return <div key={day} title={done ? `Completed ${date}` : undefined} className={`aspect-square flex items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-orange-500 text-white" : isToday ? "ring-2 ring-orange-400" : future ? "text-muted-foreground/40" : "text-muted-foreground"}`}>{done ? "🚗" : day}</div>; })}</div>
+      <p className="text-center text-[11px] text-muted-foreground">{completed.size} day{completed.size !== 1 ? "s" : ""} completed this month</p>
+    </CardContent>
+  </Card>;
+}
+
+
 function TrafficJamStatsPanel({ profileId }: { profileId: number | null }) {
   const [history, setHistory] = useState(() => getTrafficJamHistory(profileId));
   useEffect(() => {
@@ -3528,7 +3608,7 @@ export default function Profile() {
   usePageMeta({
     title: "Your Game Profile & Stats | Play Brain Games . Online",
     description:
-      "Review your progress, personal bests, achievements, and game preferences across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes.",
+      "Review your progress, personal bests, achievements, and game preferences across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes.",
     path: "/profile",
   });
   const search = useSearch();
@@ -3544,7 +3624,7 @@ export default function Profile() {
 
   // Stats tab
   const tabGameId: GameTab | null =
-    tabParam === "memory" || tabParam === "jigsaw" || tabParam === "word-search" || tabParam === "minesweeper" || tabParam === "slide-puzzle" || tabParam === "game-2048" || tabParam === "jumble" || tabParam === "snake" || tabParam === "pipe-connect" || tabParam === "ball-roll" || tabParam === "maze" || tabParam === "maths-operator" || tabParam === "light-connect" || tabParam === "aptitude" || tabParam === "box-push" || tabParam === "liquid-tube" || tabParam === "ball-sort" || tabParam === "number-sums" || tabParam === "nonogram" || tabParam === "find-number" || tabParam === "solitaire" || tabParam === "color-loops" || tabParam === "color-fill" || tabParam === "shikaku" || tabParam === "ring-sort" || tabParam === "bolt-sort" || tabParam === "traffic-jam" || tabParam === "animal-escape" || tabParam === "odd-images" || tabParam === "memory-order" || tabParam === "mahjong" || tabParam === "sudoku" || tabParam === "science-quiz" || tabParam === "maths-quiz" || tabParam === "gk-quiz"
+    tabParam === "memory" || tabParam === "jigsaw" || tabParam === "word-search" || tabParam === "minesweeper" || tabParam === "slide-puzzle" || tabParam === "game-2048" || tabParam === "jumble" || tabParam === "snake" || tabParam === "pipe-connect" || tabParam === "ball-roll" || tabParam === "maze" || tabParam === "maths-operator" || tabParam === "light-connect" || tabParam === "aptitude" || tabParam === "box-push" || tabParam === "liquid-tube" || tabParam === "ball-sort" || tabParam === "number-sums" || tabParam === "nonogram" || tabParam === "find-number" || tabParam === "solitaire" || tabParam === "color-loops" || tabParam === "color-fill" || tabParam === "shikaku" || tabParam === "ring-sort" || tabParam === "bolt-sort" || tabParam === "traffic-jam" || tabParam === "parking-lot" || tabParam === "animal-escape" || tabParam === "odd-images" || tabParam === "memory-order" || tabParam === "mahjong" || tabParam === "sudoku" || tabParam === "science-quiz" || tabParam === "maths-quiz" || tabParam === "gk-quiz"
       ? tabParam as GameTab
       : null;
   const [gameTab, setGameTab] = useState<GameTab>(tabGameId ?? "sudoku");
@@ -3586,6 +3666,7 @@ export default function Profile() {
     else if (tabParam === "ring-sort") setGameTab("ring-sort");
     else if (tabParam === "bolt-sort" && BOLT_SORT_VISIBLE) setGameTab("bolt-sort");
     else if (tabParam === "traffic-jam") setGameTab("traffic-jam");
+    else if (tabParam === "parking-lot") setGameTab("parking-lot");
     else if (tabParam === "animal-escape") setGameTab("animal-escape");
     else if (tabParam === "odd-images") setGameTab("odd-images");
     else if (tabParam === "memory-order") setGameTab("memory-order");
@@ -4260,6 +4341,7 @@ export default function Profile() {
                 ["ring-sort", "Ring Sort"],
                 ["bolt-sort", "Bolt Sort"],
                 ["traffic-jam", "Traffic Jam"],
+                ["parking-lot", "Parking Lot"],
                 ["animal-escape", "Animal Escape"],
                 ["mahjong", "Mahjong Solitaire"],
                 ["minesweeper", "Minesweeper"],
@@ -4518,6 +4600,9 @@ export default function Profile() {
           )}
           {!statsLoading && gameTab === "traffic-jam" && (
             <TrafficJamStatsPanel profileId={profileId} />
+          )}
+          {!statsLoading && gameTab === "parking-lot" && (
+            <ParkingLotStatsPanel profileId={profileId} />
           )}
           {!statsLoading && gameTab === "animal-escape" && (
             <AnimalEscapeStatsPanel profileId={profileId} />

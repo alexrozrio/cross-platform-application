@@ -61,6 +61,7 @@ const APP_LINK_PATHS = [
   /^\/quiz(?:-challenge)?(?:\/[^/]+)?$/,
   /^\/rubiks$/,
   /^\/jigsaw(?:-challenge|-challenges|-invite\/[^/]+)?$/,
+  /^\/parking-lot(?:-challenge)?$/,
   /^\/players?\/[^/]+$/,
   /^\/invite\/[^/]+$/,
 ];

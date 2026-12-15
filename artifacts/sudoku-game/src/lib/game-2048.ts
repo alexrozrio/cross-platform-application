@@ -17,9 +17,9 @@ export interface Game2048Level {
 }
 
 export const GAME_2048_LEVELS: Record<Game2048Difficulty, Game2048Level> = {
-  "3x3": { id: "3x3", label: "Easy", size: 3, mode: "baby", targetTile: 512, parSeconds: 600, basePoints: 350, xp: 1, gems: 1 },
-  "4x4": { id: "4x4", label: "Medium", size: 4, mode: "baby", targetTile: 1024, parSeconds: 1500, basePoints: 600, xp: 2, gems: 2 },
-  "5x5": { id: "5x5", label: "Hard", size: 5, mode: "adult", targetTile: 2048, parSeconds: 2700, basePoints: 1000, xp: 3, gems: 3 },
+  "3x3": { id: "3x3", label: "Easy", size: 3, mode: "baby", targetTile: 256, parSeconds: 600, basePoints: 350, xp: 1, gems: 1 },
+  "4x4": { id: "4x4", label: "Medium", size: 4, mode: "baby", targetTile: 512, parSeconds: 1500, basePoints: 600, xp: 2, gems: 2 },
+  "5x5": { id: "5x5", label: "Hard", size: 5, mode: "adult", targetTile: 1024, parSeconds: 2700, basePoints: 1000, xp: 3, gems: 3 },
   "6x6": { id: "6x6", label: "Expert", size: 6, mode: "adult", targetTile: 2048, parSeconds: 4500, basePoints: 2000, xp: 4, gems: 5 },
 };
 
