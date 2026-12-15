@@ -1,0 +1,249 @@
+{
+  "/minesweeper": {
+    "sections": [
+      [
+        "From numbers to forced cells",
+        ["When a revealed number equals its count of covered neighbours, all of those neighbours are mines; when the number of flags already equals the clue, every other covered neighbour is safe. Apply this rule in order on each move, starting with 1s and 2s along the edges, and watch how clearing safe cells creates new clues that cascade.", "Use combinations when a single clue is not enough. If a 1 and a 2 share cells, subtracting the 1's known mine leaves a forced mine or safe cell in the remaining cells. Writing small candidate counts next to covered cells helps track these overlaps on larger boards."]
+      ],
+      [
+        "How to use flags without over-flagging",
+        ["Flag only cells you are confident are mines. Flags are a memory aid, not a score target; an incorrect flag can hide a safe cell and mislead later deductions. On boards with multiple mistakes allowed, a risky opening click should be deliberate rather than a reason to scatter flags.", "Chord when a number has exactly the required flags around it. Chording opens all remaining neighbours at once and speeds up late-game clearing. If the chord reveals a mine, the flag placement was wrong, so double-check counts before using it on Expert boards."]
+      ],
+      [
+        "Opening safely on larger boards",
+        ["Start by clearing a broad region along an edge rather than scattered single clicks. Edge clues involve fewer neighbours and are easier to read. Once you have a stable band, expand inward one layer at a time and use the numbers you just revealed to drive the next deductions.", "When a board forces a guess, choose the cell with the lowest risk based on nearby clues and corner or edge positions where fewer cells need to be mines. If a 50/50 appears, make the choice and move on; do not spend minutes on an unsolvable coin flip."]
+      ]
+    ],
+    "faq": [
+      ["What do the numbers on the board mean?", "A number tells you how many mines are in the eight adjacent cells. A 0 means every neighbour is safe and the board opens around it automatically."],
+      ["Can I always avoid guessing?", "Many boards can be solved with pure logic, but some positions genuinely require a guess. Improving pattern recognition reduces how often you encounter them."]
+    ]
+  },
+  "/slide-puzzle": {
+    "sections": [
+      [
+        "Solving the first row and column",
+        ["Place the first row from left to right, then lock the left column before working on the interior. Moving the blank around a small region lets you arrange tiles without disturbing the solved strip. If a tile must pass through the solved area, leave a small buffer and restore the row afterward.", "When the last two tiles of a row are close, bring them into position as a pair and rotate them together into place. Trying to place them one at a time often forces one tile back out. Patience at the row boundary saves many moves later."]
+      ],
+      [
+        "Reading the blank's path",
+        ["Every move is really the blank moving one cell. Trace where the blank needs to go before sliding; a short blank route avoids knocking nearby tiles out of place. On 4×4 and 5×5 boards, plan two or three moves at a time and keep the blank near the working corner.", "If you make a mistake, undo to the last stable arrangement rather than trying to patch it. Picture mode makes patterns easy to track, while number mode highlights exactly which tile belongs where — choose the style that lets you see order fastest."]
+      ],
+      [
+        "Parity and solvability",
+        ["The classic sliding puzzle has solvable and unsolvable arrangements, and the game starts from a valid shuffled board so a solution always exists. If progress seems impossible, check that your solved rows are not blocking the blank's only route into the remaining area. A small reshuffle of the working region usually restores mobility.", "Efficiency scoring rewards fewer moves. Aim to place tiles permanently as early as possible rather than moving solved pieces repeatedly. On 5×5 boards, accept a few setup moves to keep the larger structure intact; short-sighted sliding is slower overall."]
+      ]
+    ],
+    "faq": [
+      ["Is the 15-puzzle always solvable?", "The game generates a solvable shuffle for each round, so a solution exists. If your current arrangement seems stuck, undo a few moves and re-plan rather than restarting immediately."],
+      ["What do the different tile styles change?", "They change the symbols shown on the tiles only. The sliding rules and goal order remain the same, so you can pick numbers, letters, or pictures based on which is easiest to read."]
+    ]
+  },
+  "/game-2048": {
+    "sections": [
+      [
+        "Keeping the board structured",
+        ["Choose a corner for your largest tile and keep it there. Arrange the rest of the row in descending order toward that corner, and build a similar gradient in the adjacent row. This snake pattern keeps merges predictable and prevents large values from getting separated.", "Avoid swipes that break the corner unless no other move works. If a swipe moves the largest tile out of position, the board loses its anchor and usually needs several corrective moves. When two directions are available, pick the one that preserves the corner and keeps the empty cells near the small tiles."]
+      ],
+      [
+        "Merging with purpose",
+        ["Small merges are useful when they free space, but avoid merging mid-board tiles in ways that create isolated gaps. New tiles spawn after each move, so a clean layout makes their placement easier to manage. Work on one edge at a time rather than chasing merges wherever they appear.", "On 5×5 and 6×6 boards there is more room for setup, but the same anchor principle applies. Use the extra space to organise rows rather than scattering tiles. When the board becomes crowded, identify the one move that creates space in your anchor row before trying anything else."]
+      ],
+      [
+        "Using undo and pacing",
+        ["Undo is best used when a single swipe accidentally breaks your structure or strands a large tile. Avoid using it to explore several moves repeatedly from the same position; that slows the run and masks bad habits. If you find yourself needing undo often, pause and plan one move further ahead.", "Efficiency and time both affect score. A calm, consistent sequence of merges usually finishes faster than frantic swiping because it avoids dead ends and recovery moves. Keep a clear anchor cell and let the board grow in one direction."]
+      ]
+    ],
+    "faq": [
+      ["What is the target on larger boards?", "The target grows with board size: 3×3 is a quick warm-up, 4×4 is the classic challenge, and 5×5 and 6×6 boards reward longer-term planning and higher tiles."],
+      ["Should I always merge as soon as possible?", "Merge when it creates space or strengthens your structured rows. A merge that scatters tiles or blocks your anchor row can be postponed until it fits the layout."]
+    ]
+  },
+  "/snake": {
+    "sections": [
+      [
+        "Route planning instead of reacting",
+        ["The snake cannot stop, so always look one or two moves ahead. Keep the snake's body arranged in loose rows rather than a tight coil, and give yourself an interior lane to move through. A long snake in a straight line is safer than a compact knot with no exit.", "When approaching food, decide how you will leave the area before eating it. Apples that spawn near a wall or in a corner require a safe exit path; if the only route out would collide with your own tail, it is better to circle and wait for the next food."]
+      ],
+      [
+        "Managing speed and space",
+        ["As the snake grows and the level speeds up, reduce long detours and use shorter loops in open space. Keep the centre of the board as your main working area and treat walls as hazards, not paths. On 16×16 and 18×18 boards, the larger space allows longer survival if you avoid trapping yourself against an edge.", "If the board fills up, follow your own tail in a wide rectangle to create a route toward the next apple. Never make a U-turn into a narrow gap unless you know the tail will move out of the way in time. Smooth, deliberate direction changes beat rapid tap corrections."]
+      ],
+      [
+        "Controls and accuracy",
+        ["Use whichever control fits your device — arrow keys, WASD, swipe, or the on-screen pad. Avoid double-tapping a direction; the snake can only turn relative to its current heading, and a mistaken reversal ends the run. On touch screens, swipe decisively so the input registers once.", "Score grows with survival and apples eaten, so staying alive through the initial slow phase has long-term value. Once you are comfortable on Medium, practice a few runs on Hard focusing only on safe loops; speed awareness improves quickly once route planning feels automatic."]
+      ]
+    ],
+    "faq": [
+      ["Does the snake speed up?", "Yes. Speed increases as the run progresses and with higher levels, so route planning becomes more important as the board fills."],
+      ["What happens if I hit my own tail?", "The run ends. Leave enough open space around your body and avoid turning back into a shrinking gap."]
+    ]
+  },
+  "/maze": {
+    "sections": [
+      [
+        "Reading walls and junctions",
+        ["Each move takes you through an opening rather than across a wall, so read the current cell's four edges before choosing a direction. At a junction, prefer the branch that moves toward the exit's general side while avoiding dead-end corridors. If two branches look similar, mark the one you explored mentally before backing out.", "A simple wall-following approach works on many generated mazes: keep one wall on a consistent side and follow it until an opening forces a change. It is not always the shortest route, but it guarantees progress through a perfect maze without looping forever. Pair it with a quick glance toward the exit to spot shortcuts."]
+      ],
+      [
+        "Planning for score and efficiency",
+        ["Score rewards speed and route efficiency, so avoid long detours and unnecessary backtracking. Before entering a blind corridor, check whether the exit is visible or whether the path ahead dead-ends. On 16×16 and 20×20 boards, losing orientation is the main time cost; pause at intersections and commit the shape of the junction to memory.", "Undo reverses only the last step, so if you enter a dead end, back out promptly rather than wandering. Reset restarts the same maze seed and clears your path, which is useful when practising a route but not when chasing a clean scored run. Pause freezes the timer while you study a junction."]
+      ],
+      [
+        "Using hints and daily practice",
+        ["The hint briefly highlights the solution route. Use it when you have explored several branches and lost the thread, not as a substitute for thinking at every junction. After a hint disappears, remember the direction it went and follow that plan until the next junction.", "Daily mazes use the same seed for everyone, making them ideal for comparing route choices. If your time is slower than expected, review which corridor cost the most steps. Regular short attempts on smaller boards improve scanning speed before moving up to Expert."]
+      ],
+      [
+        "Building a mental map on big boards",
+        ["On 16×16 and 20×20 mazes, treat the board as a set of corridors and landmarks rather than individual steps. When you reach a junction, note which branch you came from and whether the exit lies left, right, above, or below. Returning to the same junction is easier when you recall the shape of your previous choice.", "If you get turned around, stop moving and trace the last few turns back to a recognisable wall. Backtracking deliberately with undo is faster than guessing and adding more wrong turns. On long boards, planning three or four moves ahead lets you reject dead ends before entering them."]
+      ]
+    ],
+    "faq": [
+      ["Are the mazes randomly generated?", "Yes. Each game creates a fresh maze from a seed, and the daily challenge uses a fixed seed so every player receives the same layout for that date."],
+      ["Does the exit always have a route?", "Yes. Every generated maze is connected, so a path from the green start to the red exit always exists."],
+      ["What controls can I use?", "Arrow keys and WASD work on desktop, while on-screen direction controls work on touch screens. The game also offers undo, reset, and a hint that highlights the route."]
+    ]
+  },
+  "/ball-roll": {
+    "sections": [
+      [
+        "Tracing from the source outward",
+        ["Find the green source at the top and follow its opening into the first tile. Rotate that tile so its channel continues away from the source, then move to the next tile along the open route. Working outward ensures every turn you make is connected to something real rather than rotating isolated tiles on speculation.", "When you hit an unmatched opening, check whether the neighbour should connect horizontally, vertically, or turn a corner. Each tile has a fixed shape that only rotates, so matching both sides narrows the correct orientation. If a tile has three openings, one branch may be a decoy that leads nowhere — follow the branch that keeps the route moving toward the goal."]
+      ],
+      [
+        "Keeping rotations low",
+        ["Score rewards rotation efficiency, so decide the final orientation before tapping. Rotating a tile once versus three times reaches the same state but costs fewer moves and less time. Avoid cycling tiles through orientations just to see them; trace the channel on the pipe artwork first.", "Leave tiles that are not on the solution route alone. Rotating unrelated tiles adds moves without helping the connection. If a route seems blocked, revisit the last junction and check whether an elbow was turned the wrong way, then undo only that move."]
+      ],
+      [
+        "Handling larger boards and time pressure",
+        ["On 8×8 and 10×10 boards, the route is longer and it is easy to lose track of the active path. Work in segments: connect the source to a clear midpoint, then connect from the goal backward until the segments meet. This bidirectional search finds the join faster than scanning the whole board repeatedly.", "The ball rolls automatically once the route connects, so there is no extra action needed after the final rotation. Pause if you need to plan without the timer running, and use the daily challenge to compare your efficiency against other players on the same layout.", "A useful habit is to check the goal tile's final orientation before solving the middle of the board. Knowing which direction the channel must enter at the bottom helps you decide the last few tiles and avoids reworking the whole route."]
+      ]
+    ],
+    "faq": [
+      ["Can a board have more than one solution route?", "The board is generated as a perfect maze, so there is one valid route from the source to the goal. Rotating tiles outside that route does not create a second connection."],
+      ["What happens when the pipes connect?", "The ball animates along the completed channel automatically and the round finishes with your score based on time, rotations, and level."],
+      ["What do the four Ball Roll levels look like?", "Easy is a 4×4 board, Medium 6×6, Hard 8×8, and Expert 10×10. Each level adds more tiles and a longer route between source and goal."]
+    ]
+  },
+  "/box-push": {
+    "sections": [
+      [
+        "Think in pushes, not steps",
+        ["A box can only move when the player stands behind it and pushes forward. Before pushing, check the cell behind you: if it is a wall or another box, the push cannot happen. Plan each crate's route as a sequence of pushes and count how many moves each push requires.", "Walls are useful tools. A box pushed against a wall can only move along that wall, which limits where it can go but also helps align it with a target. Use wall lines to guide crates, and keep the open centre for turning corners when necessary."]
+      ],
+      [
+        "Recognising dead squares early",
+        ["A box in a corner away from a target is permanently stuck; a box against a wall can only move along that wall. Before pushing any crate, check the destination square against these dead positions. One careless push into a corner can make the whole puzzle unsolvable even if every other box still looks fine.", "If two boxes block each other in a narrow corridor, move the one with fewer remaining options first. Push it far enough to clear the lane, then reposition the other. Avoid pushing a crate past its target if reversing would be impossible — target alignment matters more than raw progress."]
+      ],
+      [
+        "Planning the finish",
+        ["Work backward from the target squares to the boxes. Which crate can reach the target last, and what space must stay open for that final push? On levels with several crates, assign each box to a target before moving, so you do not accidentally park one box on another's route.", "Undo is available, and restarting a board after a deadlock costs less than trying to rescue a trapped crate. Use undo immediately when you spot a corner trap rather than making more pushes that deepen the mistake.", "If the player gets stuck against a wall, undo the last few moves and check which side of the box needs to be accessible next. Keeping the player on the open side of a box before a long push prevents most wasted moves."]
+      ]
+    ],
+    "faq": [
+      ["Can I pull boxes?", "No. Boxes can only be pushed, never pulled, which is why checking the space behind a box and avoiding corners is essential."],
+      ["How is Box Push scored?", "Points scale with the level base, completion time against par, and move efficiency compared with the par move count."],
+      ["How many boxes are on each level?", "Easy has 2 boxes on an 8×8 floor, Medium 3 on 9×9, Hard 4 on 10×10, and Expert 5 on 11×11."]
+    ]
+  },
+  "/liquid-tube": {
+    "sections": [
+      [
+        "Reading the stacks from the top down",
+        ["Only the top contiguous run of one colour can pour, and it can only land on the same colour or an empty tube. Before choosing a pour, look one level beneath the top colour in both the source and destination tubes. A pour that looks tidy at the surface can bury a colour you need later.", "Group colours together whenever possible. If two tubes both expose the same colour, pouring one onto the other creates a larger run and frees a tube gradually. Avoid splitting a run across different tubes unless you have a clear plan to rejoin it."]
+      ],
+      [
+        "Protecting your empty tubes",
+        ["Empty tubes are the only flexible workspace in the puzzle. Do not fill an empty tube with a mixed colour just because it fits; that removes your ability to stage future moves. Use one empty tube as the main buffer and keep the others available until the layout forces a change.", "When all tubes are nearly full, look for a colour that appears on top in two places and beneath a short run elsewhere. Consolidate that colour to expose the hidden segment, then move the newly freed run into the buffer. On larger 6- and 7-tube layouts, securing one complete colour early creates more breathing room."]
+      ],
+      [
+        "Avoiding locked states",
+        ["A locked state usually happens when every non-empty tube has a different top colour and the empty tube is filled with a colour that has nowhere to go. Before making a pour into the last empty tube, check whether any top colours match elsewhere. If none do, you are about to lose your only buffer.", "Undo is unlimited on many levels, so treat a risky pour as an experiment and reverse it immediately when the result creates a mismatch. Efficiency scoring rewards fewer moves, so a short, confident planning pause usually scores better than trial and error."]
+      ]
+    ],
+    "faq": [
+      ["Can I pour only part of a colour group?", "No. The whole contiguous run of the same colour at the top pours together when the destination has room and matches or is empty."],
+      ["What is the goal of Liquid Tube?", "Every coloured segment must be sorted so each tube contains only one colour, with no mixed stacks remaining."]
+    ]
+  },
+  "/ball-sort": {
+    "sections": [
+      [
+        "Planning before pouring",
+        ["Only the top run of a matching colour can move onto a matching top colour or an empty tube. Look at the layer under each top ball before deciding. A move that exposes a useful colour is often better than one that simply stacks more of the same colour on a tube you will need to clear later.", "Keep complete colours together as early as possible. Once a tube holds a single full colour, you rarely need to touch it again, which reduces visual clutter and leaves the remaining mixed tubes easier to read. Prioritise moves that free a tube completely."]
+      ],
+      [
+        "Getting the most from empty tubes",
+        ["Empty tubes are precious workspace. Avoid pouring a single ball into an empty tube unless it opens a chain of moves or uncovers a colour underneath. On 6-, 7-, and 8-tube levels, one well-timed empty tube can separate two colours that are blocking each other.", "When two exposed colours could both use the empty tube, choose the one that has fewer legal destinations or that will expose a deeper match. Think two pours ahead: after filling the empty tube, which tube becomes free next? If every option leaves no usable move, an earlier pour went wrong."]
+      ],
+      [
+        "Recovering from mistakes",
+        ["If a pour creates a deadlock with no matching tops and no empty tube, undo right away rather than adding more moves. A single misplaced pour can bury a needed colour under a long stack, so fix it at the source. On harder levels, pause before moving the last free ball into a mixed tube.", "Speed and move efficiency both affect score. A short planning pause at the start often saves several correction moves later. Daily boards use the same seed for everyone, so comparing your move count is a good way to see whether your planning is improving."]
+      ]
+    ],
+    "faq": [
+      ["Can I move several balls at once?", "Yes, if they are the same colour and form a contiguous run at the top of the source tube, and the destination has enough space."],
+      ["Does the order of tubes matter?", "No. Any tube can receive balls as long as the top colour matches or the destination is empty."]
+    ]
+  },
+  "/ring-sort": {
+    "sections": [
+      [
+        "Choosing which colour to expose next",
+        ["Only the top ring of a peg can move, so every move either exposes the ring beneath or covers one on the destination. Think about which colour you need to uncover before deciding where to place the top ring. Moving a ring just to get it out of the way is fine, but make sure it lands somewhere that does not bury another needed colour.", "Group rings by colour where possible. Two matching rings on the same peg are closer to a finished stack than two separate singles. When a peg holds several colours, identify the deepest colour you need and plan how to peel the rings above it one by one."]
+      ],
+      [
+        "Using empty pegs as staging space",
+        ["Empty pegs are your only place to reorganise a mixed stack. Keep at least one relatively clear and avoid filling it with a random colour unless it starts a useful chain. On 7- and 8-peg puzzles, an empty peg may need to change purpose several times; that is normal, but each change should expose a useful next move.", "When a stack looks blocked, check whether moving its top ring to an empty peg lets you move the next ring onto a matching neighbour. A single temporary move can unlock a long chain of consolidation. If the chain stops after one move, undo and look for a different colour to peel."]
+      ],
+      [
+        "Planning ahead and using undo",
+        ["Before committing a ring to an empty peg, ask where it will go next. Rings are removed from the top, so a ring placed first becomes the bottom of that stack — it will be the last to leave. Put rings that need to stay together at the bottom and temporary rings on top.", "Mistakes are easy to reverse with undo, so use it when a move buries a colour you immediately need. On larger boards, pause after every few moves and scan all pegs; catching a misplaced ring early saves a long unwinding sequence."]
+      ]
+    ],
+    "faq": [
+      ["Can a ring move onto a different colour?", "No. A ring can only land on a matching colour or on an empty peg, so the destination's top ring or emptiness decides whether a move is legal."],
+      ["How is Ring Sort scored?", "Points scale with level base, solve time against par, and move efficiency compared with the board's par move count. Fewer unnecessary moves preserve the efficiency bonus."]
+    ]
+  },
+  "/bolt-sort": {
+    "sections": [
+      [
+        "Sorting by colour and type",
+        ["Each peg holds a stack of bolts and nuts, and only the top fastener can move. Legal moves require a matching colour on top or an empty peg. Look at the exposed top of every peg before choosing a move; the best move usually consolidates two matching tops or uncovers a colour buried beneath a short stack.", "When several colours are exposed, prioritise the one whose peg has the fewest remaining rings. Finishing a peg completely removes it from your working set and creates an empty peg for staging. That empty space is more valuable than an extra partial stack."]
+      ],
+      [
+        "Avoiding crowded pegs",
+        ["Moving a bolt just to clear space can pile extra rings onto another peg and reduce flexibility. Before moving to an empty peg, check whether the colour beneath the moved bolt is immediately useful. If it is not, the move may create more clutter than it solves.", "On 7- and 8-peg boards, mixed stacks are deeper and mistakes cost more moves. Plan two or three moves ahead so each empty peg transitions from staging area to finished colour and back without trapping the remaining colours. If no legal move appears to make progress, undo the last move and try a different colour."]
+      ],
+      [
+        "Efficiency and deliberate play",
+        ["The score rewards finishing quickly with a low move count, so avoid cycling a bolt between pegs. A calm pause to inspect all tops often finds a direct consolidation that saves two or three moves. Unlimited undo makes experimenting safe, but treat each undo as feedback rather than a default way to play.", "For daily boards, everyone gets the same seeded layout, so comparing scores mainly reflects planning and move efficiency. Review which peg became crowded first — it usually points to the move that should have happened earlier."]
+      ]
+    ],
+    "faq": [
+      ["What is the difference between Bolt Sort and Ball Sort?", "Bolt Sort uses a workshop theme with bolts and nuts, and plays as a colour-sorting peg puzzle: the move rules and goal are the same style, with a separate set of levels and leaderboards."],
+      ["How are moves counted?", "Every legal move of the top fastener to a matching peg or empty peg counts as one move. Fewer moves improve your efficiency score."]
+    ]
+  },
+  "/rubiks": {
+    "sections": [
+      [
+        "Learning the 3×3 layer by layer",
+        ["A reliable beginner method builds the cube in layers: the white cross, the white corners, the middle-layer edges, then the yellow face and last-layer pieces. Each phase uses a small set of algorithms you should learn one at a time rather than all at once. Once a phase is reliable, speed comes from repeating it cleanly, not from adding new moves.", "Do not rotate the whole cube mid-algorithm unless the method requires it; keep the same colour orientation so your muscle memory knows where pieces belong. If a sequence goes wrong, undo the current algorithm steps before trying again instead of improvising."]
+      ],
+      [
+        "Choosing a puzzle size",
+        ["The 2×2 Pocket Cube teaches corner planning and short algorithms with fewer pieces. The Pyraminx is a gentle on-ramp for corner-turning geometry. The 3×3 is the classic challenge, and the 4×4 adds centres and paired edges before the 3×3-style finishing phase. Start with the puzzle whose structure you understand best, then move up once solves feel consistent.", "Each puzzle has its own rhythm. On the 4×4, centre blocks and edge pairing must be kept consistent before the final 3×3 stage; a single mismatched pair can undo minutes of work. On the 2×2, plan the first face with the solved colour and avoid unnecessary cube rotations."]
+      ],
+      [
+        "Practice and scoring",
+        ["Speed comes from smooth finger turns and predictable algorithms, not frantic movement. Practise each algorithm slowly until it becomes automatic, then time it. Short timed solves are more useful than long sessions because fatigue degrades recognition and increases mistakes.", "Scoring rewards finishing under par with few moves, so when learning a new puzzle, prioritise correctness over speed. Once the method is reliable, record where each solve slows down and drill that specific step before returning to full timed attempts."]
+      ]
+    ],
+    "faq": [
+      ["Which Rubik's puzzle should I start with?", "The 2×2 Pocket Cube or Pyraminx are friendly introductions. Move to the 3×3 once you are comfortable planning a few moves and repeating short algorithms."],
+      ["Can I use undo if I make a mistake?", "Yes. Undo is available to step back through moves, which helps you recover from a wrong turn without restarting the whole solve."]
+    ]
+  }
+}

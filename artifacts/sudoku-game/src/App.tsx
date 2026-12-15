@@ -18,6 +18,7 @@ import { ConsentManager } from "@/components/consent-manager";
 import { AndroidAppUpdatePrompt } from "@/components/android-app-update-prompt";
 import { SignInPromptModal } from "@/components/sign-in-prompt-modal";
 import { modeFromQuery } from "@/lib/sudoku-routes";
+import { shouldNoindexPath } from "@/lib/seo-indexing";
 import {
   appOpenPathFromUrl,
   appPathFromAppUrl,
@@ -39,7 +40,12 @@ const Portal = lazy(() => import("@/pages/portal"));
 const SudokuHome = lazy(() => import("@/pages/home"));
 const Guides = lazy(() => import("@/pages/guides"));
 const Articles = lazy(() => import("@/pages/articles"));
+const ArticlePage = lazy(() => import("@/pages/article"));
+const Contact = lazy(() => import("@/pages/contact"));
 const Game = lazy(() => import("@/pages/game"));
+function ArticleRoute({ params }: { params: { slug: string } }) {
+  return <ArticlePage slug={params.slug} />;
+}
 function SudokuBookmarkRoute({ params }: { params: { grid: string; difficulty: string } }) {
   const search = useSearch();
   const urlParams = new URLSearchParams(search);
@@ -232,7 +238,18 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 function Router() {
   const { rewardState, claimReward, dismissReward } = useLoginReward();
   const adsConfiguration = useAdsConfiguration();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+
+  React.useEffect(() => {
+    const content = shouldNoindexPath(location) ? "noindex, follow" : "index, follow";
+    let meta = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "robots";
+      document.head.appendChild(meta);
+    }
+    meta.content = content;
+  }, [location]);
 
   React.useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -333,6 +350,7 @@ function Router() {
               <Route path="/" component={Portal} />
               <Route path="/guides" component={Guides} />
               <Route path="/articles" component={Articles} />
+              <Route path="/articles/:slug" component={ArticleRoute} />
               <Route path="/sudoku/:grid/:difficulty" component={SudokuBookmarkRoute} />
               <Route path="/sudoku">
                 {() => <SudokuHome />}
@@ -574,6 +592,7 @@ function Router() {
                 {(params) => <ChallengeInvitePage token={params.token} />}
               </Route>
               <Route path="/about" component={About} />
+              <Route path="/contact" component={Contact} />
               <Route path="/privacy" component={PrivacyPolicy} />
               <Route path="/account-deletion" component={AccountDeletion} />
               <Route path="/terms" component={TermsOfService} />

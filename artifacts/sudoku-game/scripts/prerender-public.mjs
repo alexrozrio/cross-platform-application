@@ -1,6 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer as createViteServer } from "vite";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const artifactDirectory = path.resolve(scriptDirectory, "..");
@@ -9,6 +13,20 @@ const sourcePath = path.join(outputDirectory, "index.html");
 const siteUrl = "https://playbraingames.online";
 const siteName = "Play Brain Games . Online";
 const openGraphImage = `${siteUrl}/opengraph.jpg`;
+const articleEntries = JSON.parse(
+  readFileSync(path.join(artifactDirectory, "src", "lib", "articles-data.json"), "utf8"),
+);
+const gameGuideEntries = Object.assign(
+  {},
+  ...[1, 2, 3, 4].map((part) =>
+    JSON.parse(
+      readFileSync(
+        path.join(artifactDirectory, "src", "lib", `game-guides-${part}.json`),
+        "utf8",
+      ),
+    ),
+  ),
+);
 
 const SUDOKU_BOOKMARK_GRIDS = [
   { slug: "baby", size: "3×3", label: "Baby", detail: "a compact 3×3 grid with only a few symbols — a gentle introduction to Sudoku logic" },
@@ -100,6 +118,25 @@ const quizDailyChallengePages = QUIZ_DAILY_CHALLENGE_SUBJECTS.map((subject) => (
     ["/challenges", "Challenge another player"],
   ],
   schemaType: "WebApplication",
+}));
+
+const articlePages = articleEntries.map((article) => ({
+  route: `/articles/${article.slug}`,
+  title: `${article.title} | ${siteName}`,
+  description: article.description,
+  heading: article.title,
+  metaLine: `By ${article.author} · Updated ${article.updated} · ${article.minutes} min read`,
+  intro: article.description,
+  sections: article.body.map((section) => [
+    section.heading ?? "",
+    Array.isArray(section.paragraphs) ? section.paragraphs : [section.paragraphs],
+  ]),
+  links: [
+    ...article.related.map((link) => [link.href, link.label]),
+    ["/articles", "All strategy articles"],
+    ["/guides", "Game guides"],
+  ],
+  schemaType: "Article",
 }));
 
 const publicPages = [
@@ -773,6 +810,47 @@ const publicPages = [
       ],
     ],
     schemaType: "AboutPage",
+  },
+  {
+    route: "/contact",
+    title: "Contact Us | Play Brain Games . Online",
+    description:
+      "Contact the Play Brain Games . Online team for support, feedback, bug reports, privacy questions, or account deletion help.",
+    heading: "Contact Us",
+    intro:
+      "Have a question, found a bug, or want to share feedback about the games? Email the team and include the game name and the device or browser you were using when relevant.",
+    sections: [
+      ["General questions and feedback", "Email help@playbraingames.online for gameplay questions, bug reports, feedback, or suggestions. We read every message and usually reply within a few business days."],
+      ["Privacy and account requests", "Email support@playbraingames.online for privacy questions or help with account deletion. You can also use the account deletion page for steps to remove your account and associated data."],
+      ["Business and content enquiries", "Email info@playbraingames.online for partnerships, press, or content corrections."],
+    ],
+    links: [
+      ["/about", "About Play Brain Games"],
+      ["/guides", "Game guides"],
+      ["/articles", "Strategy articles"],
+      ["/privacy", "Privacy Policy"],
+      ["/account-deletion", "Account deletion"],
+    ],
+    schemaType: "ContactPage",
+  },
+  {
+    route: "/profile",
+    title: "Your Profile | Play Brain Games . Online",
+    description:
+      "View your Play Brain Games profile, game statistics, achievements, and progress.",
+    heading: "Your Profile",
+    intro:
+      "Your profile shows your game statistics, achievements, streaks, and saved progress. Sign in with Google to sync progress across devices, or play as a guest without an account.",
+    sections: [
+      ["Progress and statistics", "Completed games, scores, and achievements are recorded so you can track your practice across the games you play."],
+      ["Optional Google sign-in", "Guest play works without an account. Signing in connects your stats, badges, and streaks across devices."],
+    ],
+    links: [
+      ["/", "Return to the games"],
+      ["/guides", "Read the game guides"],
+      ["/privacy", "Privacy Policy"],
+    ],
+    schemaType: "WebPage",
   },
   {
     route: "/privacy",
@@ -3471,8 +3549,39 @@ const publicPages = [
     ],
     schemaType: "CollectionPage",
   },
+  ...articlePages,
   ...sudokuBookmarkPages,
 ];
+
+for (const page of publicPages) {
+  const extra = gameGuideEntries[page.route];
+  if (!extra) continue;
+  page.sections = [...(page.sections ?? []), ...(extra.sections ?? [])];
+  if (extra.faq?.length) {
+    page.faq = [...(page.faq ?? []), ...extra.faq];
+  }
+}
+
+function isIndexableRoute(route) {
+  const normalized = route === "/" ? "/" : route.replace(/\/+$/, "");
+  if (normalized === "/leaderboard" || normalized.startsWith("/leaderboard/")) return false;
+  if (
+    [
+      "/daily-challenge",
+      "/themes",
+      "/challenges",
+      "/jigsaw-challenges",
+      "/account-deletion",
+      "/profile",
+    ].includes(normalized)
+  ) {
+    return false;
+  }
+  if (/\/[^/]*-challenge(?:\/|$)/.test(normalized)) return false;
+  if (/^\/sudoku\/[^/]+\/[^/]+$/.test(normalized)) return false;
+  if (/^\/memory\/[^/]+$/.test(normalized)) return false;
+  return true;
+}
 
 function escapeHtml(value) {
   return value
@@ -3543,14 +3652,25 @@ function buildStructuredData(page, url) {
 }
 
 function buildStaticContent(page) {
+  if (page.bodyHtml) {
+    return `${page.bodyHtml}<noscript><p>JavaScript is required to play the games and use interactive features.</p></noscript>`;
+  }
   const sections = page.sections
-    .map(
-      ([heading, text]) => `
-        <section class="rounded-2xl border border-border bg-card p-5">
-          <h2 class="text-lg font-semibold text-foreground">${escapeHtml(heading)}</h2>
-          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">${escapeHtml(text)}</p>
-        </section>`,
-    )
+    .map(([heading, text]) => {
+      const paragraphs = Array.isArray(text) ? text : [text];
+      const headingHtml = heading
+        ? `\n          <h2 class="text-lg font-semibold text-foreground">${escapeHtml(heading)}</h2>`
+        : "";
+      const paragraphsHtml = paragraphs
+        .map(
+          (paragraph) =>
+            `\n          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">${escapeHtml(paragraph)}</p>`,
+        )
+        .join("");
+      return `
+        <section class="rounded-2xl border border-border bg-card p-5">${headingHtml}${paragraphsHtml}
+        </section>`;
+    })
     .join("");
   const links = page.links
     .map(
@@ -3585,12 +3705,15 @@ function buildStaticContent(page) {
         <a class="mt-4 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href="${page.cta.href}">${escapeHtml(page.cta.label)}</a>
       </section>`
     : "";
+  const metaLine = page.metaLine
+    ? `\n        <p class="mt-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">${escapeHtml(page.metaLine)}</p>`
+    : "";
 
   return `
     <main class="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6" aria-label="${escapeHtml(page.heading)}">
       <header class="rounded-2xl border border-border bg-card px-5 py-6 sm:px-7">
         <p class="text-sm font-semibold text-primary">${escapeHtml(siteName)}</p>
-        <h1 class="mt-2 text-3xl font-serif font-bold tracking-tight sm:text-4xl">${escapeHtml(page.heading)}</h1>
+        <h1 class="mt-2 text-3xl font-serif font-bold tracking-tight sm:text-4xl">${escapeHtml(page.heading)}</h1>${metaLine}
         <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">${escapeHtml(page.intro)}</p>
       </header>
       <div class="grid gap-4 sm:grid-cols-2">${sections}</div>
@@ -3602,18 +3725,47 @@ function buildStaticContent(page) {
     </main>`;
 }
 
+async function renderGuidesStaticHtml() {
+  const previousLocation = globalThis.location;
+  globalThis.location = { pathname: "/guides", search: "", href: `${siteUrl}/guides/` };
+  const vite = await createViteServer({
+    server: { middlewareMode: true },
+    appType: "custom",
+    logLevel: "error",
+  });
+  try {
+    const guidesModule = await vite.ssrLoadModule("/src/pages/guides.tsx");
+    return renderToStaticMarkup(React.createElement(guidesModule.default));
+  } finally {
+    await vite.close();
+    if (previousLocation === undefined) {
+      delete globalThis.location;
+    } else {
+      globalThis.location = previousLocation;
+    }
+  }
+}
+
 async function prerender() {
   let template = await readFile(sourcePath, "utf8");
+  const guidesPage = publicPages.find((page) => page.route === "/guides");
+  if (guidesPage) {
+    guidesPage.bodyHtml = await renderGuidesStaticHtml();
+  }
+  const indexablePages = publicPages.filter((page) => isIndexableRoute(page.route));
 
   for (const page of publicPages) {
     const publicRoute =
       page.route === "/" || page.route.endsWith("/") ? page.route : `${page.route}/`;
     const url = `${siteUrl}${publicRoute}`;
+    const indexable = isIndexableRoute(page.route);
     let html = template;
     html = replaceOnce(html, /<title>[^<]*<\/title>/i, `<title>${escapeHtml(page.title)}</title>`, "title");
     html = replaceMeta(html, "name", "description", page.description);
+    html = replaceMeta(html, "name", "robots", indexable ? "index, follow" : "noindex, follow");
     html = replaceMeta(html, "property", "og:title", page.title);
     html = replaceMeta(html, "property", "og:description", page.description);
+    html = replaceMeta(html, "property", "og:type", page.schemaType === "Article" ? "article" : "website");
     html = replaceMeta(html, "property", "og:url", url);
     html = replaceMeta(html, "name", "twitter:title", page.title);
     html = replaceMeta(html, "name", "twitter:description", page.description);
@@ -3647,7 +3799,7 @@ async function prerender() {
   const lastmod = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${publicPages
+${indexablePages
   .map((page) => {
     const publicRoute =
       page.route === "/" || page.route.endsWith("/") ? page.route : `${page.route}/`;
@@ -3658,7 +3810,9 @@ ${publicPages
 `;
   await writeFile(path.join(outputDirectory, "sitemap.xml"), sitemap);
 
-  console.log(`Prerendered ${publicPages.length} public routes to ${outputDirectory}`);
+  console.log(
+    `Prerendered ${publicPages.length} routes (${indexablePages.length} indexable in sitemap, ${publicPages.length - indexablePages.length} noindex) to ${outputDirectory}`,
+  );
 }
 
 await prerender();

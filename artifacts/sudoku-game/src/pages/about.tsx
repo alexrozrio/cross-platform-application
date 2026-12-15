@@ -1454,7 +1454,9 @@ export default function About() {
         <h2 className="text-base font-semibold text-foreground mb-1">Get in touch</h2>
         <p>
           Feedback, bug reports, or just want to say hi?{" "}
-           <a className="text-foreground font-medium underline underline-offset-2" href="mailto:help@playbraingames.online">help@playbraingames.online</a>
+          <a className="text-foreground font-medium underline underline-offset-2" href="mailto:help@playbraingames.online">help@playbraingames.online</a>
+          {" "}or use the{" "}
+          <a className="text-foreground font-medium underline underline-offset-2" href="/contact/">contact page</a>.
         </p>
       </div>
     </div>

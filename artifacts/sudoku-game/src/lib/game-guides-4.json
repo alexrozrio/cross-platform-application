@@ -1,0 +1,203 @@
+{
+  "/solitaire": {
+    "sections": [
+      [
+        "Opening priorities in Klondike",
+        ["Move Aces and Twos to the foundations as soon as they are exposed, then focus on moves that flip face-down tableau cards. Flipping a hidden card creates new options and is usually worth more than stacking another sequence on a long column. Keep one or two columns ready to receive a King so you can clear space without burying useful cards.", "When choosing between two tableau moves, prefer the one that exposes a face-down card or empties a column. Avoid moving a card just because it can be placed somewhere if the move buries a card you need soon. A short pause before recycling the stock often reveals a safe move you missed."]
+      ],
+      [
+        "Managing the stock and waste",
+        ["Draw-1 levels give you more passes through the stock, so you can afford to scan the tableau before redealing. Draw-3 levels expose fewer cards per pass and hide them longer; treat each pass carefully and avoid wasting a limited redeal on a board that still has obvious tableau moves.", "Before recycling, look for any movable sequence or foundation card that frees a tableau slot. If the waste top can go to a tableau column, do that before drawing again — it reduces clutter and may uncover a playable card beneath. On Hard and Expert with limited redeals, keep a mental count of how many passes remain."]
+      ],
+      [
+        "Recovering from stuck positions",
+        ["If a board looks stuck, undo the last few moves and check whether a different order would have flipped more cards. Unlimited undo makes experimentation safe, but do not simply replay the same sequence. Look specifically for moves that filled an empty column or blocked a King.", "Score rewards foundation progress and a win bonus, while moves themselves can earn points. Efficiency matters, but finishing the deal with a clean foundation is usually the bigger reward. Use the daily challenge to compare strategies on the same shuffle."]
+      ]
+    ],
+    "faq": [
+      ["What is the difference between the Solitaire levels?", "Easy and Medium draw one card per stock click with unlimited redeals. Hard and Expert draw three cards with limited redeals, so every pass through the stock matters more."],
+      ["Can I move cards back from the foundation?", "Standard Klondike usually does not allow foundation cards to return to the tableau. Plan foundation moves only when they do not block a necessary tableau play."]
+    ]
+  },
+  "/spider": {
+    "sections": [
+      [
+        "Building runs with suit awareness",
+        ["Only descending sequences of the same suit move as a unit, so partial mixed-suit runs are fragile. Build longer same-suit chains wherever possible and keep an eye on complete King-to-Ace runs. A completed run clears automatically for a large bonus, so creating and protecting a growing run should guide many of your move choices.", "Empty columns are valuable because any card can start a new column there. Use them to reorganise rather than dumping random Kings. Moving a King to an empty column is worth it when it opens a face-down card or joins a promising sequence; otherwise it may waste the column."]
+      ],
+      [
+        "Dealing stock and planning layers",
+        ["New cards from the stock land on every column, so leave enough flexibility before dealing. Avoid burying a nearly complete run under an incoming card if another column arrangement would keep it accessible. With limited stock deals on Hard and Expert, plan two or three deals ahead rather than dealing whenever progress slows.", "When several legal moves exist, prioritise ones that flip face-down cards or extend same-suit runs. Moving cards back and forth without changing what is exposed costs points and time without improving the board. If a layout stalls, undo the last move and consider whether a different column should have received the card."]
+      ],
+      [
+        "Suit difficulty and focus",
+        ["One-suit Spider is about learning sequence management; two-suit adds tension between colour and suit; four-suit Expert requires careful planning because mismatched sequences cannot move as a stack. On higher suit counts, prefer moves that keep same-suit chains intact and use temporary moves only when they unlock a card.", "Score comes from tableau moves and completed runs, so clearing runs efficiently is the main path to a strong result. If you notice a possible complete run is close, plan how to bring its missing cards together before reshuffling the rest of the board."]
+      ]
+    ],
+    "faq": [
+      ["When do completed runs clear?", "A complete King-to-Ace run of the same suit clears automatically once the sequence is assembled. Cleared runs pay a large score bonus."],
+      ["How many suits does each level use?", "Easy uses one suit, Medium uses two, and Hard and Expert use four suits with different stock-deal limits."]
+    ]
+  },
+  "/freecell": {
+    "sections": [
+      [
+        "Budgeting free cells and empty columns",
+        ["Every card is visible from the start, so FreeCell is a planning puzzle rather than a luck puzzle. Treat your free cells as temporary parking spaces: each card parked there cannot be used until it leaves. Before parking a card, ask whether it unblocks a more useful move than the card currently occupying a free cell.", "Empty columns are even more flexible than free cells because they can hold a stack. Keep at least one column available when possible, and avoid moving a long sequence into it unless that sequence is being completed. The fewer free cells your level provides, the more carefully every parking decision matters."]
+      ],
+      [
+        "Using the supermove rule",
+        ["A stack can move as one unit only when it is a clean alternating-colour descending sequence and you have enough free cells and empty columns to relocate it. The capacity formula is (free cells + 1) × 2^(empty columns), so a single empty column doubles your reach. On Expert with three free cells, planning how to create an empty column can unlock a major rearrangement.", "If a pile must move but exceeds your current capacity, break the sequence into smaller legal moves rather than trying an illegal stack move. Freeing a column first often simplifies the whole board and makes the endgame much faster."]
+      ],
+      [
+        "Getting cards to the foundations safely",
+        ["Sending low cards to the foundations is usually good, but avoid clearing a card that is still needed as a temporary low anchor in the tableau. Work toward exposing Aces and Twos first, then build foundations steadily. Autocomplete will finish a clearly won endgame, so focus your attention on the middle game where structural choices matter.", "Score rewards moves and foundation progress, with a win bonus. Since every deal is visible, a slow careful solve with fewer dead ends generally scores better than rushing into a blocked layout and having to unwind it."]
+      ]
+    ],
+    "faq": [
+      ["Why are all cards face-up in FreeCell?", "FreeCell is designed as a planning game — all cards are visible from the start, so the challenge comes from managing free cells and columns rather than uncovering hidden cards."],
+      ["How many free cells are available?", "Easy starts with six free cells, Medium five, Hard four, and Expert three. Fewer free cells make stack moves tighter and require more careful planning."]
+    ]
+  },
+  "/pyramid": {
+    "sections": [
+      [
+        "Reading the pyramid and exposed pairs",
+        ["All 28 pyramid cards are face-up, arranged in seven tiers. A card can only be removed once nothing covers it, so focus on the exposed cards along the bottom edge first. Pairs summing to 13 are your targets; a King counts as 13 and can be removed alone. Scan the whole exposed set before choosing which pair to remove.", "Prioritise pairs that uncover new cards. Removing two cards from the bottom tier opens the cards above them, while pairing a pyramid card with a waste card only removes one pyramid card. When several pairs are available, choose the one that reveals the most future options."]
+      ],
+      [
+        "Managing the stock and waste",
+        ["The waste pile gives you a second place to find complementary cards. Before recycling the stock, check whether the current waste card can pair with any exposed pyramid card. On Easy and Medium with multiple passes, you can afford to cycle the stock, but on Hard and Expert each pass is limited, so avoid wasting draws on cards you cannot use.", "When you see a King exposed, remove it immediately if doing so opens useful cards. Kings are self-sufficient and do not consume another card, which makes them especially valuable for unlocking the pyramid. Remember that waste recycling costs points, so recycle only when no productive pair remains on the board."]
+      ],
+      [
+        "Planning the clear",
+        ["A winning board requires clearing all 28 pyramid cards. Work from the bottom upward and keep track of the sums you still need. If a tier is blocked, look for a waste card that complements one of its exposed cards rather than forcing a pair elsewhere. Undo is available if a removal order turns out to block the next layer.", "Efficiency and clean pair choices protect your score. A steady scan of exposed cards before each move keeps you from missing an obvious pair and helps you save limited passes for the moments when they matter most."]
+      ]
+    ],
+    "faq": [
+      ["How do cards pair in Pyramid Solitaire?", "Two exposed cards whose values sum to 13 can be removed together. A King is worth 13 and can be removed by itself."],
+      ["What happens when I run out of moves?", "You can draw from the stock to continue. On levels with limited passes, recycling the waste uses one of those passes, so save them for positions with no remaining pair."]
+    ]
+  },
+  "/tripeaks": {
+    "sections": [
+      [
+        "Working down the peaks",
+        ["Only the bottom row of each peak starts face-up. A card flips when both cards covering it have been removed, so every early move should aim to clear the bottom row and expose the next layer. Unlike Pyramid, matching is by rank — one higher or one lower than the waste top — and suits do not matter. Aces wrap to Kings, giving you two possible neighbours for every card.", "When several exposed cards are playable, look at what each one unlocks. Playing a card that reveals another playable card can create a chain, while playing the only card that covers a useful card may be worth saving. Keep the waste top in mind before every move."]
+      ],
+      [
+        "Keeping the waste flexible",
+        ["Stock draws and waste cards are limited on harder levels. Before drawing, check every exposed tableau card for a legal rank match. If none match, draw to change the waste top. Avoid playing a card just because it is legal if it moves the waste top to a rank with no follow-up available anywhere on the board.", "On Medium and Hard, five or three passes require conservation. Clear long chains when they appear, but stop and scan the board before burning a draw. On Expert with a single pass, treating the stock as a last resort is essential."]
+      ],
+      [
+        "Chain planning and score",
+        ["Clearing all 28 tableau cards wins the round and earns the large bonus. A chain of alternating ranks can open multiple peaks at once, so when two cards are both playable, prefer the one that keeps an obvious next rank available. If you lose the chain, look for a card one rank away from the current waste top to restart it.", "Score rewards each tableau card played and penalises waste recycling. A clean solve without unnecessary stock passes will rank higher and also avoids the frustration of running out of draws near the end."]
+      ]
+    ],
+    "faq": [
+      ["Do suits matter in TriPeaks?", "No. Any exposed card with a rank one higher or one lower than the waste top can be played, and Aces wrap to Kings."],
+      ["When does a covered card turn face-up?", "A card flips once both cards directly covering it have been removed. Always clear the bottom tier first to start unlocking higher tiers."]
+    ]
+  },
+  "/crescent": {
+    "sections": [
+      [
+        "Understanding the crescent layout",
+        ["Two decks are arranged into sixteen tableau piles of six cards around a crescent, with eight foundations — one ascending and one descending per suit. Cards move one at a time onto in-suit neighbours one rank apart, with Kings wrapping to Aces. Because single cards only, every card needs a legal path through the tableau before reaching a foundation.", "Start by scanning for obvious foundation moves and for pairs that unlock the top of a pile. With Easy and Medium showing more cards face-up, focus on planning sequences rather than uncovering hidden cards. On Hard and Expert, prioritise moves that expose the next card in a pile."]
+      ],
+      [
+        "Making redeals count",
+        ["Redeals rotate the piles, bringing buried cards forward, but each use costs points and counts against your limit. Before redealing, clear every legal move on the board. The worst use of a redeal is to rotate when a simple tableau move could have opened a new card or advanced a foundation.", "When you do redeal, plan what you hope to expose. On Expert with classic three redeals, each rotation should solve a specific blockage rather than merely shuffle the board. Keep track of cards you need to bring to the top of a pile and choose your moves to align with that goal."]
+      ],
+      [
+        "Foundation transfers and late-game cleanup",
+        ["Cards can transfer between a suit's up and down foundations when their ranks meet, so watch for consolidation opportunities. Clearing cards from the tableau into foundations is the main goal; moving cards back out of a foundation is usually unnecessary and may cost points. Work toward clearing all 96 tableau cards for the win bonus.", "If a board stalls, undo the last few moves and check whether a different order would have exposed a useful card. Crescent rewards patience: one careful chain of single-card moves can open a path that looked impossible."]
+      ]
+    ],
+    "faq": [
+      ["Why can I only move single cards in Crescent?", "The rules allow single-card moves onto in-suit neighbours one rank apart. Planning those single moves in the right order is the core challenge."],
+      ["How many redeals does each level allow?", "Easy shows every card face-up with six redeals, Medium five, Hard four, and Expert uses the classic three redeals."]
+    ]
+  },
+  "/mahjong": {
+    "sections": [
+      [
+        "Spotting free tiles and useful pairs",
+        ["A tile is free when nothing blocks its left or top side. Before removing a matching pair, check whether it unlocks more tiles or opens a new lane under a stack. Removing the only available pair is not always best if a different pair would free a buried group of tiles instead.", "Look for pairs that sit on the top layer or at the edges of stacks, where removing them exposes tiles beneath. Avoid removing pairs in the middle of a long row if doing so only clears empty space and leaves the rest of the layout unchanged. Keep an eye on tiles that are only one blocker away from becoming free."]
+      ],
+      [
+        "Using layout levels to practise",
+        ["Easy two-layer layouts are good for learning the free-tile rule and seeing how removals change the board. Medium and Hard add layers, where a tile may be blocked vertically as well as horizontally. Expert five-layer boards require planning several removals ahead so you do not bury the matching partner of a tile you already exposed.", "When the board offers no obvious pair, look for a different pair earlier in the sequence that would have opened a lane. Undo is useful when a promising pair turns out to deadlock the remaining tiles, so experiment with order rather than restarting immediately."]
+      ],
+      [
+        "Scoring and daily boards",
+        ["Score adjusts for completion speed and efficiency, with hints and undos reducing the efficiency contribution. Faster clears earn more, so once the layout is familiar, plan the removal order in short chains instead of picking isolated pairs. Check for a free pair after every removal — new tiles open up frequently.", "Daily Mahjong deals the same seeded layout to every player, so comparing scores shows how much your lane planning improves. If you use hints, note the kind of pair they point out and try to spot it earlier next round."]
+      ]
+    ],
+    "faq": [
+      ["Which tiles can be matched?", "Identical tiles can be removed only when both are free — that is, nothing covers them from above and neither has a blocker on its left side."],
+      ["What makes a tile blocked?", "A tile can be blocked by a tile stacked above it or by another tile immediately to its left. Removing those blockers can make it playable."]
+    ]
+  },
+  "/traffic-jam": {
+    "sections": [
+      [
+        "Identifying the dependency chain",
+        ["The goal is to clear a path for the highlighted vehicle to exit. Trace its lane to the exit and list every vehicle sitting in that path. For each blocker, check which direction it can move and what other vehicles block that move. This builds a dependency chain, and the first move usually involves a vehicle at the end of the chain rather than the target itself.", "Work backwards from the exit. If a blocker needs to move right but another vehicle occupies the space, that second vehicle must move first. Repeat until you reach a vehicle with an immediate legal move. This reverse analysis is faster than trying random slides and hoping the jam opens."]
+      ],
+      [
+        "Moving cars with purpose",
+        ["Every slide counts toward your move efficiency. Before moving a vehicle, ask whether it advances the dependency chain or frees a lane that another blocker needs. Decorative moves across the board may look busy but only raise your move count. Keep a short plan of two or three moves and re-evaluate after each one.", "On larger 8×8 and 10×10 boards, the dependency chain is longer and vehicles can have two directions of travel. Avoid sliding a vehicle all the way in one direction if half-way is enough to free the next blocker; extra distance is extra moves with no extra progress."]
+      ],
+      [
+        "Recovering from blocked layouts",
+        ["If every route seems blocked, undo a few moves and look for a different order among the last two or three vehicles. Most dead ends come from moving a blocker too far or parking it in a lane another vehicle needs later. Restore the earlier position rather than trying to slide around the mistake.", "Daily Traffic Jam uses the same seeded lot for everyone, so comparing scores highlights efficiency. A clean solve with a clear plan usually beats a fast flailing attempt, and reviewing the dependency chain after a run helps spot patterns for the next board."]
+      ]
+    ],
+    "faq": [
+      ["Can cars move both directions?", "Yes, vehicles slide forward or backward along their lane, but only into empty cells. They cannot turn or move off their row or column."],
+      ["What is the winning condition?", "Clear the blockers so the highlighted vehicle can drive out through the exit. On some levels the goal is to clear the target path; on others the whole jam must be resolved."]
+    ]
+  },
+  "/parking-lot": {
+    "sections": [
+      [
+        "Mapping the exit lane first",
+        ["Your target car must leave through the exit on the right edge. Trace the target's row all the way to the exit and identify every vehicle standing in that row. Those vehicles must move before the target can leave. For each blocker, check whether it moves horizontally or vertically and what empty cells it needs to clear the lane.", "Vertical vehicles in the exit lane need space above or below to move out of the row. Find those empty cells early and keep them available rather than filling them with another vehicle. Work from the blockers' needs backward to the target, and resolve the most constrained blocker first."]
+      ],
+      [
+        "Moving vehicles efficiently",
+        ["Each slide counts toward move efficiency. Move a blocker only as far as needed to clear the lane; sliding it to the far edge may waste moves and block another route. Horizontal vehicles can slide directly along the row, while vertical vehicles may need a two-step plan to enter the row and then leave it.", "On Hard and Expert lots with more vehicles, avoid moving vehicles that do not touch the exit route unless they are needed to free the space for a blocker. Keep the target row as your focus and treat the rest of the lot as support space."]
+      ],
+      [
+        "Handling deadlocks",
+        ["If no blocker can move, check for a vehicle that is parked in a space another blocker needs. Undo the last move that claimed that space and try moving the other blocker first. The lot is compact at 6×6, so small ordering changes can unlock a chain quickly.", "Daily Parking Lot deals the same seeded lot to every player, which makes move efficiency the main differentiator. Review a difficult solve by noting which vehicle moved the most and whether it could have stayed put."]
+      ]
+    ],
+    "faq": [
+      ["Can vehicles move sideways and vertically?", "Each vehicle moves only along its own orientation: horizontal vehicles slide left and right, vertical vehicles slide up and down, and only into empty cells."],
+      ["How do levels differ if the lot is always 6×6?", "Difficulty grows with the number of vehicles packed into the lot and how tightly the exit lane is blocked, not with a larger grid."]
+    ]
+  },
+  "/animal-escape": {
+    "sections": [
+      [
+        "Reading movement arrows as dependencies",
+        ["Each animal moves only in the direction of its arrow and cannot reverse. An animal with a clear path to the edge can leave immediately; an animal whose path is blocked depends on the blockers moving first. Treat the board as a dependency graph: free the animals at the ends of chains first, then work inward.", "Start with animals near the edge and animals pointing toward an open exit. Removing them creates empty tiles that allow another animal to complete its path. If an animal points toward a wall with no route to an exit, it may not need to move at all depending on the level's goal; focus on the animals that must clear."]
+      ],
+      [
+        "Ordering removals on crowded pens",
+        ["On 6×6 and 7×7 levels, two animals may block each other's paths. Identify which one has another possible escape route or fewer blockers, and free that one first. Removing a blocker in the middle of the board without checking the path beyond it can leave the next animal still trapped.", "Use undo freely to explore removal order. A short sequence that looks promising can be reversed immediately if it fails to create a new route. Sketching the chain mentally before tapping saves time on the larger Expert boards."]
+      ],
+      [
+        "Scoring and daily boards",
+        ["Score rewards fast completion and efficient removals, so avoid freeing animals that do not help the chain. Clear a route deliberately rather than tapping every exposed animal. On daily boards, the seed is shared, so the difference between scores comes from how quickly you identify the dependency order.", "If a level stalls, stop and re-scan all arrows. A single missed animal pointing toward an open lane is often the key that unlocks the rest of the board.", "When two animals point at each other through the same lane, decide first which one can leave without moving the other. Clearing that animal opens the lane for the second and shortens the chain right away."]
+      ]
+    ],
+    "faq": [
+      ["Can animals move backwards?", "No. Each animal slides only in the direction shown by its arrow, so you must plan which animals move first to open space for the others."],
+      ["What counts as a win?", "The level is complete when the required animals are freed from the pen, following each animal's one-way movement rules."],
+      ["How many animals are in each level?", "Easy has 8 animals on a 5×5 pen, Medium 13 on 6×6, Hard 15 on 6×6, and Expert 20 on 7×7."]
+    ]
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "/jigsaw": {
+    "sections": [
+      [
+        "A repeatable jigsaw routine",
+        ["Start with the outer edge pieces if they are identifiable, then build recognisable landmarks — faces, lettering, bold shapes, or strong colour boundaries — before filling plain areas. Connecting each new piece to the growing cluster keeps orientation clear and avoids scattering loose pairs across the workspace.", "When a piece does not seem to fit, compare its pattern direction and colour gradient against neighbouring pieces rather than trying random placements. The wrong spot often looks plausible at first glance; checking a second feature such as a line across the piece's edge prevents most misplacements."]
+      ],
+      [
+        "Getting more value from the picture clue",
+        ["The reference image is most useful before you place a large cluster, not when you are down to the last few pieces. Open it early to memorise the overall composition and the positions of two or three landmark features, then close it and work from that mental map. The five-second preview rewards a quick visual check rather than a detailed study.", "With three uses per game, spend them at genuine decision points: one near the start to orient the board, one when a large plain region looks ambiguous, and one late if two remaining pieces could swap. Avoid using a preview just to confirm a placement you already know."]
+      ],
+      [
+        "Board size and pacing",
+        ["The 2×2 and 3×3 boards are quick orientation warm-ups; 4×4 and 5×5 boards add enough pieces to reward a plan. Larger boards have higher base points, but extra moves and tips reduce the final score. Pick the size that lets you finish cleanly rather than the largest board you can scramble through.", "On a 5×5 board, clear one region completely at a time so you always know which pieces remain relevant. If you get stuck, use a piece tip on a single stubborn piece rather than resetting the board. Keeping a calm pace is usually faster than frantic searching."]
+      ]
+    ],
+    "faq": [
+      ["Does the picture clue close automatically?", "Yes. The reference image opens for five seconds and then closes automatically. You can use it up to three times per game."],
+      ["Why did my score drop despite finishing?", "Score combines board size with time, moves, and tips used. Extra moves or clue and piece-tip usage reduce the bonus, so fewer unnecessary moves and hints preserve more of the base score."]
+    ]
+  },
+  "/word-search": {
+    "sections": [
+      [
+        "Scanning letters rather than words",
+        ["Instead of hunting for a whole word shape, scan for its rarest letter. A Q, Z, X, J, or uncommon consonant usually appears only a few times in the grid; check each occurrence in all eight directions. Once the first letter is anchored, the rest of the word is easy to confirm.", "For longer words, check common prefixes and endings — -ING, -TION, -ER — to narrow the search before scanning. On higher levels, remember that words can run diagonally and backwards, so test both directions along each line rather than assuming left-to-right."]
+      ],
+      [
+        "Keeping track of found words",
+        ["Mark a found word immediately so you do not re-scan the same area. Work through the word list in order or prioritise the longest words; longer words are easiest to spot because they cross more cells and have fewer plausible positions. Shorter two- or three-letter words can wait until the board is less crowded.", "If two words overlap, use the shared letters as anchors. Finding one word along a diagonal often reveals letters that start the next word. When you are truly stuck, use a hint on a word you cannot locate rather than tapping random starting letters."]
+      ],
+      [
+        "Difficulty and accuracy",
+        ["Easy and Medium boards use horizontal and vertical placements only; Hard adds diagonals; Expert also hides reversed words. Each step adds directions rather than different vocabulary, so your scanning habits carry over directly. If Expert feels overwhelming, practise on Hard until diagonal scanning becomes automatic.", "Wrong taps cost score, so confirm the full word before selecting its start and end. On mobile, zoom or rotate only if needed and keep your finger light; a steady scan with fewer accidental taps scores better than a rushed sweep."]
+      ]
+    ],
+    "faq": [
+      ["How many hints can I use?", "Each Word Search game allows up to two hints. Use them when a word's starting direction is unclear rather than at the very start of the round."],
+      ["Do all themes use the same difficulty rules?", "Yes. The grid size and directions depend on the selected difficulty; themes change the word list, not the movement rules."]
+    ]
+  },
+  "/jumble": {
+    "sections": [
+      [
+        "Attack the scramble with word patterns",
+        ["Look for common letter combinations first: vowel-consonant patterns, double letters, and familiar endings such as -ED, -ING, -LY, or -TION. Repeating a letter often marks a cluster that must sit together, which sharply reduces the possible words.", "Try building around the vowels. English words nearly always have at least one vowel, and the positions of A, E, I, O, and U suggest syllable breaks. If two vowels appear together, consider common pairs such as EA, EE, OA, or OU before testing separated arrangements."]
+      ],
+      [
+        "Using skips and hints deliberately",
+        ["Skipping a word is a pacing tool, not a loss. Move to the next scramble, keep your rhythm, and return to the skipped word while the round is still open. Often a fresh look or a clue from a later word makes the earlier arrangement click.", "Hints reveal letters of the target word and reduce the number of plausible arrangements. Use a hint when the letters do not form any familiar pattern, not after the first five seconds of thinking. On harder levels with long vocabulary words, one revealed letter can separate two near-identical candidates."]
+      ],
+      [
+        "Building vocabulary speed",
+        ["Jumble rewards flexible thinking more than raw vocabulary size. When a scramble stalls, change the starting letter rather than reshuffling the same arrangement repeatedly. Try prefixes like UN-, RE-, PRE-, and DIS-, or look for a short root word hiding inside the letters.", "Accuracy and speed both affect the score, so avoid submitting guesses rapidly. Make one clear attempt, check that every tile is used, and move on if you are unsure. A steady completion rate with few wrong attempts usually beats a fast start full of corrected guesses.", "When you finish a round, note the words that took longest and try building them again from memory. Repeated exposure to the letter patterns is more effective than simply replaying quickly."]
+      ]
+    ],
+    "faq": [
+      ["Can I return to a skipped word?", "Yes. Every skipped word can be retried before the round closes, so skipping does not forfeit that word."],
+      ["Does a wrong guess end the word?", "A wrong guess counts against your accuracy and score rather than ending the whole round. Check that all letters are used before submitting."],
+      ["Is every word a real English word?", "Yes. Each scramble uses real English vocabulary, and every word can be retried or skipped, so a hard scramble never blocks progress through the rest of the round."]
+    ]
+  },
+  "/quiz/science": {
+    "sections": [
+      [
+        "Question types and topic spread",
+        ["Science questions draw from biology, chemistry, physics, astronomy, and earth science. Most questions test a single concept — a process, a unit, a relationship, or a definition — so identifying the topic quickly narrows the options. Watch for qualifiers such as 'not', 'always', and 'main' that change the intended answer.", "When two options both sound scientific, compare them carefully. One may be a related term rather than the correct answer, or may describe the reverse of the asked relationship. Read the full question before selecting, especially on Expert rounds where distractors are deliberately plausible."]
+      ],
+      [
+        "Pacing a timed quiz",
+        ["Each level has a question count and an overall time window, so you have room to think on most questions and should avoid stalling on one. If a question is taking too long, eliminate the clearly wrong options, choose the most likely answer, and continue. Skipped questions score nothing, while a reasonable educated guess still has a chance of scoring.", "Finish comfortably before the timer expires to protect the speed bonus. If time is running short, answer the easiest remaining questions first and return to hard ones only if the format allows it. Do not sacrifice accuracy on easy questions to chase the clock."]
+      ],
+      [
+        "Study habits for better scores",
+        ["Review missed questions by asking why the correct answer makes sense, not just what it was. A short note about the concept — for example, the difference between mass and weight or the role of chlorophyll — is easier to remember than the exact wording of the question.", "Because the daily Science Quiz gives everyone the same questions, use it as a low-pressure check of your general recall. Regular short attempts across levels build familiarity with question phrasing and improve both speed and confidence.", "Try explaining each answer you miss to an imaginary classmate in one sentence. If the explanation feels vague, the concept is not yet solid and a short review will help more than another timed attempt."]
+      ]
+    ],
+    "faq": [
+      ["How many questions are in the Science Quiz?", "Easy has 5 questions in 2 minutes, Medium 8 in 3 minutes, Hard 10 in 4 minutes, and Expert 12 in 5 minutes. Higher levels have larger point bases."],
+      ["Do skipped questions count against me?", "Skipped questions score nothing. Answering with a sensible elimination is usually better than skipping, provided you keep control of the timer."],
+      ["Is there a time limit for each question?", "The timer applies to the whole round rather than one question at a time. Easy gives 2 minutes for 5 questions, scaling up to 5 minutes for 12 questions on Expert."]
+    ]
+  },
+  "/quiz/maths": {
+    "sections": [
+      [
+        "Estimating before calculating",
+        ["Many maths questions can be narrowed by estimation before exact working. Round numbers to convenient values to see which options are plausible, then calculate with precision only when two choices are close. This saves time on percentages, ratios, and large-number arithmetic.", "Check units and order of magnitude. A result that is ten times too large or has the wrong sign is usually a distractor. For algebra, substitute a simple value or inspect the form of the expression; for geometry, sanity-check the answer against the size of the diagram or the known formula."]
+      ],
+      [
+        "Topics across difficulty levels",
+        ["Easy questions lean on arithmetic and times tables. Medium adds fractions, percentages, and simple algebra. Hard brings geometry, ratio, and multi-step problems, while Expert includes quadratics, logarithms, probability, and trickier simplifying. Knowing the level's topic mix helps you choose the right tool quickly.", "For word problems, translate the sentence into an equation before looking at the answers. Ask what quantity is unknown and what relationship connects it to the numbers given. Writing even a short expression reduces the chance of misreading a two-step problem."]
+      ],
+      [
+        "Time management and accuracy",
+        ["Do not spend a minute on one calculation when the options allow elimination. If you are stuck, move on and come back with fresh eyes; the next question may reset your rhythm. On the final pass, double-check arithmetic signs and any fraction simplification.", "Daily Maths Quiz boards are shared across players, so they are a fair benchmark. Compare your accuracy on different topics and note which ones slow you down. A few focused practice rounds on that topic often yield a bigger score gain than simply playing faster."]
+      ],
+      [
+        "Common calculation traps",
+        ["Watch for questions that ask for a value 'before' a discount, a remainder, or a ratio rather than the first operation that comes to mind. Re-read the final sentence of a word problem to confirm exactly what is being asked. Double-check division and percentage steps where a small arithmetic slip changes the options closest together.", "When an answer looks correct, test it against the original question by reversing the operation. For a percentage increase, for example, check whether applying the complement returns the original number. This takes a few seconds and catches most avoidable errors before they cost points."]
+      ]
+    ],
+    "faq": [
+      ["What maths topics are covered?", "Questions range from basic arithmetic and times tables through percentages, fractions, algebra, geometry, quadratics, logarithms, and probability as difficulty rises."],
+      ["Is the Maths Quiz suitable for children?", "The Easy level uses straightforward arithmetic and suits beginners. Hard and Expert levels add more advanced topics, so choose a level that fits the player's current knowledge."],
+      ["Does the timer run for the whole quiz?", "Yes. Each level gives a single time window for all questions — 2 minutes for Easy up to 5 minutes for Expert — so pace yourself across the round."]
+    ]
+  },
+  "/quiz/gk": {
+    "sections": [
+      [
+        "Reading general knowledge questions carefully",
+        ["General knowledge questions cover capitals, currencies, history, sports, science, and world records. Many questions hinge on one precise word — 'largest', 'first', 'current', or 'national'. Read the whole sentence before looking at the options so an obvious fact does not push you toward a subtly different answer.", "When you do not know the answer, use elimination. Remove options that belong to the wrong category or era. Dates and locations can sometimes be checked against each other; for example, an event that predates a country's founding cannot be associated with that country's modern institution."]
+      ],
+      [
+        "Handling uncertainty and time",
+        ["The quiz has a fixed time window for all questions, so an early stall can cost more than a wrong guess. If two options remain and you cannot decide, choose the one that better matches the wording and move on. Do not leave questions unanswered when the timer presses — a reasoned guess can score while a skip cannot.", "On longer Hard and Expert rounds, pace yourself by question count. Glance at the remaining time periodically and adjust. If the last few questions are easier than the ones before, you may recover some speed; if they are harder, avoid spending all your time on them."]
+      ],
+      [
+        "Building lasting general knowledge",
+        ["Reviewing a missed question is most useful when you connect it to something you already know. Link a capital to a region, a currency to a country, or a historical event to a broader timeline. These connections make facts easier to retrieve under time pressure than isolated trivia.", "The daily GK Quiz is a good habit because everyone answers the same questions. Track your accuracy over a week and notice which categories are strongest. A little targeted reading in your weakest category improves scores faster than repeating random rounds."]
+      ],
+      [
+        "Using context clues",
+        ["Even when a fact is unfamiliar, surrounding details in the question often point toward the right region, era, or category. If a question mentions a river, a hemisphere, or an organisation, rule out options consistently tied to other parts of the world. Use the process of elimination to narrow the list before committing.", "Keep a simple mental map of continents and major timelines. Placing a country or event on that map turns isolated facts into a connected web, which makes unfamiliar questions easier to reason through during a timed round."]
+      ]
+    ],
+    "faq": [
+      ["How is the GK Quiz scored?", "Points combine the level base with accuracy and a speed bonus for finishing under par. Every correct answer adds to your score, while skipped questions add nothing."],
+      ["Does the GK Quiz include current affairs?", "Questions span general knowledge topics including history, geography, sports, science, and world records. The mix varies by round and difficulty."],
+      ["Can I review missed GK questions?", "Review each miss by linking it to a region or historical period. Since daily rounds are shared, comparing results with other players is a useful way to spot weaker categories."]
+    ]
+  },
+  "/maths-operator": {
+    "sections": [
+      [
+        "Reading each equation as a balance",
+        ["Every equation is missing exactly one operator, and only one of +, −, ×, or ÷ makes it true. Instead of trying all four at random, estimate the result of each side with the simpler operator first. If the two sides are far apart, multiplication or division is usually needed to close the gap.", "For subtraction questions, check whether the left side is larger than the right; if not, subtraction cannot work unless negative results are intended. For division, look for numbers that divide evenly. These quick checks reduce the search to one or two candidates almost immediately."]
+      ],
+      [
+        "Mental arithmetic shortcuts",
+        ["Break larger numbers into friendly parts: 14 × 6 is 10 × 6 plus 4 × 6; 96 ÷ 8 is 80 ÷ 8 plus 16 ÷ 8. For addition and subtraction, round to the nearest ten and adjust. These shortcuts are faster and less error-prone than long written arithmetic.", "On Hard and Expert rounds with larger numbers, estimate the magnitude before calculating exactly. A candidate operator that produces a result ten times too high or too low can be rejected at once. This keeps you accurate even when the timer is running."]
+      ],
+      [
+        "Speed without careless taps",
+        ["Accuracy and a clean-round bonus both matter. Confirm the operator after checking the equation; a rushed tap on the wrong button changes the answer and can break a clean streak. If a question is taking too long, re-read the numbers — a misread digit is a common reason for a seeming mismatch.", "Practise with a clear order: scan both sides, estimate, check the leading digit, then pick. After a round, notice whether your mistakes came from arithmetic or from misreading. Each cause has a different fix, and spotting the pattern will improve your score quickly."]
+      ]
+    ],
+    "faq": [
+      ["Is there always exactly one correct operator?", "Yes. Each equation is constructed so exactly one of the four operators produces the shown answer, so there is a unique correct choice."],
+      ["What levels are available?", "Easy runs 10 questions with addition and subtraction, Medium 12 adds small multiplication, Hard 15 uses all four operators, and Expert 20 uses larger numbers."]
+    ]
+  },
+  "/aptitude": {
+    "sections": [
+      [
+        "Identifying the question category first",
+        ["Every aptitude question is labelled with its category, such as Number Series, Analogies, Coding-Decoding, or Logic. Use the label to pick the right method before reading the numbers. A Number Series question needs a rule to be found; an Analogy needs pairs with the same relationship; Coding-Decoding needs a letter or symbol mapping.", "For Number Series, test common rules in order: constant difference, increasing differences, multiplication, alternating patterns, and squares or primes. For logic questions, translate the clues into short statements and eliminate options that contradict even one condition."]
+      ],
+      [
+        "Avoiding plausible distractors",
+        ["The first answer that looks right is often a distractor built from a partial pattern. Check that your rule explains every term or pair, not just the first two. For example, a series that looks like +3, +3 may change to +4 later; verify the whole sequence before choosing.", "In verbal analogies, state the relationship as a short sentence — 'A is the tool for B', 'A is the young form of B' — and test each option against that sentence. A relation that is merely related in topic is not enough; the direction and type of relationship must match."]
+      ],
+      [
+        "Time management across mixed rounds",
+        ["Aptitude rounds mix categories, so switching mental gears is part of the challenge. If one question resists a quick rule, mark your best guess and move on; returning later with a clear head often reveals the pattern. Do not let a single series consume several questions' worth of time.", "Because the daily Aptitude challenge uses the same seeded set for everyone, it is a fair way to compare reasoning speed. Review the categories where you lost time and practise a few questions from that category before the next attempt."]
+      ],
+      [
+        "Working efficiently under the clock",
+        ["Read the question's category label before the prompt so your brain starts in the right mode. For series and coding questions, write a quick shortcut rule or mapping on your mental scratchpad before looking at options. For word problems, underline the final question being asked so you do not solve an intermediate step.", "Skip and return: flag a hard question early and come back only when easier ones are done. A fresh look frequently reveals a simple pattern that was buried under pressure, and protecting time for certain answers is worth more than dwelling on one puzzle."]
+      ]
+    ],
+    "faq": [
+      ["What categories are included in Aptitude?", "Rounds include Mental Math, Word Problems, Analogies, Number Series, Coding-Decoding, and Logic. Each question is labelled with its category so you know which reasoning style to apply."],
+      ["Does Aptitude require prior maths knowledge?", "The questions use school-level arithmetic and logical reasoning rather than advanced mathematics. Accuracy and pattern recognition matter more than calculation speed."],
+      ["How many questions are in an Aptitude round?", "Easy runs 8 questions, Medium 10, Hard 12, and Expert 15. Each question shows a category label so you can choose the right approach."]
+    ]
+  },
+  "/light-connect": {
+    "sections": [
+      [
+        "Routing power from source to bulbs",
+        ["Every bulb must receive a continuous wire route from the power source, and wires cannot cross. Start at the bulbs on the outer edges, which have fewer possible directions, and work back toward the source. A bulb in a corner can often only be reached through one or two adjacent tiles, which pins down the route early.", "Rotate tiles by checking their openings against neighbours rather than visual appearance alone. A straight piece may need to be horizontal or vertical; an elbow must bend toward the next connected tile. If a route hits a dead end, recheck the last junction — a single wrong elbow can block an entire region."]
+      ],
+      [
+        "Planning before you rotate",
+        ["Sketch the full circuit mentally from each bulb to the source before making moves. On 5×5 and larger boards, two bulbs may need to share a corridor or loop around a central obstacle, so deciding which bulb gets which route first prevents conflicts. Work edges inward and leave the centre for last, where branching paths are easier to adjust.", "Efficiency scoring rewards fewer rotations. Avoid turning a tile that is already part of a valid route unless it blocks another connection. When two routes compete for a cell, check which bulb has no alternative path and give that bulb priority."]
+      ],
+      [
+        "Debugging a stuck board",
+        ["If one bulb remains unlit, trace its path back from the bulb to the nearest junction instead of rechecking the whole board. The break is usually a tile turned 90 degrees or an elbow pointing away from the bulb. Look for a route that appears connected visually but has mismatched openings on one edge.", "Undo is available for experiments, so test a route and observe whether the connected region grows. Once you know which turn breaks the circuit, lock the rest of the route and finish the remaining bulbs one at a time.", "If two routes appear to want the same tile, decide which bulb has fewer alternative approaches and reserve that corridor for it. The other bulb can then be routed around the outside."]
+      ]
+    ],
+    "faq": [
+      ["Do all bulbs need power at the same time?", "Yes. The puzzle is solved when every bulb is connected to the power source through a continuous, non-crossing route."],
+      ["Do wires have to fill every tile?", "No. Only the tiles you use need to form valid connections; pieces may remain unused as long as every bulb is powered."],
+      ["How many bulbs appear on each level?", "Easy has 2 bulbs on a 4×4 grid, Medium 3 on 5×5, Hard 4 on 6×6, and Expert 5 on 7×7. Every bulb must reach the single power source."]
+    ]
+  },
+  "/pipe-connect": {
+    "sections": [
+      [
+        "Working outward from the source",
+        ["Find the source and trace its outgoing path one tile at a time. At each step, the next tile must have an opening facing the previous one. Rotate candidates to match and mark the direction you entered from so you do not loop back on yourself. Connected segments showing flow are your confirmation that the route is valid so far.", "When a pipe branches, handle the most constrained outlet first. A corner on the edge has fewer ways out than a central junction, so resolving it early prevents dead ends later. If two branches seem to need the same tile, recheck the route from the source — one of the earlier turns is probably wrong."]
+      ],
+      [
+        "Handling crosses and multiple endpoints",
+        ["Cross pieces must align on both axes; rotating them 90 degrees swaps which pair of openings becomes the horizontal path. Check all four sides of a cross against its neighbours before settling on an orientation. Straights and elbows often have only two valid orientations, so test whether both ends line up.", "On 6×6 and 7×7 boards, the network is larger and dead ends cost more moves. Pause after connecting a major branch and scan the remaining outlets. A pipe that looks isolated may need a temporary route through a tile you were planning for another branch; keep one alternative in mind."]
+      ],
+      [
+        "Keeping rotation counts low",
+        ["Points reward efficient solving, so avoid spinning a tile through unnecessary orientations. Decide the required orientation before tapping; a tile rarely needs more than two rotations once you know its mask. If you lose track, use undo to return to the last confirmed segment rather than toggling nearby tiles.", "If progress stalls, step back and trace from the farthest unconnected outlet toward the source. Working from both directions often reveals the missing link and reduces random rotations on the rest of the board."]
+      ]
+    ],
+    "faq": [
+      ["Can pipes cross?", "Cross tiles are designed to route flow in two directions; use them only where the openings line up on all needed sides. Other pipe pieces cannot pass flow through a side that has no opening."],
+      ["Why do some paths glow?", "Connected segments show the active flow from the source. Use that highlight to confirm which parts of the network are finished and where the next break is."],
+      ["What happens if a pipe points into an empty edge?", "Water only flows through connected openings. A pipe facing the edge or a wall without an outlet will not complete the network, so trace its exit back to the source."]
+    ]
+  }
+}

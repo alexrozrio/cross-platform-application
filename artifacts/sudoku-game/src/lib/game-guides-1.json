@@ -1,0 +1,200 @@
+{
+  "/sudoku": {
+    "sections": [
+      [
+        "How to spot your next move quickly",
+        ["Scan boxes first for a symbol that appears in only one row or column, then follow that line into the surrounding boxes. When a digit is missing from a box, check which cells are blocked by the same digit in crossing rows and columns — that cross-hatching resolves most easy and medium grids without notes.", "Once single candidates run out, scan for pairs: if two cells in a row, column, or box can only hold the same two symbols, those symbols cannot appear elsewhere in that group. Record the pair in notes and move to the next group. Returning to a group after every placement is faster than working one region to a standstill."]
+      ],
+      [
+        "Using notes without turning them into clutter",
+        ["Pencil notes are useful only when they stay current. Write candidates in cells with two or three possibilities, and erase a candidate the moment a placement rules it out. If a row or column fills with tiny notes, step back and look for a naked or hidden single — over-notating often hides an obvious placement.", "On harder puzzles, look for locked candidates: a digit confined to one box inside a row can be removed from the rest of that row, and the same rule applies with row and box swapped. X-wings and colouring chains are advanced tools; practise them on hard grids before attempting expert timed runs."]
+      ]
+    ],
+    "faq": [
+      ["What is the difference between a naked pair and a hidden single?", "A naked pair is two cells in one group that can only contain the same two candidates, so those candidates are eliminated from the rest of the group. A hidden single is a digit that can only fit in one cell of a group even though that cell has other candidates. Both are reliable deductions that avoid guessing."],
+      ["Why does my Sudoku timer run while I think?", "Timed modes reward quick recognition, so the clock continues until you pause or finish. If you are learning a new technique, use a lower difficulty or untimed practice first, then bring the pattern back to timed runs when the moves feel automatic."]
+    ]
+  },
+  "/memory": {
+    "sections": [
+      [
+        "Turn every mismatch into information",
+        ["A mismatch is not a wasted move when you remember both cards. After two cards flip back, store which symbol appeared on the left and which appeared on the right before starting the next pair. If either symbol shows up again, you know where its partner sits and can pair it immediately instead of searching.", "Keep a simple rule for fresh flips: if you know one card of a known pair, reveal its partner first. Only when no known pair is available should you explore unseen cards. This keeps your turn count low and prevents accidental matches from messing up your mental map."]
+      ],
+      [
+        "Scanning patterns for large boards",
+        ["On the 8×4 and 8×8 boards, divide the grid into manageable blocks and sweep left to right, top to bottom. Name positions by corner and edge — top-left, middle-right, bottom edge — so a symbol is tied to a place rather than a sequence. When two identical cards are confirmed, clear them promptly to reduce visual noise.", "If you lose track after a long sequence, don't panic-flip. Stop for a beat, review the most recent two or three reveals, and resume from a known card. A short reset of attention is more reliable than trying to remember the entire board at once."]
+      ],
+      [
+        "Choosing a board size for practice",
+        ["The 2×4 board is ideal for drilling the scan routine; the 4×4 board adds enough pairs to test recall without overwhelming you; the 8×4 and 8×8 boards demand real memory management. A short session on a smaller board followed by one attempt on a larger board is a good training combination.", "Card style affects visual load. Numbers and letters are compact and easy to classify, while themed images carry extra visual detail. If your accuracy drops sharply on one style, practise that style on a smaller board until recognition feels immediate."]
+      ]
+    ],
+    "faq": [
+      ["Is it better to focus on speed or on fewer flips?", "Both matter, but fewer uncertain flips usually improves speed as well. A disciplined scan reduces random exploration, which lowers both flip count and completion time."],
+      ["Does Memory Match work the same way on mobile?", "Yes. The board size and matching rules are identical across devices; use whichever input feels natural and keep the same left-to-right or row-by-row scan order so your muscle memory carries over."]
+    ]
+  },
+  "/nonogram": {
+    "sections": [
+      [
+        "Line overlap is your fastest opening",
+        ["For every clue on a line, calculate the earliest and latest cell each run could occupy. Any cell that falls inside both extremes is definitely filled. A row with clue 5 on 10 cells, for example, must fill at least the middle four cells because runs cannot overlap and need a gap between separate groups.", "Work from the longest clues first. After marking forced filled cells, count the minimum gap cells around the runs and mark those as empty where the line length leaves no room for another arrangement. Clearing impossible cells is just as useful as filling certain ones."]
+      ],
+      [
+        "Alternating row and column deductions",
+        ["A Nonogram is a two-direction conversation. A deduction in a row immediately changes the possible patterns in several columns. After updating a row, scan the affected columns before moving to another row. Once the columns are updated, return to the rows that intersect them.", "When a line has several candidate arrangements, hold off. Instead of guessing one pattern, look for cells that are identical across every valid arrangement. Mark only those common cells, then re-check the perpendicular clues. Guessing a full arrangement is the main cause of late-game corrections."]
+      ],
+      [
+        "Advanced patterns and large grids",
+        ["On 15×15 and 20×20 grids, use edge markers and section the board visually so you do not lose your place. Work in one quadrant at a time while still updating crossing lines across the whole grid. If a clue has a run almost as long as the line, it usually gives the opening that unlocks the rest of the puzzle.", "When you reach a stuck region, check for a line whose filled cells already satisfy part of its clue. A completed short run next to a gap forces the gap empty, which often forces the next run's position. Small forced empties propagate surprisingly far."]
+      ]
+    ],
+    "faq": [
+      ["Why are my marks wrong near the edge?", "Edge deductions are easy to misplace when counting gaps. Recount the total minimum length of the clue including one-cell separators before marking; if it equals the line length, every cell is fixed."],
+      ["Should I fill colours or just black cells?", "The puzzles use filled and empty cells. Focus on determining which cells must be filled and which must stay empty; the picture emerges once every line matches its clue."]
+    ]
+  },
+  "/shikaku": {
+    "sections": [
+      [
+        "Counting rectangle shapes",
+        ["Every clue is an exact area. A 4 could be 1×4, 4×1, or 2×2; a 7 must be 1×7 or 7×1; a 12 offers 2×6, 6×2, 3×4, or 4×3 plus the thin shapes. Listing the possible shapes for each clue tells you which ones fit inside the current open space.", "Large clues near the centre are often constrained because the grid boundary cuts off long rectangles. Small clues near the edge may have only one or two legal placements. Start with the clue whose shape list is shortest in the available space, not simply the biggest number."]
+      ],
+      [
+        "Using boundaries and neighbour clues",
+        ["A rectangle cannot contain another clue, so neighbouring clue cells act as walls. When two clues are one cell apart, neither rectangle can expand through the other. Draw out the empty cells between clues and check whether a clue still has enough room in each direction to reach its required area.", "If a clue cannot fit its area without including a cell that another clue must also claim, that configuration is invalid. Eliminate those shapes early. When a rectangle is forced, mark its border mentally and re-evaluate every clue touching it."]
+      ],
+      [
+        "Maintaining a clean tiling",
+        ["Shikaku is won by leaving no gaps and no overlaps, so track uncovered regions. If an isolated single cell remains with no clue able to reach it, an earlier rectangle was placed incorrectly. Backtrack to the most recent uncertain placement instead of guessing further.", "Work from the outer frame inward. Corners and edges force rectangles more often than the centre, and once the frame is settled the interior has fewer open connections. On 7×7 and 8×8 boards, periodic full-board scans help catch narrow corridors that look solved but still hide an uncovered cell."]
+      ]
+    ],
+    "faq": [
+      ["Can a rectangle contain more than one clue?", "No. Each rectangle must contain exactly one numbered clue, and its area must equal that number. Rectangles also cannot overlap or leave gaps."],
+      ["What is the best first move on an Expert board?", "Look for clues with only thin rectangle options, such as 7 or 11, and corners with large or small areas. Those placements remove the most uncertainty before you commit anywhere near the centre."]
+    ]
+  },
+  "/number-sums": {
+    "sections": [
+      [
+        "Working from extreme clues",
+        ["A row or column clue tells you the total of the selected cells. If a clue is close to the sum of all cells in that line, most cells must be selected; if it is very low, most must be unselected. Find those extreme lines first and mark the obvious cells before touching ambiguous middle rows.", "Count the remaining required total after each selection or exclusion. If the only way to reach the target is to take every remaining cell, do so with confidence. If taking a cell would make the target impossible, exclude it. This running arithmetic is faster than rechecking the whole line."]
+      ],
+      [
+        "Intersecting rows and columns",
+        ["Every cell sits at the intersection of one row clue and one column clue. Choose a cell where both clues are tight, such as a row with two open cells and a column with a near-maximum total. Testing whether that cell is in or out quickly shows whether both clues remain achievable.", "When two lines conflict, use the smaller line first. A line with only two or three undecided cells has few combinations, and each possibility propagates across the grid. Keep a note of which lines are finished — a completed line gives strong constraints to its perpendicular neighbours."]
+      ],
+      [
+        "Avoiding late traps",
+        ["Selecting a cell changes both its row and column totals, so check both before locking it in. A common trap is solving a row in isolation, only to discover the chosen cells make a column target impossible. Re-scan affected columns after every row decision.", "On 6×6 and 7×7 grids, the tap-efficiency score rewards a clean first pass. Think before selecting rather than toggling cells on and off. Undo is available when a test shows a contradiction, but a careful count usually beats trial and error."]
+      ]
+    ],
+    "faq": [
+      ["Can numbers be reused in Number Sums?", "Yes. Each cell contains its own fixed number, and you decide whether that cell counts toward its row and column totals. There is no rule against two selected cells having the same value."],
+      ["How are rows and columns checked?", "A row is correct when the sum of its selected cells matches its row clue. Columns work the same way. The puzzle is solved when every row and column reaches its target simultaneously."]
+    ]
+  },
+  "/color-loops": {
+    "sections": [
+      [
+        "Solving the most constrained pair first",
+        ["Each colour connects two dots with a path that cannot cross another colour. Dots on corners and edges have fewer neighbouring cells, so their routes are more limited. Solve those first and treat the path as a wall that other colours must route around.", "If a pair sits on adjacent cells, connect it immediately. Short pairs consume little space and often separate the board into clearer regions. If a long pair is forced around the edge, draw it early to reveal where the remaining colours can travel."]
+      ],
+      [
+        "Filling every cell without crossings",
+        ["A valid solution covers the entire grid, so empty cells cannot simply be ignored. If a region is cut off from every unfinished pair, an earlier path went the wrong way. Watch for isolated cells and narrow one-cell corridors; they usually belong to a specific colour and force that path's route.", "Plan each path as a full stroke before dragging. Trace from dot to dot, making sure the route leaves enough room for the other colours. A path that looks locally convenient but blocks a corner is rarely correct — undo early and re-route."]
+      ],
+      [
+        "Patterns for larger boards",
+        ["On 7×7 and 8×8 boards, start with edge-hugging routes and small pairs, then fill the interior. Use the parity of the grid and the positions of dots to spot forced turns: a dot near a wall may only be able to leave in one or two directions.", "If two colours compete for a corridor, decide which one has fewer alternatives elsewhere and give it priority. Working by elimination narrows the possibilities until the final colour has only one legal path. If you reach a contradiction, the mistake is usually the most recent path that squeezed another colour's options."]
+      ]
+    ],
+    "faq": [
+      ["Do all cells need to be filled?", "Yes. The goal is to connect every matching pair while covering every cell on the board, with no crossings and no empty squares left over."],
+      ["Can two paths touch?", "Paths may sit beside each other, but they cannot share a cell or cross through one another. Each colour owns its own continuous line."]
+    ]
+  },
+  "/color-fill": {
+    "sections": [
+      [
+        "Treat each target size as a budget",
+        ["Every colour has a seed and an exact number of cells it must eventually fill. Each pour expands that region by one connected cell, so you are spending a fixed budget. Before grabbing an easy cell, check that it does not steal the last space another colour needed to reach its target.", "Start with the smallest or most boxed-in regions. A seed near a corner has fewer growth directions, so its future shape is easier to predict. Fill the cells it clearly needs first, then check how much room remains for the larger regions."]
+      ],
+      [
+        "Avoiding dead ends and overlaps",
+        ["Regions compete for empty cells, and once a cell is claimed it cannot be used by another colour. If a colour's remaining target is larger than the number of cells reachable from its current region, the board is already unsolvable. Count reachable cells before committing a pour near a narrow corridor.", "When two colours could both grow into the same area, choose the one with fewer alternatives. If a region is forced to wrap around another seed, make sure its path does not cut off that seed completely. A quick scan after each pour catches most mistakes early."]
+      ],
+      [
+        "Planning pour order on larger grids",
+        ["On 7×7 and 8×8 boards, pause after the first few pours and sketch the final map mentally. Regions that border each other often form a jigsaw, and their boundaries decide which order works. Filling one colour completely can simplify the rest by removing its cells from consideration.", "Move efficiency matters for score, so avoid backtracking through undo unless you find a real contradiction. A calm, deliberate pour order usually uses fewer moves than trying cells and taking them back. When a colour is one cell short, look for the nearest empty cell connected to its region and check it does not break a neighbour."]
+      ]
+    ],
+    "faq": [
+      ["Does a colour have to fill connected cells?", "Yes. Regions grow only into empty cells adjacent to the existing region, so every colour remains a single connected area."],
+      ["What happens if I overshoot?", "Each colour's target count is fixed. Filling past the target or taking a cell that prevents another colour from reaching its count makes the board invalid; undo the move and try a different order."]
+    ]
+  },
+  "/find-number": {
+    "sections": [
+      [
+        "A consistent sweep beats random looking",
+        ["Start each search from the same corner and sweep in a fixed pattern — row by row, or clockwise around the edge then inward. A predictable order reduces the chance that your eyes skip a cell and makes it easier to resume after finding a number.", "On Easy and Medium boards, numbers stay in place, so you can remember rough locations and move directly to likely regions. Even there, keep the sweep as a fallback: when the target is not where you expected, restart the pattern rather than scanning randomly."]
+      ],
+      [
+        "Handling reshuffle levels",
+        ["On Hard and Expert, the remaining numbers move after every correct pick. Treat each round as a fresh board: locate the target quickly, tap it, then reset your sweep at a corner. Trying to hold the old layout in memory is counterproductive because it is guaranteed to be wrong.", "Speed comes from fast visual grouping. Look for the digit's shape and scan in chunks of rows rather than one cell at a time. Peripheral vision can catch a matching number while you sweep; trust a consistent scan more than a sudden hunch."]
+      ],
+      [
+        "Protecting accuracy and score",
+        ["A wrong tap trims your score and costs time, so do not click until the target is clearly identified. On crowded 9×9 and 10×10 boards, distinguish similar digits carefully — 6 and 8, 3 and 5, 1 and 7 are common confusions. A quarter-second check is cheaper than a penalty.", "Use the hint sparingly when a target is genuinely hidden near the edge or among visually noisy neighbours. If you find yourself missing numbers in the same area repeatedly, slow down and adjust your scan distance from the screen rather than tapping faster."]
+      ]
+    ],
+    "faq": [
+      ["Why did the numbers move after I tapped one?", "On Hard and Expert levels, the remaining numbers reshuffle after every correct pick. Re-scan the board from your usual starting corner instead of relying on old positions."],
+      ["Does a wrong tap end the round?", "A wrong tap costs score and time rather than instantly ending the game. Keep taps deliberate, especially on the denser Expert grids."]
+    ]
+  },
+  "/odd-images": {
+    "sections": [
+      [
+        "Systematic comparison instead of guessing",
+        ["The odd image usually differs by one attribute: colour, orientation, size, or a missing detail. Compare tiles in small groups — two neighbours at a time or one row at a time — rather than staring at the whole grid. The difference is easier to notice when your attention moves methodically.", "Check the most common features first: main colour, then direction, then small details. If most tiles share a pattern, scan for the tile that breaks it. Once you spot a candidate, verify it against at least two neighbours before tapping so you do not confuse a subtle rendering difference with the intended odd one."]
+      ],
+      [
+        "Pacing across larger grids",
+        ["Easy and Medium grids have fewer tiles and fewer questions, so a brisk rhythm works well. On Hard and Expert, the grid is denser and the differences are subtler. Start each new grid with a fresh edge-to-edge sweep rather than carrying over the previous pattern.", "If a tile looks different but you are unsure, park it mentally and continue scanning. Often a second candidate appears and the contrast makes the real odd image obvious. Guessing early costs accuracy; a short second pass usually resolves the uncertainty."]
+      ],
+      [
+        "Using rounds to train visual scan",
+        ["Odd Images is good practice for visual search games such as Find the Number and Word Search. The common skill is holding a target feature in mind while scanning without losing your place. Keep your eyes moving at a steady speed and avoid double-checking the same tile repeatedly.", "After a round, notice which kind of difference fooled you — colour, rotation, or a missing feature. That tells you what to prioritise on the next grid. Over a few sessions, your first-pass detection rate improves noticeably.", "On larger grids, start at a corner and work across rows so no region is skipped. If you find yourself scanning the same tile twice, pause and restart the sweep from the opposite edge."]
+      ]
+    ],
+    "faq": [
+      ["How many questions are in each level?", "Easy uses a 3×3 grid with 5 questions, Medium 4×4 with 8, Hard 5×5 with 10, and Expert 6×6 with 12. The grid grows along with the number of rounds."],
+      ["Are wrong taps penalised?", "Yes. Wrong picks cost time and reduce your accuracy contribution to the score, so verify the odd tile against its neighbours before tapping."],
+      ["How does Odd Images scoring work?", "Correct picks raise your accuracy component and finishing under par time adds a speed bonus; wrong taps cost points and time."]
+    ]
+  },
+  "/memory-order": {
+    "sections": [
+      [
+        "Encoding the sequence in two channels",
+        ["While the images flash, repeat their names silently in order and picture them moving along a short path, such as left to right. Combining a verbal label with a spatial path gives you two chances to recall each step if one channel fades.", "Group the sequence into blocks of three or four. Say the first block, pause briefly, then the second block. This chunking keeps long sequences manageable and makes recall feel like retrieving a few short lists instead of one overwhelming chain."]
+      ],
+      [
+        "Rehearsing before the recall starts",
+        ["Use the short gap between the display phase and your turn to replay the sequence once from start to finish. Do not add new information or second-guess the order during this rehearsal. If you blank on a middle item, focus on the surrounding items — one often pulls the other back.", "During recall, keep a marker in your mind for where you are in the sequence. If two images look similar, use their position in the sequence as the tiebreaker. Tapping carefully also prevents a slip that forces you to start over."]
+      ],
+      [
+        "Progression and practice",
+        ["Move up a level only when you can recall the current sequence length consistently without hints. Longer sequences and shorter display times increase pressure, so accuracy on the lower level is the strongest sign you are ready. A single rushed attempt on Expert is less useful than two clean rounds at Hard.", "Practice in short sessions. Five focused minutes of ordering images is mentally tiring; a break keeps recall sharp. If your accuracy drops sharply after several rounds, stop and return later rather than pushing through errors.", "If you make a mistake during recall, note the step where the order broke and rehearse that middle fragment before the next attempt. Most misses happen in the middle of a sequence, where the beginning and end are stronger anchors."]
+      ]
+    ],
+    "faq": [
+      ["Can I replay the sequence during my turn?", "No. The images flash once during the display phase, then you enter the order from memory. Hints are available if you lose the thread."],
+      ["Do image styles change the difficulty?", "The images may look different, but the task is always the same: remember the order in which they appeared. Use the style whose shapes are easiest for you to name or distinguish."],
+      ["Can I pause during the view phase?", "Pausing freezes the timer but not the sequence display. Keep your full attention on the flashing images so you do not miss an item."]
+    ]
+  }
+}

@@ -1,0 +1,405 @@
+[
+  {
+    "slug": "how-to-get-better-at-puzzle-games",
+    "title": "How to Actually Get Better at Puzzle Games",
+    "description": "The training habits that improve puzzle performance faster than raw playtime — pattern recognition, deliberate practice, review, and knowing when to walk away.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Most players improve at puzzle games by playing more. That works — up to a point. During the first few weeks, repetition teaches the interface, the basic rules, and the most obvious patterns. Past that beginner stage, raw repetition mostly reinforces whatever habits you already have, including the inefficient ones. The players who keep climbing are the ones who practise deliberately: they isolate one skill, drill it with intention, and then return to full games.",
+          "Deliberate practice does not require a coach or a spreadsheet. It only requires that each session has a specific target. Pick one technique — say, reading Nonogram clues from the overlapping ends of a line, or planning three moves ahead in Box Push — and spend ten focused minutes on puzzles chosen to exercise it. When the technique starts to feel automatic, choose the next target."
+        ]
+      },
+      {
+        "heading": "Separate learning time from testing time",
+        "paragraphs": [
+          "A common mistake is to treat every game as a test. When you are trying to learn a new technique, a low score is expected because you are interrupting your usual rhythm to think differently. If you judge every practice board by its leaderboard rank, you will retreat to the familiar approach whenever the new one feels slow.",
+          "Make the distinction explicit. During learning sessions, play one level below your best and focus on using the target technique even if it costs a few seconds. During testing sessions, play at or above your usual level and aim for a clean score. Alternate between the two across the week rather than trying to learn and set a personal best on the same run."
+        ]
+      },
+      {
+        "heading": "Pattern recognition beats speed",
+        "paragraphs": [
+          "In almost every puzzle on this site, the winning skill is recognising a pattern, not reacting faster. Minesweeper numbers, Sudoku candidates, Ball Sort colour chains, Nonogram overlaps, and Shikaku areas are all finite pattern libraries. Experts appear to see them instantly because they have seen them hundreds of times and given them names.",
+          "Every game you play is pattern exposure, but variety accelerates the process. Playing several related games forces you to compare structures instead of memorising one board layout. A player who spends time on Ball Sort, Liquid Tube, and Ring Sort develops a general sense for stack sorting that transfers between all three. Likewise, Minesweeper pattern reading and Sudoku elimination both train constraint checking."
+        ]
+      },
+      {
+        "heading": "Review failures for one minute",
+        "paragraphs": [
+          "When you lose or stall, ask what pattern you missed instead of replaying immediately. One minute of honest review is worth ten minutes of another attempt. The review has three simple questions: where did the position start going wrong, what clue or option did I ignore, and what check would have caught it earlier?",
+          "On timed games, check the result screen too. Notice whether the score was hurt more by time, mistakes, or extra moves. A run that finished two seconds over par usually needs pacing work; a run with several wrong taps needs a slower decision rule. Diagnosing the cause turns a vague feeling of frustration into a concrete next drill."
+        ]
+      },
+      {
+        "heading": "Manage your mental energy",
+        "paragraphs": [
+          "Puzzle performance degrades sharply when you are tired, distracted, or tilted. A string of mistakes usually means fatigue, not lack of skill — the fix is a break, not more effort. Set a session length before you start, take real breaks away from the screen, and treat daily challenges as a warm-up rather than a final exam.",
+          "Working memory is the bottleneck in logic and memory games. Short sessions separated by rest outperform marathon sessions because each session starts with a fresh attention span. Ten to fifteen minutes of focused play is often more productive than an hour of half-attention scrolling between games.",
+          "Track your best scores over weeks, not days. Daily variance is huge; one unlucky deal or one rushed evening can swing a score dramatically. Weekly trends are what actually show improvement. If a game has stopped improving for two or three weeks, change one variable — difficulty, session length, or the technique you are drilling — instead of grinding harder."
+        ]
+      },
+      {
+        "heading": "Build a simple weekly routine",
+        "paragraphs": [
+          "A balanced routine combines three ingredients: a daily challenge for consistency, one focused practice block for a weak technique, and one relaxed session for variety. The daily challenge gives you a fair benchmark because everyone solves the same seed. The focused block gives you a concrete skill to improve. The relaxed session keeps the hobby enjoyable and exposes you to new patterns.",
+          "At the end of each week, write down one thing that improved and one thing that still feels slow. That short note becomes the focus for the following week. Improvement in puzzle games is rarely a straight line, but deliberate attention turns slow progress into steady progress."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/articles/memory-techniques-for-card-and-tile-games", "label": "Memory techniques" },
+      { "href": "/articles/logic-puzzle-solving-methodology", "label": "Logic puzzle method" },
+      { "href": "/articles/daily-challenge-habits", "label": "Daily challenge habits" },
+      { "href": "/guides", "label": "Game guides" }
+    ]
+  },
+  {
+    "slug": "memory-techniques-for-card-and-tile-games",
+    "title": "Memory Techniques for Card and Tile Games",
+    "description": "Chunking, spatial anchoring, verbal rehearsal, and mnemonic links — practical memory methods for Memory Match, Memory Order, Mahjong, and sequence puzzles.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Memory games feel like raw recall, but the top players are not born with better memories — they use techniques. The single most effective one is chunking: instead of memorising twelve individual card positions, group them into three clusters of four and remember each cluster as a small picture or story. The brain stores grouped information far more efficiently than a long unordered list.",
+          "Spatial anchoring is the second tool. Fix a mental grid over the board — top-left corner, top edge, centre, bottom-right — and attach each item to a location rather than a sequence. Locations are easier to recall than lists because the brain already dedicates a large amount of processing to space. When you picture where a symbol sat, the location often brings the symbol back with it."
+        ]
+      },
+      {
+        "heading": "Chunking cards into clusters",
+        "paragraphs": [
+          "In Memory Match, avoid trying to remember the whole board at once. Instead, divide the layout into regions: for example, the first two rows on the left and right, then the bottom half. As you flip cards, file each revealed symbol into its region. A mismatch still gives you two useful facts: these two symbols do not match each other, and here is where each one lives.",
+          "When a new card appears that you have seen before, retrieve the earlier location instead of flipping randomly. The most common beginner mistake is recognising a symbol but not trusting the memory of where it was. A consistent scan order — left to right across each row — makes those positions easier to predict because your eyes already associate the symbol with a row and side of the board."
+        ]
+      },
+      {
+        "heading": "Spatial anchoring on larger boards",
+        "paragraphs": [
+          "On 8×4 and 8×8 boards, naming locations with landmarks helps. The corners and edges are anchors: a star in the top-left corner is easier to keep than a star somewhere near the middle. Work inward from the edges and use the board's symmetry to group pairs. If two cards with the same symbol appear on opposite sides, remember the pair as a line across the board rather than as two separate entries.",
+          "Do not try to hold every revealed card in perfect detail. Prioritise cards that are likely to pair soon: the second card of a symbol you have only seen once is valuable, while the fourth card of a symbol can be noted and released. This active forgetting keeps working memory free for the pairs that immediately matter."
+        ]
+      },
+      {
+        "heading": "Verbal rehearsal for sequences",
+        "paragraphs": [
+          "For sequence games like Memory Order, subvocalise the pattern as you watch: left, up, right, down. Turning visual information into words gives it a second encoding pathway — if the visual memory fades, the verbal one often survives. Keep the words short and rhythmic so they do not compete with the mental image.",
+          "Chunk longer sequences into groups of three or four and insert a tiny pause between groups. A sequence of eight images becomes two groups of four, which is much easier to hold than eight unrelated items. Rehearse during the short gap between rounds; five seconds of silent repetition beats one extra round of exposure almost every time."
+        ]
+      },
+      {
+        "heading": "Mnemonic stories for image symbols",
+        "paragraphs": [
+          "When the images are recognisable objects rather than abstract shapes, link them into a brief story. A rocket, an apple, a key, and a cat can become the sentence 'The rocket delivered apples to the key cat.' The stranger and more active the image, the better it tends to stick. This technique works especially well in Memory Order and Mahjong, where matching identical tiles also benefits from remembering what you have already exposed.",
+          "In Mahjong Solitaire, memory is less about sequences and more about tracking which tiles have become free. Keep a short mental list of exposed pairs you chose not to remove yet. Before taking a pair, ask whether it unlocks another tile; if not, remember it as a future option. A small amount of deliberate tracking prevents the classic mistake of removing the wrong pair and stranding a tile underneath."
+        ]
+      },
+      {
+        "heading": "Common mistakes and a practical drill",
+        "paragraphs": [
+          "The biggest memory-killing mistakes are rushing, flipping without a plan, and trying to memorise everything equally. Speed comes from reducing uncertain flips, not from tapping faster. If you notice yourself clicking random cards to 'see what happens', pause and return to the scan pattern.",
+          "A simple daily drill takes three minutes: play one Memory Match board using only a fixed scan order and say each symbol's location out loud. Then play one Memory Order round using grouping and a short rhythm. Keep the sessions short and consistent; memory skills respond strongly to spaced practice, and a few focused minutes each day will outperform an occasional long session."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/memory", "label": "Play Memory Match" },
+      { "href": "/memory-order", "label": "Play Memory Order" },
+      { "href": "/mahjong", "label": "Play Mahjong Solitaire" }
+    ]
+  },
+  {
+    "slug": "logic-puzzle-solving-methodology",
+    "title": "A Reliable Method for Logic Puzzles",
+    "description": "How to approach Nonogram, Sudoku, Number Sums, and Shikaku systematically — constraint propagation, marking eliminations, and why guessing is the enemy of speed.",
+    "minutes": 6,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Logic puzzles share one underlying mechanic: constraints. Every clue, number, or rule eliminates possibilities. Solving fast is not about thinking harder — it is about applying the most restrictive constraint first and letting the deductions cascade. A consistent method prevents you from staring at the board waiting for inspiration.",
+          "The core loop has four steps. Identify the clue or group with the fewest legal options. List what it forces. Record the consequence as a mark or placement. Then re-check the groups affected by that change. Repeat. Most easy and medium puzzles can be finished with this loop alone; harder puzzles need the same loop with more advanced eliminations and careful note-keeping."
+        ]
+      },
+      {
+        "heading": "Start with the most restrictive clue",
+        "paragraphs": [
+          "In Nonogram, that means starting with clues whose minimum length nearly fills the line. A 7-length clue on an 8-cell row has only two possible placements, and the overlap between them guarantees several filled cells immediately. In Number Sums, it means intersecting row and column clues, which give you two equations for one cell. In Shikaku, it means corner clues and large-area clues, which have only a handful of legal rectangle shapes.",
+          "Ask a simple question before touching the board: which clue has the least freedom? Freedom can be measured by counting legal placements, remaining cells, or compatible neighbours. The clue with the fewest options is the cheapest place to make progress, and solving it shrinks the options of nearby clues."
+        ]
+      },
+      {
+        "heading": "Nonogram line overlap in practice",
+        "paragraphs": [
+          "For a Nonogram line, compute how far each run can slide. If a run must cover a certain cell no matter where it starts, mark that cell filled. Then count the minimum empty gaps between runs; those gaps consume space and can force additional cells. Alternate between rows and columns after every change, because a filled cell in one direction immediately constrains the perpendicular clue.",
+          "When a line has several valid-looking layouts, do not commit to one. Mark only the cells that are true in every layout. Guessing a layout creates a branch that may be wrong and will later need to be undone. The method is deliberately conservative: only mark forced cells, then let the new marks force more."
+        ]
+      },
+      {
+        "heading": "Sudoku eliminations and Number Sums intersections",
+        "paragraphs": [
+          "In Sudoku, start with naked singles and hidden singles. When those run out, look for naked pairs and triples, pointing pairs, and box-line reduction. Pencil marks make these patterns visible. If you reach a point where you want to guess, scan the grid for a group with only two candidates — a tiny branch is often cheaper than aimless guessing, but in general the deduction you skipped is faster than the guess you make.",
+          "In Number Sums, row and column clues overlap at every cell. Pick a cell that belongs to two restrictive clues, such as a row with only two unfilled cells and a column with a high target sum. Test the small set of possibilities against both clues. Extreme sums — very low or very high — usually pin down the selection quickly, and those placements unlock the cross-referencing."
+        ]
+      },
+      {
+        "heading": "Why guessing costs more than it saves",
+        "paragraphs": [
+          "A guess feels like progress, but it usually creates a branch you must later unpick — and unpicking is slower than the deduction you skipped. Train yourself to ask 'what is forced?' before 'what might work?'. If nothing is forced, widen your search to the next-most-constrained line rather than guessing in place.",
+          "There is an exception in timed modes where branching is faster than deep reasoning, but it should be deliberate and local. Mark the guess clearly in your mind so that if it fails you can return to the exact decision point. Never stack multiple unresolved guesses on top of each other; that is how a small uncertainty becomes an unsolvable mess."
+        ]
+      },
+      {
+        "heading": "Mark eliminations as you go",
+        "paragraphs": [
+          "A cell proven empty is as valuable as a cell proven filled — it shrinks every remaining clue. In logic grids and Nonogram, explicitly marking excluded cells prevents you from reconsidering the same possibility five times. The same principle applies to Sudoku candidates: remove a candidate the moment a placement rules it out, rather than hoping you remember later.",
+          "Good notation is not busywork; it is external memory. The less time you spend holding already-proven facts in your head, the more attention you have for the next deduction. Keep your marks current and your solving loop consistent."
+        ]
+      },
+      {
+        "heading": "Building speed without mistakes",
+        "paragraphs": [
+          "Speed in logic puzzles comes from eliminating the need to re-scan. Keep a consistent work order — always start from the same corner, always check the same clue types first — so your eyes find the next deduction automatically. On timed modes, finish the easy deductions before attempting hard ones. A partially-complete accurate board outscores a fast guess that needs undoing.",
+          "After each timed solve, spend thirty seconds reviewing where time went. Was there a long pause on a pattern you eventually knew? Did a wrong placement cost several correction moves? That review tells you which technique to drill next, turning a single puzzle into a reusable lesson."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/nonogram", "label": "Play Nonogram" },
+      { "href": "/sudoku", "label": "Play Sudoku" },
+      { "href": "/number-sums", "label": "Play Number Sums" },
+      { "href": "/shikaku", "label": "Play Shikaku" }
+    ]
+  },
+  {
+    "slug": "spatial-reasoning-and-tiling-puzzles",
+    "title": "Spatial Reasoning for Tiling and Sorting Puzzles",
+    "description": "Mental rotation, empty-space planning, and backward analysis for Slide Puzzle, 2048, Ring Sort, and traffic-style puzzles.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Spatial puzzles reward a skill most people never practise: rotating objects in their head before touching them. In Slide Puzzle, visualising the tile's path two moves ahead prevents the classic mistake of pushing a tile away from its goal. In 2048, thinking about how the board will look after the next merge prevents scattering large tiles into opposite corners.",
+          "The good news is that spatial reasoning improves quickly with focused practice. The trick is to slow down for a moment before each move and ask what the board will look like afterward. Most losses in spatial puzzles come from a single rushed move that closes the only useful space, not from a lack of raw intelligence."
+        ]
+      },
+      {
+        "heading": "Plan backwards from the goal state",
+        "paragraphs": [
+          "In sorting puzzles like Ring Sort, Bolt Sort, and Ball Sort, the equivalent skill is planning backwards from the goal state. Ask 'what must be true before the last move?' and work your way back. The final state has each colour on its own peg or tube, so the penultimate move must complete the last mixed stack. That backwards question often reveals the best opening move.",
+          "Backwards planning also helps in Box Push and Traffic Jam. In Box Push, imagine the final row of crates on their targets, then ask which crate could have arrived last and where the player must stand to push it. In Traffic Jam, identify the target vehicle's exit path and work backwards through the vehicles that must move first. Dependencies become clearer in reverse."
+        ]
+      },
+      {
+        "heading": "Treat empty space as a resource",
+        "paragraphs": [
+          "In sliding and sorting puzzles, empty space is the only resource that lets you reorder things. Wasting it — filling the last gap with a tile that does not need to move — is the most common way players lose winnable positions. Treat empty cells and empty pegs like money: spend them only when the return is clear.",
+          "In 2048, empty cells are your escape route. Keeping one side clear lets you slide in any direction without disturbing your corner. In Ring Sort, an empty peg is a staging area for the next colour group; using it to hold a single stray ring may be necessary, but leaving it cluttered removes your flexibility. When a board looks deadlocked, the answer is almost always 'I spent my empty space badly', not 'the puzzle is impossible'. Undo and look for the move that wasted it."
+        ]
+      },
+      {
+        "heading": "Slide Puzzle row-by-row method",
+        "paragraphs": [
+          "For Slide Puzzle, solve from the top-left corner and lock each row in place. Place tile 1, then tile 2, working along the top. When you reach the end of the row, bring the last two tiles of the row into position as a pair before settling them. Then move to the next row while keeping the solved strip untouched.",
+          "The same idea applies to columns: solve the first column and top row, then reduce the unsolved region to a smaller puzzle. The blank space should stay near the area you are working on. If a tile has to move temporarily out of place, make that move deliberately and know how you will bring it back."
+        ]
+      },
+      {
+        "heading": "2048 corner strategy and snake layout",
+        "paragraphs": [
+          "In 2048, keep your largest tile in a corner and build a descending snake pattern along the edges. Avoid swiping in the direction that breaks the corner unless you have no legal alternative. Small merges early keep the board clean; saving a merge for later is only useful if it creates space now rather than cluttering the centre.",
+          "On larger 5×5 and 6×6 boards, the extra space changes the rhythm. You can afford more setup moves, but the same principle holds: a stable corner and a clear path for the small tiles. Undo is useful when a swipe strands a high tile or destroys your only escape column; use it immediately rather than trying to repair a broken structure."
+        ]
+      },
+      {
+        "heading": "A quick spatial drill",
+        "paragraphs": [
+          "Before making any move on a new board, pause for two seconds and name the move you would make if you had to finish in half the moves. On Slide Puzzle, trace the blank's path. On 2048, identify which edge is your anchor. On Ring Sort, point to the peg you intend to keep empty. This tiny pause builds the habit of looking before moving and reduces wasted moves across every spatial game."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/slide-puzzle", "label": "Play Slide Puzzle" },
+      { "href": "/game-2048", "label": "Play 2048" },
+      { "href": "/ring-sort", "label": "Play Ring Sort" }
+    ]
+  },
+  {
+    "slug": "speed-vs-accuracy-in-timed-games",
+    "title": "Speed vs Accuracy: Scoring Timed Games",
+    "description": "How points, par times, mistake penalties, and efficiency bonuses actually work — and why a slightly slower clean run often beats a fast sloppy one.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Every timed game on this site uses a variant of the same formula: a level base multiplied by a time factor and an efficiency or accuracy factor. Understanding the trade-off is the difference between chasing leaderboards and actually climbing them. The base depends on the level you selected; the multipliers decide how much of that value you keep.",
+          "The time factor rewards finishing under par — but it decays gently. Finishing a little faster than par gives a bonus, while finishing far past par simply gives less of a bonus rather than zero. The accuracy factor is harsher: a single wrong tap, misplaced move, or unnecessary undo can erase several seconds of speed advantage. On most games, the optimal strategy is 'fast but never sloppy', not 'as fast as possible'."
+        ]
+      },
+      {
+        "heading": "Reading the par time correctly",
+        "paragraphs": [
+          "Par time is not the expected finishing time — it is the threshold for full marks. Finishing at 90% of par usually still scores well; finishing at 60% of par with three mistakes often scores worse. Use par as a pace target, not a deadline. If par is two minutes and you are at 90 seconds with no mistakes, you are in a strong position; rushing the last stretch risks a penalty larger than the seconds you could save.",
+          "Par move counts work the same way. In efficiency-scored games such as Ball Roll, Ring Sort, Number Sums, and Shikaku, the score compares your moves against a reference count. Extra moves reduce the efficiency multiplier. This does not mean you should avoid useful setup moves; it means you should avoid moves that do not change the position in a meaningful way."
+        ]
+      },
+      {
+        "heading": "Where accuracy penalties hide",
+        "paragraphs": [
+          "Accuracy penalties are not always labelled as mistakes. In some games a wrong tap costs a life or a time penalty; in others it costs moves because you have to undo and redo. In quiz games, an incorrect answer resets the streak or reduces the correct fraction. In logic games, one bad placement can trigger several correction moves before the board is trustworthy again.",
+          "The practical way to protect accuracy is to define a confirmation step. On tap-heavy grids, place your finger or cursor on the target cell and verify the clue before clicking. On drag-to-connect games, check that the path ends at the matching dot before releasing. On quizzes, read the last two words of the question before picking an option; many careless errors come from answering the question you expected rather than the one shown."
+        ]
+      },
+      {
+        "heading": "Use the daily challenge to calibrate pace",
+        "paragraphs": [
+          "Daily challenges are the best place to calibrate because everyone gets the same deal. Your time and score are directly comparable to the leaderboard, without lucky shuffles or different difficulty settings. Play a few daily boards at a controlled, accurate pace and note your score. Then try one at a faster pace and compare. You will quickly find the point where extra speed starts costing more than it earns.",
+          "Keep the experiment fair by playing at the same time of day if possible. Fatigue affects decision speed and error rate more than most players realise. A pace that works in the morning may be too aggressive late in the evening, and a clean run at a slightly slower pace often beats a rushed one by a comfortable margin."
+        ]
+      },
+      {
+        "heading": "Practice at both speeds",
+        "paragraphs": [
+          "Speed is a skill you can train separately from accuracy. Once a week, play one board at a deliberately slow pace and aim for a flawless move sequence. Then play a different board at a fast pace and accept that it may be messier. The slow run builds your error-detection habits; the fast run builds your recognition speed. Keeping them separate prevents the common trap of practising only one mode and wondering why the other never improves.",
+          "Over time the two speeds converge. Moves that once required a conscious pause become quick because you have seen the pattern many times, and the fast pace becomes clean without extra effort. That convergence is what a strong score actually looks like: not frantic clicking, but quick, confident decisions."
+        ]
+      },
+      {
+        "heading": "A simple scoring routine",
+        "paragraphs": [
+          "Before starting a timed game, decide which multiplier matters most for that run. On a complicated board, prioritise accuracy and accept a slower time. On a familiar board where you already know the patterns, push the pace and bank a fast clean run. After the result, look at the breakdown: time, mistakes, moves, and hints. Pick one metric to improve next time rather than trying to optimise all of them at once.",
+          "Consistency is what climbs leaderboards. A player who averages a clean 85% score every day will pass a player who alternates between spectacular fast runs and error-filled collapses. Treat speed as a reward for accuracy you have already built, not a substitute for it."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/daily-challenge", "label": "Try today's challenges" },
+      { "href": "/articles/daily-challenge-habits", "label": "Daily challenge habits" },
+      { "href": "/articles/managing-undo-and-hints", "label": "When to use undo and hints" },
+      { "href": "/guides", "label": "Scoring guide" }
+    ]
+  },
+  {
+    "slug": "daily-challenge-habits",
+    "title": "Making the Most of Daily Challenges",
+    "description": "Why the daily puzzle is the best training tool on the site — consistency, comparable scores, streak building, and a simple weekly routine.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Each game offers a daily challenge: the same seeded puzzle for every player, refreshed at 00:00 UTC. It is the single most useful feature on the site for improvement because it removes the variable of puzzle difficulty. Everyone faces the same board, the same shuffle, or the same question set.",
+          "When the puzzle is identical for everyone, your score reflects only your skill that day — no lucky deals, no memorised layouts. Track your daily scores over weeks and the trend line becomes a clean measure of progress. This is much more reliable than comparing two random games from different days and wondering whether the difference came from you or from the puzzle."
+        ]
+      },
+      {
+        "heading": "Streaks reward showing up, not perfection",
+        "paragraphs": [
+          "Daily streaks reward participation, not perfection. A modest score every day builds more long-term skill than a heroic session once a week because spaced practice is how memory and pattern recognition consolidate. The daily challenge also lowers the activation energy: opening the game and seeing one shared board removes the need to choose a difficulty or decide how long to play.",
+          "Do not let a bad streak day turn into a marathon of retries. If the board is going badly, finish it honestly, note what went wrong, and come back tomorrow. The streak's value comes from regularity, not from protecting a number at the cost of frustration."
+        ]
+      },
+      {
+        "heading": "Pick your best focus window",
+        "paragraphs": [
+          "Play the daily challenge early if you are fresh, or save it for your best focus window. Either way, one clean attempt beats three frustrated retries. A simple experiment over one week can reveal your best time: try a few mornings, a few midday sessions, and a few evenings, and compare how often you make careless errors.",
+          "Treat the daily challenge as a warm-up when you plan a longer session. Two minutes of daily Sudoku or Memory Match activates the pattern recognition you will use immediately afterward in a longer game. If you play a daily challenge after a long session instead, expect slower times and be gentler with your results."
+        ]
+      },
+      {
+        "heading": "Use daily boards to learn cross-game patterns",
+        "paragraphs": [
+          "Daily challenges are also a natural way to sample the whole library. A week of dailies might expose you to a sorting puzzle, a logic grid, a memory board, and a timed quiz, which keeps pattern practice broad. The seed-driven format means you experience different board shapes and constraint arrangements rather than replaying the same level repeatedly.",
+          "When a daily puzzle feels unusually hard, look at why. Maybe a category was new, or a particular pattern appeared that you had not seen before. Write that pattern down and look for it in regular games. Over time, your daily list becomes a personalised curriculum drawn from the puzzles that actually challenged you."
+        ]
+      },
+      {
+        "heading": "Compare with the leaderboard without obsessing",
+        "paragraphs": [
+          "The daily leaderboard is a useful reference, not a verdict. Compare your score with the distribution rather than only the top. Finishing comfortably above a small group of players is real progress even if a few experts are far ahead. Remember that scores include time and accuracy, so a slower clean run can outrank a faster messy one.",
+          "If you do want to climb the daily board, focus on reducing mistakes first and speed second. The top scores are usually clean runs with efficient moves rather than reckless sprints. A small improvement in accuracy consistently moves you up the board more reliably than occasional risky speed attempts."
+        ]
+      },
+      {
+        "heading": "Build a seven-day habit",
+        "paragraphs": [
+          "A simple weekly routine makes the daily challenge stick. On weekdays, play just the daily challenge plus one short goal: for example, one puzzle focused on a single technique. On weekends, add one longer session where you play a full game at your preferred level and review the result. At the end of the week, note which day produced your best score and what was different about it.",
+          "After a month, look back at the trend rather than individual days. You should see fewer careless errors, faster recognition of repeated patterns, and a clearer sense of which games suit you. That evidence is far more motivating than any single leaderboard placement, and it turns a daily habit into steady improvement."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/daily-challenge", "label": "Open daily challenges" },
+      { "href": "/challenges", "label": "Challenge a friend" },
+      { "href": "/articles/speed-vs-accuracy-in-timed-games", "label": "Scoring timed games" }
+    ]
+  },
+  {
+    "slug": "managing-undo-and-hints",
+    "title": "When to Use Undo and Hints (and When Not To)",
+    "description": "Undo and hints are tools, not crutches — how to use them without hurting your score or your learning, and how to turn a hint into a reusable skill.",
+    "minutes": 5,
+    "author": "Play Brain Games Editorial",
+    "updated": "December 2026",
+    "body": [
+      {
+        "paragraphs": [
+          "Undo exists in most games here, and on several it is unlimited. The temptation is to treat it as free insurance — make a move, check, undo if wrong. Resist it. Every undo costs score on timed games and, more importantly, skips the moment of learning. A player who never commits to a decision never gets feedback on their judgement.",
+          "That does not mean undo is bad. Undo is valuable when it corrects a genuine mistake rather than avoiding a decision. The goal is to use it deliberately: choose a move you believe in, observe the consequence, and undo only when new information shows the move was wrong or when you accidentally misclicked."
+        ]
+      },
+      {
+        "heading": "Good reasons to undo",
+        "paragraphs": [
+          "The right moment for undo is when you realise a move was wrong because of new information — a reshuffle revealed a cell, a later clue contradicted an earlier assumption, or opening a new area showed that your route was blocked. In those cases, undo is part of normal solving, not a failure.",
+          "Another good reason is mechanical error. Touch screens and fast tapping produce accidental moves, and reversing them is respectful of your time. The distinction is intent: if you made a deliberate experiment and learned from it, undo is fine. If you are undoing every alternative until something feels right, you are using undo to avoid thinking."
+        ]
+      },
+      {
+        "heading": "Hints as a teaching tool",
+        "paragraphs": [
+          "Hints typically cost points or are limited per game. Use them at decision points, not at the start — a hint that reveals the next deduction teaches you what to look for, while a hint that solves the whole board teaches nothing. When a hint appears, pause and ask why that move is valid. Try to reconstruct the clue or constraint that forces it.",
+          "It helps to categorise hints. A hint that highlights a single cell is a pattern lesson; a hint that reveals a full route is a rescue. Rescue hints are fine when you are tired or learning a new game, but they should be rare. If you find yourself needing rescue hints every game, the level is too hard. Drop a difficulty and rebuild the pattern library; you will progress faster than grinding Expert with hints."
+        ]
+      },
+      {
+        "heading": "Build a pre-hint checklist",
+        "paragraphs": [
+          "Before pressing the hint button, run a short checklist. Have you scanned the most constrained row, column, or region? Have you checked for obvious singles or forced pairs? On sorting games, have you identified an empty peg or tube and considered which colour frees the most space? On search games, have you swept the board systematically instead of glancing at random?",
+          "A checklist turns the hint button from a reflex into a last resort. It also trains the exact habits that make solving faster. After a few sessions, the checklist becomes automatic, and the moments where you genuinely need a hint become much clearer."
+        ]
+      },
+      {
+        "heading": "Log what hints teach you",
+        "paragraphs": [
+          "Keep a small mental or written log of the patterns that hints keep showing you. If a Sudoku hint repeatedly points out hidden singles, practise that pattern on easy boards. If a Nonogram hint keeps revealing overlap cells, focus on line counting. If a sorting hint shows that you are using the wrong empty tube, work on staging plans for five moves at a time.",
+          "The goal is to make each hint cost fewer points over time because you need fewer of them. That is a measurable form of progress: the same difficulty, fewer hints, and a higher score. It also keeps the game pleasant, since the hint becomes a teaching moment rather than a sign of defeat."
+        ]
+      },
+      {
+        "heading": "A balanced policy",
+        "paragraphs": [
+          "A good default policy is: allow undo for misclicks and for moves invalidated by new information; avoid undo when merely exploring options; use a hint only after a systematic scan fails; and lower difficulty if hints are needed multiple times per game. If a game has limited hints or undo penalties, decide before starting whether this run is for learning or for scoring.",
+          "Players who follow this policy tend to improve fastest because every move is a real decision and every hint is a lesson. That balance — commitment plus reflection — is what separates casual tapping from deliberate practice."
+        ]
+      }
+    ],
+    "related": [
+      { "href": "/articles/logic-puzzle-solving-methodology", "label": "Logic puzzle method" },
+      { "href": "/articles/how-to-get-better-at-puzzle-games", "label": "How to get better at puzzles" },
+      { "href": "/guides", "label": "Game guides" },
+      { "href": "/daily-challenge", "label": "Daily challenges" }
+    ]
+  }
+]

@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /game/
-Disallow: /profile
 Disallow: /invite/
+Disallow: /jigsaw-invite/
+Disallow: /player/
+Disallow: /players/
+Disallow: /badges/
+Disallow: /open
+Disallow: /stats
 Sitemap: https://playbraingames.online/sitemap.xml
