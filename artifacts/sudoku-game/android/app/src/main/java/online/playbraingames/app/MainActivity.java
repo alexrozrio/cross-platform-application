@@ -32,9 +32,11 @@ import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AgeRestrictedTreatment;
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration;
+import com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration;
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
@@ -105,9 +107,17 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeAdsPlugin.class);
         super.onCreate(savedInstanceState);
 
+        RequestConfiguration requestConfiguration = new RequestConfiguration.Builder()
+            .setAgeRestrictedTreatment(AgeRestrictedTreatment.CHILD)
+            .setMaxAdContentRating(RequestConfiguration.MaxAdContentRating.MAX_AD_CONTENT_RATING_G)
+            .setCoarseLocationCollectionEnabled(false)
+            .build();
+
         new Thread(() -> MobileAds.initialize(
             this,
-            new InitializationConfig.Builder(getAdMobAppId()).build(),
+            new InitializationConfig.Builder(getAdMobAppId())
+                .setRequestConfiguration(requestConfiguration)
+                .build(),
             initializationStatus -> mainHandler.post(() -> {
                 startInterstitialPreloading();
                 startRewardedPreloading();

@@ -4,9 +4,9 @@ import com.getcapacitor.JSObject;
 
 public final class AdsConfiguration {
     public static final boolean BANNER_ENABLED = true;
-    public static final boolean INTERSTITIAL_ENABLED = true;
-    public static final boolean REWARDED_ENABLED = true;
-    public static final boolean REWARDED_INTERSTITIAL_ENABLED = true;
+    public static final boolean INTERSTITIAL_ENABLED = false;
+    public static final boolean REWARDED_ENABLED = false;
+    public static final boolean REWARDED_INTERSTITIAL_ENABLED = false;
     public static final boolean NATIVE_ENABLED = true;
     public static final boolean APP_OPEN_ENABLED = false;
 
