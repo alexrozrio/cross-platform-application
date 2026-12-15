@@ -4,7 +4,7 @@ export interface AchievementMeta {
   title: string;
   description: string;
   group: string;
-  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'ball-roll' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
+  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'ball-roll' | 'maze' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
 }
 
 const QUIZ_SUBJECT_ACHIEVEMENTS = [
@@ -223,6 +223,20 @@ export const ACHIEVEMENT_META: AchievementMeta[] = [
   { id: 'ball_roll_daily_7', game: 'ball-roll', emoji: '📅', title: 'Daily Roller', description: 'Complete 7 daily Ball Roll challenges', group: 'Ball Roll Daily' },
   { id: 'ball_roll_daily_30', game: 'ball-roll', emoji: '🗓️', title: 'Daily Navigator', description: 'Complete 30 daily Ball Roll challenges', group: 'Ball Roll Daily' },
   { id: 'ball_roll_daily_100', game: 'ball-roll', emoji: '🏅', title: 'Daily Path Master', description: 'Complete 100 daily Ball Roll challenges', group: 'Ball Roll Daily' },
+
+  // ── Maze ──────────────────────────────────────────────────────────────────
+  { id: 'maze_first', game: 'maze', emoji: '🧭', title: 'First Exit', description: 'Escape your first Maze', group: 'Maze Milestones' },
+  { id: 'maze_10', game: 'maze', emoji: '🎮', title: 'Path Finder', description: 'Complete 10 Mazes', group: 'Maze Milestones' },
+  { id: 'maze_50', game: 'maze', emoji: '🏆', title: 'Maze Veteran', description: 'Complete 50 Mazes', group: 'Maze Milestones' },
+  { id: 'maze_100', game: 'maze', emoji: '🌟', title: 'Maze Legend', description: 'Complete 100 Mazes', group: 'Maze Milestones' },
+  { id: 'maze_all_levels', game: 'maze', emoji: '🌈', title: 'Size Explorer', description: 'Escape a maze on all four sizes', group: 'Maze Skills' },
+  { id: 'maze_clean_solve', game: 'maze', emoji: '💯', title: 'No Wrong Turns', description: 'Escape a maze within the board size in moves', group: 'Maze Skills' },
+  { id: 'maze_speed_easy', game: 'maze', emoji: '🐇', title: 'Quick Escape', description: 'Escape an Easy maze in under 90 seconds', group: 'Maze Skills' },
+  { id: 'maze_speed_medium', game: 'maze', emoji: '⚡', title: 'Swift Navigator', description: 'Escape a Medium maze in under 3 minutes', group: 'Maze Skills' },
+  { id: 'maze_speed_expert', game: 'maze', emoji: '🚀', title: 'Expert Escape', description: 'Escape an Expert maze in under 10 minutes', group: 'Maze Skills' },
+  { id: 'maze_daily_7', game: 'maze', emoji: '📅', title: 'Daily Navigator', description: 'Complete 7 daily Maze challenges', group: 'Maze Daily' },
+  { id: 'maze_daily_30', game: 'maze', emoji: '🗓️', title: 'Daily Explorer', description: 'Complete 30 daily Maze challenges', group: 'Maze Daily' },
+  { id: 'maze_daily_100', game: 'maze', emoji: '🏅', title: 'Daily Maze Master', description: 'Complete 100 daily Maze challenges', group: 'Maze Daily' },
 
   // ── Maths Operator ────────────────────────────────────────────────────────
   { id: 'maths_operator_first', game: 'maths-operator', emoji: '➗', title: 'First Equation', description: 'Complete your first Maths Operator round', group: 'Maths Operator Milestones' },

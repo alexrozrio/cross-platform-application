@@ -1,8 +1,8 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flag, Keyboard, LayoutGrid, Pause, RotateCcw, Share2, Trophy, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Trophy, Undo2, X } from "lucide-react";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
+import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import { useGameHint } from "@/lib/game-hints";
@@ -24,7 +25,8 @@ import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import { toast } from "sonner";
 import { createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, mazeSolutionPath, moveMazePlayer, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
-import { getMazeHistory, recordMazeCompletion } from "@/lib/maze-stats";
+import { recordMazeCompletion } from "@/lib/maze-stats";
+import type { MazeChallengeDetail } from "@/lib/challenge-shared";
 
 const SAVE_KEY = "brain-games-maze-session";
 const WALLS = { north: 1, east: 2, south: 4, west: 8 } as const;
@@ -43,10 +45,11 @@ type MazeSession = {
   savedAt: number;
   gameId?: number;
   dailyDate?: string;
+  challengeId?: number;
   hintsUsed: number;
 };
 type MazeReward = { points: number; xpEarned: number; gemsEarned: number; score: number; moves: number; won: boolean; isPersonalBest?: boolean; offline?: boolean };
-type MazeStats = { totalGames: number; wins: number; bestScore: number };
+
 
 function isDifficulty(value: unknown): value is MazeDifficulty {
   return typeof value === "string" && MAZE_DIFFICULTIES.includes(value as MazeDifficulty);
@@ -77,6 +80,7 @@ function loadSaved(): MazeSession | null {
       savedAt: Number.isFinite(saved.savedAt) ? saved.savedAt! : Date.now(),
       ...(Number.isInteger(saved.gameId) ? { gameId: saved.gameId } : {}),
       ...(typeof saved.dailyDate === "string" ? { dailyDate: saved.dailyDate } : {}),
+      ...(Number.isInteger(saved.challengeId) ? { challengeId: saved.challengeId } : {}),
       hintsUsed: Number.isFinite(saved.hintsUsed) ? Math.max(0, Math.floor(saved.hintsUsed!)) : 0,
     };
   } catch {
@@ -91,12 +95,6 @@ export default function MazePage() {
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
   const queryClient = useQueryClient();
-  const statsQuery = useQuery({
-    queryKey: [`/api/maze-games/stats/${profileId}`],
-    queryFn: () => customFetch<MazeStats>(`/api/maze-games/stats/${profileId}`),
-    enabled: Boolean(profileId),
-    staleTime: 30_000,
-  });
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
   const availableDifficulties = MAZE_DIFFICULTIES.filter((difficulty) =>
@@ -113,7 +111,8 @@ export default function MazePage() {
   const [rewardError, setRewardError] = React.useState<string | null>(null);
   const [hasSavedGame, setHasSavedGame] = React.useState(false);
   const [showConfetti, setShowConfetti] = React.useState(false);
-  const [showRules, setShowRules] = React.useState(false);
+  const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
+  const [challengeResult, setChallengeResult] = React.useState<MazeChallengeDetail | null>(null);
   const [showEndConfirm, setShowEndConfirm] = React.useState(false);
   const [hintPath, setHintPath] = React.useState<Set<number> | null>(null);
   const hintTimer = React.useRef<number | null>(null);
@@ -185,6 +184,9 @@ export default function MazePage() {
         queryClient.invalidateQueries({ queryKey: [`/api/maze-games/stats/${profileId}`] });
         queryClient.invalidateQueries({ queryKey: ["/api/maze-games/leaderboard"] });
         queryClient.invalidateQueries({ queryKey: [`/api/maze-daily-challenge/status/${profileId}`] });
+        queryClient.invalidateQueries({ queryKey: ["maze-challenges"] });
+        queryClient.invalidateQueries({ queryKey: [`/api/achievements/${profileId}`] });
+        queryClient.invalidateQueries({ queryKey: ["/api/tournaments/leaderboard"] });
         window.dispatchEvent(new CustomEvent(ACHIEVEMENT_COMPLETION_EVENT, { detail: { profileId } }));
       }
     } catch (error) {
@@ -242,6 +244,7 @@ export default function MazePage() {
     dailyDate?: string,
     seed?: number,
     existingGameId?: number,
+    challengeId?: number,
   ) => {
     sounds.click();
     directStartHandled.current = true;
@@ -257,6 +260,7 @@ export default function MazePage() {
       hintsUsed: 0,
       ...(dailyDate ? { dailyDate } : {}),
       ...(existingGameId ? { gameId: existingGameId } : {}),
+      ...(challengeId ? { challengeId } : {}),
     };
     setSession(nextSession);
     setElapsed(0);
@@ -267,9 +271,12 @@ export default function MazePage() {
     setRewardError(null);
     setRewardLoading(false);
     setHintPath(null);
+    setChallengeResult(null);
     setLocation(dailyDate
       ? `/maze?play=1&dailyDate=${dailyDate}&difficulty=${difficulty}&seed=${gameSeed}`
-      : `/maze?play=1&difficulty=${difficulty}&seed=${gameSeed}`);
+      : challengeId
+        ? `/maze?play=1&challengeId=${challengeId}&gameId=${existingGameId}&difficulty=${difficulty}&seed=${gameSeed}`
+        : `/maze?play=1&difficulty=${difficulty}&seed=${gameSeed}`);
 
     if (existingGameId) {
       pendingGameRef.current = { savedAt, promise: Promise.resolve(existingGameId) };
@@ -298,13 +305,35 @@ export default function MazePage() {
       : availableDifficulties.find((id) => id === difficultyQuery) ?? availableDifficulties[0];
     if (!difficulty) return;
     const seed = Number(query.get("seed"));
+    const existingGameId = Number(query.get("gameId"));
+    const challengeId = Number(query.get("challengeId"));
     startGame(
       difficulty,
       dailyDate,
       Number.isInteger(seed) && seed > 0 && seed <= 2_147_483_647 ? seed : undefined,
+      Number.isInteger(existingGameId) && existingGameId > 0 ? existingGameId : undefined,
+      Number.isInteger(challengeId) && challengeId > 0 ? challengeId : undefined,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileLoading, profile?.gameMode, search]);
+
+  // Challenge result polling.
+  React.useEffect(() => {
+    if (!session?.challengeId || !runFinished) { setChallengeResult(null); return; }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      try {
+        const detail = await customFetch<MazeChallengeDetail>(`/api/maze-challenges/${session.challengeId}`);
+        if (cancelled) return;
+        setChallengeResult(detail);
+        if (detail.status !== "completed") timer = setTimeout(refresh, 5000);
+      } catch { if (!cancelled) timer = setTimeout(refresh, 5000); }
+    };
+    void refresh();
+    return () => { cancelled = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runFinished, session?.challengeId]);
 
   const move = React.useCallback((direction: MazeDirection) => {
     const current = activeSessionRef.current;
@@ -321,6 +350,36 @@ export default function MazePage() {
       finishRound(nextSession, true);
     }
   }, [runFinished, paused, sounds, profileId, elapsed, finishRound]);
+
+  const touchRef = React.useRef<{ x: number; y: number; handled: boolean } | null>(null);
+  const applyBoardSwipe = (clientX: number, clientY: number) => {
+    const start = touchRef.current;
+    if (!start || start.handled) return;
+    const dx = clientX - start.x;
+    const dy = clientY - start.y;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    start.handled = true;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north"));
+  };
+  const handleBoardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    touchRef.current = { x: t.clientX, y: t.clientY, handled: false };
+  };
+  const handleBoardTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (t) applyBoardSwipe(t.clientX, t.clientY);
+  };
+  const handleBoardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchRef.current && !touchRef.current.handled) {
+      const t = e.changedTouches[0];
+      if (t) applyBoardSwipe(t.clientX, t.clientY);
+    }
+    touchRef.current = null;
+  };
+  const handleBoardTouchCancel = () => {
+    touchRef.current = null;
+  };
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -401,11 +460,6 @@ export default function MazePage() {
   const state = session?.state ?? null;
   const shortestMoves = state ? Math.max(1, mazeSolutionPath(state.puzzle).length - 1) : 1;
   const progress = state ? Math.round((state.path.length / (shortestMoves + 1)) * 100) : 0;
-  const history = getMazeHistory(profileId);
-  const bestScore = history.reduce((best, item) => Math.max(best, item.score), 0);
-  const playedCount = statsQuery.data?.totalGames ?? history.length;
-  const winCount = statsQuery.data?.wins ?? history.filter((item) => item.won).length;
-  const displayedBestScore = statsQuery.data?.bestScore ?? bestScore;
 
   return <main className="mx-auto w-full max-w-4xl space-y-4 px-3 py-3 sm:px-6 sm:py-8">
     {showConfetti && <Confetti />}
@@ -416,7 +470,7 @@ export default function MazePage() {
       onBack={() => session ? setSession(null) : setLocation("/")}
       gameId="maze"
       className="border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-emerald-50 shadow-teal-500/10 dark:border-teal-800/60 dark:from-teal-950/60 dark:via-card dark:to-emerald-950/50"
-      onHelp={() => setShowRules(true)}
+      onHelp={() => setInfoModal("rules")}
     />
 
     {!session ? <section className="space-y-4">
@@ -437,46 +491,105 @@ export default function MazePage() {
           </div>
         </section>
         <aside className="space-y-3">
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl border bg-card p-3 text-center"><p className="text-2xl font-black">{playedCount}</p><p className="text-xs text-muted-foreground">Played</p></div>
-            <div className="rounded-xl border bg-card p-3 text-center"><p className="text-2xl font-black">{winCount}</p><p className="text-xs text-muted-foreground">Wins</p></div>
-            <div className="rounded-xl border bg-card p-3 text-center"><p className="text-2xl font-black">{displayedBestScore.toLocaleString()}</p><p className="text-xs text-muted-foreground">Best score</p></div>
+          <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
+            <button type="button" onClick={() => setLocation("/profile?tab=maze")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-teal-300 hover:bg-muted/50"><LayoutGrid className="h-5 w-5 shrink-0 text-teal-600" /><span><span className="block text-sm font-semibold">My Stats</span><span className="hidden text-xs text-muted-foreground sm:block">Best scores &amp; streaks</span></span></button>
+            <button type="button" onClick={() => setLocation("/leaderboard/maze")} className="flex items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition hover:border-teal-300 hover:bg-muted/50"><Trophy className="h-5 w-5 shrink-0 text-teal-600" /><span><span className="block text-sm font-semibold">Leaderboard</span><span className="hidden text-xs text-muted-foreground sm:block">Top scores</span></span></button>
           </div>
-          {statsQuery.isError && <p className="text-xs text-destructive">Synced Maze stats are unavailable; showing this device's history.</p>}
-          <Button variant="outline" className="w-full justify-start gap-2" onClick={() => setLocation("/maze-challenge")}><Flag className="h-4 w-4 text-teal-600" /> Daily Maze</Button>
-          <Button variant="outline" className="w-full justify-start gap-2" onClick={() => setLocation("/leaderboard/maze")}><Trophy className="h-4 w-4 text-teal-600" /> Leaderboard</Button>
+          <button type="button" onClick={() => setLocation("/maze-challenge")} className="flex w-full items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-left transition hover:bg-teal-100 dark:border-teal-800/40 dark:bg-teal-950/40 dark:hover:bg-teal-950/30">
+            <span className="text-lg leading-none">🧭</span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Daily Maze</span><span className="block text-xs text-muted-foreground">One shared maze each day</span></span>
+            <span className="text-teal-500">→</span>
+          </button>
+          <ChallengeFriendButton gameType="maze" gameMode={gameMode} profileId={profileId} />
+          <div className="home-info-links flex items-center justify-center gap-4 rounded-xl border border-border bg-card px-3 py-2">
+            <button type="button" onClick={() => setInfoModal("rules")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><BookOpen className="h-3.5 w-3.5" /> Rules</button>
+            <span className="text-border">·</span>
+            <button type="button" onClick={() => setInfoModal("controls")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Keyboard className="h-3.5 w-3.5" /> Controls</button>
+            <span className="text-border">·</span>
+            <button type="button" onClick={() => setInfoModal("backstory")} className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><Scroll className="h-3.5 w-3.5" /> Backstory</button>
+          </div>
           <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
             <h3 className="mb-2 font-semibold text-foreground">How to play</h3>
             <p>Move through open passages from the green start to the red exit. Use the arrow keys, WASD, or the on-screen controls. Find the shortest route for a better score.</p>
           </div>
         </aside>
       </div>
-    </section> : runFinished ? <section className="space-y-4">
-      <div className="rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-800 p-6 text-center text-white shadow-lg">
-        <div className="mx-auto mb-2 grid h-14 w-14 place-items-center rounded-full bg-white/15 text-3xl">{state?.won ? "🏆" : "🚪"}</div>
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-white/75">{session.dailyDate ? "Daily Maze" : "Maze"} {state?.won ? "complete" : "ended"}</p>
-        <h1 className="mt-1 font-serif text-3xl font-bold">{state?.won ? "You found the exit!" : "Run ended"}</h1>
-        <p className="mt-2 text-sm text-white/85">{cfg?.label} · {formatTime(elapsed)} · {state?.moves ?? 0} moves · Score {mazeScore(session.difficulty, elapsed, state?.moves ?? 0, shortestMoves, Boolean(state?.won)).toLocaleString()}</p>
-        <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="mt-3" />
-        <Button variant="secondary" className="mt-3 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4" /> Share result</Button>
+    </section> : runFinished ? <section className="space-y-3">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
+        <div className="relative z-10 space-y-2">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{state?.won ? "🏆" : "🚪"}</div>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{session.dailyDate ? "Daily Maze" : "Maze"} {state?.won ? "complete" : "ended"}</p>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{state?.won ? "You found the exit!" : "Run ended"}</h1>
+          <p className="text-sm text-primary-foreground/85">{cfg?.label} · {formatTime(elapsed)} · {state?.moves ?? 0} moves · Score {mazeScore(session.difficulty, elapsed, state?.moves ?? 0, shortestMoves, Boolean(state?.won)).toLocaleString()}</p>
+          {session.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
+          {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
+          {session.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
+          <GameResultEarned reward={reward} loading={rewardLoading} error={rewardError} className="pt-1" />
+          <Button variant="secondary" className="mt-2 gap-2" onClick={() => void shareResult()}><Share2 className="h-4 w-4" /> Share your result</Button>
+        </div>
+      </section>
+
+      <section className="space-y-2 rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
+        {session.challengeId
+          ? <Button className="w-full gap-2" onClick={() => setLocation("/challenges?tab=maze")}><Trophy className="h-4 w-4" /> Return to Maze challenge</Button>
+          : <Button className="w-full gap-2" onClick={() => startGame(session.difficulty, session.dailyDate, session.seed)}><RotateCcw className="h-4 w-4" /> Play again · {cfg?.label}</Button>}
+        <div className="grid grid-cols-2 gap-2">
+          {availableDifficulties.map((id) => {
+            const level = MAZE_LEVELS[id];
+            const active = id === session.difficulty;
+            return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" : "border-border hover:border-teal-300 hover:bg-teal-50/60 dark:hover:bg-teal-950/20"}`}>
+              <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.size}×{level.size} maze</span>
+            </button>;
+          })}
+        </div>
+        {session.dailyDate && <DailyChallengePlayNav dailyDate={session.dailyDate} endpoint="/api/maze-daily-challenge" hrefFor={(item) => `/maze?start=1&dailyDate=${item.date}&difficulty=${item.difficulty}&seed=${item.seed}`} />}
+        {!session.dailyDate && !session.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/maze-challenge")}><Flag className="h-4 w-4" /> Try today&apos;s daily challenge</Button>}
+        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setSession(null)}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/maze")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=maze")}><LayoutGrid className="h-4 w-4" /> My stats</Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { icon: Clock3, label: "Time", value: formatTime(elapsed) },
+          { icon: Check, label: "Moves", value: `${(state?.moves ?? 0).toLocaleString()}` },
+          { icon: LayoutGrid, label: "Score", value: mazeScore(session.difficulty, elapsed, state?.moves ?? 0, shortestMoves, Boolean(state?.won)).toLocaleString() },
+          { icon: Flag, label: "Par", value: `${shortestMoves}` },
+        ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-teal-600" /><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Button onClick={() => startGame(session.difficulty, session.dailyDate, session.seed)} className="gap-2"><RotateCcw className="h-4 w-4" /> Play again</Button>
-        <Button variant="outline" onClick={() => setLocation("/maze-challenge")} className="gap-2"><Flag className="h-4 w-4" /> Daily Maze</Button>
-        <Button variant="outline" onClick={() => setLocation("/leaderboard/maze")} className="gap-2"><Trophy className="h-4 w-4" /> Leaderboard</Button>
-      </div>
-      {session.dailyDate && <DailyChallengePlayNav dailyDate={session.dailyDate} endpoint="/api/maze-daily-challenge" hrefFor={(item) => `/maze?start=1&dailyDate=${item.date}&difficulty=${item.difficulty}&seed=${item.seed}`} />}
+
+      {session.challengeId && <section className="rounded-xl border border-sky-200 bg-card p-4 text-center dark:border-sky-800" aria-live="polite">
+        <h2 className="font-bold">Challenge result</h2>
+        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished in {state?.moves ?? 0} moves. Waiting for your opponent to finish…</p> : (() => {
+          const mine = challengeResult.challengerId === profileId ? challengeResult.challengerPoints : challengeResult.challengedPoints;
+          const theirs = challengeResult.challengerId === profileId ? challengeResult.challengedPoints : challengeResult.challengerPoints;
+          const opponent = challengeResult.challengerId === profileId ? challengeResult.challengedUsername : challengeResult.challengerUsername;
+          const outcome = challengeResult.winnerId === null ? "It’s a tie!" : challengeResult.winnerId === profileId ? "You won the challenge!" : "You lost the challenge.";
+          return <><p className="mt-1 text-lg font-black">{outcome}</p><p className="mt-1 text-sm text-muted-foreground">You: {mine ?? 0} points · {opponent}: {theirs ?? 0} points</p><p className="mt-1 text-xs text-muted-foreground">{challengeResult.winnerId === null ? "Both players earned 2 bonus gems." : challengeResult.winnerId === profileId ? "You earned 10 bonus gems." : `${opponent} earned 10 bonus gems.`}</p></>;
+        })()}
+      </section>}
     </section> : <section className="space-y-3 rounded-3xl border border-border bg-card p-3 shadow-sm sm:p-5">
-      <GameActionBar placement="primary" className="mb-2 border-teal-200/80 bg-teal-50 dark:border-teal-800/60 dark:bg-teal-950/30">
-        <Button variant="outline" size="sm" className="gap-1" onClick={undo} disabled={!state || state.moves === 0 || paused}><Undo2 className="h-4 w-4" /> Undo</Button>
-        <Button variant="outline" size="sm" className="gap-1" onClick={reset} disabled={paused}><RotateCcw className="h-4 w-4" /> Reset</Button>
+      <GameActionBar placement="primary" className="mb-2 border-teal-200/80 bg-teal-50 text-xs dark:border-teal-800/60 dark:bg-teal-950/30">
+        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={undo} disabled={!state || state.moves === 0 || paused} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={reset} disabled={paused} aria-label="Reset maze"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
         <HintButton used={session.hintsUsed} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-        {paused && <span className="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800"><Pause className="h-3.5 w-3.5" />Paused</span>}
-        <Button variant="outline" size="sm" className="gap-1" onClick={() => setPaused((value) => !value)}><Pause className="h-4 w-4" />{paused ? "Resume" : "Pause"}</Button>
+        {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
+        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
         <GameSoundToggle sounds={sounds} />
       </GameActionBar>
 
-      {state && <div className="mx-auto w-full max-w-[640px]">
+      {state && <div className="mx-auto w-full max-w-[640px] touch-none" style={{ touchAction: "none" }}
+        onTouchStart={handleBoardTouchStart}
+        onTouchMove={handleBoardTouchMove}
+        onTouchEnd={handleBoardTouchEnd}
+        onTouchCancel={handleBoardTouchCancel}
+      >
         <div className="mb-1 flex justify-between text-xs font-bold"><span className="text-emerald-700 dark:text-emerald-300">START</span><span className="text-rose-700 dark:text-rose-300">EXIT</span></div>
         <div role="grid" aria-label={`${cfg?.label} maze`} className="grid aspect-square w-full overflow-hidden rounded-lg border-2 border-slate-700 bg-slate-950" style={{ gridTemplateColumns: `repeat(${state.puzzle.size}, minmax(0, 1fr))` }}>
           {state.puzzle.walls.map((walls, index) => {
@@ -488,7 +601,7 @@ export default function MazePage() {
               key={index}
               role="gridcell"
               aria-label={isPlayer ? "You are here" : isStart ? "Start" : isExit ? "Exit" : `Maze cell ${index + 1}`}
-              className={`grid min-h-0 min-w-0 place-items-center text-[10px] sm:text-sm ${
+              className={`grid aspect-square min-h-0 min-w-0 place-items-center text-[10px] sm:text-sm ${
                 isPlayer ? "bg-amber-300 text-slate-950" :
                   isStart ? "bg-emerald-400 text-emerald-950" :
                     isExit ? "bg-rose-400 text-rose-950" :
@@ -501,7 +614,7 @@ export default function MazePage() {
                 borderLeft: walls & WALLS.west ? "2px solid #cbd5e1" : "0",
               }}
             >
-              {isPlayer ? "●" : isStart ? "S" : isExit ? "E" : null}
+              {isPlayer ? <span aria-hidden="true" className="block rounded-full bg-slate-950" style={{ width: "min(12px, 50%)", aspectRatio: "1 / 1" }} /> : isStart ? "S" : isExit ? "E" : null}
             </div>;
           })}
         </div>
@@ -516,27 +629,44 @@ export default function MazePage() {
         <Button variant="outline" size="icon" aria-label="Move right" onClick={() => move("east")} disabled={paused}><ArrowRight className="h-5 w-5" /></Button>
       </div>
       <GameStatsBar accent="teal" className="flex-wrap justify-center" stats={[
-        ...(session.dailyDate ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
+        ...(session.dailyDate || session.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
         { key: "time", icon: Clock3, value: formatTime(elapsed) },
         { key: "moves", icon: Check, value: state?.moves ?? 0 },
         { key: "progress", icon: Flag, value: `${Math.min(100, progress)}%` },
       ]}>
         <GameSoundToggle sounds={sounds} />
-        {!session.dailyDate && <select aria-label="Level" value={session.difficulty} onChange={(event) => startGame(event.target.value as MazeDifficulty)} className="h-8 rounded-lg border bg-background px-2 text-xs">
+        {!session.dailyDate && !session.challengeId && <select aria-label="Level" value={session.difficulty} onChange={(event) => startGame(event.target.value as MazeDifficulty)} className="h-8 shrink-0 rounded-lg border bg-background px-2 text-xs">
           {availableDifficulties.map((difficulty) => <option key={difficulty} value={difficulty}>{MAZE_LEVELS[difficulty].label}</option>)}
         </select>}
-        <Button variant="outline" size="sm" onClick={() => setShowEndConfirm(true)} className="gap-1 text-rose-700"><X className="h-4 w-4" /> End run</Button>
+        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-rose-700" onClick={() => setShowEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
       </GameStatsBar>
-      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Use arrow keys, WASD, or the direction pad to reach the red exit."}</p>
+      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Use arrow keys, WASD, swipe, or the direction pad to reach the red exit."}</p>
     </section>}
 
-    <Dialog open={showRules} onOpenChange={setShowRules}>
+    <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
       <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-teal-600" /> Maze rules & controls</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-teal-600" /> Maze rules</DialogTitle></DialogHeader>
         <div className="space-y-3 text-sm text-muted-foreground">
           <p>Start at the green cell and navigate through open passages to the red exit. Walls block movement; each generated maze has a route to the goal.</p>
-          <p><Keyboard className="mr-1 inline h-4 w-4" /> Move with the arrow keys or WASD, or use the on-screen direction pad. Undo reverses your last step; reset restarts the same maze.</p>
-          <p>Faster solves and shorter routes earn more points. The daily maze uses the same layout for everyone.</p>
+          <p>Faster solves and shorter routes earn more points. The daily maze uses the same layout for everyone, and challenges pit two players on the identical seed.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+    <Dialog open={infoModal === "controls"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-teal-600" /> Controls</DialogTitle></DialogHeader>
+        <div className="space-y-3 text-sm text-muted-foreground">
+          <p><Keyboard className="mr-1 inline h-4 w-4" /> Move with the arrow keys, WASD, or a swipe on the maze, or use the on-screen direction pad.</p>
+          <p>Undo reverses your last step; reset restarts the same maze. Pause freezes the timer, and hints briefly highlight the solution route.</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+    <Dialog open={infoModal === "backstory"} onOpenChange={(open) => !open && setInfoModal(null)}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Scroll className="h-5 w-5 text-teal-600" /> Backstory</DialogTitle></DialogHeader>
+        <div className="space-y-3 text-sm text-muted-foreground">
+          <p>Deep in the hedge-maze of the old estate, every corridor was planted the night before you arrived. The green gate marks where you woke up; the red door at the far side is the only way out.</p>
+          <p>Trust your eyes, not your memory — the walls never change once the maze is grown, but the route between them is yours to find.</p>
         </div>
       </DialogContent>
     </Dialog>

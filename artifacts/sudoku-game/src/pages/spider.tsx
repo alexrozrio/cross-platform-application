@@ -841,7 +841,7 @@ export default function SpiderPage() {
           <div className="relative mx-auto w-full max-w-[720px] lg:max-w-[800px]">
             <div
               ref={boardRef}
-              className="min-h-[calc(100dvh-30rem)] max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:min-h-0 lg:max-h-none"
+              className="min-h-[calc(100dvh-25rem)] max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 p-2.5 shadow-lg shadow-emerald-950/30 sm:p-4 lg:min-h-0 lg:max-h-none"
               style={{ "--card-w": "clamp(18px, min(calc((100cqw - 54px) / 10), 9dvh), 66px)", containerType: "inline-size" } as React.CSSProperties}
             >
               {state && cfg ? (

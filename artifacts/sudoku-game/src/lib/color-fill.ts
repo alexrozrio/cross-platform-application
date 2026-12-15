@@ -272,17 +272,18 @@ export function colorFillCounts(state: ColorFillPlayState): number[] {
 
 /**
  * Can region `regionIdx` claim `cell`? Cell must be empty, in bounds, and
- * 4-adjacent to a cell already owned by that region.
+ * 4-adjacent to a cell already owned by that region. Regions may grow past
+ * their target — overfilling is a mistake the player fixes with undo; only
+ * an exact partition wins.
  */
 export function canColorFillClaim(
   state: ColorFillPlayState,
   regionIdx: number,
   cell: number,
 ): boolean {
-  const { size, cellRegion, regions } = state;
+  const { size, cellRegion } = state;
   if (cell < 0 || cell >= cellRegion.length) return false;
   if (cellRegion[cell] !== -1) return false;
-  if (colorFillCounts(state)[regionIdx] >= regions[regionIdx].target) return false;
   return colorFillNeighbors(cell, size).some((n) => cellRegion[n] === regionIdx);
 }
 

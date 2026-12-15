@@ -104,7 +104,6 @@ const BallRollGame = lazy(() => import("@/pages/ball-roll"));
 const BallRollDailyChallengePage = lazy(() => import("@/pages/ball-roll-challenge"));
 const MazeGame = lazy(() => import("@/pages/maze"));
 const MazeDailyChallengePage = lazy(() => import("@/pages/maze-challenge"));
-const MazeLeaderboardPage = lazy(() => import("@/pages/maze-leaderboard"));
 const PipeConnectGame = lazy(() => import("@/pages/pipe-connect"));
 const PipeConnectDailyChallengePage = lazy(() => import("@/pages/pipe-connect-challenge"));
 const MathsOperatorGame = lazy(() => import("@/pages/maths-operator"));
@@ -414,7 +413,9 @@ function Router() {
               </Route>
               <Route path="/maze" component={MazeGame} />
               <Route path="/maze-challenge" component={MazeDailyChallengePage} />
-              <Route path="/leaderboard/maze" component={MazeLeaderboardPage} />
+              <Route path="/leaderboard/maze">
+                {() => <Leaderboard gamePage="maze" />}
+              </Route>
               <Route path="/leaderboard/pipe-connect">
                 {() => <Leaderboard gamePage="pipe-connect" />}
               </Route>

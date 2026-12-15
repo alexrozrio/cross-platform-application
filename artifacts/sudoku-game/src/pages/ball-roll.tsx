@@ -91,17 +91,49 @@ function loadSaved(): SavedGame | null {
   } catch { return null; }
 }
 
-const PORT_SEGMENTS: Record<number, Array<[number, number, number, number]>> = {
-  1: [[50, 50, 50, 8]],
-  2: [[50, 50, 92, 50]],
-  4: [[50, 50, 50, 92]],
-  8: [[50, 50, 8, 50]],
+// Port edge anchor points and the inward direction used to bend elbows into
+// smooth half-pipe curves (viewBox units, 100×100 per tile).
+const PORT_EDGE: Record<number, readonly [number, number]> = {
+  1: [50, 8],
+  2: [92, 50],
+  4: [50, 92],
+  8: [8, 50],
 };
+const PORT_INWARD: Record<number, readonly [number, number]> = {
+  1: [0, 1],
+  2: [-1, 0],
+  4: [0, -1],
+  8: [1, 0],
+};
+const PORT_OPPOSITE: Record<number, number> = { 1: 4, 2: 8, 4: 1, 8: 2 };
+
+/** Channel path for a tile's solved-orientation port mask. */
+function tileChannelPath(mask: number): string {
+  const dirs = [1, 2, 4, 8].filter((bit) => mask & bit);
+  if (dirs.length === 2 && PORT_OPPOSITE[dirs[0]] === dirs[1]) {
+    const [x1, y1] = PORT_EDGE[dirs[0]];
+    const [x2, y2] = PORT_EDGE[dirs[1]];
+    return `M ${x1} ${y1} L ${x2} ${y2}`;
+  }
+  if (dirs.length === 2) {
+    const [d1, d2] = dirs;
+    const [x1, y1] = PORT_EDGE[d1];
+    const [x2, y2] = PORT_EDGE[d2];
+    const [a1x, a1y] = PORT_INWARD[d1];
+    const [a2x, a2y] = PORT_INWARD[d2];
+    const k = 38;
+    return `M ${x1} ${y1} C ${x1 + a1x * k} ${y1 + a1y * k} ${x2 + a2x * k} ${y2 + a2y * k} ${x2} ${y2}`;
+  }
+  return dirs
+    .map((d) => {
+      const [x, y] = PORT_EDGE[d];
+      return `M 50 50 L ${x} ${y}`;
+    })
+    .join(" ");
+}
 
 function BallRollTileSvg({ tile }: { tile: BallRollTile }) {
-  const segments = Object.entries(PORT_SEGMENTS)
-    .filter(([bit]) => tile.mask & Number(bit))
-    .flatMap(([, lines]) => lines);
+  const path = tileChannelPath(tile.mask);
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
       <g
@@ -111,11 +143,13 @@ function BallRollTileSvg({ tile }: { tile: BallRollTile }) {
           transition: "transform 160ms ease",
         }}
       >
-        {segments.map(([x1, y1, x2, y2], index) => (
-          <line key={index} x1={x1} y1={y1} x2={x2} y2={y2}
-            stroke="#38bdf8" strokeWidth={20} strokeLinecap="round" />
-        ))}
-        <circle cx="50" cy="50" r="13" fill="#e0f2fe" />
+        {path && (
+          <>
+            <path d={path} fill="none" stroke="#0c4a6e" strokeWidth={58} strokeLinecap="round" />
+            <path d={path} fill="none" stroke="#38bdf8" strokeWidth={42} strokeLinecap="round" />
+            <path d={path} fill="none" stroke="#e0f2fe" strokeWidth={16} strokeLinecap="round" opacity={0.85} />
+          </>
+        )}
       </g>
       {tile.terminal === "source" && <circle cx="50" cy="50" r="6" fill="#10b981" />}
       {tile.terminal === "destination" && <circle cx="50" cy="50" r="6" fill="#f43f5e" />}
@@ -337,7 +371,7 @@ export default function BallRollPage() {
     const pz = puzzle;
     if (!current || !pz || runFinished || paused || rolling) return;
     sounds.click();
-    const index = pz.tiles.findIndex((tile) => !tile.terminal && ballRollTileMask(tile) !== tile.mask);
+    const index = pz.tiles.findIndex((tile) => !tile.terminal && !tile.empty && ballRollTileMask(tile) !== tile.mask);
     if (index < 0) return;
     setHintTile(index);
     if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
@@ -640,6 +674,8 @@ export default function BallRollPage() {
   const cfg = game ? BALL_ROLL_LEVELS[game.difficulty] : null;
   const board = game?.board ?? null;
   const moves = board?.moves ?? 0;
+  // Ball waits at the source gate until the route connects, then animates.
+  const ballDisplayPos = ballPos ?? (!board?.connected && !rolling && !runFinished ? puzzle?.source ?? null : null);
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
@@ -760,6 +796,15 @@ export default function BallRollPage() {
                     {puzzle.tiles.map((tile, index) => {
                       const row = Math.floor(index / puzzle.cols);
                       const col = index % puzzle.cols;
+                      if (tile.empty) {
+                        return (
+                          <div
+                            key={index}
+                            aria-hidden="true"
+                            className="relative aspect-square min-w-0 border border-slate-800/80 bg-slate-950"
+                          />
+                        );
+                      }
                       const isHint = hintTile === index;
                       const label = tile.terminal === "source" ? "source" : tile.terminal === "destination" ? "destination" : "pipe";
                       return (
@@ -782,13 +827,17 @@ export default function BallRollPage() {
                         </button>
                       );
                     })}
-                    {ballPos && (
+                    {ballDisplayPos && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute z-10 h-[7%] w-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-orange-100 bg-orange-500 shadow-lg shadow-orange-500/50"
+                        className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-orange-100 bg-orange-500 shadow-lg shadow-orange-500/50"
                         style={{
-                          left: `${(ballPos.x / puzzle.width) * 100}%`,
-                          top: `${(ballPos.y / puzzle.height) * 100}%`,
+                          left: `${(ballDisplayPos.x / puzzle.width) * 100}%`,
+                          top: `${(ballDisplayPos.y / puzzle.height) * 100}%`,
+                          // ~30 units inside the 100-unit tile channel, so the
+                          // ball fits the pipe on every board size.
+                          width: `${30 / puzzle.cols}%`,
+                          height: `${30 / puzzle.rows}%`,
                         }}
                       />
                     )}

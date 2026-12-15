@@ -276,7 +276,9 @@ export default function ColorFillPage() {
       .map((n) => board.cellRegion[n])
       .filter((r, i, arr) => r >= 0 && arr.indexOf(r) === i);
     if (region === null || region < 0 || !candidates.includes(region)) {
-      region = candidates.find((r) => canColorFillClaim(state, r, cell)) ?? null;
+      const counts = colorFillCounts(state);
+      const claimable = candidates.filter((r) => canColorFillClaim(state, r, cell));
+      region = claimable.find((r) => (counts[r] ?? 0) < state.regions[r].target) ?? claimable[0] ?? null;
     }
     if (region === null) {
       setSelectedRegion(null);
@@ -797,8 +799,9 @@ export default function ColorFillPage() {
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                   Each numbered cell seeds a color region that must grow to
                   exactly that many cells, spreading only up, down, left, and
-                  right into empty space. Fill every cell without exceeding
-                  any region&apos;s count to win.
+                  right into empty space. Fill every cell so each region lands
+                  exactly on its count — overshooting is allowed, but undo to
+                  fix it before you can win.
                 </p>
               </div>
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
@@ -838,16 +841,17 @@ export default function ColorFillPage() {
             {game.puzzle.regions.map((region, i) => {
               const color = COLOR_FILL_PALETTE[region.color % COLOR_FILL_PALETTE.length];
               const count = counts[i] ?? 0;
-              const done = count >= region.target;
-              const active = selectedRegion === i && !done;
+              const done = count === region.target;
+              const over = count > region.target;
+              const active = selectedRegion === i && count < region.target;
               return (
                 <button
                   key={i}
                   type="button"
                   onClick={() => { setSelectedRegion(i); selectedRegionRef.current = i; sounds.click(); }}
-                  className={`flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs font-bold transition ${active ? "border-foreground/60 scale-105" : "border-transparent"} ${done ? "opacity-50" : ""}`}
+                  className={`flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs font-bold transition ${active ? "border-foreground/60 scale-105" : "border-transparent"} ${done ? "opacity-50" : ""} ${over ? "ring-2 ring-red-500/70" : ""}`}
                   style={{ backgroundColor: `${color.hex}22`, color: color.hex }}
-                  aria-label={`${color.name} region — ${count} of ${region.target}`}
+                  aria-label={`${color.name} region — ${count} of ${region.target}${over ? " (over target)" : ""}`}
                 >
                   <span className="h-3 w-3 rounded-full" style={{ backgroundColor: color.hex }} />
                   <span className="tabular-nums">{count}/{region.target}</span>
@@ -938,7 +942,7 @@ export default function ColorFillPage() {
 
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {selectedRegion !== null && !paused
-              ? `Filling ${COLOR_FILL_PALETTE[game.puzzle.regions[selectedRegion].color % COLOR_FILL_PALETTE.length].name} — tap/drag adjacent cells (${counts[selectedRegion] ?? 0}/${game.puzzle.regions[selectedRegion].target}) · tap a colored cell to switch`
+              ? `Filling ${COLOR_FILL_PALETTE[game.puzzle.regions[selectedRegion].color % COLOR_FILL_PALETTE.length].name} — tap/drag adjacent cells (${counts[selectedRegion] ?? 0}/${game.puzzle.regions[selectedRegion].target})${(counts[selectedRegion] ?? 0) > game.puzzle.regions[selectedRegion].target ? " — over target, undo (Z) to fix" : ""} · tap a colored cell to switch`
               : "Pick a color, then tap or drag to flood its region · Z undo · R reset"}
           </p>
         </section>}
@@ -967,7 +971,7 @@ export default function ColorFillPage() {
               "Choose a difficulty — Easy, Medium, Hard, or Expert.",
               "Each number marks a color's seed cell and its exact region size.",
               "A color can only claim empty cells touching its own region — up, down, left, right.",
-              "Fill every cell without exceeding any region's count to win.",
+              "Fill every cell so each region lands exactly on its count — overshooting is allowed, but undo (Z) to fix it before you can win.",
               "Undo (Z) and reset (R) are always available.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">

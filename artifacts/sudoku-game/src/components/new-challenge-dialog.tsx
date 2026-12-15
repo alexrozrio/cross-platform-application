@@ -41,6 +41,7 @@ import { JUMBLE_LEVELS, type JumbleDifficulty } from "@/lib/jumble-words";
 import { SNAKE_LEVELS, type SnakeDifficulty } from "@/lib/snake";
 import { PIPE_CONNECT_LEVELS, type PipeConnectDifficulty } from "@/lib/pipe-connect";
 import { BALL_ROLL_LEVELS, type BallRollDifficulty } from "@/lib/ball-roll";
+import { MAZE_LEVELS, type MazeDifficulty } from "@/lib/maze";
 import { MATHS_OPERATOR_LEVELS, type MathsOperatorDifficulty } from "@/lib/maths-operator";
 import { LIGHT_CONNECT_LEVELS, type LightConnectDifficulty } from "@/lib/light-connect";
 import { APTITUDE_LEVELS, type AptitudeDifficulty } from "@/lib/aptitude";
@@ -92,6 +93,7 @@ import {
   type SnakeChallengeDetail,
   type PipeConnectChallengeDetail,
   type BallRollChallengeDetail,
+  type MazeChallengeDetail,
   type BoxPushChallengeDetail,
   type LiquidTubeChallengeDetail,
   type BallSortChallengeDetail,
@@ -175,6 +177,7 @@ export function NewChallengeDialog({
   const snakeLevels = (Object.keys(SNAKE_LEVELS) as SnakeDifficulty[]).filter((level) => gameMode === "children" ? SNAKE_LEVELS[level].mode === "baby" : gameMode === "adult" ? SNAKE_LEVELS[level].mode === "adult" : true);
   const pipeConnectLevels = (Object.keys(PIPE_CONNECT_LEVELS) as PipeConnectDifficulty[]).filter((level) => gameMode === "children" ? PIPE_CONNECT_LEVELS[level].mode === "baby" : gameMode === "adult" ? PIPE_CONNECT_LEVELS[level].mode === "adult" : true);
   const ballRollLevels = (Object.keys(BALL_ROLL_LEVELS) as BallRollDifficulty[]).filter((level) => gameMode === "children" ? BALL_ROLL_LEVELS[level].mode === "baby" : gameMode === "adult" ? BALL_ROLL_LEVELS[level].mode === "adult" : true);
+  const mazeLevels = (Object.keys(MAZE_LEVELS) as MazeDifficulty[]).filter((level) => gameMode === "children" ? MAZE_LEVELS[level].mode === "baby" : gameMode === "adult" ? MAZE_LEVELS[level].mode === "adult" : true);
   const mathsOperatorLevels = (Object.keys(MATHS_OPERATOR_LEVELS) as MathsOperatorDifficulty[]).filter((level) => gameMode === "children" ? MATHS_OPERATOR_LEVELS[level].mode === "baby" : gameMode === "adult" ? MATHS_OPERATOR_LEVELS[level].mode === "adult" : true);
   const lightConnectLevels = (Object.keys(LIGHT_CONNECT_LEVELS) as LightConnectDifficulty[]).filter((level) => gameMode === "children" ? LIGHT_CONNECT_LEVELS[level].mode === "baby" : gameMode === "adult" ? LIGHT_CONNECT_LEVELS[level].mode === "adult" : true);
   const aptitudeLevels = (Object.keys(APTITUDE_LEVELS) as AptitudeDifficulty[]).filter((level) => gameMode === "children" ? APTITUDE_LEVELS[level].mode === "baby" : gameMode === "adult" ? APTITUDE_LEVELS[level].mode === "adult" : true);
@@ -214,6 +217,7 @@ export function NewChallengeDialog({
   const defaultSnakeDifficulty: SnakeDifficulty = snakeLevels[0] ?? "classic";
   const defaultPipeConnectDifficulty: PipeConnectDifficulty = pipeConnectLevels[0] ?? "easy";
   const defaultBallRollDifficulty: BallRollDifficulty = ballRollLevels[0] ?? "easy";
+  const defaultMazeDifficulty: MazeDifficulty = mazeLevels[0] ?? "easy";
   const defaultMathsOperatorDifficulty: MathsOperatorDifficulty = mathsOperatorLevels[0] ?? "easy";
   const defaultLightConnectDifficulty: LightConnectDifficulty = lightConnectLevels[0] ?? "easy";
   const defaultAptitudeDifficulty: AptitudeDifficulty = aptitudeLevels[0] ?? "easy";
@@ -258,6 +262,7 @@ export function NewChallengeDialog({
   const [snakeDifficulty, setSnakeDifficulty] = useState<SnakeDifficulty>(defaultSnakeDifficulty);
   const [pipeConnectDifficulty, setPipeConnectDifficulty] = useState<PipeConnectDifficulty>(defaultPipeConnectDifficulty);
   const [ballRollDifficulty, setBallRollDifficulty] = useState<BallRollDifficulty>(defaultBallRollDifficulty);
+  const [mazeDifficulty, setMazeDifficulty] = useState<MazeDifficulty>(defaultMazeDifficulty);
   const [mathsOperatorDifficulty, setMathsOperatorDifficulty] = useState<MathsOperatorDifficulty>(defaultMathsOperatorDifficulty);
   const [lightConnectDifficulty, setLightConnectDifficulty] = useState<LightConnectDifficulty>(defaultLightConnectDifficulty);
   const [aptitudeDifficulty, setAptitudeDifficulty] = useState<AptitudeDifficulty>(defaultAptitudeDifficulty);
@@ -331,6 +336,7 @@ export function NewChallengeDialog({
       if (initialData.snakeDifficulty && snakeLevels.includes(initialData.snakeDifficulty)) setSnakeDifficulty(initialData.snakeDifficulty);
       if (initialData.pipeConnectDifficulty && pipeConnectLevels.includes(initialData.pipeConnectDifficulty)) setPipeConnectDifficulty(initialData.pipeConnectDifficulty);
       if (initialData.ballRollDifficulty && ballRollLevels.includes(initialData.ballRollDifficulty)) setBallRollDifficulty(initialData.ballRollDifficulty);
+      if (initialData.mazeDifficulty && mazeLevels.includes(initialData.mazeDifficulty)) setMazeDifficulty(initialData.mazeDifficulty);
       if (initialData.mathsOperatorDifficulty && mathsOperatorLevels.includes(initialData.mathsOperatorDifficulty)) setMathsOperatorDifficulty(initialData.mathsOperatorDifficulty);
       if (initialData.lightConnectDifficulty && lightConnectLevels.includes(initialData.lightConnectDifficulty)) setLightConnectDifficulty(initialData.lightConnectDifficulty);
       if (initialData.aptitudeDifficulty && aptitudeLevels.includes(initialData.aptitudeDifficulty)) setAptitudeDifficulty(initialData.aptitudeDifficulty);
@@ -555,6 +561,20 @@ export function NewChallengeDialog({
       }
     },
     onError: () => toast.error("Failed to send Ball Roll challenge"),
+  });
+
+  const createMazeMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number | null; difficulty: MazeDifficulty }) =>
+      customFetch<MazeChallengeDetail>("/api/maze-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["maze-challenges"] });
+      toast.success(`Maze challenge sent${selected ? ` to ${selected.username}` : ""}!`, { description: "Solve the same maze and compare scores." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/maze?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Maze challenge"),
   });
 
   const createLightConnectMutation = useMutation({
@@ -1008,6 +1028,9 @@ export function NewChallengeDialog({
     } else if (gameType === "ball-roll") {
       const validDifficulty = ballRollLevels.includes(ballRollDifficulty) ? ballRollDifficulty : (ballRollLevels[0] ?? "easy");
       createBallRollMutation.mutate({ challengerId: myProfileId, challengedId: selected?.id ?? null, difficulty: validDifficulty });
+    } else if (gameType === "maze") {
+      const validDifficulty = mazeLevels.includes(mazeDifficulty) ? mazeDifficulty : (mazeLevels[0] ?? "easy");
+      createMazeMutation.mutate({ challengerId: myProfileId, challengedId: selected?.id ?? null, difficulty: validDifficulty });
     } else if (gameType === "maths-operator") {
       const validDifficulty = mathsOperatorLevels.includes(mathsOperatorDifficulty) ? mathsOperatorDifficulty : (mathsOperatorLevels[0] ?? "easy");
       createMathsOperatorMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
@@ -1139,6 +1162,10 @@ export function NewChallengeDialog({
       const validDifficulty = ballRollLevels.includes(ballRollDifficulty) ? ballRollDifficulty : (ballRollLevels[0] ?? "easy");
       endpoint = "/api/ball-roll-challenges"; queryKey = "ball-roll-challenges";
       data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "maze") {
+      const validDifficulty = mazeLevels.includes(mazeDifficulty) ? mazeDifficulty : (mazeLevels[0] ?? "easy");
+      endpoint = "/api/maze-challenges"; queryKey = "maze-challenges";
+      data = { ...data, difficulty: validDifficulty };
     } else if (gameType === "maths-operator") {
       const validDifficulty = mathsOperatorLevels.includes(mathsOperatorDifficulty) ? mathsOperatorDifficulty : (mathsOperatorLevels[0] ?? "easy");
       endpoint = "/api/maths-operator-challenges"; queryKey = "maths-operator-challenges";
@@ -1253,7 +1280,7 @@ export function NewChallengeDialog({
   };
 
   const isPending =
-    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createBallRollMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createColorFillMutation.isPending || createShikakuMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
+    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createBallRollMutation.isPending || createMazeMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createColorFillMutation.isPending || createShikakuMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
   const isLinkPending = openChallengeMutation.isPending;
 
   const handleClose = () => {
@@ -1278,6 +1305,7 @@ export function NewChallengeDialog({
                       ["slide-puzzle", "Slide Puzzle"],
                       ["pipe-connect", "Pipe Connect"],
                       ["ball-roll", "Ball Roll"],
+                      ["maze", "Maze"],
                       ["light-connect", "Light Connect"],
                       ["box-push", "Box Push"],
                       ["liquid-tube", "Liquid Tube"],
@@ -1482,6 +1510,16 @@ export function NewChallengeDialog({
                   <Select value={ballRollDifficulty} onValueChange={(value) => setBallRollDifficulty(value as BallRollDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{ballRollLevels.map((level) => <SelectItem key={level} value={level}>{BALL_ROLL_LEVELS[level].label} · {BALL_ROLL_LEVELS[level].cols}×{BALL_ROLL_LEVELS[level].rows} maze · {BALL_ROLL_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "maze" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={mazeDifficulty} onValueChange={(value) => setMazeDifficulty(value as MazeDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{mazeLevels.map((level) => <SelectItem key={level} value={level}>{MAZE_LEVELS[level].label} · {MAZE_LEVELS[level].size}×{MAZE_LEVELS[level].size} maze · {MAZE_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}

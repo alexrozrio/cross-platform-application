@@ -9,6 +9,7 @@ import type { JumbleDifficulty } from "@/lib/jumble-words";
 import type { SnakeDifficulty } from "@/lib/snake";
 import type { PipeConnectDifficulty } from "@/lib/pipe-connect";
 import type { BallRollDifficulty } from "@/lib/ball-roll";
+import type { MazeDifficulty } from "@/lib/maze";
 import type { MathsOperatorDifficulty } from "@/lib/maths-operator";
 import type { LightConnectDifficulty } from "@/lib/light-connect";
 import type { AptitudeDifficulty } from "@/lib/aptitude";
@@ -49,7 +50,7 @@ export type MemoryGridSize = 2 | 4 | 6 | 8;
 export type JigsawGridSize = 2 | 3 | 4 | 5;
 export type JigsawLevel = 1 | 2 | 3;
 export type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 export type ChallengeTab = "recent" | GameType;
 
 export interface ChallengeDetail {
@@ -191,6 +192,17 @@ export interface PipeConnectChallengeDetail {
 
 export interface BallRollChallengeDetail {
   id: number; challengerId: number; challengedId: number | null; difficulty: BallRollDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+export interface MazeChallengeDetail {
+  id: number; challengerId: number; challengedId: number | null; difficulty: MazeDifficulty; size: number; seed: number;
   status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
   challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
   challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
@@ -520,6 +532,7 @@ export interface RematchData {
   snakeDifficulty?: SnakeDifficulty;
   pipeConnectDifficulty?: PipeConnectDifficulty;
   ballRollDifficulty?: BallRollDifficulty;
+  mazeDifficulty?: MazeDifficulty;
   mathsOperatorDifficulty?: MathsOperatorDifficulty;
   lightConnectDifficulty?: LightConnectDifficulty;
   aptitudeDifficulty?: AptitudeDifficulty;
@@ -627,6 +640,7 @@ const BASE_GAME_NAMES: Record<Exclude<GameType, QuizGameId>, string> = {
   snake: "Snake",
   "pipe-connect": "Pipe Connect",
   "ball-roll": "Ball Roll",
+  maze: "Maze",
   "maths-operator": "Maths Operator",
   "light-connect": "Light Connect",
   aptitude: "Aptitude",

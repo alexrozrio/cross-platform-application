@@ -1412,12 +1412,6 @@
     margin-left: auto;
   }
 
-  html:not(.capacitor-native)[data-font-size="large"] .home-info-links > button:last-of-type,
-  html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > button:last-of-type {
-    flex-basis: 100%;
-    justify-content: center;
-  }
-
   .ring-sort-peg-row {
     flex-wrap: wrap;
     width: 100%;

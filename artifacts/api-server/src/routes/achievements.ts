@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -300,6 +300,24 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const ballRollDailyCount = new Set(ballRollWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
   const hasCleanBallRoll = ballRollWins.some((game) => game.cells > 0 && game.moves <= Math.round(Math.sqrt(game.cells) * 25));
   const hasFastBallRoll = (difficulty: string, maxTime: number) => ballRollWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Maze data ────────────────────────────────────────────────────────────
+  const completedMaze = await db.select({
+    difficulty: mazeGamesTable.difficulty,
+    size: mazeGamesTable.size,
+    won: mazeGamesTable.won,
+    moves: mazeGamesTable.moves,
+    elapsedSeconds: mazeGamesTable.elapsedSeconds,
+    dailyDate: mazeGamesTable.dailyDate,
+  }).from(mazeGamesTable).where(and(
+    eq(mazeGamesTable.profileId, profileId), eq(mazeGamesTable.status, "completed"),
+  ));
+  const mazeWins = completedMaze.filter((game) => game.won === 1);
+  const mazeWinCount = mazeWins.length;
+  const mazeDifficultyCount = new Set(mazeWins.map(({ difficulty }) => difficulty)).size;
+  const mazeDailyCount = new Set(mazeWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const hasCleanMaze = mazeWins.some((game) => game.size > 0 && game.moves <= game.size * game.size);
+  const hasFastMaze = (difficulty: string, maxTime: number) => mazeWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Maths Operator data ──────────────────────────────────────────────────
   const completedMathsOperator = await db.select({
@@ -1024,6 +1042,20 @@ const completedCrescent = await db.select({
     ball_roll_daily_7: { unlocked: ballRollDailyCount >= 7, progress: Math.min(ballRollDailyCount, 7), total: 7 },
     ball_roll_daily_30: { unlocked: ballRollDailyCount >= 30, progress: Math.min(ballRollDailyCount, 30), total: 30 },
     ball_roll_daily_100: { unlocked: ballRollDailyCount >= 100, progress: Math.min(ballRollDailyCount, 100), total: 100 },
+
+    // ── Maze ────────────────────────────────────────────────────────────────
+    maze_first: { unlocked: mazeWinCount >= 1, progress: Math.min(mazeWinCount, 1), total: 1 },
+    maze_10: { unlocked: mazeWinCount >= 10, progress: Math.min(mazeWinCount, 10), total: 10 },
+    maze_50: { unlocked: mazeWinCount >= 50, progress: Math.min(mazeWinCount, 50), total: 50 },
+    maze_100: { unlocked: mazeWinCount >= 100, progress: Math.min(mazeWinCount, 100), total: 100 },
+    maze_all_levels: { unlocked: mazeDifficultyCount === 4, progress: mazeDifficultyCount, total: 4 },
+    maze_clean_solve: { unlocked: hasCleanMaze, progress: hasCleanMaze ? 1 : 0, total: 1 },
+    maze_speed_easy: { unlocked: hasFastMaze("easy", 90), progress: hasFastMaze("easy", 90) ? 1 : 0, total: 1 },
+    maze_speed_medium: { unlocked: hasFastMaze("medium", 180), progress: hasFastMaze("medium", 180) ? 1 : 0, total: 1 },
+    maze_speed_expert: { unlocked: hasFastMaze("expert", 600), progress: hasFastMaze("expert", 600) ? 1 : 0, total: 1 },
+    maze_daily_7: { unlocked: mazeDailyCount >= 7, progress: Math.min(mazeDailyCount, 7), total: 7 },
+    maze_daily_30: { unlocked: mazeDailyCount >= 30, progress: Math.min(mazeDailyCount, 30), total: 30 },
+    maze_daily_100: { unlocked: mazeDailyCount >= 100, progress: Math.min(mazeDailyCount, 100), total: 100 },
 
     // ── Maths Operator ──────────────────────────────────────────────────────
     maths_operator_first: { unlocked: mathsOperatorWinCount >= 1, progress: Math.min(mathsOperatorWinCount, 1), total: 1 },

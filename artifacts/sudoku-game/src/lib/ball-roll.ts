@@ -1,6 +1,7 @@
 // Ball Roll engine: rotate pipe tiles to connect a top source to a bottom
 // destination. Each board is a perfect maze, so the solved pipe network has
-// one route between the gates.
+// one route between the gates — and only the cells on that route carry pipes
+// (like Light Connect), so every tile the player sees is required.
 // Puzzles are generated from a deterministic seed so (seed, difficulty)
 // always produces the same board — daily challenges and duels stay fair.
 
@@ -112,11 +113,13 @@ export interface BallRollPuzzle {
 export type BallRollTerminal = "source" | "destination" | null;
 
 export interface BallRollTile {
-  /** Port mask in the solved orientation. */
+  /** Port mask in the solved orientation (0 for empty cells). */
   mask: number;
   /** Clockwise quarter-turns from the solved orientation. */
   rot: number;
   terminal: BallRollTerminal;
+  /** Cells off the required route hold no pipe and cannot be rotated. */
+  empty?: boolean;
 }
 
 export interface BallRollGameState {
@@ -223,13 +226,47 @@ export function ballRollPuzzleFromSeed(
     const { walls, entranceCol, exitCol } = generateBallRollMaze(level.cols, level.rows, puzzleSeed);
     const sourceIndex = cellIndex(entranceCol, 0, level.cols);
     const destinationIndex = cellIndex(exitCol, level.rows - 1, level.cols);
+
+    // Walk the perfect maze from source to destination — the unique required
+    // route. Only these cells get pipes; every other cell stays empty.
+    const prev = new Array<number>(level.cols * level.rows).fill(-1);
+    prev[sourceIndex] = sourceIndex;
+    const queue = [sourceIndex];
+    for (let head = 0; head < queue.length && prev[destinationIndex] === -1; head++) {
+      const index = queue[head];
+      const col = index % level.cols;
+      const row = Math.floor(index / level.cols);
+      for (const d of CELL_DIRS) {
+        if (walls[index] & d.bit) continue;
+        const nx = col + d.dx;
+        const ny = row + d.dy;
+        if (nx < 0 || ny < 0 || nx >= level.cols || ny >= level.rows) continue;
+        const nidx = ny * level.cols + nx;
+        if (prev[nidx] !== -1 || (walls[nidx] & oppositeBit(d.bit))) continue;
+        prev[nidx] = index;
+        queue.push(nidx);
+      }
+    }
+    if (prev[destinationIndex] === -1) continue;
+    const route: number[] = [];
+    for (let index = destinationIndex; index !== sourceIndex; index = prev[index]) route.push(index);
+    route.push(sourceIndex);
+    route.reverse();
+    const routePos = new Map(route.map((index, pos) => [index, pos]));
+
     const rng = ballRollRng(puzzleSeed ^ 0xa5a5a5a5);
-    const tiles = walls.map((wall, index): BallRollTile => {
-      const mask =
-        (!(wall & WALL_N) ? PORT_N : 0) |
-        (!(wall & WALL_E) ? PORT_E : 0) |
-        (!(wall & WALL_S) ? PORT_S : 0) |
-        (!(wall & WALL_W) ? PORT_W : 0);
+    const tiles = walls.map((_wall, index): BallRollTile => {
+      const pos = routePos.get(index);
+      if (pos === undefined) return { mask: 0, rot: 0, terminal: null, empty: true };
+      let mask = 0;
+      for (const delta of [-1, 1]) {
+        const npos = pos + delta;
+        if (npos < 0 || npos >= route.length) continue;
+        const n = route[npos];
+        const dx = (n % level.cols) - (index % level.cols);
+        const dy = Math.floor(n / level.cols) - Math.floor(index / level.cols);
+        mask |= dx === 1 ? PORT_E : dx === -1 ? PORT_W : dy === 1 ? PORT_S : PORT_N;
+      }
       const terminal = index === sourceIndex ? "source" : index === destinationIndex ? "destination" : null;
       return { mask, rot: terminal ? 0 : 1 + Math.floor(rng() * 3), terminal };
     });
@@ -247,7 +284,9 @@ export function ballRollPuzzleFromSeed(
       width,
       height,
     };
-    if (!isBallRollConnected(puzzle)) return puzzle;
+    // Reject already-solved or fully-aligned deals.
+    const hasWork = tiles.some((tile) => !tile.terminal && !tile.empty && ballRollTileMask(tile) !== tile.mask);
+    if (hasWork && !isBallRollConnected(puzzle)) return puzzle;
   }
   throw new Error(`Could not generate an unsolved Ball Roll puzzle for seed ${seed}.`);
 }
@@ -331,7 +370,7 @@ export function createBallRollGame(difficulty: BallRollDifficulty, seed: number)
 
 export function rotateBallRollTile(state: BallRollGameState, index: number): BallRollGameState {
   const tile = state.puzzle.tiles[index];
-  if (!tile || tile.terminal || state.connected) return state;
+  if (!tile || tile.terminal || tile.empty || state.connected) return state;
   const tiles = state.puzzle.tiles.slice();
   tiles[index] = { ...tile, rot: (tile.rot + 1) % 4 };
   const puzzle = { ...state.puzzle, tiles };
@@ -358,7 +397,7 @@ export function undoBallRollMove(state: BallRollGameState): BallRollGameState {
 }
 
 export function ballRollProgress(state: BallRollGameState): number {
-  const rotatable = state.puzzle.tiles.filter((tile) => !tile.terminal);
+  const rotatable = state.puzzle.tiles.filter((tile) => !tile.terminal && !tile.empty);
   if (!rotatable.length) return 1;
   return rotatable.filter((tile) => ballRollTileMask(tile) === tile.mask).length / rotatable.length;
 }
@@ -377,7 +416,7 @@ export function parseBallRollGame(
     if (rotations.length !== base.tiles.length) return null;
     const tiles = base.tiles.map((tile, index) => ({
       ...tile,
-      rot: tile.terminal ? 0 : Math.min(3, Math.max(0, Math.floor(Number(rotations[index]) || 0))),
+      rot: tile.terminal || tile.empty ? 0 : Math.min(3, Math.max(0, Math.floor(Number(rotations[index]) || 0))),
     }));
     const puzzle = { ...base, tiles };
     const history = Array.isArray(saved.history)
@@ -390,7 +429,7 @@ export function parseBallRollGame(
             index,
             rotation: Math.max(0, Math.min(3, rotation)),
           }))
-          .filter(({ index }) => index >= 0 && index < tiles.length && !tiles[index].terminal)
+          .filter(({ index }) => index >= 0 && index < tiles.length && !tiles[index].terminal && !tiles[index].empty)
           .slice(-500)
       : [];
     return {
@@ -421,7 +460,7 @@ export function ballRollTodayKey(): string {
 
 /** Minimum number of turns needed to return all pipes to their solution. */
 export function ballRollParMoves(puzzle: BallRollPuzzle): number {
-  return Math.max(1, Math.round(puzzle.tiles.filter((tile) => !tile.terminal).length * 1.25));
+  return Math.max(1, Math.round(puzzle.tiles.filter((tile) => !tile.terminal && !tile.empty).length * 1.25));
 }
 
 export interface BallRollScoreInput {
