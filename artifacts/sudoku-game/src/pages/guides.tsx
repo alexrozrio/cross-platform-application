@@ -40,6 +40,8 @@ import { Pyramid } from "@/components/pyramid-icon";
 import { Tripeaks } from "@/components/tripeaks-icon";
 import { Crescent } from "@/components/crescent-icon";
 import { ColorLoops } from "@/components/color-loops-icon";
+import { ColorFill } from "@/components/color-fill-icon";
+import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
 import { TrafficJam } from "@/components/traffic-jam-icon";
@@ -217,6 +219,18 @@ const THEMES: Record<string, GuideTheme> = {
     icon: "text-rose-700 dark:text-rose-300",
     card: "border-rose-200/70 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
     btn: "bg-rose-700 text-white hover:bg-rose-800",
+  },
+  "color-fill": {
+    section: "border-violet-200/70 dark:border-violet-900/50",
+    icon: "text-violet-700 dark:text-violet-300",
+    card: "border-violet-200/70 bg-violet-50/60 dark:border-violet-900/50 dark:bg-violet-950/20",
+    btn: "bg-violet-700 text-white hover:bg-violet-800",
+  },
+  "shikaku": {
+    section: "border-sky-200/70 dark:border-sky-900/50",
+    icon: "text-sky-700 dark:text-sky-300",
+    card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
+    btn: "bg-sky-700 text-white hover:bg-sky-800",
   },
   "ring-sort": {
     section: "border-violet-200/70 dark:border-violet-900/50",
@@ -438,6 +452,8 @@ export default function Guides() {
           <a href="#tripeaks-guide-title" className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Tripeaks Solitaire guide</a>
           <a href="#crescent-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Crescent Solitaire guide</a>
           <a href="#color-loops-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Color Loops guide</a>
+          <a href="#color-fill-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Color Fill guide</a>
+          <a href="#shikaku-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Shikaku guide</a>
           <a href="#ring-sort-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Ring Sort guide</a>
           {BOLT_SORT_VISIBLE && (
           <a href="#bolt-sort-guide-title" className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1.5 text-sm font-semibold text-orange-700 dark:text-orange-300">Bolt Sort guide</a>
@@ -1513,6 +1529,82 @@ export default function Guides() {
           { href: "/color-loops", label: "Play Color Loops", primary: true },
           { href: "/color-loops-challenge", label: "Daily challenge" },
           { href: "/leaderboard/color-loops", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="color-fill"
+        title="Color Fill guide"
+        themeKey="color-fill"
+        icon={ColorFill}
+        intro={[
+          "Color Fill is a flood-fill region puzzle. Some cells show a number — that number is the exact size of the color region that must grow from that seed cell through empty cells, four directions only.",
+          "Choose a level — Easy (5×5 grid, 4 colors), Medium (6×6, 5 colors), Hard (7×7, 6 colors), or Expert (8×8, 7 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A few colors on a small grid — learn the exact-count rule and plan which region floods first." },
+          { title: "Hard / Expert · Adult", detail: "Seven colors on an 8×8 grid — every pour claims cells other colors might need." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="A region can only grow into empty cells next to a cell it already owns — pour from the seed outward, one cell at a time. If a color reaches its number it locks, so never overshoot a count. When two regions compete for the same corridor, fill the tighter one first — a region that can't reach enough empty cells is a dead end. Undo is free, so experiment."
+        article={[
+          {
+            heading: "Why the numbers make it a puzzle",
+            paragraphs: [
+              "Color Fill looks like a paint bucket, but the numbered cells turn it into a packing problem. Each color must claim exactly its count — no more, no less — and every cell on the board must end up covered. A region that floods too greedily can wall off a neighbor, leaving it unable to reach its target.",
+              "Because regions grow only through empty adjacent cells, the order you pour matters as much as where you pour. The last cells on the board are the hardest to reach, so think of the empty spaces as territory each color still needs — and check whether a color can still get there before you spend its neighbors.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start with the regions whose seeds sit in tight corners or along edges — they have the fewest directions to grow and the most constrained shapes. Lock those counts in while the board is still open.",
+              "Then work the middle outward: grow colors that already have a clear corridor to their count, and leave flexible regions for last. Before each pour, count the empty cells a region can still reach — if it can't reach its remaining target, the board is already lost and you should undo a few moves.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/color-fill", label: "Play Color Fill", primary: true },
+          { href: "/color-fill-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/color-fill", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="shikaku"
+        title="Shikaku guide"
+        themeKey="shikaku"
+        icon={Shikaku}
+        intro={[
+          "Shikaku is a rectangle partition puzzle. The grid contains numbered clue cells — draw rectangles so every rectangle contains exactly one clue and its area equals that number.",
+          "Choose a level — Easy (5×5, 4–7 rectangles), Medium (6×6, 6–9), Hard (7×7, 8–12), or Expert (8×8, 10–15). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A small grid with few clues — learn the area rule and that rectangles must tile the board with no gaps or overlaps." },
+          { title: "Hard / Expert · Adult", detail: "An 8×8 grid with a dozen clues — every rectangle competes for the same cells, so order matters." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par rectangle count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Each clue fixes both the area and the rectangle count — a clue of 4 could be 1×4, 2×2, or 4×1, so position decides. Look for clues near corners and edges first: they have the fewest ways to expand. If a region can't reach its required area without overlapping, undo — every rectangle must contain exactly one clue, so placing a second clue inside a rectangle is always wrong."
+        article={[
+          {
+            heading: "Why the clues make it a puzzle",
+            paragraphs: [
+              "Shikaku looks like drawing boxes, but the numbered clues turn it into an exact-cover problem. Each rectangle's area is fixed by its clue, every rectangle must contain exactly one clue, and the rectangles must tile the entire grid — no overlaps, no gaps. A single wrong rectangle can make the rest of the board unsolvable.",
+              "The art is in the ambiguity: a clue of 6 could be a 1×6 strip, a 2×3 block, or an L-free rectangle anywhere on the board. The position of neighboring clues constrains which shapes are even possible, so solving means propagating those constraints until the partition is forced.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Start with clues in corners and along the edges — they have the fewest directions to grow, so their rectangle shapes are most constrained. A corner clue can only extend right and down; an edge clue is limited to three directions.",
+              "Then check area feasibility: for each remaining clue, verify there are enough uncovered cells in its possible region to reach the required area. If a clue's reachable space is smaller than its number, the board is already lost — undo and try a different rectangle. Finish by confirming every cell is covered exactly once.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/shikaku", label: "Play Shikaku", primary: true },
+          { href: "/shikaku-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/shikaku", label: "Leaderboard" },
         ]}
       />
 

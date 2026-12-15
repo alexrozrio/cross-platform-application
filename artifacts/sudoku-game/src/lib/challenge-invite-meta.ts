@@ -114,6 +114,8 @@ export const INVITE_GAME_META: Record<string, InviteGameMeta> = {
   tripeaks: { name: "Tripeaks Solitaire", apiPath: "/tripeaks-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("tripeaks"), chips: difficultyChips },
   crescent: { name: "Crescent Solitaire", apiPath: "/crescent-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("crescent"), chips: difficultyChips },
   "color-loops": { name: "Color Loops", apiPath: "/color-loops-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-loops"), chips: difficultyChips },
+  "color-fill": { name: "Color Fill", apiPath: "/color-fill-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-fill"), chips: difficultyChips },
+  "shikaku": { name: "Shikaku", apiPath: "/shikaku-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("shikaku"), chips: difficultyChips },
   "ring-sort": { name: "Ring Sort", apiPath: "/ring-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("ring-sort"), chips: difficultyChips },
   "bolt-sort": { name: "Bolt Sort", apiPath: "/bolt-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("bolt-sort"), chips: difficultyChips },
   "word-search": {

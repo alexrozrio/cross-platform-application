@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -598,6 +598,46 @@ const completedCrescent = await db.select({
   const hasCleanColorLoops = completedColorLoops.some((game) => game.won === 1 && game.pairs > 0 && game.moves <= (COLOR_LOOPS_PAR_MOVES[game.difficulty] ?? Infinity));
   const hasFastColorLoops = (difficulty: string, maxTime: number) => colorLoopsWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
+  // ── Color Fill data ───────────────────────────────────────────────────────
+  const COLOR_FILL_PAR_MOVES: Record<string, number> = { easy: 21, medium: 31, hard: 43, expert: 57 };
+  const completedColorFill = await db.select({
+    difficulty: colorFillGamesTable.difficulty,
+    regions: colorFillGamesTable.regions,
+    won: colorFillGamesTable.won,
+    moves: colorFillGamesTable.moves,
+    elapsedSeconds: colorFillGamesTable.elapsedSeconds,
+    points: colorFillGamesTable.points,
+    dailyDate: colorFillGamesTable.dailyDate,
+  }).from(colorFillGamesTable).where(and(
+    eq(colorFillGamesTable.profileId, profileId), eq(colorFillGamesTable.status, "completed"),
+  ));
+  const colorFillWins = completedColorFill.filter((game) => game.won === 1);
+  const colorFillWinCount = colorFillWins.length;
+  const colorFillDifficultyCount = new Set(colorFillWins.map(({ difficulty }) => difficulty)).size;
+  const colorFillDailyCount = new Set(colorFillWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const hasCleanColorFill = completedColorFill.some((game) => game.won === 1 && game.regions > 0 && game.moves <= (COLOR_FILL_PAR_MOVES[game.difficulty] ?? Infinity));
+  const hasFastColorFill = (difficulty: string, maxTime: number) => colorFillWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Shikaku data ──────────────────────────────────────────────────────────
+  const SHIKAKU_PAR_MOVES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
+  const completedShikaku = await db.select({
+    difficulty: shikakuGamesTable.difficulty,
+    clues: shikakuGamesTable.clues,
+    won: shikakuGamesTable.won,
+    moves: shikakuGamesTable.moves,
+    elapsedSeconds: shikakuGamesTable.elapsedSeconds,
+    points: shikakuGamesTable.points,
+    dailyDate: shikakuGamesTable.dailyDate,
+  }).from(shikakuGamesTable).where(and(
+    eq(shikakuGamesTable.profileId, profileId), eq(shikakuGamesTable.status, "completed"),
+  ));
+  const shikakuWins = completedShikaku.filter((game) => game.won === 1);
+  const shikakuWinCount = shikakuWins.length;
+  const shikakuDifficultyCount = new Set(shikakuWins.map(({ difficulty }) => difficulty)).size;
+  const shikakuDailyCount = new Set(shikakuWins.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const hasCleanShikaku = completedShikaku.some((game) => game.won === 1 && game.clues > 0 && game.moves <= (SHIKAKU_PAR_MOVES[game.difficulty] ?? Infinity));
+  const hasFastShikaku = (difficulty: string, maxTime: number) => shikakuWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
   // ── Ring Sort data ────────────────────────────────────────────────────────
   const RING_SORT_PAR_MOVES: Record<string, number> = { easy: 30, medium: 48, hard: 66, expert: 84 };
   const completedRingSort = await db.select({
@@ -1148,6 +1188,30 @@ const completedCrescent = await db.select({
     color_loops_daily_7: { unlocked: colorLoopsDailyCount >= 7, progress: Math.min(colorLoopsDailyCount, 7), total: 7 },
     color_loops_daily_30: { unlocked: colorLoopsDailyCount >= 30, progress: Math.min(colorLoopsDailyCount, 30), total: 30 },
     color_loops_daily_100: { unlocked: colorLoopsDailyCount >= 100, progress: Math.min(colorLoopsDailyCount, 100), total: 100 },
+    color_fill_first: { unlocked: colorFillWinCount >= 1, progress: Math.min(colorFillWinCount, 1), total: 1 },
+    color_fill_10: { unlocked: colorFillWinCount >= 10, progress: Math.min(colorFillWinCount, 10), total: 10 },
+    color_fill_50: { unlocked: colorFillWinCount >= 50, progress: Math.min(colorFillWinCount, 50), total: 50 },
+    color_fill_100: { unlocked: colorFillWinCount >= 100, progress: Math.min(colorFillWinCount, 100), total: 100 },
+    color_fill_all_levels: { unlocked: colorFillDifficultyCount === 4, progress: colorFillDifficultyCount, total: 4 },
+    color_fill_clean_solve: { unlocked: hasCleanColorFill, progress: hasCleanColorFill ? 1 : 0, total: 1 },
+    color_fill_speed_easy: { unlocked: hasFastColorFill("easy", 60), progress: hasFastColorFill("easy", 60) ? 1 : 0, total: 1 },
+    color_fill_speed_medium: { unlocked: hasFastColorFill("medium", 150), progress: hasFastColorFill("medium", 150) ? 1 : 0, total: 1 },
+    color_fill_speed_expert: { unlocked: hasFastColorFill("expert", 420), progress: hasFastColorFill("expert", 420) ? 1 : 0, total: 1 },
+    color_fill_daily_7: { unlocked: colorFillDailyCount >= 7, progress: Math.min(colorFillDailyCount, 7), total: 7 },
+    color_fill_daily_30: { unlocked: colorFillDailyCount >= 30, progress: Math.min(colorFillDailyCount, 30), total: 30 },
+    color_fill_daily_100: { unlocked: colorFillDailyCount >= 100, progress: Math.min(colorFillDailyCount, 100), total: 100 },
+    shikaku_first: { unlocked: shikakuWinCount >= 1, progress: Math.min(shikakuWinCount, 1), total: 1 },
+    shikaku_10: { unlocked: shikakuWinCount >= 10, progress: Math.min(shikakuWinCount, 10), total: 10 },
+    shikaku_50: { unlocked: shikakuWinCount >= 50, progress: Math.min(shikakuWinCount, 50), total: 50 },
+    shikaku_100: { unlocked: shikakuWinCount >= 100, progress: Math.min(shikakuWinCount, 100), total: 100 },
+    shikaku_all_levels: { unlocked: shikakuDifficultyCount === 4, progress: shikakuDifficultyCount, total: 4 },
+    shikaku_clean_solve: { unlocked: hasCleanShikaku, progress: hasCleanShikaku ? 1 : 0, total: 1 },
+    shikaku_speed_easy: { unlocked: hasFastShikaku("easy", 60), progress: hasFastShikaku("easy", 60) ? 1 : 0, total: 1 },
+    shikaku_speed_medium: { unlocked: hasFastShikaku("medium", 150), progress: hasFastShikaku("medium", 150) ? 1 : 0, total: 1 },
+    shikaku_speed_expert: { unlocked: hasFastShikaku("expert", 420), progress: hasFastShikaku("expert", 420) ? 1 : 0, total: 1 },
+    shikaku_daily_7: { unlocked: shikakuDailyCount >= 7, progress: Math.min(shikakuDailyCount, 7), total: 7 },
+    shikaku_daily_30: { unlocked: shikakuDailyCount >= 30, progress: Math.min(shikakuDailyCount, 30), total: 30 },
+    shikaku_daily_100: { unlocked: shikakuDailyCount >= 100, progress: Math.min(shikakuDailyCount, 100), total: 100 },
     ring_sort_first: { unlocked: ringSortWinCount >= 1, progress: Math.min(ringSortWinCount, 1), total: 1 },
     ring_sort_10: { unlocked: ringSortWinCount >= 10, progress: Math.min(ringSortWinCount, 10), total: 10 },
     ring_sort_50: { unlocked: ringSortWinCount >= 50, progress: Math.min(ringSortWinCount, 50), total: 50 },

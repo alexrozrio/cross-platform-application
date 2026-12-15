@@ -24,6 +24,8 @@ import type { PyramidDifficulty } from "@/lib/pyramid";
 import type { TripeaksDifficulty } from "@/lib/tripeaks";
 import type { CrescentDifficulty } from "@/lib/crescent";
 import type { ColorLoopsDifficulty } from "@/lib/color-loops";
+import type { ColorFillDifficulty } from "@/lib/color-fill";
+import type { ShikakuDifficulty } from "@/lib/shikaku";
 import type { RingSortDifficulty } from "@/lib/ring-sort";
 import type { BoltSortDifficulty } from "@/lib/bolt-sort";
 import type { TrafficJamDifficulty } from "@/lib/traffic-jam";
@@ -46,7 +48,7 @@ export type MemoryGridSize = 2 | 4 | 6 | 8;
 export type JigsawGridSize = 2 | 3 | 4 | 5;
 export type JigsawLevel = 1 | 2 | 3;
 export type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 export type ChallengeTab = "recent" | GameType;
 
 export interface ChallengeDetail {
@@ -329,6 +331,28 @@ export interface ColorLoopsChallengeDetail {
   createdAt: string; expiresAt?: string; gameId?: number;
 }
 
+export interface ColorFillChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: ColorFillDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+export interface ShikakuChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: ShikakuDifficulty; seed: number; clues: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
 export interface RingSortChallengeDetail {
   id: number; challengerId: number; challengedId: number; difficulty: RingSortDifficulty; seed: number;
   status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
@@ -499,6 +523,8 @@ export interface RematchData {
   tripeaksDifficulty?: TripeaksDifficulty;
   crescentDifficulty?: CrescentDifficulty;
   colorLoopsDifficulty?: ColorLoopsDifficulty;
+  colorFillDifficulty?: ColorFillDifficulty;
+  shikakuDifficulty?: ShikakuDifficulty;
   ringSortDifficulty?: RingSortDifficulty;
   boltSortDifficulty?: BoltSortDifficulty;
   trafficJamDifficulty?: TrafficJamDifficulty;
@@ -603,6 +629,8 @@ const BASE_GAME_NAMES: Record<Exclude<GameType, QuizGameId>, string> = {
   tripeaks: "Tripeaks Solitaire",
   crescent: "Crescent Solitaire",
   "color-loops": "Color Loops",
+  "color-fill": "Color Fill",
+  "shikaku": "Shikaku",
   "ring-sort": "Ring Sort",
   "bolt-sort": "Bolt Sort",
   "traffic-jam": "Traffic Jam",

@@ -35,6 +35,8 @@ export * from "./crescent-games";
 export * from "./freecell-games";
 export * from "./number-sums-games";
 export * from "./color-loops-games";
+export * from "./color-fill-games";
+export * from "./shikaku-games";
 export * from "./light-connect-games";
 export * from "./quiz-games";
 export * from "./rubiks-games";

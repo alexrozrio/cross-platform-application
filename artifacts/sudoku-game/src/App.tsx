@@ -132,6 +132,10 @@ const CrescentGame = lazy(() => import("@/pages/crescent"));
 const CrescentDailyChallengePage = lazy(() => import("@/pages/crescent-challenge"));
 const ColorLoopsGame = lazy(() => import("@/pages/color-loops"));
 const ColorLoopsDailyChallengePage = lazy(() => import("@/pages/color-loops-challenge"));
+const ColorFillGame = lazy(() => import("@/pages/color-fill"));
+const ColorFillDailyChallengePage = lazy(() => import("@/pages/color-fill-challenge"));
+const ShikakuGame = lazy(() => import("@/pages/shikaku"));
+const ShikakuDailyChallengePage = lazy(() => import("@/pages/shikaku-challenge"));
 const RingSortGame = lazy(() => import("@/pages/ring-sort"));
 const RingSortDailyChallengePage = lazy(() => import("@/pages/ring-sort-challenge"));
 const BoltSortGame = lazy(() => import("@/pages/bolt-sort"));
@@ -476,6 +480,16 @@ function Router() {
               </Route>
               <Route path="/color-loops" component={ColorLoopsGame} />
               <Route path="/color-loops-challenge" component={ColorLoopsDailyChallengePage} />
+              <Route path="/leaderboard/color-fill">
+                {() => <Leaderboard gamePage="color-fill" />}
+              </Route>
+              <Route path="/color-fill" component={ColorFillGame} />
+              <Route path="/color-fill-challenge" component={ColorFillDailyChallengePage} />
+              <Route path="/leaderboard/shikaku">
+                {() => <Leaderboard gamePage="shikaku" />}
+              </Route>
+              <Route path="/shikaku" component={ShikakuGame} />
+              <Route path="/shikaku-challenge" component={ShikakuDailyChallengePage} />
               <Route path="/leaderboard/ring-sort">
                 {() => <Leaderboard gamePage="ring-sort" />}
               </Route>

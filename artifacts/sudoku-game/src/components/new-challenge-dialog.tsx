@@ -56,6 +56,8 @@ import { PYRAMID_LEVELS, type PyramidDifficulty } from "@/lib/pyramid";
 import { TRIPEAKS_LEVELS, type TripeaksDifficulty } from "@/lib/tripeaks";
 import { CRESCENT_LEVELS, type CrescentDifficulty } from "@/lib/crescent";
 import { COLOR_LOOPS_LEVELS, type ColorLoopsDifficulty } from "@/lib/color-loops";
+import { COLOR_FILL_LEVELS, type ColorFillDifficulty } from "@/lib/color-fill";
+import { SHIKAKU_LEVELS, type ShikakuDifficulty } from "@/lib/shikaku";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
@@ -101,6 +103,8 @@ import {
   type TripeaksChallengeDetail,
   type CrescentChallengeDetail,
   type ColorLoopsChallengeDetail,
+  type ColorFillChallengeDetail,
+  type ShikakuChallengeDetail,
   type RingSortChallengeDetail,
   type BoltSortChallengeDetail,
   type TrafficJamChallengeDetail,
@@ -184,6 +188,8 @@ export function NewChallengeDialog({
   const tripeaksLevels = (Object.keys(TRIPEAKS_LEVELS) as TripeaksDifficulty[]).filter((level) => gameMode === "children" ? TRIPEAKS_LEVELS[level].mode === "baby" : gameMode === "adult" ? TRIPEAKS_LEVELS[level].mode === "adult" : true);
   const crescentLevels = (Object.keys(CRESCENT_LEVELS) as CrescentDifficulty[]).filter((level) => gameMode === "children" ? CRESCENT_LEVELS[level].mode === "baby" : gameMode === "adult" ? CRESCENT_LEVELS[level].mode === "adult" : true);
   const colorLoopsLevels = (Object.keys(COLOR_LOOPS_LEVELS) as ColorLoopsDifficulty[]).filter((level) => gameMode === "children" ? COLOR_LOOPS_LEVELS[level].mode === "baby" : gameMode === "adult" ? COLOR_LOOPS_LEVELS[level].mode === "adult" : true);
+  const colorFillLevels = (Object.keys(COLOR_FILL_LEVELS) as ColorFillDifficulty[]).filter((level) => gameMode === "children" ? COLOR_FILL_LEVELS[level].mode === "baby" : gameMode === "adult" ? COLOR_FILL_LEVELS[level].mode === "adult" : true);
+  const shikakuLevels = (Object.keys(SHIKAKU_LEVELS) as ShikakuDifficulty[]).filter((level) => gameMode === "children" ? SHIKAKU_LEVELS[level].mode === "baby" : gameMode === "adult" ? SHIKAKU_LEVELS[level].mode === "adult" : true);
   const boltSortLevels = (Object.keys(BOLT_SORT_LEVELS) as BoltSortDifficulty[]).filter((level) => gameMode === "children" ? BOLT_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? BOLT_SORT_LEVELS[level].mode === "adult" : true);
   const ringSortLevels = (Object.keys(RING_SORT_LEVELS) as RingSortDifficulty[]).filter((level) => gameMode === "children" ? RING_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? RING_SORT_LEVELS[level].mode === "adult" : true);
   const oddImageLevels = ODD_IMAGE_LEVEL_ORDER.filter((level) => gameMode === "children" ? ODD_IMAGE_LEVELS[level].mode === "baby" : gameMode === "adult" ? ODD_IMAGE_LEVELS[level].mode === "adult" : true);
@@ -220,6 +226,8 @@ export function NewChallengeDialog({
   const defaultTripeaksDifficulty: TripeaksDifficulty = tripeaksLevels[0] ?? "easy";
   const defaultCrescentDifficulty: CrescentDifficulty = crescentLevels[0] ?? "easy";
   const defaultColorLoopsDifficulty: ColorLoopsDifficulty = colorLoopsLevels[0] ?? "easy";
+  const defaultColorFillDifficulty: ColorFillDifficulty = colorFillLevels[0] ?? "easy";
+  const defaultShikakuDifficulty: ShikakuDifficulty = shikakuLevels[0] ?? "easy";
   const defaultBoltSortDifficulty: BoltSortDifficulty = boltSortLevels[0] ?? "easy";
   const trafficJamLevels = (Object.keys(TRAFFIC_JAM_LEVELS) as TrafficJamDifficulty[]).filter((level) => gameMode === "children" ? TRAFFIC_JAM_LEVELS[level].mode === "baby" : gameMode === "adult" ? TRAFFIC_JAM_LEVELS[level].mode === "adult" : true);
   const defaultTrafficJamDifficulty: TrafficJamDifficulty = trafficJamLevels[0] ?? "easy";
@@ -261,6 +269,8 @@ export function NewChallengeDialog({
   const [tripeaksDifficulty, setTripeaksDifficulty] = useState<TripeaksDifficulty>(defaultTripeaksDifficulty);
   const [crescentDifficulty, setCrescentDifficulty] = useState<CrescentDifficulty>(defaultCrescentDifficulty);
   const [colorLoopsDifficulty, setColorLoopsDifficulty] = useState<ColorLoopsDifficulty>(defaultColorLoopsDifficulty);
+  const [colorFillDifficulty, setColorFillDifficulty] = useState<ColorFillDifficulty>(defaultColorFillDifficulty);
+  const [shikakuDifficulty, setShikakuDifficulty] = useState<ShikakuDifficulty>(defaultShikakuDifficulty);
   const [boltSortDifficulty, setBoltSortDifficulty] = useState<BoltSortDifficulty>(defaultBoltSortDifficulty);
   const [trafficJamDifficulty, setTrafficJamDifficulty] = useState<TrafficJamDifficulty>(defaultTrafficJamDifficulty);
   const [animalEscapeDifficulty, setAnimalEscapeDifficulty] = useState<AnimalEscapeDifficulty>(defaultAnimalEscapeDifficulty);
@@ -331,6 +341,8 @@ export function NewChallengeDialog({
       if (initialData.tripeaksDifficulty && tripeaksLevels.includes(initialData.tripeaksDifficulty)) setTripeaksDifficulty(initialData.tripeaksDifficulty);
       if (initialData.crescentDifficulty && crescentLevels.includes(initialData.crescentDifficulty)) setCrescentDifficulty(initialData.crescentDifficulty);
       if (initialData.colorLoopsDifficulty && colorLoopsLevels.includes(initialData.colorLoopsDifficulty)) setColorLoopsDifficulty(initialData.colorLoopsDifficulty);
+      if (initialData.colorFillDifficulty && colorFillLevels.includes(initialData.colorFillDifficulty)) setColorFillDifficulty(initialData.colorFillDifficulty);
+      if (initialData.shikakuDifficulty && shikakuLevels.includes(initialData.shikakuDifficulty)) setShikakuDifficulty(initialData.shikakuDifficulty);
       if (initialData.boltSortDifficulty && boltSortLevels.includes(initialData.boltSortDifficulty)) setBoltSortDifficulty(initialData.boltSortDifficulty);
       if (initialData.trafficJamDifficulty && trafficJamLevels.includes(initialData.trafficJamDifficulty)) setTrafficJamDifficulty(initialData.trafficJamDifficulty);
       if (initialData.animalEscapeDifficulty && animalEscapeLevels.includes(initialData.animalEscapeDifficulty)) setAnimalEscapeDifficulty(initialData.animalEscapeDifficulty);
@@ -749,6 +761,34 @@ export function NewChallengeDialog({
     onError: () => toast.error("Failed to send Color Loops challenge"),
   });
 
+  const createColorFillMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: ColorFillDifficulty }) =>
+      customFetch<ColorFillChallengeDetail>("/api/color-fill-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["color-fill-challenges"] });
+      toast.success(`Color Fill challenge sent to ${selected?.username}!`, { description: "Solve the same puzzle while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/color-fill?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Color Fill challenge"),
+  });
+
+  const createShikakuMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: ShikakuDifficulty }) =>
+      customFetch<ShikakuChallengeDetail>("/api/shikaku-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["shikaku-challenges"] });
+      toast.success(`Shikaku challenge sent to ${selected?.username}!`, { description: "Partition the same puzzle while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/shikaku?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Shikaku challenge"),
+  });
+
   const createRingSortMutation = useMutation({
     mutationFn: (data: { challengerId: number; challengedId: number; difficulty: RingSortDifficulty }) =>
       customFetch<RingSortChallengeDetail>("/api/ring-sort-challenges", { method: "POST", data }),
@@ -993,6 +1033,12 @@ export function NewChallengeDialog({
     } else if (gameType === "color-loops") {
       const validDifficulty = colorLoopsLevels.includes(colorLoopsDifficulty) ? colorLoopsDifficulty : (colorLoopsLevels[0] ?? "easy");
       createColorLoopsMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "color-fill") {
+      const validDifficulty = colorFillLevels.includes(colorFillDifficulty) ? colorFillDifficulty : (colorFillLevels[0] ?? "easy");
+      createColorFillMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "shikaku") {
+      const validDifficulty = shikakuLevels.includes(shikakuDifficulty) ? shikakuDifficulty : (shikakuLevels[0] ?? "easy");
+      createShikakuMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
     } else if (gameType === "bolt-sort") {
       const validDifficulty = boltSortLevels.includes(boltSortDifficulty) ? boltSortDifficulty : (boltSortLevels[0] ?? "easy");
       createBoltSortMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
@@ -1130,6 +1176,14 @@ export function NewChallengeDialog({
       const validDifficulty = colorLoopsLevels.includes(colorLoopsDifficulty) ? colorLoopsDifficulty : (colorLoopsLevels[0] ?? "easy");
       endpoint = "/api/color-loops-challenges"; queryKey = "color-loops-challenges";
       data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "color-fill") {
+      const validDifficulty = colorFillLevels.includes(colorFillDifficulty) ? colorFillDifficulty : (colorFillLevels[0] ?? "easy");
+      endpoint = "/api/color-fill-challenges"; queryKey = "color-fill-challenges";
+      data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "shikaku") {
+      const validDifficulty = shikakuLevels.includes(shikakuDifficulty) ? shikakuDifficulty : (shikakuLevels[0] ?? "easy");
+      endpoint = "/api/shikaku-challenges"; queryKey = "shikaku-challenges";
+      data = { ...data, difficulty: validDifficulty };
     } else if (gameType === "bolt-sort") {
       const validDifficulty = boltSortLevels.includes(boltSortDifficulty) ? boltSortDifficulty : (boltSortLevels[0] ?? "easy");
       endpoint = "/api/bolt-sort-challenges"; queryKey = "bolt-sort-challenges";
@@ -1172,7 +1226,7 @@ export function NewChallengeDialog({
   };
 
   const isPending =
-    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
+    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createColorFillMutation.isPending || createShikakuMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
   const isLinkPending = openChallengeMutation.isPending;
 
   const handleClose = () => {
@@ -1210,6 +1264,8 @@ export function NewChallengeDialog({
                       ["tripeaks", "Tripeaks Solitaire"],
                       ["crescent", "Crescent Solitaire"],
                       ["color-loops", "Color Loops"],
+                      ["color-fill", "Color Fill"],
+                      ["shikaku", "Shikaku"],
                       ["ring-sort", "Ring Sort"],
                       ["bolt-sort", "Bolt Sort"],
                       ["traffic-jam", "Traffic Jam"],
@@ -1548,6 +1604,26 @@ export function NewChallengeDialog({
                   <Select value={colorLoopsDifficulty} onValueChange={(value) => setColorLoopsDifficulty(value as ColorLoopsDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{colorLoopsLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_LOOPS_LEVELS[level].label} · {COLOR_LOOPS_LEVELS[level].size}×{COLOR_LOOPS_LEVELS[level].size} · {COLOR_LOOPS_LEVELS[level].pairs} pairs · same puzzle · {COLOR_LOOPS_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "color-fill" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={colorFillDifficulty} onValueChange={(value) => setColorFillDifficulty(value as ColorFillDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{colorFillLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_FILL_LEVELS[level].label} · {COLOR_FILL_LEVELS[level].size}×{COLOR_FILL_LEVELS[level].size} · {COLOR_FILL_LEVELS[level].colors} colors · same puzzle · {COLOR_FILL_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "shikaku" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={shikakuDifficulty} onValueChange={(value) => setShikakuDifficulty(value as ShikakuDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{shikakuLevels.map((level) => <SelectItem key={level} value={level}>{SHIKAKU_LEVELS[level].label} · {SHIKAKU_LEVELS[level].size}×{SHIKAKU_LEVELS[level].size} · {SHIKAKU_LEVELS[level].minRects}–{SHIKAKU_LEVELS[level].maxRects} rectangles · same puzzle · {SHIKAKU_LEVELS[level].mode === "baby" ? "Kids" : "Adult"}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}

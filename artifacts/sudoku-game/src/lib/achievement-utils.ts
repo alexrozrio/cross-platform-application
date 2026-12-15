@@ -4,7 +4,7 @@ export interface AchievementMeta {
   title: string;
   description: string;
   group: string;
-  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
+  game: 'sudoku' | 'memory' | 'jigsaw' | 'word-search' | 'minesweeper' | 'slide-puzzle' | 'game-2048' | 'jumble' | 'snake' | 'pipe-connect' | 'maths-operator' | 'light-connect' | 'aptitude' | 'box-push' | 'liquid-tube' | 'ball-sort' | 'number-sums' | 'nonogram' | 'find-number' | 'solitaire' | 'spider' | 'freecell' | 'pyramid' | 'tripeaks' | 'crescent' | 'color-loops' | 'color-fill' | 'shikaku' | 'ring-sort' | 'bolt-sort' | 'traffic-jam' | 'animal-escape' | 'odd-images' | 'memory-order' | 'mahjong' | 'science-quiz' | 'maths-quiz' | 'gk-quiz';
 }
 
 const QUIZ_SUBJECT_ACHIEVEMENTS = [
@@ -397,6 +397,30 @@ export const ACHIEVEMENT_META: AchievementMeta[] = [
   { id: 'color_loops_daily_7', game: 'color-loops', emoji: '📅', title: 'Daily Connector', description: 'Complete 7 daily Color Loops challenges', group: 'Color Loops Daily' },
   { id: 'color_loops_daily_30', game: 'color-loops', emoji: '🗓️', title: 'Daily Weaver', description: 'Complete 30 daily Color Loops challenges', group: 'Color Loops Daily' },
   { id: 'color_loops_daily_100', game: 'color-loops', emoji: '🏅', title: 'Daily Legend', description: 'Complete 100 daily Color Loops challenges', group: 'Color Loops Daily' },
+  { id: 'color_fill_first', game: 'color-fill', emoji: '🪣', title: 'First Fill', description: 'Complete your first Color Fill puzzle', group: 'Color Fill Milestones' },
+  { id: 'color_fill_10', game: 'color-fill', emoji: '🎯', title: 'Fill Artist', description: 'Complete 10 Color Fill puzzles', group: 'Color Fill Milestones' },
+  { id: 'color_fill_50', game: 'color-fill', emoji: '🏆', title: 'Color Fill Veteran', description: 'Complete 50 Color Fill puzzles', group: 'Color Fill Milestones' },
+  { id: 'color_fill_100', game: 'color-fill', emoji: '🌟', title: 'Color Fill Legend', description: 'Complete 100 Color Fill puzzles', group: 'Color Fill Milestones' },
+  { id: 'color_fill_all_levels', game: 'color-fill', emoji: '🌈', title: 'Full Coverage', description: 'Win a puzzle on all four levels', group: 'Color Fill Skills' },
+  { id: 'color_fill_clean_solve', game: 'color-fill', emoji: '✨', title: 'Perfect Pour', description: 'Solve a puzzle within the par move count', group: 'Color Fill Skills' },
+  { id: 'color_fill_speed_easy', game: 'color-fill', emoji: '🐇', title: 'Quick Spill', description: 'Solve an Easy puzzle in under 1 minute', group: 'Color Fill Skills' },
+  { id: 'color_fill_speed_medium', game: 'color-fill', emoji: '⚡', title: 'Swift Fill', description: 'Solve a Medium puzzle in under 2.5 minutes', group: 'Color Fill Skills' },
+  { id: 'color_fill_speed_expert', game: 'color-fill', emoji: '🚀', title: 'Flood Master', description: 'Solve an Expert puzzle in under 7 minutes', group: 'Color Fill Skills' },
+  { id: 'color_fill_daily_7', game: 'color-fill', emoji: '📅', title: 'Daily Pourer', description: 'Complete 7 daily Color Fill challenges', group: 'Color Fill Daily' },
+  { id: 'color_fill_daily_30', game: 'color-fill', emoji: '🗓️', title: 'Daily Flood', description: 'Complete 30 daily Color Fill challenges', group: 'Color Fill Daily' },
+  { id: 'color_fill_daily_100', game: 'color-fill', emoji: '🏅', title: 'Daily Deluge', description: 'Complete 100 daily Color Fill challenges', group: 'Color Fill Daily' },
+  { id: 'shikaku_first', game: 'shikaku', emoji: '🟦', title: 'First Partition', description: 'Complete your first Shikaku puzzle', group: 'Shikaku Milestones' },
+  { id: 'shikaku_10', game: 'shikaku', emoji: '🎯', title: 'Rectangle Artist', description: 'Complete 10 Shikaku puzzles', group: 'Shikaku Milestones' },
+  { id: 'shikaku_50', game: 'shikaku', emoji: '🏆', title: 'Shikaku Veteran', description: 'Complete 50 Shikaku puzzles', group: 'Shikaku Milestones' },
+  { id: 'shikaku_100', game: 'shikaku', emoji: '🌟', title: 'Shikaku Legend', description: 'Complete 100 Shikaku puzzles', group: 'Shikaku Milestones' },
+  { id: 'shikaku_all_levels', game: 'shikaku', emoji: '📐', title: 'Full Partition', description: 'Win a puzzle on all four levels', group: 'Shikaku Skills' },
+  { id: 'shikaku_clean_solve', game: 'shikaku', emoji: '✨', title: 'Perfect Fit', description: 'Solve a puzzle within the par rectangle count', group: 'Shikaku Skills' },
+  { id: 'shikaku_speed_easy', game: 'shikaku', emoji: '🐇', title: 'Quick Sketch', description: 'Solve an Easy puzzle in under 1 minute', group: 'Shikaku Skills' },
+  { id: 'shikaku_speed_medium', game: 'shikaku', emoji: '⚡', title: 'Swift Divide', description: 'Solve a Medium puzzle in under 2.5 minutes', group: 'Shikaku Skills' },
+  { id: 'shikaku_speed_expert', game: 'shikaku', emoji: '🚀', title: 'Grid Master', description: 'Solve an Expert puzzle in under 7 minutes', group: 'Shikaku Skills' },
+  { id: 'shikaku_daily_7', game: 'shikaku', emoji: '📅', title: 'Daily Drawer', description: 'Complete 7 daily Shikaku challenges', group: 'Shikaku Daily' },
+  { id: 'shikaku_daily_30', game: 'shikaku', emoji: '🗓️', title: 'Daily Divide', description: 'Complete 30 daily Shikaku challenges', group: 'Shikaku Daily' },
+  { id: 'shikaku_daily_100', game: 'shikaku', emoji: '🏅', title: 'Daily Draftsman', description: 'Complete 100 daily Shikaku challenges', group: 'Shikaku Daily' },
 
   // ── Ring Sort ────────────────────────────────────────────────────────────
   { id: 'ring_sort_first', game: 'ring-sort', emoji: '💍', title: 'First Sort', description: 'Complete your first Ring Sort puzzle', group: 'Ring Sort Milestones' },

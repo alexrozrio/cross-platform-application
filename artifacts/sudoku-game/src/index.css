@@ -1432,6 +1432,10 @@
     overflow-x: hidden;
   }
 
+  [data-font-size-option="extra-large"] {
+    display: none;
+  }
+
   [data-font-size="large"] .game-home-actions,
   [data-font-size="extra-large"] .game-home-actions {
     grid-template-columns: minmax(0, 1fr);
@@ -2031,6 +2035,13 @@ button, [role="button"] {
 }
 .rs-settle {
   animation: rs-settle 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shikaku: board shakes when an invalid rectangle is released */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
 }
 
 /* Spider: stock deal cards flip in one-by-one from the stock pile */

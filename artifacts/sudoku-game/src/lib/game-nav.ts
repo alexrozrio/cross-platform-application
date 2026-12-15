@@ -43,6 +43,8 @@ export const GAME_NAV_ITEMS: GameNavItem[] = [
   { id: "liquid-tube", name: "Liquid Tube", href: "/liquid-tube" },
   { id: "ball-sort", name: "Ball Sort", href: "/ball-sort" },
   { id: "color-loops", name: "Color Loops", href: "/color-loops" },
+  { id: "color-fill", name: "Color Fill", href: "/color-fill" },
+  { id: "shikaku", name: "Shikaku", href: "/shikaku" },
   { id: "ring-sort", name: "Ring Sort", href: "/ring-sort" },
   { id: "bolt-sort", name: "Bolt Sort", href: "/bolt-sort" },
   { id: "traffic-jam", name: "Traffic Jam", href: "/traffic-jam" },

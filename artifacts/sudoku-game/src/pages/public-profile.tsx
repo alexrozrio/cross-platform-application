@@ -96,6 +96,8 @@ export default function PublicProfilePage({ profileId }: PublicProfileProps) {
     { game: "tripeaks", label: "Tripeaks Solitaire" },
     { game: "crescent", label: "Crescent Solitaire" },
     { game: "color-loops", label: "Color Loops" },
+    { game: "color-fill", label: "Color Fill" },
+    { game: "shikaku", label: "Shikaku" },
     { game: "ring-sort", label: "Ring Sort" },
     { game: "traffic-jam", label: "Traffic Jam" },
     { game: "animal-escape", label: "Animal Escape" },

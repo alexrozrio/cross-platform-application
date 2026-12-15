@@ -1048,13 +1048,14 @@ export default function Themes() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {FONT_SIZE_OPTIONS.map((option) => {
             const selected = fontSizeId === option.id;
             return (
               <button
                 key={option.id}
                 type="button"
+                data-font-size-option={option.id}
                 aria-pressed={selected}
                 onClick={() => setFontSize(option.id as FontSizeId)}
                 className={[

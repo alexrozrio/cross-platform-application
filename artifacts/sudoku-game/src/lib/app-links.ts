@@ -49,6 +49,8 @@ const APP_LINK_PATHS = [
   /^\/tripeaks(?:-challenge)?$/,
   /^\/crescent(?:-challenge)?$/,
   /^\/color-loops(?:-challenge)?$/,
+  /^\/color-fill(?:-challenge)?$/,
+  /^\/shikaku(?:-challenge)?$/,
   /^\/ring-sort(?:-challenge)?$/,
   /^\/bolt-sort(?:-challenge)?$/,
   /^\/odd-images(?:-challenge)?$/,

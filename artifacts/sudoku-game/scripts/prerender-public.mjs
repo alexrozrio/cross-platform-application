@@ -107,7 +107,7 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
       "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, pipe-connecting, power-the-bulbs wire puzzles, missing-operator maths, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
@@ -156,6 +156,8 @@ const publicPages = [
       ["/tripeaks", "Play Tripeaks Solitaire online"],
       ["/crescent", "Play Crescent Solitaire online"],
       ["/color-loops", "Play Color Loops online"],
+      ["/color-fill", "Play Color Fill online"],
+      ["/shikaku", "Play Shikaku online"],
       ["/ring-sort", "Play Ring Sort online"],
       ["/bolt-sort", "Play Bolt Sort online"],
       ["/traffic-jam", "Play Traffic Jam online"],
@@ -174,7 +176,7 @@ const publicPages = [
     faq: [
       [
         "What games can I play on Play Brain Games . Online?",
-        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
+        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
       ],
       [
         "Is Play Brain Games . Online free?",
@@ -276,7 +278,7 @@ const publicPages = [
     route: "/guides",
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -397,6 +399,10 @@ const publicPages = [
       ["/crescent-challenge", "Try the Crescent Solitaire daily challenge"],
       ["/color-loops", "Play Color Loops"],
       ["/color-loops-challenge", "Try the Color Loops daily challenge"],
+      ["/color-fill", "Play Color Fill"],
+      ["/color-fill-challenge", "Try the Color Fill daily challenge"],
+      ["/shikaku", "Play Shikaku"],
+      ["/shikaku-challenge", "Try the Shikaku daily challenge"],
       ["/ring-sort", "Play Ring Sort"],
       ["/ring-sort-challenge", "Try the Ring Sort daily challenge"],
       ["/bolt-sort", "Play Bolt Sort"],
@@ -558,13 +564,13 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
     sections: [
       ["Weekly and monthly tournaments", "Follow changing tournament standings and compete for a place near the top."],
-      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
+      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
       ["Game-specific leaderboards", "Open separate all-time boards to compare scores for any individual game."],
     ],
     links: [
@@ -594,6 +600,8 @@ const publicPages = [
       ["/leaderboard/tripeaks/", "View all-time Tripeaks Solitaire scores"],
       ["/leaderboard/crescent/", "View all-time Crescent Solitaire scores"],
       ["/leaderboard/color-loops/", "View all-time Color Loops scores"],
+      ["/leaderboard/color-fill/", "View all-time Color Fill scores"],
+      ["/leaderboard/shikaku/", "View all-time Shikaku scores"],
       ["/leaderboard/ring-sort/", "View all-time Ring Sort scores"],
       ["/leaderboard/bolt-sort/", "View all-time Bolt Sort scores"],
       ["/leaderboard/traffic-jam/", "View all-time Traffic Jam scores"],
@@ -652,13 +660,13 @@ const publicPages = [
     route: "/challenges",
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
     heading: "Game Challenges & Duels",
     intro:
       "Create a head-to-head challenge in any game. Share an invitation link, complete the same round, and compare results.",
     sections: [
       ["What challenges are", "Challenges let two players compete on the same puzzle, board, or quiz. Each player completes a round, then the higher score wins bonus gems."],
-      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
+      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
     ],
@@ -678,7 +686,7 @@ const publicPages = [
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
@@ -716,6 +724,8 @@ const publicPages = [
       ["/tripeaks", "Play Tripeaks Solitaire"],
       ["/crescent", "Play Crescent Solitaire"],
       ["/color-loops", "Play Color Loops"],
+      ["/color-fill", "Play Color Fill"],
+      ["/shikaku", "Play Shikaku"],
       ["/ring-sort", "Play Ring Sort"],
       ["/bolt-sort", "Play Bolt Sort"],
       ["/traffic-jam", "Play Traffic Jam"],
@@ -731,7 +741,7 @@ const publicPages = [
     faq: [
       [
         "What is Play Brain Games . Online?",
-        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
       ],
       [
         "Is Play Brain Games . Online safe for children?",
@@ -790,7 +800,7 @@ const publicPages = [
       "Read the terms for using Play Brain Games . Online, including guest play, accounts, family-friendly use, acceptable behavior, and game content.",
     heading: "Terms of Service",
     intro:
-      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
+      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
     sections: [
       ["Using the service", "By using the games, you agree to these terms. The service is general-audience and family-friendly, with optional child-friendly modes."],
       ["Fair play", "Do not use bots or automated tools to manipulate scores, disrupt the service, impersonate another user, or violate applicable laws."],
@@ -2674,6 +2684,142 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/color-loops", "Play Color Loops"],
       ["/color-loops-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/color-fill",
+    title: "Play Color Fill Online Free | Flood-Fill Region Puzzle",
+    description:
+      "Play free Color Fill online — a flood-fill region puzzle. Grow each numbered color region to its exact size until the whole grid is covered. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Color Fill Online Free",
+    intro:
+      "Numbered cells define how many squares each color must claim — grow every region four directions only until the entire grid is flooded with no gaps or overlaps.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy floods 4 colors on a 5×5 grid, Medium 5 colors on 6×6, Hard 6 colors on 7×7, and Expert 7 colors on 8×8 — your Game Mode controls which levels appear."],
+      ["Exact-count flood mechanics", "Each seed cell shows its region's target size. Regions grow only into empty adjacent cells, so every pour is a commitment — overshooting a count locks the color in place."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par move count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Color Fill challenge gives everyone the same seeded grid each day, and you can challenge friends to beat your score head-to-head."],
+      ["Color Fill technique", "Fill constrained regions first — seeds near corners and edges have fewer directions to grow. Check that every color can still reach enough empty cells before you spend the cells next to it."],
+      ["Planning the flood order", "Because regions compete for the same empty cells, the order you pour matters as much as where. A color that can't reach its remaining target means the board is already lost — undo and try a different route."],
+    ],
+    faq: [
+      ["Is Color Fill free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What are the Color Fill levels?", "Easy floods 4 colors on 5×5, Medium 5 on 6×6, Hard 6 on 7×7, Expert 7 on 8×8."],
+    ],
+    links: [
+      ["/color-fill-challenge", "Play today's Color Fill challenge"],
+      ["/leaderboard/color-fill/", "View the Color Fill leaderboard"],
+      ["/guides", "Read the Color Fill guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/color-fill-challenge",
+    title: "Daily Color Fill Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Color Fill grid — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Color Fill Challenge",
+    intro:
+      "Everyone gets the same seeded grid each day, refreshed at 00:00 UTC. Flood every region to its exact count to post your score.",
+    sections: [
+      ["One shared grid each day", "The daily Color Fill challenge gives every player the same seeds, grid, and color counts."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low move count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your flood planning."],
+    ],
+    links: [
+      ["/color-fill", "Play Color Fill"],
+      ["/leaderboard/color-fill/", "View the Color Fill leaderboard"],
+      ["/guides", "Read the Color Fill guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/color-fill",
+    title: "Color Fill Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Color Fill scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Color Fill Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Color Fill grids of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert grids count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/color-fill", "Play Color Fill"],
+      ["/color-fill-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/shikaku",
+    title: "Play Shikaku Online Free | Rectangle Partition Puzzle",
+    description:
+      "Play free Shikaku online — a rectangle partition puzzle. Draw rectangles so each numbered clue's area matches and the whole grid is tiled with no gaps or overlaps. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Shikaku Online Free",
+    intro:
+      "Numbered clue cells fix each rectangle's area — drag corner to corner to partition the entire grid so every rectangle holds exactly one clue and matches its number.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy partitions a 5×5 grid with 4–7 rectangles, Medium 6×6 with 6–9, Hard 7×7 with 8–12, and Expert 8×8 with 10–15 — your Game Mode controls which levels appear."],
+      ["Exact-area rectangle mechanics", "Each clue shows the area its rectangle must cover. Rectangles must tile the board — no overlaps, no gaps — and each must contain exactly one clue."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency under the par rectangle count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Shikaku challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Shikaku technique", "Corner and edge clues have the fewest ways to grow, so solve them first. Check that every remaining clue can still reach its required area before committing a rectangle."],
+      ["Reading the constraints", "A clue of 6 could be 1×6, 2×3, or 3×2 — neighboring clues decide which shapes are possible. Propagate those constraints and the partition becomes forced."],
+    ],
+    faq: [
+      ["Is Shikaku free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What are the Shikaku levels?", "Easy partitions 5×5 with 4–7 rectangles, Medium 6×6 with 6–9, Hard 7×7 with 8–12, Expert 8×8 with 10–15."],
+    ],
+    links: [
+      ["/shikaku-challenge", "Play today's Shikaku challenge"],
+      ["/leaderboard/shikaku/", "View the Shikaku leaderboard"],
+      ["/guides", "Read the Shikaku guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/shikaku-challenge",
+    title: "Daily Shikaku Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Shikaku board — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Shikaku Challenge",
+    intro:
+      "Everyone gets the same seeded grid each day, refreshed at 00:00 UTC. Partition the grid into clue-matching rectangles to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Shikaku challenge gives every player the same clues, grid, and rectangle count."],
+      ["Score by speed and efficiency", "Points reward fast completion and a low rectangle count, so a clean solve ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your partition planning."],
+    ],
+    links: [
+      ["/shikaku", "Play Shikaku"],
+      ["/leaderboard/shikaku/", "View the Shikaku leaderboard"],
+      ["/guides", "Read the Shikaku guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/shikaku",
+    title: "Shikaku Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Shikaku scores across Easy, Medium, Hard, and Expert levels.",
+    heading: "Shikaku Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Shikaku boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/shikaku", "Play Shikaku"],
+      ["/shikaku-challenge", "Try today's challenge"],
     ],
     schemaType: "CollectionPage",
   },

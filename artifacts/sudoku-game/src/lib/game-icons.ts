@@ -35,6 +35,8 @@ import { Pyramid as PyramidIcon } from "@/components/pyramid-icon";
 import { Tripeaks as TripeaksIcon } from "@/components/tripeaks-icon";
 import { Crescent as CrescentIcon } from "@/components/crescent-icon";
 import { ColorLoops as ColorLoopsIcon } from "@/components/color-loops-icon";
+import { ColorFill as ColorFillIcon } from "@/components/color-fill-icon";
+import { Shikaku as ShikakuIcon } from "@/components/shikaku-icon";
 import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
 import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
 import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
@@ -71,6 +73,8 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   tripeaks: TripeaksIcon,
   crescent: CrescentIcon,
   "color-loops": ColorLoopsIcon,
+  "color-fill": ColorFillIcon,
+  "shikaku": ShikakuIcon,
   "ring-sort": RingSortIcon,
   "bolt-sort": BoltSortIcon,
   "traffic-jam": TrafficJamIcon,
@@ -116,6 +120,8 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   tripeaks: "text-emerald-600",
   crescent: "text-sky-600",
   "color-loops": "text-rose-600",
+  "color-fill": "text-violet-600",
+  "shikaku": "text-sky-600",
   "ring-sort": "text-indigo-600",
   "bolt-sort": "text-orange-600",
   "traffic-jam": "text-red-600",

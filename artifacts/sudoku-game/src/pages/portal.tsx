@@ -52,6 +52,7 @@ import { PYRAMID_LEVELS, type PyramidDifficulty } from "@/lib/pyramid";
 import { TRIPEAKS_LEVELS, type TripeaksDifficulty } from "@/lib/tripeaks";
 import { CRESCENT_LEVELS, type CrescentDifficulty } from "@/lib/crescent";
 import { COLOR_LOOPS_LEVELS, type ColorLoopsDifficulty } from "@/lib/color-loops";
+import { COLOR_FILL_LEVELS_BY_ID, type ColorFillDifficulty } from "@/lib/color-fill";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
@@ -122,7 +123,7 @@ interface PortalGameEntry {
   category: PortalGameCategory;
 }
 
-const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "animal-escape"]);
+const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "color-fill", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "animal-escape"]);
 
 const PORTAL_GAMES: PortalGameEntry[] = [
   {
@@ -334,6 +335,14 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     keywords: "flow free numberlink connect dots paths grid puzzle",
   },
   {
+    id: "color-fill", category: "connect", name: "Color Fill", href: "/color-fill",
+    icon: GAME_ICONS["color-fill"], color: gameIconColor("color-fill"), chip: "bg-violet-100 dark:bg-violet-950/60",
+    gradient: "from-violet-100 via-purple-50 to-fuchsia-100 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60",
+    tagline: "Flood-fill puzzle",
+    desc: "Grow each numbered color region to its exact size — flood the whole grid without exceeding any count. Four levels, daily challenges and duels.",
+    keywords: "color fill flood fill regions grid puzzle paint",
+  },
+  {
     id: "ring-sort", category: "sorting", name: "Ring Sort", href: "/ring-sort",
     icon: GAME_ICONS["ring-sort"], color: gameIconColor("ring-sort"), chip: "bg-violet-100 dark:bg-violet-950/60",
     gradient: "from-violet-100 via-purple-50 to-fuchsia-100 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60",
@@ -445,6 +454,7 @@ const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
   { gameId: "liquid-tube", name: "Liquid Tube", category: "sorting", href: "/liquid-tube-challenge", description: "One shared sorting puzzle each day" },
   { gameId: "ball-sort", name: "Ball Sort", category: "sorting", href: "/ball-sort-challenge", description: "One shared ball puzzle each day" },
   { gameId: "color-loops", name: "Color Loops", category: "connect", href: "/color-loops-challenge", description: "One shared connect-the-dots board each day" },
+  { gameId: "color-fill", name: "Color Fill", category: "connect", href: "/color-fill-challenge", description: "One shared flood-fill puzzle each day" },
   { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
   { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
   { gameId: "odd-images", name: "Odd Images", category: "memory", href: "/odd-images-challenge", description: "One shared image grid each day" },
@@ -643,6 +653,9 @@ export default function Portal() {
   );
   const launchColorLoops = (difficulty: ColorLoopsDifficulty) =>
     setLocation(`/color-loops?start=1&difficulty=${difficulty}`);
+  const visibleColorFillLevels = ["easy", "medium", "hard", "expert"] as ColorFillDifficulty[];
+  const launchColorFill = (difficulty: ColorFillDifficulty) =>
+    setLocation(`/color-fill?start=1&difficulty=${difficulty}`);
   const visibleRingSortLevels: RingSortDifficulty[] = (["easy", "medium", "hard", "expert"] as RingSortDifficulty[]).filter((level) =>
     gameMode === "children" ? RING_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? RING_SORT_LEVELS[level].mode === "adult" : true,
   );
@@ -1364,6 +1377,17 @@ export default function Portal() {
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Connect matching dots with paths — fill every cell without crossings.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleColorLoopsLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleColorLoopsLevels.map((level) => <button key={level} onClick={() => launchColorLoops(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-rose-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-rose-700 dark:text-rose-300">{COLOR_LOOPS_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_LOOPS_LEVELS[level].size}×{COLOR_LOOPS_LEVELS[level].size} · {COLOR_LOOPS_LEVELS[level].pairs} pairs</span></button>)}
+          </div>
+        </section>
+
+        {/* Color Fill quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-violet-400/60 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100 p-4 shadow-xl shadow-violet-500/20 ring-1 ring-inset ring-white/70 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60 dark:ring-white/10 ${matchesGame("color-fill") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-purple-300/35 blur-2xl dark:bg-purple-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="color-fill" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Color Fill</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700 shadow-sm dark:bg-slate-950/30 dark:text-violet-300">Flood-fill puzzle</span></div></div><FavoriteButton gameId="color-fill" className="shrink-0" /><button onClick={() => setLocation("/color-fill")} className="rounded-full bg-violet-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-violet-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Grow each numbered color to its exact size — flood the whole grid.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleColorFillLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleColorFillLevels.map((level) => <button key={level} onClick={() => launchColorFill(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-violet-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-violet-700 dark:text-violet-300">{COLOR_FILL_LEVELS_BY_ID[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_FILL_LEVELS_BY_ID[level].size}×{COLOR_FILL_LEVELS_BY_ID[level].size} · {COLOR_FILL_LEVELS_BY_ID[level].colors} colors</span></button>)}
           </div>
         </section>
 
@@ -2452,6 +2476,25 @@ export default function Portal() {
                 title="Available"
               />
             </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-violet-400/60 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100 text-left shadow-xl shadow-violet-500/20 ring-1 ring-inset ring-white/70 transition hover:border-violet-500/80 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60 dark:ring-white/10 ${matchesGame("color-fill") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-purple-300/35 blur-2xl dark:bg-purple-400/15" />
+              <button onClick={() => setLocation("/color-fill")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="color-fill" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Color Fill</h2><p className="text-xs text-muted-foreground">Flood-fill puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">A region-growing puzzle: every numbered cell seeds a color that must flood exactly that many cells — up, down, left, and right — without exceeding its count. Fill the whole grid to win, from a gentle 5×5 four-color warm-up to a dense 8×8 seven-color expert board.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleColorFillLevels.map((level) => <button key={level} onClick={() => launchColorFill(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/5 px-1 py-2 text-center transition-all hover:border-violet-400/40 hover:bg-violet-500/15"><span className="text-xs font-bold leading-none text-violet-700 dark:text-violet-300">{COLOR_FILL_LEVELS_BY_ID[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_FILL_LEVELS_BY_ID[level].size}×{COLOR_FILL_LEVELS_BY_ID[level].size} · {COLOR_FILL_LEVELS_BY_ID[level].colors} colors</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/color-fill")} className="mt-3 text-xs font-semibold text-violet-800 underline underline-offset-2 dark:text-violet-200">More options</button>
+              </div>
+              <FavoriteButton gameId="color-fill" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-violet-400"
+                title="Available"
+              />
+            </section>
             <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-violet-400/60 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100 text-left shadow-xl shadow-violet-500/20 ring-1 ring-inset ring-white/70 transition hover:border-violet-500/80 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60 dark:ring-white/10 ${matchesGame("ring-sort") ? "" : "hidden"}`}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-400" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-purple-300/35 blur-2xl dark:bg-purple-400/15" />
@@ -3039,6 +3082,9 @@ export default function Portal() {
           <Link href="/color-loops" className="font-semibold text-primary underline-offset-2 hover:underline">
             Color Loops setup
           </Link>
+          <Link href="/color-fill" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Color Fill setup
+          </Link>
           <Link href="/ring-sort" className="font-semibold text-primary underline-offset-2 hover:underline">
             Ring Sort setup
           </Link>
@@ -3151,6 +3197,9 @@ export default function Portal() {
           </Link>
           <Link href="/color-loops-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Color Loops challenge
+          </Link>
+          <Link href="/color-fill-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Color Fill challenge
           </Link>
           <Link href="/ring-sort-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Ring Sort challenge

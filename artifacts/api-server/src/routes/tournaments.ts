@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lt, inArray } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
 import {
   getWeekPeriod,
   getMonthPeriod,
@@ -267,6 +267,20 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
         .where(range ? and(eq(colorLoopsGamesTable.status, "completed"), gte(colorLoopsGamesTable.completedAt, range.start), lt(colorLoopsGamesTable.completedAt, range.end)) : eq(colorLoopsGamesTable.status, "completed"))
     : [];
 
+  const colorFillRows = gridSize === undefined
+    ? await db.select({ profileId: colorFillGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: colorFillGamesTable.points })
+        .from(colorFillGamesTable).innerJoin(profilesTable, eq(colorFillGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(colorFillGamesTable.status, "completed"), gte(colorFillGamesTable.completedAt, range.start), lt(colorFillGamesTable.completedAt, range.end)) : eq(colorFillGamesTable.status, "completed"))
+    : [];
+
+  const shikakuRows = gridSize === undefined
+    ? await db.select({ profileId: shikakuGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: shikakuGamesTable.points })
+        .from(shikakuGamesTable).innerJoin(profilesTable, eq(shikakuGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(shikakuGamesTable.status, "completed"), gte(shikakuGamesTable.completedAt, range.start), lt(shikakuGamesTable.completedAt, range.end)) : eq(shikakuGamesTable.status, "completed"))
+    : [];
+
   const ringSortRows = gridSize === undefined
     ? await db.select({ profileId: ringSortGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: ringSortGamesTable.points })
@@ -363,6 +377,8 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
       tripeaksGamesPlayed: number;
       crescentGamesPlayed: number;
       colorLoopsGamesPlayed: number;
+      colorFillGamesPlayed: number;
+      shikakuGamesPlayed: number;
       ringSortGamesPlayed: number;
       boltSortGamesPlayed: number;
       trafficJamGamesPlayed: number;
@@ -378,7 +394,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
 
   const ensureEntry = (profileId: number, username: string, avatar: string | null, xp: number) => {
     if (!grouped.has(profileId)) {
-      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, pipeConnectGamesPlayed: 0, mathsOperatorGamesPlayed: 0, lightConnectGamesPlayed: 0, aptitudeGamesPlayed: 0, boxPushGamesPlayed: 0, liquidTubeGamesPlayed: 0, ballSortGamesPlayed: 0, numberSumsGamesPlayed: 0, nonogramGamesPlayed: 0, findNumberGamesPlayed: 0, solitaireGamesPlayed: 0, spiderGamesPlayed: 0, freecellGamesPlayed: 0, pyramidGamesPlayed: 0, tripeaksGamesPlayed: 0, crescentGamesPlayed: 0, colorLoopsGamesPlayed: 0, ringSortGamesPlayed: 0, boltSortGamesPlayed: 0, trafficJamGamesPlayed: 0, animalEscapeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, mahjongGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
+      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, pipeConnectGamesPlayed: 0, mathsOperatorGamesPlayed: 0, lightConnectGamesPlayed: 0, aptitudeGamesPlayed: 0, boxPushGamesPlayed: 0, liquidTubeGamesPlayed: 0, ballSortGamesPlayed: 0, numberSumsGamesPlayed: 0, nonogramGamesPlayed: 0, findNumberGamesPlayed: 0, solitaireGamesPlayed: 0, spiderGamesPlayed: 0, freecellGamesPlayed: 0, pyramidGamesPlayed: 0, tripeaksGamesPlayed: 0, crescentGamesPlayed: 0, colorLoopsGamesPlayed: 0, colorFillGamesPlayed: 0, shikakuGamesPlayed: 0, ringSortGamesPlayed: 0, boltSortGamesPlayed: 0, trafficJamGamesPlayed: 0, animalEscapeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, mahjongGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
     }
     return grouped.get(profileId)!;
   };
@@ -588,6 +604,22 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     entry.colorLoopsGamesPlayed += 1;
   }
 
+  for (const row of colorFillRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.colorFillGamesPlayed += 1;
+  }
+
+  for (const row of shikakuRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.shikakuGamesPlayed += 1;
+  }
+
   for (const row of ringSortRows) {
     if (!row.profileId) continue;
     const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
@@ -723,6 +755,8 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     tripeaksGamesPlayed: data.tripeaksGamesPlayed,
     crescentGamesPlayed: data.crescentGamesPlayed,
     colorLoopsGamesPlayed: data.colorLoopsGamesPlayed,
+    colorFillGamesPlayed: data.colorFillGamesPlayed,
+    shikakuGamesPlayed: data.shikakuGamesPlayed,
     ringSortGamesPlayed: data.ringSortGamesPlayed,
     boltSortGamesPlayed: data.boltSortGamesPlayed,
     trafficJamGamesPlayed: data.trafficJamGamesPlayed,
@@ -1111,6 +1145,28 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
     colorLoopsByDifficulty.set(row.difficulty, current);
   }
 
+  const colorFillRows2 = await db.select({ difficulty: colorFillGamesTable.difficulty, points: colorFillGamesTable.points })
+    .from(colorFillGamesTable).where(range ? and(eq(colorFillGamesTable.status, "completed"), eq(colorFillGamesTable.profileId, profileId), gte(colorFillGamesTable.completedAt, range.start), lt(colorFillGamesTable.completedAt, range.end)) : and(eq(colorFillGamesTable.status, "completed"), eq(colorFillGamesTable.profileId, profileId)));
+
+  const colorFillByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of colorFillRows2) {
+    const current = colorFillByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    colorFillByDifficulty.set(row.difficulty, current);
+  }
+
+  const shikakuRows2 = await db.select({ difficulty: shikakuGamesTable.difficulty, points: shikakuGamesTable.points })
+    .from(shikakuGamesTable).where(range ? and(eq(shikakuGamesTable.status, "completed"), eq(shikakuGamesTable.profileId, profileId), gte(shikakuGamesTable.completedAt, range.start), lt(shikakuGamesTable.completedAt, range.end)) : and(eq(shikakuGamesTable.status, "completed"), eq(shikakuGamesTable.profileId, profileId)));
+
+  const shikakuByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of shikakuRows2) {
+    const current = shikakuByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    shikakuByDifficulty.set(row.difficulty, current);
+  }
+
   const ringSortRows2 = await db.select({ difficulty: ringSortGamesTable.difficulty, points: ringSortGamesTable.points })
     .from(ringSortGamesTable).where(range ? and(eq(ringSortGamesTable.status, "completed"), eq(ringSortGamesTable.profileId, profileId), gte(ringSortGamesTable.completedAt, range.start), lt(ringSortGamesTable.completedAt, range.end)) : and(eq(ringSortGamesTable.status, "completed"), eq(ringSortGamesTable.profileId, profileId)));
 
@@ -1332,6 +1388,16 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
       difficulty,
       points: colorLoopsByDifficulty.get(difficulty)?.points ?? 0,
       games: colorLoopsByDifficulty.get(difficulty)?.games ?? 0,
+    })),
+    colorFill: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: colorFillByDifficulty.get(difficulty)?.points ?? 0,
+      games: colorFillByDifficulty.get(difficulty)?.games ?? 0,
+    })),
+    shikaku: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: shikakuByDifficulty.get(difficulty)?.points ?? 0,
+      games: shikakuByDifficulty.get(difficulty)?.games ?? 0,
     })),
     ringSort: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
       difficulty,

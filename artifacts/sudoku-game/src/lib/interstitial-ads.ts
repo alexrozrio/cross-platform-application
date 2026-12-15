@@ -49,7 +49,7 @@ export async function showInterstitialAfterGame() {
   }
 
   writeStoredNumber(GAMES_KEY, 0);
-  writeStoredNumber(LAST_SHOWN_KEY, String(Date.now()));
+  writeStoredNumber(LAST_SHOWN_KEY, Date.now());
 
   await interstitialAds.showAfterGame();
 }

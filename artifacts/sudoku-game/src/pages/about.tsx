@@ -19,6 +19,8 @@ import { Pyramid } from "@/components/pyramid-icon";
 import { Tripeaks } from "@/components/tripeaks-icon";
 import { Crescent } from "@/components/crescent-icon";
 import { ColorLoops } from "@/components/color-loops-icon";
+import { ColorFill } from "@/components/color-fill-icon";
+import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
 import { TrafficJam } from "@/components/traffic-jam-icon";
@@ -207,6 +209,20 @@ const COLOR_LOOPS_FEATURES = [
   { icon: Puzzle, label: "Four board sizes", desc: "Kids mode connects 3–4 pairs; Adult mode tackles 5–6 pairs on boards up to 8×8." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Connect the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient strokes — fewer redraws, bigger score." },
+];
+
+const COLOR_FILL_FEATURES = [
+  { icon: Grid3x3, label: "Flood to the exact count", desc: "Each numbered seed grows its color four directions only — claim precisely that many cells." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode floods 4–5 colors on 5×5–6×6 grids; Adult mode tackles 6–7 colors up to 8×8." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Fill the same seeded grid each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast fills and efficient pours — fewer wasted moves, bigger score." },
+];
+
+const SHIKAKU_FEATURES = [
+  { icon: Grid3x3, label: "Draw rectangles to the clue", desc: "Drag corner to corner — each rectangle must contain exactly one number and match its area." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode partitions 5×5–6×6 grids; Adult mode tackles 7×7–8×8 with more rectangles." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Partition the same seeded grid each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and clean partitions — fewer misplaced rectangles, bigger score." },
 ];
 
 const RING_SORT_FEATURES = [
@@ -1024,6 +1040,48 @@ export default function About() {
                 </div>
                 <div>
                   <p className="font-semibold text-sm">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+<div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <ColorFill className="w-4 h-4 text-primary" /> Color Fill
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {COLOR_FILL_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Shikaku className="w-4 h-4 text-primary" /> Shikaku
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SHIKAKU_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
                 </div>
               </CardContent>
