@@ -472,7 +472,7 @@ const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
   { gameId: "snake", name: "Snake", category: "arcade", href: "/snake-challenge", description: "One shared food trail each day" },
   { gameId: "maze", name: "Maze", category: "arcade", href: "/maze-challenge", description: "One shared maze each day" },
   { gameId: "pipe-connect", name: "Pipe Connect", category: "connect", href: "/pipe-connect-challenge", description: "One shared pipeline each day" },
-  { gameId: "ball-roll", name: "Ball Roll", category: "connect", href: "/ball-roll-challenge", description: "One shared maze each day" },
+  { gameId: "ball-roll", name: "Ball Roll", category: "connect", href: "/ball-roll-challenge", description: "One shared roll puzzle each day" },
   { gameId: "maths-operator", name: "Maths Operator", category: "number", href: "/maths-operator-challenge", description: "One shared set of equations each day" },
   { gameId: "number-sums", name: "Number Sums", category: "number", href: "/number-sums-challenge", description: "One shared sum grid each day" },
   { gameId: "nonogram", name: "Nonogram", category: "number", href: "/nonogram-challenge", description: "One shared picture puzzle each day" },
@@ -494,6 +494,7 @@ const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
   { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
   { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
   { gameId: "parking-lot", name: "Parking Lot", category: "sliding", href: "/parking-lot-challenge", description: "One shared parking puzzle each day" },
+  { gameId: "animal-escape", name: "Animal Escape", category: "sliding", href: "/animal-escape-challenge", description: "One shared animal puzzle each day" },
   { gameId: "odd-images", name: "Odd Images", category: "memory", href: "/odd-images-challenge", description: "One shared image grid each day" },
   { gameId: "memory-order", name: "Memory Order", category: "memory", href: "/memory-order-challenge", description: "One shared image sequence each day" },
   { gameId: "mahjong", name: "Mahjong Solitaire", category: "tiles", href: "/mahjong-challenge", description: "One shared tile layout each day" },
@@ -530,13 +531,13 @@ export default function Portal() {
     applicationCategory: "GameApplication",
     operatingSystem: "Web",
     description:
-      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
+      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
     url: new URL("/", window.location.origin).toString(),
   };
   usePageMeta({
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Odd Images, Memory Order, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
+      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
     path: "/",
     structuredData: landingPageSchema,
   });
@@ -1476,6 +1477,17 @@ export default function Portal() {
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Move the blocking vehicles aside and drive your car out through the exit.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleParkingLotLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleParkingLotLevels.map((level) => <button key={level} onClick={() => launchParkingLot(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-orange-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-orange-700 dark:text-orange-300">{PARKING_LOT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PARKING_LOT_LEVELS[level].size}×{PARKING_LOT_LEVELS[level].size} · {PARKING_LOT_LEVELS[level].vehicles} vehicles</span></button>)}
+          </div>
+        </section>
+
+        {/* Animal Escape quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-100 via-orange-50 to-orange-100 p-4 shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-white/70 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-orange-950/60 dark:ring-white/10 ${matchesGame("animal-escape") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-orange-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="animal-escape" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Animal Escape</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 shadow-sm dark:bg-slate-950/30 dark:text-amber-300">Animal-escape puzzle</span></div></div><FavoriteButton gameId="animal-escape" className="shrink-0" /><button onClick={() => setLocation("/animal-escape")} className="rounded-full bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-amber-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Slide each animal along its arrow to clear the pen.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleAnimalEscapeLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleAnimalEscapeLevels.map((level) => <button key={level} onClick={() => launchAnimalEscape(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-amber-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-amber-700 dark:text-amber-300">{ANIMAL_ESCAPE_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{ANIMAL_ESCAPE_LEVELS[level].size}×{ANIMAL_ESCAPE_LEVELS[level].size} · {ANIMAL_ESCAPE_LEVELS[level].animals} animals</span></button>)}
           </div>
         </section>
 
@@ -2626,6 +2638,25 @@ export default function Portal() {
                 title="Available"
               />
             </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-100 via-orange-50 to-orange-100 text-left shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-white/70 transition hover:border-amber-500/80 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-orange-950/60 dark:ring-white/10 ${matchesGame("animal-escape") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-orange-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-amber-300/35 blur-2xl dark:bg-amber-400/15" />
+              <button onClick={() => setLocation("/animal-escape")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="animal-escape" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Animal Escape</h2><p className="text-xs text-muted-foreground">Animal-escape puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">A pen holds a crowd of one-way animals — each creature wears an arrow showing the only direction it can slide. Clear the lane ahead and one tap sends it out of the pen. Clear every animal to win, from a gentle 5×5 pen with 8 animals up to a 7×7 pen with 20.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleAnimalEscapeLevels.map((level) => <button key={level} onClick={() => launchAnimalEscape(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-amber-400/20 bg-amber-500/5 px-1 py-2 text-center transition-all hover:border-amber-400/40 hover:bg-amber-500/15"><span className="text-xs font-bold leading-none text-amber-700 dark:text-amber-300">{ANIMAL_ESCAPE_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{ANIMAL_ESCAPE_LEVELS[level].size}×{ANIMAL_ESCAPE_LEVELS[level].size} · {ANIMAL_ESCAPE_LEVELS[level].animals} animals</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/animal-escape")} className="mt-3 text-xs font-semibold text-amber-800 underline underline-offset-2 dark:text-amber-200">More options</button>
+              </div>
+              <FavoriteButton gameId="animal-escape" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-amber-400"
+                title="Available"
+              />
+            </section>
             <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-teal-400/60 bg-gradient-to-br from-teal-100 via-cyan-50 to-sky-100 text-left shadow-xl shadow-teal-500/20 ring-1 ring-inset ring-white/70 transition hover:border-teal-500/80 dark:from-teal-950/75 dark:via-cyan-950/70 dark:to-sky-950/60 dark:ring-white/10 ${matchesGame("odd-images") ? "" : "hidden"}`}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-400" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-cyan-300/35 blur-2xl dark:bg-cyan-400/15" />
@@ -2878,12 +2909,34 @@ export default function Portal() {
             into order. 2048 asks you to merge numbered tiles into bigger and
             bigger values. Jumble Words asks you to unscramble jumbled letters
             back into real words. Snake asks you to guide the classic snake to
-            eat apples for as long as you can before you crash. Pipe Connect asks you to rotate pipe tiles until water flows from inlet to outlet. Maths Operator asks you to pick the missing +, −, × or ÷ to complete each equation. Odd Images asks you to find
-            the one picture that does not belong in each grid. Memory Order asks you to
-            watch images flash by and tap them back in the same order. Mahjong Solitaire asks you to match identical free tiles and clear the stacked board. The Science,
-            Maths, and GK quizzes ask you to answer timed multiple-choice
-            questions before the clock runs out. Every game can be started
-            in a browser without creating an account.
+            eat apples for as long as you can before you crash. Maze asks you to
+            navigate from the start to the exit. Pipe Connect asks you to rotate
+            pipe tiles until water flows from inlet to outlet. Ball Roll asks you
+            to rotate pipe tiles to connect the top source to the bottom goal
+            so the ball can roll. Maths Operator asks you to pick the missing
+            +, −, × or ÷ to complete each equation. Number Sums asks you to pick
+            numbers that hit every row and column target. Nonogram asks you to
+            fill grid cells to match row and column clues. Find the Number asks
+            you to tap scattered numbers in order. Light Connect asks you to
+            rotate wire tiles until every bulb glows. Aptitude mixes exam-style
+            reasoning questions. Box Push asks you to push crates onto targets.
+            Liquid Tube asks you to sort colored liquid between tubes. Ball Sort
+            asks you to sort colored balls between tubes. Color Loops asks you
+            to connect matching dots without crossings. Color Fill asks you to
+            flood regions to their numbered sizes. Shikaku asks you to tile the
+            grid with rectangles that match each clue. Ring Sort asks you to
+            stack colored rings on matching pegs. Solitaire, Spider Solitaire,
+            FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, and
+            Crescent Solitaire each bring their own card rules. Traffic Jam and
+            Parking Lot ask you to slide vehicles clear of the exit. Animal
+            Escape asks you to slide one-way animals out of the pen. Odd Images
+            asks you to find the one picture that does not belong in each grid.
+            Memory Order asks you to watch images flash by and tap them back in
+            the same order. Mahjong Solitaire asks you to match identical free
+            tiles and clear the stacked board. The Science, Maths, and GK
+            quizzes ask you to answer timed multiple-choice questions before the
+            clock runs out. Every game can be started in a browser without
+            creating an account.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -2924,10 +2977,10 @@ export default function Portal() {
               smaller boards, Adult mode the larger ones, and default 4 All
               mode offers every size.
               Drag pieces into empty spaces or tap two pieces to swap them.
-              Guided keeps the reference visible,
-              Assisted gives three short previews, and Challenging hides the reference.
-              Tips can reveal piece information; efficient moves and fewer
-              assists help protect your score.
+              Tap the picture clue to preview the full image for five seconds
+              (up to three times per game), and use piece tips to reveal a
+              piece&apos;s number. Efficient moves and fewer assists help
+              protect your score.
             </p>
           </div>
           <div>

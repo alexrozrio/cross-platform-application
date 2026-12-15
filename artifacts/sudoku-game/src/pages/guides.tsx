@@ -17,6 +17,7 @@ import {
   Layers,
   Puzzle,
   Rocket,
+  Route as RouteIcon,
   Search,
   Bomb,
   Trophy,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
+import { BallRoll } from "@/components/ball-roll-icon";
 import { MathsOperator } from "@/components/maths-operator-icon";
 import { LightConnect } from "@/components/light-connect-icon";
 import { Aptitude } from "@/components/aptitude-icon";
@@ -124,6 +126,18 @@ const THEMES: Record<string, GuideTheme> = {
     icon: "text-sky-700 dark:text-sky-300",
     card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
     btn: "bg-sky-700 text-white hover:bg-sky-800",
+  },
+  "ball-roll": {
+    section: "border-sky-200/70 dark:border-sky-900/50",
+    icon: "text-sky-700 dark:text-sky-300",
+    card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
+    btn: "bg-sky-700 text-white hover:bg-sky-800",
+  },
+  maze: {
+    section: "border-teal-200/70 dark:border-teal-900/50",
+    icon: "text-teal-700 dark:text-teal-300",
+    card: "border-teal-200/70 bg-teal-50/60 dark:border-teal-900/50 dark:bg-teal-950/20",
+    btn: "bg-teal-700 text-white hover:bg-teal-800",
   },
   "maths-operator": {
     section: "border-indigo-200/70 dark:border-indigo-900/50",
@@ -401,7 +415,7 @@ export default function Guides() {
   usePageMeta({
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -443,6 +457,8 @@ export default function Guides() {
           <a href="#jumble-guide-title" className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">Jumble Words guide</a>
           <a href="#snake-guide-title" className="rounded-full border border-green-400/30 bg-green-500/10 px-3 py-1.5 text-sm font-semibold text-green-700 dark:text-green-300">Snake guide</a>
           <a href="#pipe-connect-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Pipe Connect guide</a>
+          <a href="#maze-guide-title" className="rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1.5 text-sm font-semibold text-teal-700 dark:text-teal-300">Maze guide</a>
+          <a href="#ball-roll-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Ball Roll guide</a>
           <a href="#maths-operator-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Maths Operator guide</a>
           <a href="#light-connect-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Light Connect guide</a>
           <a href="#aptitude-guide-title" className="rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1.5 text-sm font-semibold text-purple-700 dark:text-purple-300">Aptitude guide</a>
@@ -517,7 +533,7 @@ export default function Guides() {
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every puzzle game — Sudoku, Memory, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -928,6 +944,83 @@ export default function Guides() {
           { href: "/pipe-connect", label: "Play Pipe Connect", primary: true },
           { href: "/pipe-connect-challenge", label: "Daily challenge" },
           { href: "/leaderboard/pipe-connect", label: "Leaderboard" },
+        ]}
+      />
+
+
+      <GuideSection
+        id="maze"
+        title="Maze guide"
+        themeKey="maze"
+        icon={RouteIcon}
+        intro={[
+          "Maze is a navigation puzzle on a freshly generated grid of walls and open passages. You start in the top-left corner and need to reach the exit in the bottom-right corner. Move one cell at a time with the arrow keys, WASD, or the on-screen directional buttons.",
+          "Choose a level — Easy (8×8), Medium (12×12), Hard (16×16), or Expert (20×20). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Undo a wrong turn, reset the same maze, or use a hint to reveal the solution route.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Smaller boards with short routes — a comfortable way to learn the controls and practice spotting dead ends." },
+          { title: "Hard / Expert · Adult", detail: "Larger mazes with long branching corridors; trace the path ahead and backtrack deliberately instead of wandering." },
+        ]}
+        details="Points scale with the level base, solve speed against par time, and route efficiency — finishing under par keeps the full time factor, and taking close to the shortest number of moves earns the efficiency bonus. Unfinished attempts score a reduced amount. Winning mazes award XP and gems scaled by level. Daily challenges give every player the same seeded maze, and friend challenges compare points head-to-head."
+        tips="Keep a consistent wall-following strategy as a fallback, but on larger mazes look for the corridor that moves right and down toward the exit. Use undo to back out of dead ends quickly and save hints for forks that look symmetrical. Favor routes that make progress toward the bottom-right instead of looping back to the top-left."
+        article={[
+          {
+            heading: "Why mazes train planning",
+            paragraphs: [
+              "A perfect maze is a tree: there is exactly one route between any two cells, so every dead end must be retraced in full. That makes maze solving a practical lesson in search — depth-first exploration eventually works, but reading the walls ahead and avoiding obvious dead ends saves many moves.",
+              "Shortest-path efficiency also rewards visualization: before moving, glance at the openings around a junction and pick the branch that continues toward the exit. With practice you learn to recognize common corridor shapes — long straight runs, U-turns, and small loops — that signal a wrong turn early.",
+            ],
+          },
+          {
+            heading: "Using hints and undos wisely",
+            paragraphs: [
+              "Undo steps back one move without restarting the maze, so there is no need to panic at a wrong turn. Reset returns you to the start on the same layout, which is useful when you want a clean run after exploring.",
+              "Hints highlight the solution route. Use them sparingly if you are chasing a high score — they are a fair way to learn a tricky layout or finish a daily maze you want to complete.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/maze", label: "Play Maze", primary: true },
+          { href: "/maze-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/maze", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="ball-roll"
+        title="Ball Roll guide"
+        themeKey="ball-roll"
+        icon={BallRoll}
+        intro={[
+          "Ball Roll is a rotate-the-pipes path puzzle with a rolling twist. A source sits at the top of the grid and a goal at the bottom; every tile holds a section of track. Tap or click tiles to rotate them until the track connects the source to the goal so the ball rolls all the way down.",
+          "Choose a level — Easy (4×4), Medium (6×6), Hard (8×8), or Expert (10×10). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Each board is generated as a perfect maze, so there is a single valid connecting route with no spare loops.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Compact 4×4 and 6×6 boards with short routes — ideal for learning how elbows, straights, and junctions rotate." },
+          { title: "Hard / Expert · Adult", detail: "Larger 8×8 and 10×10 grids with longer winding routes; plan the connection from source to goal before rotating." },
+        ]}
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency compared with the par move count for the board size — fast, clean solves earn the full multiplier. Unfinished attempts with partial progress score a reduced amount. Solving the board awards XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Start at the source and trace the route toward the goal, rotating only the tiles along the connected path. A tile with an opening facing a wall or an unmatched neighbor is a leak — fix those first. Work outward from the source so each newly connected tile extends the route, and avoid spinning tiles you do not need: every extra rotation lowers your move efficiency."
+        article={[
+          {
+            heading: "From pipe puzzles to Ball Roll",
+            paragraphs: [
+              "Rotating-tile track puzzles build on the same idea as classic pipe-connection games: each tile is a fragment of a network, and the puzzle is solved when one continuous path links the endpoints. Ball Roll keeps the rules simple and asks you to read the track shapes under a gentle timer.",
+              "Because the board is generated from a perfect maze, the solved network contains exactly one source-to-goal route. That means every tile on the path must be rotated correctly, while every tile off the path only needs to avoid creating confusion — you never have to guess between alternate solutions.",
+            ],
+          },
+          {
+            heading: "Efficiency beats speed alone",
+            paragraphs: [
+              "Every rotation counts toward your move total. Looking ahead before tapping lets you rotate each tile in the fewest quarter-turns, which keeps you near the par move count and preserves the efficiency bonus.",
+              "On larger boards, trace the route mentally first — source to goal — and note which tiles will need elbows versus straights. Once the route is connected, the ball rolls automatically, so your score depends on the path you built and how quickly you built it rather than on manual steering.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/ball-roll", label: "Play Ball Roll", primary: true },
+          { href: "/ball-roll-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/ball-roll", label: "Leaderboard" },
         ]}
       />
 

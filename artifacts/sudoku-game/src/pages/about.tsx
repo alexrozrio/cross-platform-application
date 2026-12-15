@@ -1,8 +1,9 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Hash, Type, Palette, Trophy, Flame, BarChart2, Gem, Grid3x3, Brain, Puzzle, Search, Sparkles, Bomb, Grid2x2, Images, ListOrdered, FlaskConical, Timer, Swords, LetterText, Layers, Car, PawPrint } from "lucide-react";
+import { ArrowLeft, Hash, Type, Palette, Trophy, Flame, BarChart2, Gem, Grid3x3, Brain, Puzzle, Search, Sparkles, Bomb, Grid2x2, Images, ListOrdered, FlaskConical, Timer, Swords, LetterText, Layers, Car, PawPrint, Route as RouteIcon } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
+import { BallRoll } from "@/components/ball-roll-icon";
 import { MathsOperator } from "@/components/maths-operator-icon";
 import { LightConnect } from "@/components/light-connect-icon";
 import { Aptitude } from "@/components/aptitude-icon";
@@ -46,9 +47,9 @@ const MEMORY_FEATURES = [
 
 const JIGSAW_FEATURES = [
   { icon: Puzzle, label: "Flexible puzzle grids", desc: "Kids mode offers 2×2 and 3×3, Adult mode offers 4×4 and 5×5, and default 4 All mode offers every size." },
-  { icon: Sparkles, label: "Three levels and themed images", desc: "Choose how much picture guidance you want and pick an image for each round." },
+  { icon: Sparkles, label: "Picture clue and piece tips", desc: "Tap the clue button to preview the full image for 5 seconds (up to three times per game), and use piece tips to reveal a piece's number — there is a single assist mode." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Try the shared daily picture or invite a friend to solve the same puzzle." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Earn points based on grid size, level, time, moves, and tips, with XP and gems for completing puzzles." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Earn points based on grid size, time, moves, and tips, with XP and gems for completing puzzles." },
 ];
 
 const WORD_SEARCH_FEATURES = [
@@ -98,6 +99,20 @@ const PIPE_CONNECT_FEATURES = [
   { icon: Puzzle, label: "Rotate to connect", desc: "Every tile hides a section of pipe — tap to turn it until water flows from inlet to outlet." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded pipeline each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
+];
+
+const BALL_ROLL_FEATURES = [
+  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 4×4 and Medium 6×6 suit Kids mode; Hard 8×8 and Expert 10×10 are the Adult challenges." },
+  { icon: Puzzle, label: "Rotate to connect the path", desc: "Every tile hides a section of track — rotate it until a continuous route connects the top source to the bottom goal." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
+];
+
+const MAZE_FEATURES = [
+  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 8×8 and Medium 12×12 suit Kids mode; Hard 16×16 and Expert 20×20 are the Adult challenges." },
+  { icon: Puzzle, label: "Navigate from start to exit", desc: "Move from the green start to the red exit with arrow keys, WASD, or on-screen controls — undo, reset, and hints help when stuck." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Explore the same seeded maze each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient routes close to the shortest path." },
 ];
 
 const MATHS_OPERATOR_FEATURES = [
@@ -299,7 +314,7 @@ export default function About() {
   usePageMeta({
       title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
+        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
     path: "/about",
   });
   const [, setLocation] = useLocation();
@@ -323,7 +338,7 @@ export default function About() {
 
       <div className="space-y-4 text-sm text-muted-foreground leading-relaxed bg-card rounded-2xl border border-border px-5 py-4">
         <p>
-          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, FreeCell Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
+          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
         </p>
         <p>
           In Sudoku, beyond the standard 9×9, we support child-friendly Baby and Mini grids as well as pro-level 16×16 boards that will challenge experienced players. You can play with numbers, letters, or swappable image themes — keeping every session feeling fresh.
@@ -332,7 +347,7 @@ export default function About() {
           In Memory Match, flip cards to find matching pairs across grids from a quick 2×4 warm-up to a demanding 8×8 marathon — with the same number, letter, and image themes carried over from Sudoku.
         </p>
         <p>
-          In Jigsaw, rebuild themed pictures on boards from Easy (2×2) to Expert (5×5). Kids mode offers the smaller boards, Adult mode the larger ones, and default 4 All mode offers all four. Choose an assist level, earn points based on time, moves, and tips, or invite a friend to solve the same picture. Wins also award XP by level and gems by board size.
+          In Jigsaw, rebuild themed pictures on boards from Easy (2×2) to Expert (5×5). Kids mode offers the smaller boards, Adult mode the larger ones, and default 4 All mode offers all four. Use the picture clue to preview the full image for 5 seconds (up to three times per game) and piece tips to reveal a piece's number — there is a single assist mode. Earn points based on grid size, time, moves, and tips, or invite a friend to solve the same picture; completions award XP and gems by board size.
         </p>
         <p>
           In Word Search, find themed words hidden in a letter grid across four
@@ -383,6 +398,25 @@ export default function About() {
           tricky 7×7 Expert, with Kids and Adult modes controlling which
           sizes are offered. Points reward fast solves and efficient
           rotations.
+        </p>
+        <p>
+          In Maze, start in the green top-left corner and find the route to the
+          red exit in the bottom-right corner. Move one cell at a time with the
+          arrow keys, WASD, or the on-screen controls across boards from a
+          compact 8×8 Easy to a sprawling 20×20 Expert, with Kids and Adult
+          modes controlling which sizes are offered. Undo a wrong turn, reset
+          the maze, or use a hint to highlight the solution route. Points
+          reward fast solves and efficient routes, and the daily challenge
+          gives every player the same seeded maze.
+        </p>
+        <p>
+          In Ball Roll, rotate track tiles until a continuous path connects the
+          source at the top to the goal at the bottom so the ball rolls through
+          the board. Boards grow from 4×4 Easy to 10×10 Expert with Kids and
+          Adult modes, and each board is generated as a perfect maze with a
+          single valid route. Points reward fast solves and efficient
+          rotations, and the daily challenge gives everyone the same seeded
+          board.
         </p>
         <p>
           In Light Connect, a power source sits at the center of the board
@@ -717,6 +751,48 @@ export default function About() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PIPE_CONNECT_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <RouteIcon className="w-4 h-4 text-primary" /> Maze
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MAZE_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <BallRoll className="w-4 h-4 text-primary" /> Ball Roll
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {BALL_ROLL_FEATURES.map(({ icon: Icon, label, desc }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="pt-4 pb-4 flex gap-3 items-start">
                 <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
@@ -1352,7 +1428,7 @@ export default function About() {
           same board. Every other game has a shared daily challenge too —
           Memory Match offers daily and weekly challenges, Jigsaw and Word
           Search share a daily puzzle plus friend challenges, Minesweeper,
-          Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Color Loops, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
+          Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
           board, grid, or word set, and the Science, Maths &amp; GK quizzes
           each post a shared daily quiz. Weekly,
           monthly, and all-time

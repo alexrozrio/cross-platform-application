@@ -107,22 +107,27 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
       "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, pipe-connecting, power-the-bulbs wire puzzles, missing-operator maths, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
     sections: [
       ["Sudoku for logic", "Baby 3×3 through Pro 16×16 grids in easy, medium, hard, and expert. Each symbol must fit its row, column, and marked box — use candidate notes and a repeatable solving loop."],
       ["Memory Match for recall", "2×4 to 8×8 boards with number, letter, or image cards. Turn over two cards at a time and build a location map as you play."],
-      ["Jigsaw for pictures", "Rebuild themed pictures on 2×2 to 5×5 boards across Kids, Adult, and All modes, with three levels and points based on size, level, time, moves, and tips."],
+      ["Jigsaw for pictures", "Rebuild themed pictures on 2×2 to 5×5 boards across Kids, Adult, and All modes. Tap the clue button to preview the full image for 5 seconds (up to three times per game) and use piece tips when stuck; points depend on size, time, moves, and tips."],
       ["Word Search for words", "Themed word lists hide in letter grids — Easy and Medium go across and down, Hard adds diagonals, and Expert includes backwards words."],
       ["Minesweeper for nerves of steel", "Clear the minefield on 6×6 to 14×14 boards from Easy to Expert. Numbers show adjacent mines; you get up to three mistakes and two hints."],
       ["Slide Puzzle for tile sliding", "Arrange numbered, alphabet, or picture tiles in order on 2×2 to 5×5 boards. Points reward fast, efficient solves with few hints."],
       ["2048 for tile merging", "Slide and merge numbered tiles on 3×3 to 6×6 boards. Points reward a high max tile, fast finishes, and efficient moves."],
       ["Jumble Words for anagrams", "Unscramble jumbled English letters into real words across four levels. Points reward accuracy, speed, and few wrong attempts — skipped words can be retried."],
       ["Snake for the classic chase", "Steer the Nokia-style snake to eat apples for as long as you can — four grid sizes from 12×12 to 18×18 with Kids and Adult modes."],
+      ["Maze for pathfinding", "Navigate from the green start to the red exit with arrow keys, WASD, or on-screen controls across 8×8 to 20×20 mazes — with undo, reset, hints, and a shared daily maze."],
+      ["Ball Roll for rotating tracks", "Rotate track tiles until a continuous route connects the top source to the bottom goal on 4×4 to 10×10 boards. Each perfect-maze board has one valid route, and points reward fast, efficient rotations."],
       ["Pipe Connect for pipe puzzles", "Rotate pipe tiles until water flows from inlet to outlet — the classic Netwalk puzzle on boards from 4×4 to 7×7."],
       ["Maths Operator for mental math", "Every equation hides its +, −, × or ÷ — pick the operator that makes the answer true across four question levels."],
+      ["More logic and spatial puzzles", "Light Connect rotates wires to light every bulb; Aptitude tests pattern and reasoning questions; Box Push solves Sokoban-style crate puzzles; Liquid Tube pours coloured liquids; Ball Sort and Ring Sort arrange colours on pegs; Color Loops draws matching paths; Color Fill floods numbered regions; Shikaku partitions grids into exact-area rectangles; Trail puzzles Traffic Jam, Parking Lot, and Animal Escape slide vehicles or animals out of the board."],
+      ["Numbers, words, and hidden pictures", "Number Sums combines arithmetic with selection; Nonogram reveals pixel pictures from row and column clues; Find the Number is a timed visual search across number grids; Odd Images spots the one different picture; Memory Order repeats a flashed image sequence."],
+      ["Card and tile classics", "Play classic Solitaire (Klondike), Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, and Crescent Solitaire, plus Mahjong Solitaire — each with four difficulty levels, daily deals or layouts, and friend challenges."],
       ["Odd Images for visual scans", "Each round fills a grid with the same picture theme and hides one odd image. Easy through Expert scales the grid from 3×3 to 6×6 and increases the number of questions."],
       ["Memory Order for visual memory", "Images flash one by one in a fixed order for a few seconds — then you tap them back in the same sequence. Easy through Expert grows the sequence and shortens the view time."],
       ["Science, Maths & GK quizzes", "Timed multiple-choice quizzes with four levels — Easy (5 questions) up to Expert (12 questions). Answer quickly and accurately to maximise points, XP, and gems."],
@@ -141,6 +146,7 @@ const publicPages = [
       ["/snake", "Play Snake online"],
       ["/maze", "Play Maze online"],
       ["/pipe-connect", "Play Pipe Connect online"],
+      ["/ball-roll", "Play Ball Roll online"],
       ["/maths-operator", "Play Maths Operator online"],
       ["/light-connect", "Play Light Connect online"],
       ["/aptitude", "Play Aptitude online"],
@@ -178,7 +184,7 @@ const publicPages = [
     faq: [
       [
         "What games can I play on Play Brain Games . Online?",
-        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus timed Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
+        "Sudoku on grids from 3×3 to 16×16, Memory Match, Jigsaw picture puzzles, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths, and GK quizzes. Every game is free to play in the browser with no download required.",
       ],
       [
         "Is Play Brain Games . Online free?",
@@ -199,19 +205,19 @@ const publicPages = [
     route: "/jigsaw",
     title: "Jigsaw Picture Puzzles Online | Play Brain Games . Online",
     description:
-      "Rebuild themed pictures on 2×2, 3×3, 4×4, and 5×5 Jigsaw boards. Points account for board size, level, time, moves, and tips; wins award XP and gems.",
+      "Rebuild themed pictures on 2×2, 3×3, 4×4, and 5×5 Jigsaw boards. Points account for board size, time, moves, and tips; wins award XP and gems, and the picture clue previews the full image for 5 seconds (max three uses per game).",
     heading: "Jigsaw Picture Puzzles Online",
     intro:
-      "Choose a picture, set the board size and level, then place each piece. Complete today's shared puzzle or invite a friend to solve the same image.",
+      "Choose a picture and board size, then place each piece. Use the picture clue to preview the full image for 5 seconds (up to three times per game) and piece tips when stuck. Complete today's shared puzzle or invite a friend to solve the same image.",
     sections: [
       ["Choose a board for your experience", "Kids mode offers 2×2 and 3×3 boards. Adult mode offers 4×4 and 5×5 boards. Default 4 All mode includes all four sizes. Larger boards have more pieces and earn higher base points."],
-      ["Earn points from size, level, and time", "Board size and level set base points. Time adds a capped bonus, while extra moves and used tips reduce the score."],
+      ["Earn points from size and time", "Board size sets base points. Time adds a capped bonus, while extra moves and used tips reduce the score."],
       ["Play together or on your own", "Try the daily Jigsaw challenge to share the same board with everyone, or create a friend challenge and compare results after both players finish."],
       ["Jigsaw strategy tips", "Sort edges first, then work inward by colour or pattern. On photo puzzles, find high-contrast landmarks and build outward. Rotating pieces mentally before placing saves time."],
-      ["Assist levels explained", "Guided highlights valid placements, Assisted offers subtler hints, and Challenging removes most help — pick the level that keeps the puzzle fun rather than frustrating."],
+      ["Picture clue and piece tips", "Jigsaw has a single assist mode. Tap the clue button to open the reference image for 5 seconds — it closes automatically and can be used up to three times per game. Piece tips reveal a piece's number when you are stuck."],
     ],
     faq: [
-      ["Is the jigsaw puzzle free?", "Yes — every image pack, grid size, and assist level is free to play."],
+      ["Is the jigsaw puzzle free?", "Yes — every image pack, grid size, and the clue and piece-tip tools are free to play."],
       ["How many jigsaw pieces are there?", "Piece counts scale with the chosen grid — smaller grids suit quick sessions, larger grids reward patience with bigger XP rewards."],
       ["Can I play my own images?", "The game offers curated image themes; check the puzzle picker for the current selection."],
       ["Does jigsaw have daily challenges?", "Yes — a daily seeded puzzle is available to all players, with a shared leaderboard."],
@@ -228,13 +234,13 @@ const publicPages = [
     route: "/jigsaw-challenge",
     title: "Daily Jigsaw Puzzle Challenge | Play Brain Games . Online",
     description:
-      "Play today's shared Jigsaw picture puzzle, earn points for size, level, time, moves, and tips, and compare your result on the daily leaderboard.",
+      "Play today's shared Jigsaw picture puzzle, earn points for size, time, moves, and tips, and compare your result on the daily leaderboard.",
     heading: "Daily Jigsaw Puzzle Challenge",
     intro:
       "Everyone gets the same picture puzzle today. Complete it to post a score, then compare your time and points with other players.",
     sections: [
-      ["One shared board each day", "The daily challenge uses the same board size, level, and picture for every player on that date."],
-      ["Score by size, level, and time", "Larger boards and higher levels earn more points. Finishing faster than the target time adds a speed bonus."],
+      ["One shared board each day", "The daily challenge uses the same board size and picture for every player on that date, with the single assist mode available."],
+      ["Score by size and time", "Larger boards earn more base points. Finishing faster than the target time adds a speed bonus, while extra moves and hints reduce the score."],
     ],
     links: [
       ["/jigsaw", "Choose another Jigsaw puzzle"],
@@ -280,7 +286,7 @@ const publicPages = [
     route: "/guides",
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -319,7 +325,7 @@ const publicPages = [
       ],
       [
         "Jigsaw picture puzzles",
-        "Rebuild themed pictures on 2×2 to 5×5 grids: Kids mode has 2×2 and 3×3, Adult mode has 4×4 and 5×5, and default 4 All mode has all four. Choose one of three levels, then solve the shared daily puzzle or challenge a friend. Points depend on grid size, level, time, moves, and tips; completions also award XP and gems.",
+        "Rebuild themed pictures on 2×2 to 5×5 grids: Kids mode has 2×2 and 3×3, Adult mode has 4×4 and 5×5, and default 4 All mode has all four. Jigsaw has a single assist mode: tap the clue button to preview the reference image for 5 seconds (up to three times per game), and use piece tips to reveal a piece's number when stuck. Solve the shared daily puzzle or challenge a friend. Points depend on grid size, time, moves, and tips; completions also award XP and gems by grid size.",
       ],
       [
         "Word Search strategy",
@@ -369,6 +375,10 @@ const publicPages = [
       ["/snake-challenge", "Try the Snake daily challenge"],
       ["/pipe-connect", "Play Pipe Connect"],
       ["/pipe-connect-challenge", "Try the Pipe Connect daily challenge"],
+      ["/maze", "Play Maze"],
+      ["/maze-challenge", "Try the Maze daily challenge"],
+      ["/ball-roll", "Play Ball Roll"],
+      ["/ball-roll-challenge", "Try the Ball Roll daily challenge"],
       ["/maths-operator", "Play Maths Operator"],
       ["/maths-operator-challenge", "Try the Maths Operator daily challenge"],
       ["/light-connect", "Play Light Connect"],
@@ -568,13 +578,13 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
     sections: [
       ["Weekly and monthly tournaments", "Follow changing tournament standings and compete for a place near the top."],
-      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
+      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
       ["Game-specific leaderboards", "Open separate all-time boards to compare scores for any individual game."],
     ],
     links: [
@@ -587,7 +597,9 @@ const publicPages = [
       ["/leaderboard/game-2048/", "View all-time 2048 scores"],
       ["/leaderboard/jumble/", "View all-time Jumble Words scores"],
       ["/leaderboard/snake/", "View all-time Snake scores"],
+      ["/leaderboard/maze/", "View all-time Maze scores"],
       ["/leaderboard/pipe-connect/", "View all-time Pipe Connect scores"],
+      ["/leaderboard/ball-roll/", "View all-time Ball Roll scores"],
       ["/leaderboard/maths-operator/", "View all-time Maths Operator scores"],
       ["/leaderboard/light-connect/", "View all-time Light Connect scores"],
       ["/leaderboard/aptitude/", "View all-time Aptitude scores"],
@@ -665,13 +677,13 @@ const publicPages = [
     route: "/challenges",
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any of the games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and the quizzes — compare scores, and compete with friends.",
     heading: "Game Challenges & Duels",
     intro:
       "Create a head-to-head challenge in any game. Share an invitation link, complete the same round, and compare results.",
     sections: [
       ["What challenges are", "Challenges let two players compete on the same puzzle, board, or quiz. Each player completes a round, then the higher score wins bonus gems."],
-      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes."],
+      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
     ],
@@ -691,13 +703,13 @@ const publicPages = [
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
     sections: [
-      ["Many games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Odd Images tests visual scanning; Memory Order tests visual sequence memory; Mahjong Solitaire tests planning tile-matching pairs under stacking pressure; and the Science, Maths & GK quizzes test knowledge against the clock."],
-      ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and each quiz has Easy through Expert levels."],
+      ["Many games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture with a 5-second clue preview; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Maze tests route planning; Pipe Connect and Ball Roll test rotating tracks; Maths Operator, Number Sums, and Nonogram combine arithmetic and deduction; Light Connect, Color Loops, Color Fill, and Shikaku are logic puzzles; Aptitude, Box Push, Liquid Tube, Ball Sort, Ring Sort, Traffic Jam, Parking Lot, and Animal Escape each add their own twist; Odd Images tests visual scanning; Memory Order tests visual sequence memory; the six solitaire games and Mahjong Solitaire offer card and tile classics; and the Science, Maths & GK quizzes test knowledge against the clock."],
+      ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Maze runs 8×8 to 20×20 boards; Pipe Connect and Light Connect run 4×4 to 7×7 boards; Ball Roll runs 4×4 to 10×10 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and every game from Easy to Expert — plus each quiz — has four difficulty levels."],
       ["Progress is optional", "Start as a guest without signing in. Google sign-in connects profile statistics, achievements, and streaks so progress can sync across devices. The games remain available without a profile."],
       ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover every game across weekly, monthly, and all-time boards."],
       ["Privacy and account control", "The Privacy Policy describes how account and game-progress information is used. The account deletion page explains how to request removal of an account and associated server data."],
@@ -713,6 +725,7 @@ const publicPages = [
       ["/jumble", "Play Jumble Words"],
       ["/snake", "Play Snake"],
       ["/maze", "Play Maze"],
+      ["/ball-roll", "Play Ball Roll"],
       ["/pipe-connect", "Play Pipe Connect"],
       ["/maths-operator", "Play Maths Operator"],
       ["/light-connect", "Play Light Connect"],
@@ -748,7 +761,7 @@ const publicPages = [
     faq: [
       [
         "What is Play Brain Games . Online?",
-        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
       ],
       [
         "Is Play Brain Games . Online safe for children?",
@@ -807,7 +820,7 @@ const publicPages = [
       "Read the terms for using Play Brain Games . Online, including guest play, accounts, family-friendly use, acceptable behavior, and game content.",
     heading: "Terms of Service",
     intro:
-      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Pipe Connect, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Solitaire, Spider Solitaire, Color Loops, Color Fill, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Solitaire, Spider Solitaire, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
+      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
     sections: [
       ["Using the service", "By using the games, you agree to these terms. The service is general-audience and family-friendly, with optional child-friendly modes."],
       ["Fair play", "Do not use bots or automated tools to manipulate scores, disrupt the service, impersonate another user, or violate applicable laws."],
@@ -877,10 +890,10 @@ const publicPages = [
       "Create a Jigsaw picture challenge, share an invite link, and compare completion points with a friend on the same puzzle.",
     heading: "Jigsaw Friend Challenges",
     intro:
-      "Pick a picture, board size, and level, then send a friend an invite link. Whoever finishes with more points wins bonus gems.",
+      "Pick a picture and board size, then send a friend an invite link. Whoever finishes with more points wins bonus gems.",
     sections: [
       ["How friend challenges work", "Create a challenge for a specific friend or share an open invite link. Both players solve the same picture puzzle, then results are compared."],
-      ["What decides the winner", "Points are based on board size, level, completion time, moves, and tips used. The higher score earns 10 bonus gems; a tie rewards both players."],
+      ["What decides the winner", "Points are based on board size, completion time, moves, and tips used. The higher score earns 10 bonus gems; a tie rewards both players."],
       ["Challenge history", "Your pending, active, and completed Jigsaw challenges are listed here so you can accept, decline, or replay them."],
     ],
     links: [
@@ -895,10 +908,10 @@ const publicPages = [
     route: "/leaderboard/jigsaw",
     title: "Jigsaw Leaderboard | Play Brain Games . Online",
     description:
-      "Compare all-time Jigsaw puzzle scores across 2×2, 3×3, 4×4, and 5×5 boards and all three levels.",
+      "Compare all-time Jigsaw puzzle scores across 2×2, 3×3, 4×4, and 5×5 boards.",
     heading: "Jigsaw Leaderboard",
     intro:
-      "See the players with the highest combined points across completed Jigsaw picture puzzles of every board size and level.",
+      "See the players with the highest combined points across completed Jigsaw picture puzzles of every board size.",
     sections: [
       ["Scores across every board", "Points from completed 2×2, 3×3, 4×4, and 5×5 Jigsaw puzzles count toward this all-time board."],
       ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
@@ -2781,6 +2794,7 @@ const publicPages = [
       ["/maze-challenge", "Play today's Maze challenge"],
       ["/leaderboard/maze/", "View the Maze leaderboard"],
       ["/guides", "Read the puzzle guides"],
+      ["/challenges", "Challenge another player"],
     ],
     schemaType: "WebApplication",
   },
@@ -2820,6 +2834,69 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/maze", "Play Maze"],
       ["/maze-challenge", "Try today's Maze challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/ball-roll",
+    title: "Play Ball Roll Online Free | Rotate Tracks and Roll",
+    description:
+      "Play free Ball Roll online — a rotating-track path puzzle. Turn tiles until a continuous route connects the top source to the bottom goal. Easy 4×4 to Expert 10×10 boards with daily challenges, duels, and leaderboards.",
+    heading: "Play Ball Roll Online Free",
+    intro:
+      "A source sits at the top of the board and a goal at the bottom, with track tiles in between. Rotate tiles until the track forms one continuous path so the ball rolls all the way down.",
+    sections: [
+      ["Four levels, growing boards", "Choose Easy 4×4, Medium 6×6, Hard 8×8, or Expert 10×10. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges."],
+      ["Rotate to connect source and goal", "Tap or click a tile to rotate it a quarter-turn. Each board is generated as a perfect maze, so the solved network has a single valid route from source to goal."],
+      ["How scoring works", "Points scale with the level base, solve speed against par time, and rotation efficiency against the board's par move count. Solved boards award XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Ball Roll challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Ball Roll tips", "Start at the source and work outward along the connected path. Fix openings that face walls or unmatched neighbours first, and avoid rotating tiles you do not need — every extra turn lowers your efficiency."],
+    ],
+    links: [
+      ["/ball-roll-challenge", "Play today's Ball Roll challenge"],
+      ["/leaderboard/ball-roll/", "View the Ball Roll leaderboard"],
+      ["/guides", "Read the Ball Roll guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/ball-roll-challenge",
+    title: "Daily Ball Roll Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Ball Roll board — the same seeded track puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Ball Roll Challenge",
+    intro:
+      "Everyone gets the same Ball Roll seed each day, refreshed at 00:00 UTC. Rotate the tiles to connect source to goal and post your score.",
+    sections: [
+      ["One shared board each day", "The daily Ball Roll challenge gives every player the same track layout and tile orientations."],
+      ["Score by speed and efficiency", "Points reward fast solves and efficient rotations, so a clean run ranks higher."],
+      ["Replay past daily boards", "Choose a previous date to replay its shared board and compare results on that day's leaderboard."],
+    ],
+    links: [
+      ["/ball-roll", "Play Ball Roll"],
+      ["/leaderboard/ball-roll/", "View the Ball Roll leaderboard"],
+      ["/guides", "Read the Ball Roll guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/ball-roll",
+    title: "Ball Roll Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Ball Roll points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Ball Roll Leaderboard",
+    intro:
+      "See the players with the highest points across completed Ball Roll boards of every level.",
+    sections: [
+      ["Scores across every level", "Completed wins rank by points, which reward fast solves and efficient rotations."],
+      ["Compare daily results", "Each daily Ball Roll challenge also has a leaderboard for that day's shared board."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/ball-roll", "Play Ball Roll"],
+      ["/ball-roll-challenge", "Try today's Ball Roll challenge"],
     ],
     schemaType: "CollectionPage",
   },
