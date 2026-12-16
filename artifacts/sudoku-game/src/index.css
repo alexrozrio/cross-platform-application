@@ -1654,8 +1654,11 @@ html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > but
       - max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px))
       - 2rem
     );
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
+  }
+
+  .tournament-win-body {
+    -webkit-overflow-scrolling: touch;
   }
 
   .tournament-win-backdrop-nonblocking {

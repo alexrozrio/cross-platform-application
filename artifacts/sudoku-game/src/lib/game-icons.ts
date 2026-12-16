@@ -37,7 +37,11 @@ import { Tripeaks as TripeaksIcon } from "@/components/tripeaks-icon";
 import { Crescent as CrescentIcon } from "@/components/crescent-icon";
 import { ColorLoops as ColorLoopsIcon } from "@/components/color-loops-icon";
 import { ColorFill as ColorFillIcon } from "@/components/color-fill-icon";
+import { ColorBalls as ColorBallsIcon } from "@/components/color-balls-icon";
+import { Tens as TensIcon } from "@/components/tens-icon";
 import { Shikaku as ShikakuIcon } from "@/components/shikaku-icon";
+import { Crossword as CrosswordIcon } from "@/components/crossword-icon";
+import { NumberSearch as NumberSearchIcon } from "@/components/number-search-icon";
 import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
 import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
 import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
@@ -79,7 +83,11 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   crescent: CrescentIcon,
   "color-loops": ColorLoopsIcon,
   "color-fill": ColorFillIcon,
+  "color-balls": ColorBallsIcon,
+  "tens": TensIcon,
   "shikaku": ShikakuIcon,
+  "crossword": CrosswordIcon,
+  "number-search": NumberSearchIcon,
   "ring-sort": RingSortIcon,
   "bolt-sort": BoltSortIcon,
   "traffic-jam": TrafficJamIcon,
@@ -129,7 +137,11 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   crescent: "text-sky-600",
   "color-loops": "text-rose-600",
   "color-fill": "text-violet-600",
+  "color-balls": "text-rose-600",
+  "tens": "text-indigo-600",
   "shikaku": "text-sky-600",
+  "crossword": "text-amber-700",
+  "number-search": "text-emerald-600",
   "ring-sort": "text-indigo-600",
   "bolt-sort": "text-orange-600",
   "traffic-jam": "text-red-600",

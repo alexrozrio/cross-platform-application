@@ -34,6 +34,7 @@ import {
   crescentGamesTable,
   colorLoopsGamesTable,
   colorFillGamesTable,
+  colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable,
   shikakuGamesTable,
   ringSortGamesTable,
   boltSortGamesTable,
@@ -294,6 +295,34 @@ async function awardBadgesForPeriod(
         eq(colorFillGamesTable.status, "completed"),
         gte(colorFillGamesTable.completedAt, range.start),
         lt(colorFillGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: colorBallsGamesTable.profileId, points: colorBallsGamesTable.points })
+      .from(colorBallsGamesTable)
+      .where(and(
+        eq(colorBallsGamesTable.status, "completed"),
+        gte(colorBallsGamesTable.completedAt, range.start),
+        lt(colorBallsGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: tensGamesTable.profileId, points: tensGamesTable.points })
+      .from(tensGamesTable)
+      .where(and(
+        eq(tensGamesTable.status, "completed"),
+        gte(tensGamesTable.completedAt, range.start),
+        lt(tensGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: crosswordGamesTable.profileId, points: crosswordGamesTable.points })
+      .from(crosswordGamesTable)
+      .where(and(
+        eq(crosswordGamesTable.status, "completed"),
+        gte(crosswordGamesTable.completedAt, range.start),
+        lt(crosswordGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: numberSearchGamesTable.profileId, points: numberSearchGamesTable.points })
+      .from(numberSearchGamesTable)
+      .where(and(
+        eq(numberSearchGamesTable.status, "completed"),
+        gte(numberSearchGamesTable.completedAt, range.start),
+        lt(numberSearchGamesTable.completedAt, range.end),
       )),
     db.select({ profileId: shikakuGamesTable.profileId, points: shikakuGamesTable.points })
       .from(shikakuGamesTable)

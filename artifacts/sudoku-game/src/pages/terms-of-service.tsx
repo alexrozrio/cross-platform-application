@@ -32,7 +32,7 @@ export default function TermsOfService() {
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-foreground">1. Acceptance</h2>
           <p>
-            By accessing or using Play Brain Games . Online, including the Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes ("Service"), you agree to be bound by these Terms. If you do not agree, please stop using the Service immediately.
+            By accessing or using Play Brain Games . Online, including the Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes ("Service"), you agree to be bound by these Terms. If you do not agree, please stop using the Service immediately.
           </p>
         </section>
 
@@ -72,7 +72,7 @@ export default function TermsOfService() {
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-foreground">6. Intellectual Property</h2>
           <p>
-            All content in the Service — including Sudoku puzzles, Memory Match boards, Jigsaw puzzle images and pieces, Word Search grids and word lists, graphics, themes, and code — is owned by or licensed to us. You may not reproduce or distribute it without our written permission.
+            All content in the Service — including Sudoku puzzles, Memory Match boards, Jigsaw puzzle images and pieces, Word Search grids and word lists, Number Search grids and number sequences, graphics, themes, and code — is owned by or licensed to us. You may not reproduce or distribute it without our written permission.
           </p>
         </section>
 

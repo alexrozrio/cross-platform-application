@@ -50,3 +50,7 @@ export * from "./bolt-sort-games";
 export * from "./traffic-jam-games";
 export * from "./animal-escape-games";
 export * from "./parking-lot-games";
+export * from "./color-balls-games";
+export * from "./tens-games";
+export * from "./crossword-games";
+export * from "./number-search-games";

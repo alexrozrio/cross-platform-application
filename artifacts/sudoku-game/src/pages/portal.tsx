@@ -53,6 +53,10 @@ import { TRIPEAKS_LEVELS, type TripeaksDifficulty } from "@/lib/tripeaks";
 import { CRESCENT_LEVELS, type CrescentDifficulty } from "@/lib/crescent";
 import { COLOR_LOOPS_LEVELS, type ColorLoopsDifficulty } from "@/lib/color-loops";
 import { COLOR_FILL_LEVELS_BY_ID, type ColorFillDifficulty } from "@/lib/color-fill";
+import { COLOR_BALLS_LEVELS_BY_ID, type ColorBallsDifficulty } from "@/lib/color-balls";
+import { TENS_LEVELS, type TensDifficulty } from "@/lib/tens";
+import { CROSSWORD_LEVELS, type CrosswordDifficulty } from "@/lib/crossword";
+import { NUMBER_SEARCH_LEVELS, type NumberSearchDifficulty } from "@/lib/number-search";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS, type TrafficJamDifficulty } from "@/lib/traffic-jam";
@@ -124,7 +128,7 @@ interface PortalGameEntry {
   category: PortalGameCategory;
 }
 
-const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "color-fill", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "parking-lot", "animal-escape"]);
+const FEATURED_GAME_IDS = new Set(["sudoku", "memory", "jigsaw", "word-search", "minesweeper", "slide-puzzle", "game-2048", "jumble", "snake", "pipe-connect", "maths-operator", "light-connect", "aptitude", "box-push", "liquid-tube", "ball-sort", "color-loops", "color-fill", "color-balls", "tens", "crossword", "number-search", "ring-sort", "number-sums", "nonogram", "find-number", "solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent", "odd-images", "memory-order", "mahjong", "science-quiz", "maths-quiz", "gk-quiz", "bolt-sort", "traffic-jam", "parking-lot", "animal-escape"]);
 
 const PORTAL_GAMES: PortalGameEntry[] = [
   {
@@ -360,6 +364,38 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     keywords: "color fill flood fill regions grid puzzle paint",
   },
   {
+    id: "color-balls", category: "connect", name: "Color Balls", href: "/color-balls",
+    icon: GAME_ICONS["color-balls"], color: gameIconColor("color-balls"), chip: "bg-rose-100 dark:bg-rose-950/60",
+    gradient: "from-rose-100 via-orange-50 to-amber-100 dark:from-rose-950/75 dark:via-orange-950/70 dark:to-amber-950/60",
+    tagline: "Pop same-color groups",
+    desc: "Tap groups of 2+ matching color balls to pop them — remaining balls fall and slide together until no moves remain. Four levels, daily challenges and duels.",
+    keywords: "color balls samegame pop groups grid puzzle",
+  },
+  {
+    id: "tens", category: "number", name: "Tens", href: "/tens",
+    icon: GAME_ICONS.tens, color: gameIconColor("tens"), chip: "bg-indigo-100 dark:bg-indigo-950/60",
+    gradient: "from-indigo-100 via-violet-50 to-purple-100 dark:from-indigo-950/75 dark:via-violet-950/70 dark:to-purple-950/60",
+    tagline: "Make 10 from adjacent numbers",
+    desc: "Connect adjacent numbers 1–9 that add up to 10 to clear them — tiles fall and columns slide together, with one shuffle per game. Four levels, daily challenges and duels.",
+    keywords: "tens 10s make 10 numbers sum adjacent path puzzle",
+  },
+  {
+    id: "crossword", category: "word", name: "Crossword", href: "/crossword",
+    icon: GAME_ICONS.crossword, color: gameIconColor("crossword"), chip: "bg-amber-100 dark:bg-amber-950/60",
+    gradient: "from-amber-100 via-orange-50 to-yellow-100 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-yellow-950/60",
+    tagline: "Fill the grid from clues",
+    desc: "Solve a fresh numbered crossword every game — across and down clues, reverse entries on Hard and Expert, hints, daily challenges and duels across four levels.",
+    keywords: "crossword word puzzle clues across down grid letters fill",
+  },
+  {
+    id: "number-search", category: "number", name: "Number Search", href: "/number-search",
+    icon: GAME_ICONS["number-search"], color: gameIconColor("number-search"), chip: "bg-emerald-100 dark:bg-emerald-950/60",
+    gradient: "from-emerald-100 via-teal-50 to-cyan-100 dark:from-emerald-950/75 dark:via-teal-950/70 dark:to-cyan-950/60",
+    tagline: "Hidden number sequences",
+    desc: "Hunt hidden number sequences in a 0–9 digit grid. Easy and Medium run left-to-right and top-to-bottom; Hard and Expert hide sequences in all eight directions. Four levels, daily challenges and duels.",
+    keywords: "number search sequence hidden digits find grid puzzle",
+  },
+  {
     id: "shikaku", category: "connect", name: "Shikaku", href: "/shikaku",
     icon: GAME_ICONS.shikaku, color: gameIconColor("shikaku"), chip: "bg-sky-100 dark:bg-sky-950/60",
     gradient: "from-sky-100 via-cyan-50 to-blue-100 dark:from-sky-950/75 dark:via-cyan-950/70 dark:to-blue-950/60",
@@ -490,6 +526,10 @@ const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
   { gameId: "ball-sort", name: "Ball Sort", category: "sorting", href: "/ball-sort-challenge", description: "One shared ball puzzle each day" },
   { gameId: "color-loops", name: "Color Loops", category: "connect", href: "/color-loops-challenge", description: "One shared connect-the-dots board each day" },
   { gameId: "color-fill", name: "Color Fill", category: "connect", href: "/color-fill-challenge", description: "One shared flood-fill puzzle each day" },
+  { gameId: "color-balls", name: "Color Balls", category: "connect", href: "/color-balls-challenge", description: "One shared color-ball board each day" },
+  { gameId: "tens", name: "Tens", category: "number", href: "/tens-challenge", description: "One shared sum-of-10 board each day" },
+  { gameId: "crossword", name: "Crossword", category: "word", href: "/crossword-challenge", description: "One shared crossword puzzle each day" },
+  { gameId: "number-search", name: "Number Search", category: "number", href: "/number-search-challenge", description: "One shared number sequence puzzle each day" },
   { gameId: "shikaku", name: "Shikaku", category: "connect", href: "/shikaku-challenge", description: "One shared rectangle puzzle each day" },
   { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
   { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
@@ -531,13 +571,13 @@ export default function Portal() {
     applicationCategory: "GameApplication",
     operatingSystem: "Web",
     description:
-      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
+      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
     url: new URL("/", window.location.origin).toString(),
   };
   usePageMeta({
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
+      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
     path: "/",
     structuredData: landingPageSchema,
   });
@@ -694,6 +734,26 @@ export default function Portal() {
   const visibleColorFillLevels = ["easy", "medium", "hard", "expert"] as ColorFillDifficulty[];
   const launchColorFill = (difficulty: ColorFillDifficulty) =>
     setLocation(`/color-fill?start=1&difficulty=${difficulty}`);
+  const visibleColorBallsLevels: ColorBallsDifficulty[] = (["easy", "medium", "hard", "expert"] as ColorBallsDifficulty[]).filter((level) =>
+    gameMode === "children" ? COLOR_BALLS_LEVELS_BY_ID[level].mode === "baby" : gameMode === "adult" ? COLOR_BALLS_LEVELS_BY_ID[level].mode === "adult" : true,
+  );
+  const launchColorBalls = (difficulty: ColorBallsDifficulty) =>
+    setLocation(`/color-balls?start=1&difficulty=${difficulty}`);
+  const visibleTensLevels: TensDifficulty[] = (["easy", "medium", "hard", "expert"] as TensDifficulty[]).filter((level) =>
+    gameMode === "children" ? TENS_LEVELS[level].mode === "baby" : gameMode === "adult" ? TENS_LEVELS[level].mode === "adult" : true,
+  );
+  const launchTens = (difficulty: TensDifficulty) =>
+    setLocation(`/tens?start=1&difficulty=${difficulty}`);
+  const visibleCrosswordLevels: CrosswordDifficulty[] = (["easy", "medium", "hard", "expert"] as CrosswordDifficulty[]).filter((level) =>
+    gameMode === "children" ? CROSSWORD_LEVELS[level].mode === "baby" : gameMode === "adult" ? CROSSWORD_LEVELS[level].mode === "adult" : true,
+  );
+  const launchCrossword = (difficulty: CrosswordDifficulty) =>
+    setLocation(`/crossword?start=1&difficulty=${difficulty}`);
+  const visibleNumberSearchLevels: NumberSearchDifficulty[] = (["easy", "medium", "hard", "expert"] as NumberSearchDifficulty[]).filter((level) =>
+    gameMode === "children" ? NUMBER_SEARCH_LEVELS[level].mode === "baby" : gameMode === "adult" ? NUMBER_SEARCH_LEVELS[level].mode === "adult" : true,
+  );
+  const launchNumberSearch = (difficulty: NumberSearchDifficulty) =>
+    setLocation(`/number-search?start=1&difficulty=${difficulty}`);
   const visibleRingSortLevels: RingSortDifficulty[] = (["easy", "medium", "hard", "expert"] as RingSortDifficulty[]).filter((level) =>
     gameMode === "children" ? RING_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? RING_SORT_LEVELS[level].mode === "adult" : true,
   );
@@ -1420,6 +1480,51 @@ export default function Portal() {
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Connect matching dots with paths — fill every cell without crossings.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleColorLoopsLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
             {visibleColorLoopsLevels.map((level) => <button key={level} onClick={() => launchColorLoops(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-rose-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-rose-700 dark:text-rose-300">{COLOR_LOOPS_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_LOOPS_LEVELS[level].size}×{COLOR_LOOPS_LEVELS[level].size} · {COLOR_LOOPS_LEVELS[level].pairs} pairs</span></button>)}
+          </div>
+        </section>
+
+        {/* Color Balls quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-rose-400/60 bg-gradient-to-br from-rose-100 via-orange-50 to-amber-100 p-4 shadow-xl shadow-rose-500/20 ring-1 ring-inset ring-white/70 dark:from-rose-950/75 dark:via-orange-950/70 dark:to-amber-950/60 dark:ring-white/10 ${matchesGame("color-balls") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-orange-300/35 blur-2xl dark:bg-orange-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="color-balls" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Color Balls</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700 shadow-sm dark:bg-slate-950/30 dark:text-rose-300">Pop groups puzzle</span></div></div><FavoriteButton gameId="color-balls" className="shrink-0" /><button onClick={() => setLocation("/color-balls")} className="rounded-full bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-rose-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Pop matching color groups — balls fall and columns slide together.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleColorBallsLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleColorBallsLevels.map((level) => <button key={level} onClick={() => launchColorBalls(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-rose-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-rose-700 dark:text-rose-300">{COLOR_BALLS_LEVELS_BY_ID[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_BALLS_LEVELS_BY_ID[level].cols}×{COLOR_BALLS_LEVELS_BY_ID[level].rows} · {COLOR_BALLS_LEVELS_BY_ID[level].colors} colors</span></button>)}
+          </div>
+        </section>
+
+        {/* Crossword quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 p-4 shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-white/70 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-yellow-950/60 dark:ring-white/10 ${matchesGame("crossword") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-orange-300/35 blur-2xl dark:bg-orange-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="crossword" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Crossword</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 shadow-sm dark:bg-slate-950/30 dark:text-amber-300">Word puzzle</span></div></div><FavoriteButton gameId="crossword" className="shrink-0" /><button onClick={() => setLocation("/crossword")} className="rounded-full bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-amber-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Fill numbered cells from across and down clues — a fresh grid every game, reverse entries on Hard and Expert.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleCrosswordLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleCrosswordLevels.map((level) => <button key={level} onClick={() => launchCrossword(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-amber-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-amber-700 dark:text-amber-300">{CROSSWORD_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{CROSSWORD_LEVELS[level].size}×{CROSSWORD_LEVELS[level].size} · {CROSSWORD_LEVELS[level].targetWords} words</span></button>)}
+          </div>
+        </section>
+
+        {/* Number Search quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-emerald-400/60 bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100 p-4 shadow-xl shadow-emerald-500/20 ring-1 ring-inset ring-white/70 dark:from-emerald-950/75 dark:via-teal-950/70 dark:to-cyan-950/60 dark:ring-white/10 ${matchesGame("number-search") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
+          <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-20 w-20 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["4", "7", "1", "9", "0", "3", "8", "2", "5"].map((digit, index) => <span key={index} className="flex items-center justify-center border border-emerald-400/10 text-xs font-black text-emerald-700/25 dark:text-emerald-200/20">{digit}</span>)}</div>
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="number-search" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Number Search</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:bg-slate-950/30 dark:text-emerald-300">Hidden sequences</span></div></div><FavoriteButton gameId="number-search" className="shrink-0" /><button onClick={() => setLocation("/number-search")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Find hidden number sequences in the 0–9 grid.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleNumberSearchLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleNumberSearchLevels.map((level) => <button key={level} onClick={() => launchNumberSearch(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-emerald-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-emerald-700 dark:text-emerald-300">{NUMBER_SEARCH_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{NUMBER_SEARCH_LEVELS[level].size}×{NUMBER_SEARCH_LEVELS[level].size} · {NUMBER_SEARCH_LEVELS[level].sequenceCount} sequences</span></button>)}
+          </div>
+        </section>
+
+        {/* Tens quick launch */}
+        <section className={`relative isolate overflow-hidden rounded-2xl border-2 border-indigo-400/60 bg-gradient-to-br from-indigo-100 via-violet-50 to-purple-100 p-4 shadow-xl shadow-indigo-500/20 ring-1 ring-inset ring-white/70 dark:from-indigo-950/75 dark:via-violet-950/70 dark:to-purple-950/60 dark:ring-white/10 ${matchesGame("tens") ? "" : "hidden"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-400" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-violet-300/35 blur-2xl dark:bg-violet-400/15" />
+          <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="tens" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Tens</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-700 shadow-sm dark:bg-slate-950/30 dark:text-indigo-300">Make 10 puzzle</span></div></div><FavoriteButton gameId="tens" className="shrink-0" /><button onClick={() => setLocation("/tens")} className="rounded-full bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-indigo-700">All options</button></div>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Connect adjacent numbers that sum to 10 — tiles fall and columns slide together.</p>
+          <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleTensLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+            {visibleTensLevels.map((level) => <button key={level} onClick={() => launchTens(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-indigo-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-indigo-700 dark:text-indigo-300">{TENS_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{TENS_LEVELS[level].cols}×{TENS_LEVELS[level].rows} · numbers 1–9</span></button>)}
           </div>
         </section>
 
@@ -2541,6 +2646,83 @@ export default function Portal() {
                 title="Available"
               />
             </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-rose-400/60 bg-gradient-to-br from-rose-100 via-orange-50 to-amber-100 text-left shadow-xl shadow-rose-500/20 ring-1 ring-inset ring-white/70 transition hover:border-rose-500/80 dark:from-rose-950/75 dark:via-orange-950/70 dark:to-amber-950/60 dark:ring-white/10 ${matchesGame("color-balls") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-orange-300/35 blur-2xl dark:bg-orange-400/15" />
+              <button onClick={() => setLocation("/color-balls")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="color-balls" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Color Balls</h2><p className="text-xs text-muted-foreground">Pop groups puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">A same-color group puzzle: tap two or more connected balls to pop them. Remaining balls drop down and empty columns slide together until no matching neighbors remain — clear the whole board for the big bonus, from a gentle 8×8 four-color board to a dense 12×14 seven-color expert grid.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleColorBallsLevels.map((level) => <button key={level} onClick={() => launchColorBalls(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-rose-400/20 bg-rose-500/5 px-1 py-2 text-center transition-all hover:border-rose-400/40 hover:bg-rose-500/15"><span className="text-xs font-bold leading-none text-rose-700 dark:text-rose-300">{COLOR_BALLS_LEVELS_BY_ID[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{COLOR_BALLS_LEVELS_BY_ID[level].cols}×{COLOR_BALLS_LEVELS_BY_ID[level].rows} · {COLOR_BALLS_LEVELS_BY_ID[level].colors} colors</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/color-balls")} className="mt-3 text-xs font-semibold text-rose-800 underline underline-offset-2 dark:text-rose-200">More options</button>
+              </div>
+              <FavoriteButton gameId="color-balls" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-rose-400"
+                title="Available"
+              />
+            </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 text-left shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-white/70 transition hover:border-amber-500/80 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-yellow-950/60 dark:ring-white/10 ${matchesGame("crossword") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-orange-300/35 blur-2xl dark:bg-orange-400/15" />
+              <button onClick={() => setLocation("/crossword")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="crossword" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Crossword</h2><p className="text-xs text-muted-foreground">Word puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">A classic crossword reimagined: every game generates a fresh numbered grid with intersecting words and clues. Read across left to right and down top to bottom — Hard and Expert also hide right-to-left and bottom-to-top entries. Use hints when a clue stumps you.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleCrosswordLevels.map((level) => <button key={level} onClick={() => launchCrossword(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-amber-400/20 bg-amber-500/5 px-1 py-2 text-center transition-all hover:border-amber-400/40 hover:bg-amber-500/15"><span className="text-xs font-bold leading-none text-amber-700 dark:text-amber-300">{CROSSWORD_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{CROSSWORD_LEVELS[level].size}×{CROSSWORD_LEVELS[level].size} · {CROSSWORD_LEVELS[level].targetWords} words</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/crossword")} className="mt-3 text-xs font-semibold text-amber-800 underline underline-offset-2 dark:text-amber-200">More options</button>
+              </div>
+              <FavoriteButton gameId="crossword" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-amber-400"
+                title="Available"
+              />
+            </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-emerald-400/60 bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100 text-left shadow-xl shadow-emerald-500/20 ring-1 ring-inset ring-white/70 transition hover:border-emerald-500/80 dark:from-emerald-950/75 dark:via-teal-950/70 dark:to-cyan-950/60 dark:ring-white/10 ${matchesGame("number-search") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-teal-300/35 blur-2xl dark:bg-teal-400/15" />
+              <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 grid h-24 w-24 rotate-6 grid-cols-3 overflow-hidden rounded-xl border border-emerald-400/15 bg-white/15 opacity-60 dark:bg-white/5">{["4", "7", "1", "9", "0", "3", "8", "2", "5"].map((digit, index) => <span key={index} className="flex items-center justify-center border border-emerald-400/10 text-sm font-black text-emerald-700/25 dark:text-emerald-200/20">{digit}</span>)}</div>
+              <button onClick={() => setLocation("/number-search")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="number-search" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Number Search</h2><p className="text-xs text-muted-foreground">Hidden sequence puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">Find hidden number sequences in a 0–9 grid — drag from the first digit to the last to mark each one. Easy and Medium hide sequences left-to-right and top-to-bottom; Hard and Expert use all eight directions. Four levels, daily challenges and duels.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleNumberSearchLevels.map((level) => <button key={level} onClick={() => launchNumberSearch(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-500/5 px-1 py-2 text-center transition-all hover:border-emerald-400/40 hover:bg-emerald-500/15"><span className="text-xs font-bold leading-none text-emerald-700 dark:text-emerald-300">{NUMBER_SEARCH_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{NUMBER_SEARCH_LEVELS[level].size}×{NUMBER_SEARCH_LEVELS[level].size} · {NUMBER_SEARCH_LEVELS[level].sequenceCount} sequences</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/number-search")} className="mt-3 text-xs font-semibold text-emerald-800 underline underline-offset-2 dark:text-emerald-200">More options</button>
+              </div>
+              <FavoriteButton gameId="number-search" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-emerald-400"
+                title="Available"
+              />
+            </section>
+            <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-indigo-400/60 bg-gradient-to-br from-indigo-100 via-violet-50 to-purple-100 text-left shadow-xl shadow-indigo-500/20 ring-1 ring-inset ring-white/70 transition hover:border-indigo-500/80 dark:from-indigo-950/75 dark:via-violet-950/70 dark:to-purple-950/60 dark:ring-white/10 ${matchesGame("tens") ? "" : "hidden"}`}>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-400" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-violet-300/35 blur-2xl dark:bg-violet-400/15" />
+              <button onClick={() => setLocation("/tens")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
+                <div className="flex items-center gap-3"><GameCover game="tens" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Tens</h2><p className="text-xs text-muted-foreground">Make 10 puzzle</p></div></div>
+                <p className="text-sm leading-relaxed text-muted-foreground">A number-path puzzle: tap adjacent digits 1–9 to build a continuous chain that totals exactly 10, then watch it clear as tiles fall and empty columns slide together. One shuffle per game rescues a locked board — from a gentle 6×6 grid to a dense 10×12 expert board.</p>
+              </button>
+              <div className="relative z-10 px-6 pb-5 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {visibleTensLevels.map((level) => <button key={level} onClick={() => launchTens(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-indigo-400/20 bg-indigo-500/5 px-1 py-2 text-center transition-all hover:border-indigo-400/40 hover:bg-indigo-500/15"><span className="text-xs font-bold leading-none text-indigo-700 dark:text-indigo-300">{TENS_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{TENS_LEVELS[level].cols}×{TENS_LEVELS[level].rows} · numbers 1–9</span></button>)}
+                </div>
+                <button onClick={() => setLocation("/tens")} className="mt-3 text-xs font-semibold text-indigo-800 underline underline-offset-2 dark:text-indigo-200">More options</button>
+              </div>
+              <FavoriteButton gameId="tens" className="absolute right-8 top-3 z-20" />
+              <div
+                className="absolute top-3 right-3 w-2 h-2 rounded-full bg-indigo-400"
+                title="Available"
+              />
+            </section>
             <section className={`group relative isolate overflow-hidden rounded-2xl border-2 border-violet-400/60 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100 text-left shadow-xl shadow-violet-500/20 ring-1 ring-inset ring-white/70 transition hover:border-violet-500/80 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60 dark:ring-white/10 ${matchesGame("color-fill") ? "" : "hidden"}`}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-400" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-purple-300/35 blur-2xl dark:bg-purple-400/15" />
@@ -2904,7 +3086,8 @@ export default function Portal() {
             columns, and boxes before placing a symbol. Memory Match asks you to
             remember where cards appeared. Jigsaw asks you to rebuild a picture
             piece by piece. Word Search asks you to spot hidden words inside a
-            letter grid. Minesweeper asks you to clear every safe cell without
+            letter grid. Number Search asks you to find hidden sequences of
+            digits inside a 0–9 grid. Minesweeper asks you to clear every safe cell without
             touching a mine. Slide Puzzle asks you to slide every tile back
             into order. 2048 asks you to merge numbered tiles into bigger and
             bigger values. Jumble Words asks you to unscramble jumbled letters
@@ -2992,6 +3175,19 @@ export default function Portal() {
               reveal it. Four levels range from a quick 6×6 Easy grid to a
               14×14 Expert board, each with its own word theme. Fewer tries and
               hints keep your score high.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold text-foreground">Find number sequences in the grid</h3>
+            <p className="mt-1">
+              In Number Search, sequences of digits hide in straight lines
+              inside a grid filled with 0–9. Press on the first digit and drag
+              to the last to mark each sequence. Easy and Medium run
+              left-to-right and top-to-bottom; Hard and Expert hide sequences
+              in all eight directions, including backwards and diagonally. Four
+              levels grow from a 6×6 Easy grid with five 3-digit sequences to a
+              12×12 Expert board with twelve 4–6-digit sequences. Fewer tries
+              and hints keep your score high.
             </p>
           </div>
           <div>
@@ -3210,6 +3406,18 @@ export default function Portal() {
           <Link href="/color-fill" className="font-semibold text-primary underline-offset-2 hover:underline">
             Color Fill setup
           </Link>
+          <Link href="/color-balls" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Color Balls setup
+          </Link>
+          <Link href="/tens" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Tens setup
+          </Link>
+          <Link href="/crossword" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Crossword setup
+          </Link>
+          <Link href="/number-search" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Number Search setup
+          </Link>
           <Link href="/ring-sort" className="font-semibold text-primary underline-offset-2 hover:underline">
             Ring Sort setup
           </Link>
@@ -3328,6 +3536,18 @@ export default function Portal() {
           </Link>
           <Link href="/color-fill-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Color Fill challenge
+          </Link>
+          <Link href="/color-balls-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Color Balls challenge
+          </Link>
+          <Link href="/tens-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Tens challenge
+          </Link>
+          <Link href="/crossword-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Crossword challenge
+          </Link>
+          <Link href="/number-search-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Number Search challenge
           </Link>
           <Link href="/ring-sort-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Ring Sort challenge

@@ -69,18 +69,18 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
           : "tournament-win-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300",
       ].join(" ")}>
         <div className={[
-          "tournament-win-card relative w-full max-w-sm bg-card border-2 border-primary/30 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300",
-          nonBlocking ? "pointer-events-auto max-h-[calc(100dvh-7rem)] overflow-y-auto" : "",
+          "tournament-win-card relative flex w-full max-w-sm max-h-[calc(100dvh-2rem)] flex-col bg-card border-2 border-primary/30 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300",
+          nonBlocking ? "pointer-events-auto" : "",
         ].join(" ")}>
 
           {/* Top decorative band */}
-          <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-primary to-violet-500" />
+          <div className="h-2 w-full shrink-0 bg-gradient-to-r from-amber-400 via-primary to-violet-500" />
 
-          <div className="p-6 space-y-5 text-center">
+          <div className="tournament-win-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 text-center sm:p-6 sm:space-y-5">
 
             {/* Big medal */}
             <div className="flex justify-center">
-              <span className="text-8xl leading-none drop-shadow-lg select-none" role="img" aria-label={cfg.label}>
+              <span className="text-6xl sm:text-8xl leading-none drop-shadow-lg select-none" role="img" aria-label={cfg.label}>
                 {cfg.emoji}
               </span>
             </div>
@@ -90,23 +90,23 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
               <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 {isMonthly ? "Monthly Tournament" : "Weekly Tournament"}
               </p>
-              <h2 className="text-3xl font-serif font-bold tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight">
                 You Won! 🎉
               </h2>
               <p className="text-sm text-muted-foreground">{period}</p>
             </div>
 
             {/* Place badge */}
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 font-bold text-lg ${cfg.color} ${cfg.bg} ${cfg.border}`}>
+            <div className={`inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border-2 font-bold text-base sm:text-lg ${cfg.color} ${cfg.bg} ${cfg.border}`}>
               <span>{cfg.emoji}</span>
               <span>{cfg.label}</span>
             </div>
 
             {/* Gems row */}
             {gems > 0 && (
-              <div className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 px-5 py-3">
+              <div className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 px-4 py-2.5 sm:px-5 sm:py-3">
                 <Gem className="w-5 h-5 text-cyan-500 shrink-0" />
-                <span className="text-base font-bold text-cyan-700 dark:text-cyan-300">
+                <span className="text-sm sm:text-base font-bold text-cyan-700 dark:text-cyan-300">
                   +{gems} gems awarded!
                 </span>
               </div>
@@ -116,22 +116,22 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
             <p className="text-sm text-muted-foreground">
               Total score: <span className="font-semibold text-foreground">{badge.totalPoints.toLocaleString()} pts</span>
             </p>
+          </div>
 
-            {/* Actions */}
-            <div className="space-y-2 pt-1">
-              <Button
-                className="w-full text-base font-bold py-5 gap-2"
-                onClick={() => onDismiss(badge.id)}
-              >
-                Claim your glory! 🎊
-              </Button>
-              <button
-                onClick={() => { onDismiss(badge.id); setLocation("/profile"); }}
-                className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-2 hover:underline"
-              >
-                View badge on profile
-              </button>
-            </div>
+          {/* Actions */}
+          <div className="tournament-win-actions shrink-0 border-t border-border/60 px-4 pb-4 pt-3 space-y-2 text-center sm:px-6 sm:pb-6">
+            <Button
+              className="w-full text-base font-bold py-4 sm:py-5 gap-2"
+              onClick={() => onDismiss(badge.id)}
+            >
+              Claim your glory! 🎊
+            </Button>
+            <button
+              onClick={() => { onDismiss(badge.id); setLocation("/profile"); }}
+              className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-2 hover:underline"
+            >
+              View badge on profile
+            </button>
 
             {/* More wins pending */}
             {remaining > 0 && (

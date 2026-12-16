@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  getPairs, buildDeck, formatTime, ALPHA_LABELS, getCardLabel, shuffle,
+  getPairs, buildDeck, formatTime, ALPHA_LABELS, WORD_LABELS, WORD_IMAGE_PICTURES,
+  getCardLabel, getWordImagePicture, shuffle,
 } from '../lib/memory-utils';
 
 // ─── getPairs ─────────────────────────────────────────────────────────────────
@@ -130,6 +131,64 @@ describe('getCardLabel', () => {
 
   it('falls back to String(value) for out-of-range values in alpha mode', () => {
     expect(getCardLabel(99, 'alpha')).toBe('99');
+  });
+
+  it('returns short words in word mode and picture-pair words in word-image mode', () => {
+    expect(getCardLabel(1, 'word')).toBe('sun');
+    expect(getCardLabel(32, 'word')).toBe('kite');
+    expect(getCardLabel(1, 'word-image')).toBe('car');
+    expect(getCardLabel(9, 'word-image')).toBe('ship');
+    expect(getCardLabel(32, 'word-image')).toBe('frog');
+  });
+
+  it('word-image labels match the picture word for every value 1–32', () => {
+    for (let v = 1; v <= 32; v++) {
+      expect(getCardLabel(v, 'word-image')).toBe(getWordImagePicture(v).word);
+    }
+  });
+
+  it('falls back to String(value) for out-of-range values in word mode', () => {
+    expect(getCardLabel(99, 'word')).toBe('99');
+  });
+});
+
+// ─── word bank and word-image pictures ───────────────────────────────────────
+
+describe('WORD_LABELS', () => {
+  it('has exactly 32 unique words', () => {
+    expect(WORD_LABELS).toHaveLength(32);
+    expect(new Set(WORD_LABELS).size).toBe(32);
+  });
+
+  it('every word is 2–5 lowercase ASCII letters', () => {
+    for (const word of WORD_LABELS) {
+      expect(word).toMatch(/^[a-z]{2,5}$/);
+    }
+  });
+});
+
+describe('WORD_IMAGE_PICTURES', () => {
+  it('has exactly 32 pictures with unique words and image references', () => {
+    expect(WORD_IMAGE_PICTURES).toHaveLength(32);
+    expect(new Set(WORD_IMAGE_PICTURES.map((p) => p.word)).size).toBe(32);
+    const refs = WORD_IMAGE_PICTURES.map((p) => `${p.themeId}/${p.value}`);
+    expect(new Set(refs).size).toBe(32);
+  });
+
+  it('every picture word is 2–5 lowercase ASCII letters and values are 1–32', () => {
+    for (const pic of WORD_IMAGE_PICTURES) {
+      expect(pic.word).toMatch(/^[a-z]{2,5}$/);
+      expect(pic.value).toBeGreaterThanOrEqual(1);
+      expect(pic.value).toBeLessThanOrEqual(32);
+      expect(pic.themeId.length).toBeGreaterThan(0);
+      expect(pic.emoji.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('getWordImagePicture maps values 1–32 in order and wraps out-of-range values', () => {
+    expect(getWordImagePicture(1)).toBe(WORD_IMAGE_PICTURES[0]);
+    expect(getWordImagePicture(32)).toBe(WORD_IMAGE_PICTURES[31]);
+    expect(getWordImagePicture(33)).toBe(WORD_IMAGE_PICTURES[0]);
   });
 });
 

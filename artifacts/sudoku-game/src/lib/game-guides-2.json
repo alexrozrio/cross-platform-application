@@ -39,6 +39,45 @@
       ["Do all themes use the same difficulty rules?", "Yes. The grid size and directions depend on the selected difficulty; themes change the word list, not the movement rules."]
     ]
   },
+  "/number-search": {
+    "sections": [
+      [
+        "Scan digits instead of letters",
+        [
+          "Pick a sequence from the side list, find its first digit on the board, then check each allowed direction from there. Because digits repeat often, reading the digits around a candidate start and testing every direction is faster than searching for the whole sequence at once.",
+          "Easy and Medium only place sequences left to right and top to bottom. On Hard and Expert, check diagonals and reversed runs too — a sequence can start at its last digit on the board, so confirm both ends before dragging."
+        ]
+      ],
+      [
+        "Sweep the grid in patches",
+        [
+          "Work through the board in overlapping strips rather than scanning the whole grid at once. Watch rows and columns for repeated digits and longer unbroken runs; longer sequences are easier to spot because they cover more cells and have fewer plausible placements.",
+          "Drag carefully from the first digit to the last so you do not add unnecessary tries. Each wrong selection beyond the sequence count reduces your score, and every tap on the board should be deliberate."
+        ]
+      ],
+      [
+        "Hints, scoring, and finishing",
+        [
+          "Each Number Search game allows up to two hints, and every hint costs 20% of your points (with a floor of 60%). Points start from a level base (250 on Easy up to 1,600 on Expert) and reward finishing under par time with up to +50%, while extra tries lower the multiplier after the sequence count.",
+          "Every Standard game generates a fresh digit grid and sequence set from its seed. Daily challenges share one seed for all players, and friend challenges use the same puzzle and sequences for both players."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "Can sequences run backwards or diagonally?",
+        "Only on Hard and Expert. Easy and Medium hide sequences left to right and top to bottom, while Hard and Expert use all eight directions, including diagonals and reversed sequences."
+      ],
+      [
+        "How many hints can I use?",
+        "Each Number Search game allows up to two hints. Use them when a sequence stays hidden rather than at the start of the round."
+      ],
+      [
+        "Do all games use the same number sequences?",
+        "No. Each Standard game generates a new seeded grid and sequence set. Only Daily challenges and friend challenges share a fixed puzzle between players."
+      ]
+    ]
+  },
   "/jumble": {
     "sections": [
       [

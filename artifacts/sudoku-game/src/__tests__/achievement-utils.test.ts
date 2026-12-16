@@ -42,8 +42,8 @@ describe('ACHIEVEMENT_META', () => {
       'science-quiz', 'maths-quiz', 'gk-quiz',
       'game-2048', 'jumble',
       'pipe-connect', 'ball-roll', 'maths-operator', 'light-connect', 'aptitude',
-      'box-push', 'liquid-tube', 'ball-sort', 'number-sums', 'nonogram', 'color-loops', 'color-fill', 'shikaku', 'ring-sort', 'bolt-sort',
-      'traffic-jam', 'parking-lot', 'animal-escape',
+      'box-push', 'liquid-tube', 'ball-sort', 'number-sums', 'nonogram', 'color-loops', 'color-fill', 'color-balls', 'tens', 'shikaku', 'crossword', 'number-search', 'ring-sort', 'bolt-sort',
+      'traffic-jam', 'parking-lot', 'animal-escape', 'maze',
       'solitaire', 'spider', 'freecell', 'pyramid', 'tripeaks', 'crescent', 'rubiks',
     ];
     for (const a of ACHIEVEMENT_META) {

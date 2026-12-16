@@ -234,6 +234,7 @@ const SCORE_TIER_ROWS: {
   { game: "Parking Lot", tier: "standard", bases: levelBases(PARKING_LOT_LEVELS), xps: levelXps(PARKING_LOT_LEVELS) },
   { game: "Animal Escape", tier: "standard", bases: levelBases(ANIMAL_ESCAPE_LEVELS), xps: levelXps(ANIMAL_ESCAPE_LEVELS) },
   { game: "Word Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
+  { game: "Number Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
   { game: "Minesweeper", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
   { game: "Mahjong", tier: "long", bases: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].basePoints), xps: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].xp) },
   { game: "2048", tier: "long", bases: levelBases(GAME_2048_LEVELS), xps: levelXps(GAME_2048_LEVELS) },
@@ -255,6 +256,7 @@ const SCORE_FORMULAS: { game: string; formula: string }[] = [
   { game: "Snake", formula: "base × food factor × (1 + time bonus) × move efficiency · endless run" },
   { game: "Jumble · Maths Operator · Aptitude", formula: "base × accuracy factor × speed factor × attempt factor" },
   { game: "Word Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
+  { game: "Number Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
   { game: "Minesweeper", formula: "base × (1 + time bonus) × mistake factor × hint factor · wins only" },
   { game: "Slide Puzzle", formula: "base × (1 + time bonus) × move factor × hint factor · wins only" },
   { game: "2048", formula: "base × tile factor (≤1.5×) × (1 + time bonus) × move factor" },
@@ -288,6 +290,12 @@ function PointsGuide() {
     },
     {
       game: "Word Search",
+      kids: "Easy · Medium",
+      adult: "Hard · Expert",
+      all: "All four levels",
+    },
+    {
+      game: "Number Search",
       kids: "Easy · Medium",
       adult: "Hard · Expert",
       all: "All four levels",
@@ -796,6 +804,10 @@ interface BreakdownData {
   crescent: { difficulty: string; points: number; games: number }[];
   colorLoops: { difficulty: string; points: number; games: number }[];
   colorFill: { difficulty: string; points: number; games: number }[];
+  colorBalls: { difficulty: string; points: number; games: number }[];
+  tens: { difficulty: string; points: number; games: number }[];
+  crossword: { difficulty: string; points: number; games: number }[];
+  numberSearch: { difficulty: string; points: number; games: number }[];
   shikaku: { difficulty: string; points: number; games: number }[];
   ringSort: { difficulty: string; points: number; games: number }[];
   boltSort: { difficulty: string; points: number; games: number }[];
@@ -874,6 +886,10 @@ function GameSummaryPanel({
     { id: "crescent", label: "Crescent Solitaire", icon: GAME_ICONS["crescent"], ...sum(data?.crescent) },
     { id: "color-loops", label: "Color Loops", icon: GAME_ICONS["color-loops"], ...sum(data?.colorLoops) },
     { id: "color-fill", label: "Color Fill", icon: GAME_ICONS["color-fill"], ...sum(data?.colorFill) },
+    { id: "color-balls", label: "Color Balls", icon: GAME_ICONS["color-balls"], ...sum(data?.colorBalls) },
+    { id: "tens", label: "Tens", icon: GAME_ICONS.tens, ...sum(data?.tens) },
+    { id: "crossword", label: "Crossword", icon: GAME_ICONS.crossword, ...sum(data?.crossword) },
+    { id: "number-search", label: "Number Search", icon: GAME_ICONS["number-search"], ...sum(data?.numberSearch) },
     { id: "shikaku", label: "Shikaku", icon: GAME_ICONS["shikaku"], ...sum(data?.shikaku) },
     { id: "ring-sort", label: "Ring Sort", icon: GAME_ICONS["ring-sort"], ...sum(data?.ringSort) },
     { id: "bolt-sort", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"], ...sum(data?.boltSort) },
@@ -3658,6 +3674,350 @@ function ColorFillBoard({ myProfileId }: { myProfileId?: number }) {
   </div>;
 }
 
+const COLOR_BALLS_LEVEL_INFO = [
+  { level: "Easy", board: "8×8 · 4 colors", par: "2:30", xp: 1, gems: 1 },
+  { level: "Medium", board: "10×10 · 5 colors", par: "5:00", xp: 2, gems: 2 },
+  { level: "Hard", board: "10×12 · 6 colors", par: "8:00", xp: 3, gems: 3 },
+  { level: "Expert", board: "12×14 · 7 colors", par: "12:00", xp: 4, gems: 5 },
+];
+
+function ColorBallsScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-rose-200/70 dark:border-rose-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Color Balls points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Group size, speed, and move efficiency all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {COLOR_BALLS_LEVEL_INFO.map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {COLOR_BALLS_LEVEL_INFO.map((item, index) => (
+                <div key={item.level} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{item.level} · {item.board}</span>
+                  <span className="text-center font-semibold text-amber-600">{item.xp} XP</span>
+                  <span className="text-center font-mono">{item.gems} 💎</span>
+                  <span className="text-center font-mono">{item.par}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">Each popped group of n balls scores n × (n − 1); clearing the whole board adds a completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. Partial boards still score. Finishing under par time keeps the full time factor, and the move factor rewards efficient pops. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ColorBallsLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function ColorBallsBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/color-balls-games/leaderboard"],
+    queryFn: () => customFetch<ColorBallsLeaderboardEntry[]>("/api/color-balls-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-rose-200/60 dark:border-rose-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="color-balls" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Color Balls — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Color Balls leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Color Balls puzzles yet.</p><p className="mt-1 text-sm">Pop matching color groups and clear the board to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-rose-50/70 dark:bg-rose-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-rose-800 dark:text-rose-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-rose-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-rose-700 dark:text-rose-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <ColorBallsScoringGuide />
+  </div>;
+}
+
+const TENS_LEVEL_INFO = [
+  { level: "Easy", board: "6×6 · numbers 1–9", par: "2:00", xp: 1, gems: 1 },
+  { level: "Medium", board: "8×8 · numbers 1–9", par: "4:00", xp: 2, gems: 2 },
+  { level: "Hard", board: "10×10 · numbers 1–9", par: "6:00", xp: 3, gems: 3 },
+  { level: "Expert", board: "10×12 · numbers 1–9", par: "9:00", xp: 4, gems: 5 },
+];
+
+function TensScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-indigo-200/70 dark:border-indigo-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Tens points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Chain length, speed, and move efficiency all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {TENS_LEVEL_INFO.map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {TENS_LEVEL_INFO.map((item, index) => (
+                <div key={item.level} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{item.level} · {item.board}</span>
+                  <span className="text-center font-semibold text-amber-600">{item.xp} XP</span>
+                  <span className="text-center font-mono">{item.gems} 💎</span>
+                  <span className="text-center font-mono">{item.par}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">Each cleared chain of n numbers scores n × 10; clearing the whole board adds a completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. Partial boards still score. Finishing under par time keeps the full time factor, and the move factor rewards efficient paths. One shuffle per game is included. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type TensLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function TensBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/tens-games/leaderboard"],
+    queryFn: () => customFetch<TensLeaderboardEntry[]>("/api/tens-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-indigo-200/60 dark:border-indigo-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="tens" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Tens — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Tens leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Tens games yet.</p><p className="mt-1 text-sm">Connect adjacent numbers that total 10 and clear the board to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-indigo-50/70 dark:bg-indigo-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-indigo-800 dark:text-indigo-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-indigo-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-indigo-700 dark:text-indigo-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <TensScoringGuide />
+  </div>;
+}
+
+const CROSSWORD_LEVEL_INFO = [
+  { level: "Easy", board: "7×7 · 5 words", par: "3:00", xp: 1, gems: 1 },
+  { level: "Medium", board: "9×9 · 8 words", par: "5:00", xp: 2, gems: 2 },
+  { level: "Hard", board: "11×11 · 11 words · reverse", par: "8:00", xp: 3, gems: 3 },
+  { level: "Expert", board: "13×13 · 15 words · reverse", par: "12:00", xp: 4, gems: 5 },
+];
+
+function CrosswordScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-amber-200/70 dark:border-amber-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Crossword points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Solve speed, accuracy, and move efficiency all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {CROSSWORD_LEVEL_INFO.map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {CROSSWORD_LEVEL_INFO.map((item, index) => (
+                <div key={item.level} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{item.level} · {item.board}</span>
+                  <span className="text-center font-semibold text-amber-600">{item.xp} XP</span>
+                  <span className="text-center font-mono">{item.gems} 💎</span>
+                  <span className="text-center font-mono">{item.par}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
+            <p className="mt-1 leading-relaxed">Fill every numbered square with the correct letters to solve the puzzle. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient entries — par scales with the number of words. Partial puzzles still score, but only full solves award XP, gems, and achievements. A hint reveals one correct letter. Every Standard and Daily game generates a fresh layout from the seed with new words and clues. Minimum score: 10 points.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type CrosswordLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function CrosswordBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/crossword-games/leaderboard"],
+    queryFn: () => customFetch<CrosswordLeaderboardEntry[]>("/api/crossword-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-amber-200/60 dark:border-amber-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="crossword" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Crossword — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Crossword leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Crossword puzzles yet.</p><p className="mt-1 text-sm">Fill the numbered grid from the clues to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-amber-50/70 dark:bg-amber-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-amber-800 dark:text-amber-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-amber-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-amber-700 dark:text-amber-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <CrosswordScoringGuide />
+  </div>;
+}
+
+const NUMBER_SEARCH_LEVEL_INFO = [
+  { level: "Easy", board: "6×6 · 5 sequences · 3 digits", par: "2:00", xp: 1, gems: 1 },
+  { level: "Medium", board: "8×8 · 7 sequences · 3–4 digits", par: "4:00", xp: 1, gems: 2 },
+  { level: "Hard", board: "10×10 · 9 sequences · 4–5 digits", par: "7:00", xp: 2, gems: 3 },
+  { level: "Expert", board: "12×12 · 12 sequences · 4–6 digits", par: "12:00", xp: 3, gems: 4 },
+];
+
+function NumberSearchScoringGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
+      <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
+        <div>
+          <p className="text-sm font-semibold">How Number Search points &amp; XP are calculated</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Difficulty, speed, tries, and hints all count.</p>
+        </div>
+        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      </button>
+      {open && (
+        <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {NUMBER_SEARCH_LEVEL_INFO.map((item) => (
+              <div key={item.level} className="rounded-xl border border-border bg-background p-3">
+                <p className="font-bold">{item.level}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.board}</p>
+                <p className="text-xs text-muted-foreground">Par {item.par}</p>
+                <p className="text-xs text-muted-foreground">{item.gems} 💎</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP &amp; gems by level</p>
+            <div className="overflow-hidden rounded-xl border border-border text-xs">
+              <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
+              {NUMBER_SEARCH_LEVEL_INFO.map((item, index) => (
+                <div key={item.level} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                  <span className="font-semibold">{item.level} · {item.board}</span>
+                  <span className="text-center font-semibold text-emerald-600">{item.xp} XP</span>
+                  <span className="text-center font-mono">{item.gems} 💎</span>
+                  <span className="text-center font-mono">{item.par}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
+            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × try factor × tip factor</p>
+            <p className="mt-1 leading-relaxed">Drag across the 0–9 grid to find every hidden number sequence. Finish under par time for up to +50%. Each selection try beyond the sequence count reduces points by 2.5% (floor 45%), and each hint reduces points by 20% (floor 60%). Easy and Medium hide sequences left-to-right and top-to-bottom; Hard and Expert use all eight directions. Minimum score: 10 points.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type NumberSearchLeaderboardEntry = { rank: number; profileId: number; username: string; avatar: string | null; xp: number; totalPoints: number; gamesPlayed: number };
+
+function NumberSearchBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["/api/number-search-games/leaderboard"],
+    queryFn: () => customFetch<NumberSearchLeaderboardEntry[]>("/api/number-search-games/leaderboard"),
+    refetchInterval: 60_000,
+  });
+  return <div className="space-y-5">
+    <Card className="shadow-md border-emerald-200/60 dark:border-emerald-800/40">
+      <CardHeader className="border-b bg-card pb-4"><CardTitle className="flex items-center gap-2 text-lg"><GameCover game="number-search" className="h-7 w-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10" /> Number Search — All Levels</CardTitle></CardHeader>
+      <CardContent className="p-0">
+        {isLoading ? <div className="space-y-4 p-6">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+          : isError ? <div className="p-10 text-center text-sm text-muted-foreground">Number Search leaderboard could not be loaded. Please try again.</div>
+          : !data?.length ? <div className="p-12 text-center text-muted-foreground"><LayoutGrid className="mx-auto mb-3 h-10 w-10 opacity-20" /><p className="font-medium">No completed Number Search games yet.</p><p className="mt-1 text-sm">Find the hidden number sequences to claim the top spot.</p></div>
+          : <div className="divide-y">{data.map((entry) => {
+            const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+            return <div key={entry.profileId} className={isMe ? "bg-emerald-50/70 dark:bg-emerald-950/20" : ""}>
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 px-3 py-4 sm:px-5">
+                <RankNumber rank={entry.rank} />
+                <div className="min-w-0 flex-1"><p title={entry.username} className={`min-w-0 truncate font-semibold ${isMe ? "text-emerald-800 dark:text-emerald-300" : ""}`}>{entry.username}</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">{(entry as any).xp != null && <LevelBadge xp={(entry as any).xp} size="xs" />}{isMe && <span className="rounded-full bg-emerald-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">You</span>}{entry.gamesPlayed} game{entry.gamesPlayed !== 1 ? "s" : ""}</p></div>
+                <div className="flex shrink-0 items-center gap-2"><div className="text-right"><p className="whitespace-nowrap text-lg font-black tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">{entry.totalPoints.toLocaleString()}</p><p className="mt-0.5 text-xs text-muted-foreground">pts</p></div></div>
+              </div>
+            </div>;
+          })}</div>}
+      </CardContent>
+    </Card>
+    <NumberSearchScoringGuide />
+  </div>;
+}
+
 const SHIKAKU_LEVEL_INFO = [
   { level: "Easy", board: "5×5 · 5 clues", par: "2:00", xp: 1, gems: 1 },
   { level: "Medium", board: "6×6 · 8 clues", par: "4:00", xp: 2, gems: 2 },
@@ -4391,7 +4751,7 @@ function AptitudeBoard({ myProfileId }: { myProfileId?: number }) {
 function LeaderboardScopeLinks({
   active,
 }: {
-  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  active: "all" | "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "color-balls" | "tens" | "crossword" | "number-search" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 }) {
   const [, setLocation] = useLocation();
   const links = ([
@@ -4425,6 +4785,10 @@ function LeaderboardScopeLinks({
   { id: "crescent", href: "/leaderboard/crescent/", label: "Crescent Solitaire", icon: GAME_ICONS["crescent"] },
     { id: "color-loops", href: "/leaderboard/color-loops/", label: "Color Loops", icon: GAME_ICONS["color-loops"] },
     { id: "color-fill", href: "/leaderboard/color-fill/", label: "Color Fill", icon: GAME_ICONS["color-fill"] },
+    { id: "color-balls", href: "/leaderboard/color-balls/", label: "Color Balls", icon: GAME_ICONS["color-balls"] },
+    { id: "tens", href: "/leaderboard/tens/", label: "Tens", icon: GAME_ICONS.tens },
+    { id: "crossword", href: "/leaderboard/crossword/", label: "Crossword", icon: GAME_ICONS.crossword },
+    { id: "number-search", href: "/leaderboard/number-search/", label: "Number Search", icon: GAME_ICONS["number-search"] },
     { id: "shikaku", href: "/leaderboard/shikaku/", label: "Shikaku", icon: GAME_ICONS["shikaku"] },
     { id: "ring-sort", href: "/leaderboard/ring-sort/", label: "Ring Sort", icon: GAME_ICONS["ring-sort"] },
     { id: "bolt-sort", href: "/leaderboard/bolt-sort/", label: "Bolt Sort", icon: GAME_ICONS["bolt-sort"] },
@@ -4494,7 +4858,7 @@ function LeaderboardScopeLinks({
 }
 
 const PLAY_LINKS: Record<
-  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
+  "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "color-balls" | "tens" | "crossword" | "number-search" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz",
   { href: string; label: string; ariaLabel: string; icon: typeof Zap; borderClass: string; iconClass: string }
 > = {
   sudoku: { href: "/sudoku", label: "Play Sudoku", ariaLabel: "Play Sudoku", icon: GAME_ICONS.sudoku, borderClass: "border-border", iconClass: "text-primary" },
@@ -4526,6 +4890,10 @@ const PLAY_LINKS: Record<
   "crescent": { href: "/crescent", label: "Crescent Solitaire", ariaLabel: "Play Crescent Solitaire", icon: GAME_ICONS["crescent"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
   "color-loops": { href: "/color-loops", label: "Color Loops", ariaLabel: "Play Color Loops", icon: GAME_ICONS["color-loops"], borderClass: "border-rose-200 dark:border-rose-800", iconClass: "text-rose-600" },
   "color-fill": { href: "/color-fill", label: "Color Fill", ariaLabel: "Play Color Fill", icon: GAME_ICONS["color-fill"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
+  "color-balls": { href: "/color-balls", label: "Color Balls", ariaLabel: "Play Color Balls", icon: GAME_ICONS["color-balls"], borderClass: "border-rose-200 dark:border-rose-800", iconClass: "text-rose-600" },
+  "tens": { href: "/tens", label: "Tens", ariaLabel: "Play Tens", icon: GAME_ICONS.tens, borderClass: "border-indigo-200 dark:border-indigo-800", iconClass: "text-indigo-600" },
+  "crossword": { href: "/crossword", label: "Crossword", ariaLabel: "Play Crossword", icon: GAME_ICONS.crossword, borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-700" },
+  "number-search": { href: "/number-search", label: "Number Search", ariaLabel: "Play Number Search", icon: GAME_ICONS["number-search"], borderClass: "border-emerald-200 dark:border-emerald-800", iconClass: "text-emerald-600" },
   "shikaku": { href: "/shikaku", label: "Shikaku", ariaLabel: "Play Shikaku", icon: GAME_ICONS["shikaku"], borderClass: "border-sky-200 dark:border-sky-800", iconClass: "text-sky-600" },
   "ring-sort": { href: "/ring-sort", label: "Ring Sort", ariaLabel: "Play Ring Sort", icon: GAME_ICONS["ring-sort"], borderClass: "border-violet-200 dark:border-violet-800", iconClass: "text-violet-600" },
   "bolt-sort": { href: "/bolt-sort", label: "Bolt Sort", ariaLabel: "Play Bolt Sort", icon: GAME_ICONS["bolt-sort"], borderClass: "border-orange-200 dark:border-orange-800", iconClass: "text-orange-600" },
@@ -4544,13 +4912,13 @@ const PLAY_LINKS: Record<
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
-  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
+  gamePage?: "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "color-balls" | "tens" | "crossword" | "number-search" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | "science-quiz" | "maths-quiz" | "gk-quiz";
 } = {}) {
   const search = useSearch();
   const requestedTab = new URLSearchParams(search).get("tab");
   const gamePage =
     routeGamePage ??
-    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "ball-roll" || requestedTab === "maze" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "parking-lot" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
+    (requestedTab === "sudoku" || requestedTab === "memory" || requestedTab === "jigsaw" || requestedTab === "word-search" || requestedTab === "minesweeper" || requestedTab === "slide-puzzle" || requestedTab === "game-2048" || requestedTab === "jumble" || requestedTab === "snake" || requestedTab === "pipe-connect" || requestedTab === "ball-roll" || requestedTab === "maze" || requestedTab === "maths-operator" || requestedTab === "light-connect" || requestedTab === "aptitude" || requestedTab === "box-push" || requestedTab === "liquid-tube" || requestedTab === "ball-sort" || requestedTab === "number-sums" || requestedTab === "nonogram" || requestedTab === "find-number" || requestedTab === "solitaire" || requestedTab === "color-loops" || requestedTab === "color-fill" || requestedTab === "color-balls" || requestedTab === "tens" || requestedTab === "crossword" || requestedTab === "number-search" || requestedTab === "ring-sort" || requestedTab === "bolt-sort" || requestedTab === "traffic-jam" || requestedTab === "parking-lot" || requestedTab === "animal-escape" || requestedTab === "odd-images" || requestedTab === "memory-order" || requestedTab === "mahjong" || requestedTab === "rubiks" || requestedTab === "science-quiz" || requestedTab === "maths-quiz" || requestedTab === "gk-quiz" ? requestedTab : null);
   const initialTab: MainTab =
     requestedTab === "monthly" || requestedTab === "alltime"
       ? requestedTab
@@ -4615,6 +4983,14 @@ export default function Leaderboard({
                   ? "Color Loops Leaderboard | Play Brain Games . Online"
                 : gamePage === "color-fill"
                   ? "Color Fill Leaderboard | Play Brain Games . Online"
+                : gamePage === "color-balls"
+                  ? "Color Balls Leaderboard | Play Brain Games . Online"
+                : gamePage === "tens"
+                  ? "Tens Leaderboard | Play Brain Games . Online"
+                : gamePage === "crossword"
+                  ? "Crossword Leaderboard | Play Brain Games . Online"
+                : gamePage === "number-search"
+                  ? "Number Search Leaderboard | Play Brain Games . Online"
                 : gamePage === "shikaku"
                   ? "Shikaku Leaderboard | Play Brain Games . Online"
                 : gamePage === "ring-sort"
@@ -4701,6 +5077,14 @@ export default function Leaderboard({
                   ? "Compare all-time Color Loops points across every level on Play Brain Games . Online."
                 : gamePage === "color-fill"
                   ? "Compare all-time Color Fill points across every level on Play Brain Games . Online."
+                : gamePage === "color-balls"
+                  ? "Compare all-time Color Balls points across every level on Play Brain Games . Online."
+                : gamePage === "tens"
+                  ? "Compare all-time Tens points across every level on Play Brain Games . Online."
+                : gamePage === "crossword"
+                  ? "Compare all-time Crossword points across every level on Play Brain Games . Online."
+                : gamePage === "number-search"
+                  ? "Compare all-time Number Search points across every level on Play Brain Games . Online."
                 : gamePage === "shikaku"
                   ? "Compare all-time Shikaku points across every level on Play Brain Games . Online."
                 : gamePage === "ring-sort"
@@ -4792,6 +5176,14 @@ export default function Leaderboard({
                 ? "Color Loops Leaderboard"
               : gamePage === "color-fill"
                 ? "Color Fill Leaderboard"
+              : gamePage === "color-balls"
+                ? "Color Balls Leaderboard"
+              : gamePage === "tens"
+                ? "Tens Leaderboard"
+              : gamePage === "crossword"
+                ? "Crossword Leaderboard"
+              : gamePage === "number-search"
+                ? "Number Search Leaderboard"
               : gamePage === "shikaku"
                 ? "Shikaku Leaderboard"
               : gamePage === "ring-sort"
@@ -4878,6 +5270,14 @@ export default function Leaderboard({
                 ? "All-time points across every Color Loops level."
               : gamePage === "color-fill"
                 ? "All-time points across every Color Fill level."
+              : gamePage === "color-balls"
+                ? "All-time points across every Color Balls level."
+              : gamePage === "tens"
+                ? "All-time points across every Tens level."
+              : gamePage === "crossword"
+                ? "All-time points across every Crossword level."
+              : gamePage === "number-search"
+                ? "All-time points across every Number Search level."
               : gamePage === "shikaku"
                 ? "All-time points across every Shikaku level."
               : gamePage === "ring-sort"
@@ -4997,6 +5397,14 @@ export default function Leaderboard({
         <ColorLoopsBoard myProfileId={myProfileId} />
       ) : gamePage === "color-fill" ? (
         <ColorFillBoard myProfileId={myProfileId} />
+      ) : gamePage === "color-balls" ? (
+        <ColorBallsBoard myProfileId={myProfileId} />
+      ) : gamePage === "tens" ? (
+        <TensBoard myProfileId={myProfileId} />
+      ) : gamePage === "crossword" ? (
+        <CrosswordBoard myProfileId={myProfileId} />
+      ) : gamePage === "number-search" ? (
+        <NumberSearchBoard myProfileId={myProfileId} />
       ) : gamePage === "shikaku" ? (
         <ShikakuBoard myProfileId={myProfileId} />
       ) : gamePage === "ring-sort" ? (

@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -826,16 +826,6 @@ export default function ColorFillPage() {
           </MobileContentDisclosure>
 
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          {/* Top controls */}
-          <GameActionBar placement="primary" className="mb-2 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
-
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={board?.history.length === 0 || (board ? isColorFillComplete(boardToPlayState(board, game.puzzle)) : false)} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-
-          </GameActionBar>
-
           {/* Color palette */}
           <div className="mb-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             {game.puzzle.regions.map((region, i) => {
@@ -928,6 +918,10 @@ export default function ColorFillPage() {
               { key: "filled", icon: Check, value: `${filledCount}/${totalCells}`, suffix: "cells" },
             ]}
           >
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={board?.history.length === 0 || (board ? isColorFillComplete(boardToPlayState(board, game.puzzle)) : false)} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} aria-label="Reset board" title="Reset board"><RotateCcw className="h-4 w-4" /></Button>
 
             <GameSoundToggle sounds={sounds} />

@@ -144,15 +144,16 @@ const publicPages = [
     route: "/",
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
+      "Play free browser games: Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, and guest play.",
     heading: "Free Puzzle & Quiz Games Online",
     intro:
       "Every kind of puzzle, one place: logic puzzles, word and picture games, minefields, sliding tiles, tile-merging, anagram words, classic snake, pipe-connecting, power-the-bulbs wire puzzles, missing-operator maths, spot-the-difference grids, image-sequence memory, and timed quizzes. Every game can be started as a guest, with daily challenges and leaderboards to compare scores.",
     sections: [
       ["Sudoku for logic", "Baby 3×3 through Pro 16×16 grids in easy, medium, hard, and expert. Each symbol must fit its row, column, and marked box — use candidate notes and a repeatable solving loop."],
-      ["Memory Match for recall", "2×4 to 8×8 boards with number, letter, or image cards. Turn over two cards at a time and build a location map as you play."],
+      ["Memory Match for recall", "2×4 to 8×8 boards with image, number, letter, word, or word-and-picture cards. Turn over two cards at a time and build a location map as you play."],
       ["Jigsaw for pictures", "Rebuild themed pictures on 2×2 to 5×5 boards across Kids, Adult, and All modes. Tap the clue button to preview the full image for 5 seconds (up to three times per game) and use piece tips when stuck; points depend on size, time, moves, and tips."],
       ["Word Search for words", "Themed word lists hide in letter grids — Easy and Medium go across and down, Hard adds diagonals, and Expert includes backwards words."],
+      ["Number Search for hidden digits", "Sequences of digits hide in 0–9 grids — Easy and Medium go left to right and top to bottom, while Hard and Expert use all eight directions, including diagonals and reversed sequences."],
       ["Minesweeper for nerves of steel", "Clear the minefield on 6×6 to 14×14 boards from Easy to Expert. Numbers show adjacent mines; you get up to three mistakes and two hints."],
       ["Slide Puzzle for tile sliding", "Arrange numbered, alphabet, or picture tiles in order on 2×2 to 5×5 boards. Points reward fast, efficient solves with few hints."],
       ["2048 for tile merging", "Slide and merge numbered tiles on 3×3 to 6×6 boards. Points reward a high max tile, fast finishes, and efficient moves."],
@@ -201,6 +202,10 @@ const publicPages = [
       ["/crescent", "Play Crescent Solitaire online"],
       ["/color-loops", "Play Color Loops online"],
       ["/color-fill", "Play Color Fill online"],
+      ["/color-balls", "Play Color Balls online"],
+      ["/tens", "Play Tens online"],
+      ["/crossword", "Play Crossword online"],
+      ["/number-search", "Play Number Search online"],
       ["/shikaku", "Play Shikaku online"],
       ["/ring-sort", "Play Ring Sort online"],
       ["/bolt-sort", "Play Bolt Sort online"],
@@ -323,7 +328,7 @@ const publicPages = [
     route: "/guides",
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     heading: "Game Guides",
     intro:
       "Use these practical guides to learn the rules, work through a sample move, and choose a board that fits your experience — covering every game on Play Brain Games . Online.",
@@ -354,7 +359,7 @@ const publicPages = [
       ],
       [
         "Memory Match board sizes",
-        "The 2×4 board has 4 pairs for a short warm-up. A 4×4 board has 8 pairs, an 8×4 board has 16, and an 8×8 board has 32. Larger boards require you to retain more card locations. Images, numbers, and letters use the same matching rules, so choose the display style that is easiest for you to scan.",
+        "The 2×4 board has 4 pairs for a short warm-up. A 4×4 board has 8 pairs, an 8×4 board has 16, and an 8×8 board has 32. Larger boards require you to retain more card locations. Images, numbers, letters, short words, and Word ↔ Image pairs use the same matching rules, so choose the display style that is easiest for you to scan.",
       ],
       [
         "Sample Memory Match sequence",
@@ -450,6 +455,14 @@ const publicPages = [
       ["/color-loops-challenge", "Try the Color Loops daily challenge"],
       ["/color-fill", "Play Color Fill"],
       ["/color-fill-challenge", "Try the Color Fill daily challenge"],
+      ["/color-balls", "Play Color Balls"],
+      ["/color-balls-challenge", "Try the Color Balls daily challenge"],
+      ["/tens", "Play Tens"],
+      ["/tens-challenge", "Try the Tens daily challenge"],
+      ["/crossword", "Play Crossword"],
+      ["/crossword-challenge", "Try the Crossword daily challenge"],
+      ["/number-search", "Play Number Search"],
+      ["/number-search-challenge", "Try the Number Search daily challenge"],
       ["/shikaku", "Play Shikaku"],
       ["/shikaku-challenge", "Try the Shikaku daily challenge"],
       ["/ring-sort", "Play Ring Sort"],
@@ -538,14 +551,14 @@ const publicPages = [
     route: "/memory",
     title: "Play Memory Match Online Free | All Difficulty Levels",
     description:
-      "Play Memory Match with number, letter, or image cards. Learn a repeatable recall strategy and choose a 2×4, 4×4, 8×4, or 8×8 board.",
+      "Play Memory Match with image, number, letter, word, or word-and-picture cards. Learn a repeatable recall strategy and choose a 2×4, 4×4, 8×4, or 8×8 board.",
     heading: "Play Memory Match Online Free",
     intro:
       "All cards start face-down. Reveal two on each move and remember their positions; a matching pair stays visible, while a mismatch turns back over after a short pause.",
     sections: [
       ["Build a location map", "Scan in a consistent order, such as left to right across each row. When two cards do not match, remember both locations. If you see one of those symbols again, use the earlier position to complete the pair instead of making a random guess."],
       ["Select a board for the time you have", "The 2×4 Easy board contains 4 pairs, 4×4 Medium has 8, 8×4 Hard has 16, and 8×8 Expert has 32. Begin with fewer pairs while learning the routine, then expand the board when you want to track more positions."],
-      ["Use the card style that is easiest to scan", "Choose numbers, letters, or themed image symbols. The display can change between sessions, but a match is always two cards with the same symbol."],
+      ["Use the card style that is easiest to scan", "Choose numbers, letters, short words, themed image symbols, or Word ↔ Image, where one card shows a picture and its partner shows the matching word. The display can change between sessions, but a match is always two cards with the same value."],
       ["Understand flips, time, and results", "The game records how long the round takes and how many flips you make. Faster completion and fewer flips contribute to a higher score. You can replay a board to practise remembering positions more efficiently."],
       ["Play as a guest or sync your results", "You can start a round without signing in. Optional Google sign-in connects your results and profile statistics across devices. Daily and weekly challenges provide another way to practise the same kind of recall."],
     ],
@@ -615,13 +628,13 @@ const publicPages = [
     route: "/leaderboard",
     title: "All Games Leaderboard | Play Brain Games . Online",
     description:
-      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
+      "Compare scores across every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — on weekly, monthly, and all-time boards.",
     heading: "All Games Leaderboard",
     intro:
       "Compare combined points across every game — puzzles, word games, quizzes, and more — on weekly tournaments, monthly tournaments, and all-time rankings.",
     sections: [
       ["Weekly and monthly tournaments", "Follow changing tournament standings and compete for a place near the top."],
-      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
+      ["All-time combined scores", "Completed games from every title — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — contribute points to the all-games ranking."],
       ["Game-specific leaderboards", "Open separate all-time boards to compare scores for any individual game."],
     ],
     links: [
@@ -654,6 +667,10 @@ const publicPages = [
       ["/leaderboard/crescent/", "View all-time Crescent Solitaire scores"],
       ["/leaderboard/color-loops/", "View all-time Color Loops scores"],
       ["/leaderboard/color-fill/", "View all-time Color Fill scores"],
+      ["/leaderboard/color-balls/", "View all-time Color Balls scores"],
+      ["/leaderboard/tens/", "View all-time Tens scores"],
+      ["/leaderboard/crossword/", "View all-time Crossword scores"],
+      ["/leaderboard/number-search/", "View all-time Number Search scores"],
       ["/leaderboard/shikaku/", "View all-time Shikaku scores"],
       ["/leaderboard/ring-sort/", "View all-time Ring Sort scores"],
       ["/leaderboard/bolt-sort/", "View all-time Bolt Sort scores"],
@@ -720,7 +737,7 @@ const publicPages = [
       "Create a head-to-head challenge in any game. Share an invitation link, complete the same round, and compare results.",
     sections: [
       ["What challenges are", "Challenges let two players compete on the same puzzle, board, or quiz. Each player completes a round, then the higher score wins bonus gems."],
-      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes."],
+      ["Every game supported", "Duels are available for every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes."],
       ["How invitations work", "Create a challenge and share the invitation link with a friend. They can open the link and accept the duel without signing in."],
       ["How scoring works", "Scores reward speed and difficulty while accounting for mistakes, hints, or extra moves. The winner earns gems; ties reward both players."],
     ],
@@ -740,13 +757,13 @@ const publicPages = [
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
+      "Learn about Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — board choices, daily challenges, guest play, and saved progress.",
     heading: "About Play Brain Games . Online",
     intro:
       "Play Brain Games . Online brings together puzzle and quiz formats with adjustable boards, practical guides, daily challenges, and guest play.",
     sections: [
-      ["Many games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture with a 5-second clue preview; Word Search hides themed words; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Maze tests route planning; Pipe Connect and Ball Roll test rotating tracks; Maths Operator, Number Sums, and Nonogram combine arithmetic and deduction; Light Connect, Color Loops, Color Fill, and Shikaku are logic puzzles; Aptitude, Box Push, Liquid Tube, Ball Sort, Ring Sort, Traffic Jam, Parking Lot, and Animal Escape each add their own twist; Odd Images tests visual scanning; Memory Order tests visual sequence memory; the six solitaire games and Mahjong Solitaire offer card and tile classics; and the Science, Maths & GK quizzes test knowledge against the clock."],
-      ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Maze runs 8×8 to 20×20 boards; Pipe Connect and Light Connect run 4×4 to 7×7 boards; Ball Roll runs 4×4 to 10×10 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and every game from Easy to Expert — plus each quiz — has four difficulty levels."],
+      ["Many games, many kinds of play", "Sudoku is a logic puzzle; Memory Match is a recall game; Jigsaw rebuilds a picture with a 5-second clue preview; Word Search hides themed words; Number Search hides number sequences in digit grids; Minesweeper tests deduction under pressure; Slide Puzzle orders shuffled tiles; 2048 merges numbered tiles; Jumble Words unscrambles anagrams; Snake tests reflexes and planning; Maze tests route planning; Pipe Connect and Ball Roll test rotating tracks; Maths Operator, Number Sums, and Nonogram combine arithmetic and deduction; Light Connect, Color Loops, Color Fill, Color Balls, Tens, and Shikaku are logic puzzles; Aptitude, Box Push, Liquid Tube, Ball Sort, Ring Sort, Traffic Jam, Parking Lot, and Animal Escape each add their own twist; Odd Images tests visual scanning; Memory Order tests visual sequence memory; the six solitaire games and Mahjong Solitaire offer card and tile classics; and the Science, Maths & GK quizzes test knowledge against the clock."],
+      ["Board and level choices for every experience", "Sudoku ranges from 3×3 to 16×16 grids; Memory Match has 2×4 through 8×8 boards; Jigsaw offers 2×2 to 5×5 pictures; Word Search scales from 6×6 to 14×14; Number Search scales from 6×6 to 12×12; Minesweeper runs 6×6 to 14×14; Slide Puzzle goes 2×2 to 5×5; 2048 runs 3×3 to 6×6 boards; Jumble Words deals 5 to 12 words per round; Snake runs 12×12 to 18×18 boards; Maze runs 8×8 to 20×20 boards; Pipe Connect and Light Connect run 4×4 to 7×7 boards; Ball Roll runs 4×4 to 10×10 boards; Odd Images runs 3×3 to 6×6 grids; Memory Order shows 4 to 8 images per sequence; and every game from Easy to Expert — plus each quiz — has four difficulty levels."],
       ["Progress is optional", "Start as a guest without signing in. Google sign-in connects profile statistics, achievements, and streaks so progress can sync across devices. The games remain available without a profile."],
       ["Daily practice and shared results", "Every game has a daily challenge that refreshes each day, plus head-to-head challenges against friends. Leaderboards cover every game across weekly, monthly, and all-time boards."],
       ["Privacy and account control", "The Privacy Policy describes how account and game-progress information is used. The account deletion page explains how to request removal of an account and associated server data."],
@@ -781,6 +798,10 @@ const publicPages = [
       ["/crescent", "Play Crescent Solitaire"],
       ["/color-loops", "Play Color Loops"],
       ["/color-fill", "Play Color Fill"],
+      ["/color-balls", "Play Color Balls"],
+      ["/tens", "Play Tens"],
+      ["/crossword", "Play Crossword"],
+      ["/number-search", "Play Number Search"],
       ["/shikaku", "Play Shikaku"],
       ["/ring-sort", "Play Ring Sort"],
       ["/bolt-sort", "Play Bolt Sort"],
@@ -798,7 +819,7 @@ const publicPages = [
     faq: [
       [
         "What is Play Brain Games . Online?",
-        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
+        "A free browser-based puzzle site with Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — plus daily challenges, leaderboards, and achievements.",
       ],
       [
         "Is Play Brain Games . Online safe for children?",
@@ -898,7 +919,7 @@ const publicPages = [
       "Read the terms for using Play Brain Games . Online, including guest play, accounts, family-friendly use, acceptable behavior, and game content.",
     heading: "Terms of Service",
     intro:
-      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
+      "These terms describe the rules for using Play Brain Games . Online, including its Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes, accounts, challenges, and virtual rewards.",
     sections: [
       ["Using the service", "By using the games, you agree to these terms. The service is general-audience and family-friendly, with optional child-friendly modes."],
       ["Fair play", "Do not use bots or automated tools to manipulate scores, disrupt the service, impersonate another user, or violate applicable laws."],
@@ -2850,6 +2871,281 @@ const publicPages = [
       ["/leaderboard/", "View the all-games leaderboard"],
       ["/color-fill", "Play Color Fill"],
       ["/color-fill-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/color-balls",
+    title: "Play Color Balls Online Free | Pop Same-Color Group Puzzle",
+    description:
+      "Play free Color Balls online — a same-color group puzzle. Tap groups of two or more matching balls to pop them; remaining balls fall and columns slide together until no moves remain. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Color Balls Online Free",
+    intro:
+      "Tap any connected group of two or more matching color balls to pop it. Balls above fall down, empty columns slide together, and the round ends when no adjacent matching pair remains — clear the whole grid for the largest bonus.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy plays 8×8 grids with 4 colors, Medium 10×10 with 5 colors, Hard 10×12 with 6 colors, and Expert 12×14 with 7 colors — your Game Mode controls which levels appear."],
+      ["Same-color group clearing", "Groups connect in four directions only and must contain at least two balls. Clearing a group drops the balls above it and compacts empty columns toward the left, so the board constantly reshapes."],
+      ["How scoring works", "Each popped group of n balls scores n × (n − 1), so merging before popping pays far more. Clearing the entire board adds a 1,000–3,000 point completion bonus plus XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Color Balls challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["Color Balls technique", "Look for pops that merge two clusters of the same color, especially by clearing a full column or the balls beneath a column. Treat leftover single balls as a warning sign and use the free undo to test alternatives."],
+      ["Planning big groups", "Groups score quadratically, so a group of eight is worth much more than two groups of four. Work from the bottom of the board where possible, keep colours connected toward the centre, and avoid splitting a large cluster with a careless pop."],
+    ],
+    faq: [
+      ["Is Color Balls free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What are the Color Balls levels?", "Easy is 8×8 with 4 colors, Medium 10×10 with 5 colors, Hard 10×12 with 6 colors, and Expert 12×14 with 7 colors."],
+    ],
+    links: [
+      ["/color-balls-challenge", "Play today's Color Balls challenge"],
+      ["/leaderboard/color-balls/", "View the Color Balls leaderboard"],
+      ["/guides", "Read the Color Balls guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/tens",
+    title: "Play Tens Online Free | Make 10 Number Path Puzzle",
+    description:
+      "Play free Tens online — a number-path puzzle. Connect adjacent numbers 1–9 that add up to 10 to clear them; tiles fall and columns slide together, with one shuffle per game. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
+    heading: "Play Tens Online Free",
+    intro:
+      "Connect adjacent numbers 1–9 to form a continuous path that totals exactly 10 and clear it. Tiles above fall down, empty columns slide together, and one shuffle per game rescues a locked board — clear the whole grid for the largest bonus.",
+    sections: [
+      ["Four levels, growing difficulty", "Easy plays 6×6 grids, Medium 8×8, Hard 10×10, and Expert 10×12, all filled with digits 1–9 — your Game Mode controls which levels appear."],
+      ["Make 10 from adjacent tiles", "Tap orthogonally adjacent tiles to build a chain whose values add to exactly 10. Clearing a chain drops the tiles above it and compacts empty columns toward the left, so the board constantly reshapes."],
+      ["How scoring works", "Each cleared chain of n numbers scores n × 10, so longer chains pay more. Clearing the entire board adds a 1,000–3,000 point completion bonus plus XP and gems scaled by level."],
+      ["Daily challenge and duels", "The daily Tens challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
+      ["One shuffle per game", "When no adjacent chain totals 10, use the shuffle button to rearrange and reroll the remaining numbers once per game — it guarantees a fresh move while at least two tiles remain."],
+      ["Tens technique", "Start from high digits such as 7, 8, and 9 and trace outward — 9 needs only a 1, while 8 pairs with 2 or 1+1. Clear chains that open crowded areas or merge columns, and save your shuffle for a truly locked board."],
+    ],
+    faq: [
+      ["Is Tens free?", "Yes — all levels are free, with daily challenges and duels."],
+      ["What are the Tens levels?", "Easy is 6×6, Medium 8×8, Hard 10×10, and Expert 10×12, all using numbers 1–9."],
+      ["What does the shuffle button do?", "Once per game, it rearranges and rerolls the remaining tiles and guarantees a valid sum-of-10 chain whenever at least two tiles remain."],
+    ],
+    links: [
+      ["/tens-challenge", "Play today's Tens challenge"],
+      ["/leaderboard/tens/", "View the Tens leaderboard"],
+      ["/guides", "Read the Tens guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/color-balls-challenge",
+    title: "Daily Color Balls Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Color Balls board — the same seeded puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Color Balls Challenge",
+    intro:
+      "Everyone gets the same seeded Color Balls grid each day, refreshed at 00:00 UTC. Pop same-color groups and clear as much of the board as you can to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Color Balls challenge gives every player the same grid, colors, and seed."],
+      ["Score by groups and efficiency", "Points reward large merged groups, fast completion, and a low move count, so a clean clear ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your group planning."],
+    ],
+    links: [
+      ["/color-balls", "Play Color Balls"],
+      ["/leaderboard/color-balls/", "View the Color Balls leaderboard"],
+      ["/guides", "Read the Color Balls guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/tens-challenge",
+    title: "Daily Tens Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Tens board — the same seeded sum-of-10 puzzle for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Tens Challenge",
+    intro:
+      "Everyone gets the same seeded Tens grid each day, refreshed at 00:00 UTC. Connect adjacent numbers that sum to 10 and clear as much of the board as you can to post your score.",
+    sections: [
+      ["One shared board each day", "The daily Tens challenge gives every player the same grid, digits, and seed."],
+      ["Score by chains and efficiency", "Points reward long chains, fast clears, and a low move count, so a clean path ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can benchmark your path planning."],
+    ],
+    links: [
+      ["/tens", "Play Tens"],
+      ["/leaderboard/tens/", "View the Tens leaderboard"],
+      ["/guides", "Read the Tens guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/color-balls",
+    title: "Color Balls Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Color Balls points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Color Balls Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Color Balls boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/color-balls", "Play Color Balls"],
+      ["/color-balls-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/leaderboard/tens",
+    title: "Tens Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Tens points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Tens Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Tens boards of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert boards count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/tens", "Play Tens"],
+      ["/tens-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/crossword",
+    title: "Play Crossword Online Free | Word Puzzle Game",
+    description:
+      "Play free Crossword online — a fresh numbered crossword every game with across and down clues, reverse entries on Hard and Expert, hints, four levels, daily challenges, and duels.",
+    heading: "Play Crossword Online Free",
+    intro:
+      "Fill a numbered crossword grid from across and down clues. Every game generates new intersecting words and clues from its seed — Easy and Medium read left to right and top to bottom, while Hard and Expert also include right-to-left and bottom-to-top entries.",
+    sections: [
+      ["Four levels and directions", "Easy plays a 7×7 grid with 5 words, Medium 9×9 with 8 words, Hard 11×11 with 11 words, and Expert 13×13 with 15 words. Hard and Expert add reverse across and down entries marked with arrows."],
+      ["A new puzzle every game", "Standard games generate a fresh layout, word set, and clue list from a random seed, so every board is different. Numbered squares show where each clue begins, and crossing letters link across and down answers."],
+      ["How scoring works", "Points scale with the level base, completion speed against par time, and move efficiency. Full solves count as a win and award XP and gems scaled by level; partial progress still scores on an early finish."],
+      ["Daily challenge and duels", "The daily Crossword challenge gives everyone the same seeded puzzle each day and ranks scores on the daily leaderboard. Friend challenges use the same grid and clues for both players."],
+      ["Hints, undo, and controls", "Use hints when a clue stumps you to reveal one correct letter, undo individual entries, and switch between across and down words by tapping a crossing cell. Type with a keyboard or the on-screen controls."],
+      ["Crossword technique", "Start with clues you know for certain and build outward from their crossing letters. Check direction markers on Hard and Expert before typing, and count the squares to match each answer's length."],
+    ],
+    faq: [
+      ["Is Crossword free?", "Yes — all four levels are free, with daily challenges and duels."],
+      ["What are the Crossword levels?", "Easy is 7×7 with 5 words, Medium 9×9 with 8 words, Hard 11×11 with 11 words, and Expert 13×13 with 15 words. Hard and Expert include reverse entries."],
+      ["Does every game have different clues?", "Yes. Each Standard game generates a fresh grid, words, and clues. Daily challenges and friend challenges share the same puzzle for fairness."],
+    ],
+    links: [
+      ["/crossword-challenge", "Play today's Crossword challenge"],
+      ["/leaderboard/crossword/", "View the Crossword leaderboard"],
+      ["/guides", "Read the Crossword guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/crossword-challenge",
+    title: "Daily Crossword Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Crossword puzzle — the same seeded grid, words, and clues for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Crossword Challenge",
+    intro:
+      "Everyone gets the same seeded Crossword grid each day, refreshed at 00:00 UTC. Fill the numbered squares from the across and down clues and post your best score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Crossword challenge gives every player the same grid, word set, clues, and seed."],
+      ["Score by speed and efficiency", "Points reward fast solves and a low move count, so a clean fill ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can compare your solving."],
+    ],
+    links: [
+      ["/crossword", "Play Crossword"],
+      ["/leaderboard/crossword/", "View the Crossword leaderboard"],
+      ["/guides", "Read the Crossword guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/crossword",
+    title: "Crossword Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Crossword points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Crossword Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Crossword puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/crossword", "Play Crossword"],
+      ["/crossword-challenge", "Try today's challenge"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
+    route: "/number-search",
+    title: "Play Number Search Online Free | Hidden Number Sequence Puzzle",
+    description:
+      "Play free Number Search online — hunt hidden sequences of digits in a 0–9 grid across four levels, drag to mark each sequence, use hints, daily challenges, and duels.",
+    heading: "Play Number Search Online Free",
+    intro:
+      "Find hidden sequences of digits inside a grid filled with numbers 0–9. Press on the first digit of a sequence and drag to its last digit to mark it — Easy and Medium run left to right and top to bottom, while Hard and Expert use all eight directions, including diagonals and reversed sequences.",
+    sections: [
+      ["Four levels and directions", "Easy is a 6×6 grid with 5 three-digit sequences, Medium 8×8 with 7 sequences of 3–4 digits, Hard 10×10 with 9 sequences of 4–5 digits in all eight directions, and Expert 12×12 with 12 sequences of 4–6 digits in all eight directions."],
+      ["A new puzzle every game", "Every Standard game generates a fresh digit grid and sequence set from its seed. The side panel lists every sequence to find, and each sequence sits in a straight line."],
+      ["How scoring works", "Points start from the level base — 250 on Easy up to 1,600 on Expert — with up to +50% for finishing under par time. Each extra try beyond the sequence count reduces points by 2.5% (floor 45%), and each hint reduces points by 20% (floor 60%). Full solves award XP and gems by level."],
+      ["Hints and controls", "Drag from the first digit to the last digit to mark a sequence. Each game allows up to two hints, and wrong selections add to the try count."],
+      ["Daily challenge and duels", "The daily Number Search challenge gives everyone the same seeded grid and sequence list each day and ranks scores on the daily leaderboard. Friend challenges use the same puzzle for both players."],
+      ["Number Search technique", "Work from the sequence list: locate the first digit, then check each allowed direction around it. On Hard and Expert remember to check diagonals and read sequences backwards as well as forwards."],
+    ],
+    faq: [
+      ["Is Number Search free?", "Yes — all four levels are free, with daily challenges and duels."],
+      ["What are the Number Search levels?", "Easy is 6×6 with 5 three-digit sequences, Medium 8×8 with 7 sequences of 3–4 digits, Hard 10×10 with 9 sequences of 4–5 digits, and Expert 12×12 with 12 sequences of 4–6 digits. Easy and Medium restrict sequences to standard reading directions; Hard and Expert use all eight directions."],
+      ["Do all games have the same number sequences?", "No. Each Standard game generates a fresh grid and sequence set. Daily challenges and friend challenges share the same puzzle for fairness."],
+    ],
+    links: [
+      ["/number-search-challenge", "Play today's Number Search challenge"],
+      ["/leaderboard/number-search/", "View the Number Search leaderboard"],
+      ["/guides", "Read the Number Search guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/number-search-challenge",
+    title: "Daily Number Search Challenge | Play Brain Games . Online",
+    description:
+      "Play today's shared Number Search puzzle — the same seeded digit grid and sequences for every player — and compare your score on the daily leaderboard.",
+    heading: "Daily Number Search Challenge",
+    intro:
+      "Everyone gets the same seeded Number Search grid and sequence list each day, refreshed at 00:00 UTC. Find every hidden sequence and post your best score.",
+    sections: [
+      ["One shared puzzle each day", "The daily Number Search challenge gives every player the same digit grid, sequence list, and seed."],
+      ["Score by speed and accuracy", "Points reward fast solves, fewer extra tries, and fewer hints, so a clean run ranks higher."],
+      ["Compare with other players", "The daily leaderboard shows scores and completion times so you can compare your solving."],
+    ],
+    links: [
+      ["/number-search", "Play Number Search"],
+      ["/leaderboard/number-search/", "View the Number Search leaderboard"],
+      ["/guides", "Read the Number Search guide"],
+      ["/challenges", "Challenge another player"],
+    ],
+    schemaType: "WebApplication",
+  },
+  {
+    route: "/leaderboard/number-search",
+    title: "Number Search Leaderboard | Play Brain Games . Online",
+    description:
+      "Compare all-time Number Search points across Easy, Medium, Hard, and Expert levels.",
+    heading: "Number Search Leaderboard",
+    intro:
+      "See the players with the highest combined points across completed Number Search puzzles of every level.",
+    sections: [
+      ["Scores across every level", "Points from completed Easy, Medium, Hard, and Expert puzzles count toward this all-time board."],
+      ["Compare all games", "The all-games leaderboard also includes every other game's scores from weekly, monthly, and all-time results."],
+    ],
+    links: [
+      ["/leaderboard/", "View the all-games leaderboard"],
+      ["/number-search", "Play Number Search"],
+      ["/number-search-challenge", "Try today's challenge"],
     ],
     schemaType: "CollectionPage",
   },

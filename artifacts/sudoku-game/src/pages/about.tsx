@@ -21,6 +21,10 @@ import { Tripeaks } from "@/components/tripeaks-icon";
 import { Crescent } from "@/components/crescent-icon";
 import { ColorLoops } from "@/components/color-loops-icon";
 import { ColorFill } from "@/components/color-fill-icon";
+import { ColorBalls } from "@/components/color-balls-icon";
+import { Tens } from "@/components/tens-icon";
+import { Crossword } from "@/components/crossword-icon";
+import { NumberSearch } from "@/components/number-search-icon";
 import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
@@ -227,6 +231,34 @@ const COLOR_LOOPS_FEATURES = [
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient strokes — fewer redraws, bigger score." },
 ];
 
+const COLOR_BALLS_FEATURES = [
+  { icon: Grid3x3, label: "Pop same-color groups", desc: "Tap a connected group of two or more matching balls to clear it — four directions only." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode plays 8×8–10×10 with 4–5 colors; Adult mode tackles 6–7 colors up to 12×14." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Bigger groups score quadratically — clear the whole board for a large completion bonus." },
+];
+
+const TENS_FEATURES = [
+  { icon: Grid3x3, label: "Connect numbers that total 10", desc: "Tap adjacent digits 1–9 to build a continuous chain that adds up to exactly 10, then watch it clear. One shuffle per game rescues a locked board." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode plays 6×6–8×8 grids; Adult mode tackles 10×10–10×12 boards with fewer easy pairs." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Each cleared chain scores length × 10, and clearing the whole board adds a large completion bonus." },
+];
+
+const CROSSWORD_FEATURES = [
+  { icon: Grid3x3, label: "Fresh crossword every game", desc: "Each game generates intersecting words, numbered squares, and clues from its seed — no two boards repeat." },
+  { icon: Puzzle, label: "Four levels & directions", desc: "Kids mode plays 7×7–9×9 grids; Adult mode tackles 11×11–13×13 with reverse right-to-left and bottom-to-top entries." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded crossword each day or challenge a friend head-to-head with identical clues." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast, efficient solves — finish the whole grid for XP, gems, and achievements." },
+];
+
+const NUMBER_SEARCH_FEATURES = [
+  { icon: Grid3x3, label: "Four difficulty levels", desc: "Grow from a 6×6 Easy grid with 5 sequences to a 12×12 Expert board with 12 sequences of up to 6 digits." },
+  { icon: Search, label: "Drag to mark sequences", desc: "Drag from the first digit to the last — Easy and Medium hide sequences left-to-right and top-to-bottom, Hard and Expert use all eight directions." },
+  { icon: Flame, label: "Daily and friend challenges", desc: "Find the same seeded grid each day or challenge a friend head-to-head with identical sequences." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves, fewer tries, and fewer hints, with XP and gems for completing puzzles." },
+];
+
 const COLOR_FILL_FEATURES = [
   { icon: Grid3x3, label: "Flood to the exact count", desc: "Each numbered seed grows its color four directions only — claim precisely that many cells." },
   { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode floods 4–5 colors on 5×5–6×6 grids; Adult mode tackles 6–7 colors up to 8×8." },
@@ -314,7 +346,7 @@ export default function About() {
   usePageMeta({
       title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
-        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
+        "Learn how Play Brain Games combines Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes with daily challenges, guest play, synced progress, and player support.",
     path: "/about",
   });
   const [, setLocation] = useLocation();
@@ -338,13 +370,13 @@ export default function About() {
 
       <div className="space-y-4 text-sm text-muted-foreground leading-relaxed bg-card rounded-2xl border border-border px-5 py-4">
         <p>
-          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
+          Play Brain Games . Online is a general-audience, family-friendly collection of Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. It is designed for everyone from first-time players to seasoned experts, with optional child-friendly modes for younger family members. We believe a great puzzle game should be beautiful, fast, and endlessly replayable.
         </p>
         <p>
           In Sudoku, beyond the standard 9×9, we support child-friendly Baby and Mini grids as well as pro-level 16×16 boards that will challenge experienced players. You can play with numbers, letters, or swappable image themes — keeping every session feeling fresh.
         </p>
         <p>
-          In Memory Match, flip cards to find matching pairs across grids from a quick 2×4 warm-up to a demanding 8×8 marathon — with the same number, letter, and image themes carried over from Sudoku.
+          In Memory Match, flip cards to find matching pairs across grids from a quick 2×4 warm-up to a demanding 8×8 marathon — with number, letter, short-word, and Word ↔ Image modes, plus the same image themes carried over from Sudoku.
         </p>
         <p>
           In Jigsaw, rebuild themed pictures on boards from Easy (2×2) to Expert (5×5). Kids mode offers the smaller boards, Adult mode the larger ones, and default 4 All mode offers all four. Use the picture clue to preview the full image for 5 seconds (up to three times per game) and piece tips to reveal a piece's number — there is a single assist mode. Earn points based on grid size, time, moves, and tips, or invite a friend to solve the same picture; completions award XP and gems by board size.
@@ -355,6 +387,14 @@ export default function About() {
           Hard adds diagonals and Expert adds backwards words too. Drag from a
           word&apos;s first letter to its last to reveal it, use up to two hints
           per game, and earn points based on difficulty, time, tries, and hints.
+        </p>
+        <p>
+          In Number Search, find hidden sequences of digits inside a 0–9 grid
+          across four levels. Easy and Medium hide sequences left-to-right and
+          top-to-bottom; Hard and Expert use all eight directions, including
+          diagonals and backwards sequences. Drag from the first digit to the
+          last to mark each sequence, use up to two hints per game, and earn
+          points based on difficulty, time, tries, and hints.
         </p>
         <p>
           In Minesweeper, reveal safe cells and read the numbers — each counts
@@ -1167,6 +1207,90 @@ export default function About() {
 
       <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <ColorBalls className="w-4 h-4 text-primary" /> Color Balls
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {COLOR_BALLS_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Tens className="w-4 h-4 text-primary" /> Tens
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TENS_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <Crossword className="w-4 h-4 text-primary" /> Crossword
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CROSSWORD_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+          <NumberSearch className="w-4 h-4 text-primary" /> Number Search
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {NUMBER_SEARCH_FEATURES.map(({ icon: Icon, label, desc }) => (
+            <Card key={label} className="border-border/60">
+              <CardContent className="pt-4 pb-4 flex gap-3 items-start">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 bg-card rounded-2xl border border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
           <Shikaku className="w-4 h-4 text-primary" /> Shikaku
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1428,7 +1552,7 @@ export default function About() {
           same board. Every other game has a shared daily challenge too —
           Memory Match offers daily and weekly challenges, Jigsaw and Word
           Search share a daily puzzle plus friend challenges, Minesweeper,
-          Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
+          Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, and Mahjong Solitaire each have a daily
           board, grid, or word set, and the Science, Maths &amp; GK quizzes
           each post a shared daily quiz. Weekly,
           monthly, and all-time

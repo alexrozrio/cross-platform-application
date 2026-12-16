@@ -2,7 +2,7 @@
 // Shared by the game page and unit tests.
 
 export type GridSize = 2 | 4 | 6 | 8;
-export type DisplayMode = 'image' | 'number' | 'alpha';
+export type DisplayMode = 'image' | 'number' | 'alpha' | 'word' | 'word-image';
 
 export interface Card {
   id: number;
@@ -67,8 +67,65 @@ export const ALPHA_LABELS: string[] = [
   'a','b','c','d','e','f',
 ];
 
+export const WORD_LABELS: string[] = [
+  'sun', 'cat', 'dog', 'fox', 'owl', 'bee', 'ant', 'cow',
+  'pig', 'hen', 'bat', 'cup', 'key', 'map', 'box', 'hat',
+  'bed', 'pen', 'bus', 'car', 'ship', 'star', 'moon', 'tree',
+  'leaf', 'fish', 'bird', 'frog', 'cake', 'bell', 'drum', 'kite',
+];
+
+export interface WordImagePicture {
+  word: string;
+  emoji: string;
+  themeId: string;
+  value: number;
+}
+
+// Dedicated 32-picture set for Word ↔ Image: each image has one unique short
+// 2–5 letter word that fits the smallest card.
+export const WORD_IMAGE_PICTURES: WordImagePicture[] = [
+  { word: 'car',   emoji: '🚗', themeId: 'vehicles', value: 1 },
+  { word: 'bus',   emoji: '🚌', themeId: 'vehicles', value: 2 },
+  { word: 'medic', emoji: '🚑', themeId: 'vehicles', value: 3 },
+  { word: 'fire',  emoji: '🚒', themeId: 'vehicles', value: 4 },
+  { word: 'moto',  emoji: '🏍️', themeId: 'vehicles', value: 5 },
+  { word: 'bike',  emoji: '🚲', themeId: 'vehicles', value: 6 },
+  { word: 'train', emoji: '🚂', themeId: 'vehicles', value: 7 },
+  { word: 'plane', emoji: '✈️', themeId: 'vehicles', value: 8 },
+  { word: 'ship',  emoji: '🚢', themeId: 'vehicles', value: 9 },
+  { word: 'canoe', emoji: '🛶', themeId: 'vehicles', value: 10 },
+  { word: 'dozer', emoji: '🚜', themeId: 'vehicles', value: 13 },
+  { word: 'cop',   emoji: '🚓', themeId: 'vehicles', value: 14 },
+  { word: 'truck', emoji: '🚛', themeId: 'vehicles', value: 15 },
+  { word: 'scoot', emoji: '🛵', themeId: 'vehicles', value: 17 },
+  { word: 'quad',  emoji: '🏍️', themeId: 'vehicles', value: 18 },
+  { word: 'heli',  emoji: '🚁', themeId: 'vehicles', value: 21 },
+  { word: 'ufo',   emoji: '🛸', themeId: 'vehicles', value: 23 },
+  { word: 'sail',  emoji: '⛵', themeId: 'vehicles', value: 24 },
+  { word: 'jet',   emoji: '🚤', themeId: 'vehicles', value: 25 },
+  { word: 'yacht', emoji: '🛥️', themeId: 'vehicles', value: 27 },
+  { word: 'golf',  emoji: '🚙', themeId: 'vehicles', value: 28 },
+  { word: 'limo',  emoji: '🚙', themeId: 'vehicles', value: 32 },
+  { word: 'lion',  emoji: '🦁', themeId: 'jungle', value: 1 },
+  { word: 'tiger', emoji: '🐅', themeId: 'jungle', value: 5 },
+  { word: 'zebra', emoji: '🦓', themeId: 'jungle', value: 6 },
+  { word: 'panda', emoji: '🐼', themeId: 'jungle', value: 7 },
+  { word: 'rhino', emoji: '🦏', themeId: 'jungle', value: 9 },
+  { word: 'bear',  emoji: '🐻', themeId: 'jungle', value: 10 },
+  { word: 'fox',   emoji: '🦊', themeId: 'jungle', value: 13 },
+  { word: 'wolf',  emoji: '🐺', themeId: 'jungle', value: 14 },
+  { word: 'koala', emoji: '🐨', themeId: 'jungle', value: 18 },
+  { word: 'frog',  emoji: '🐸', themeId: 'jungle', value: 32 },
+];
+
+export function getWordImagePicture(value: number): WordImagePicture {
+  return WORD_IMAGE_PICTURES[(value - 1) % WORD_IMAGE_PICTURES.length];
+}
+
 export function getCardLabel(value: number, mode: DisplayMode): string {
   if (mode === 'number') return String(value);
   if (mode === 'alpha') return ALPHA_LABELS[value - 1] ?? String(value);
+  if (mode === 'word') return WORD_LABELS[value - 1] ?? String(value);
+  if (mode === 'word-image') return WORD_IMAGE_PICTURES[value - 1]?.word ?? String(value);
   return '';
 }

@@ -59,6 +59,10 @@ import { TRIPEAKS_LEVELS } from "@/lib/tripeaks";
 import { CRESCENT_LEVELS } from "@/lib/crescent";
 import { COLOR_LOOPS_LEVELS, type ColorLoopsDifficulty } from "@/lib/color-loops";
 import { COLOR_FILL_LEVELS, type ColorFillDifficulty } from "@/lib/color-fill";
+import { COLOR_BALLS_LEVELS, type ColorBallsDifficulty } from "@/lib/color-balls";
+import { TENS_LEVELS } from "@/lib/tens";
+import { CROSSWORD_LEVELS } from "@/lib/crossword";
+import { NUMBER_SEARCH_LEVELS, type NumberSearchDifficulty } from "@/lib/number-search";
 import { SHIKAKU_LEVELS, type ShikakuDifficulty } from "@/lib/shikaku";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
@@ -112,6 +116,10 @@ import {
   type CrescentChallengeDetail,
   type ColorLoopsChallengeDetail,
   type ColorFillChallengeDetail,
+  type ColorBallsChallengeDetail,
+  type TensChallengeDetail,
+  type CrosswordChallengeDetail,
+  type NumberSearchChallengeDetail,
   type ShikakuChallengeDetail,
   type RingSortChallengeDetail,
   type BoltSortChallengeDetail,
@@ -1407,6 +1415,106 @@ function ColorFillChallengeCard({ challenge, myProfileId, onAccept, onDecline, o
   </div></CardContent></Card>;
 }
 
+function ColorBallsChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: ColorBallsChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: ColorBallsChallengeDetail) => void; onRematch?: (challenge: ColorBallsChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = COLOR_BALLS_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-rose-200/70 dark:border-rose-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-rose-200 bg-rose-100 text-rose-700">Color Balls</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.cols}×{level.rows} · {level.colors} colors · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function TensChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: TensChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: TensChallengeDetail) => void; onRematch?: (challenge: TensChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = TENS_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-indigo-200/70 dark:border-indigo-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-indigo-200 bg-indigo-100 text-indigo-700">Tens</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.cols}×{level.rows} · numbers 1–9 · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function CrosswordChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: CrosswordChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: CrosswordChallengeDetail) => void; onRematch?: (challenge: CrosswordChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = CROSSWORD_LEVELS[challenge.difficulty];
+  return <Card className="hover:shadow-md transition-shadow border-amber-200/70 dark:border-amber-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-amber-200 bg-amber-100 text-amber-800">Crossword</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.targetWords} words{level.allowReverse ? " · includes ← ↑" : ""} · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
+function NumberSearchChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
+  challenge: NumberSearchChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
+  onPlay: (challenge: NumberSearchChallengeDetail) => void; onRematch?: (challenge: NumberSearchChallengeDetail) => void; isResponding: boolean;
+}) {
+  const isChallenger = challenge.challengerId === myProfileId;
+  const opponent = isChallenger ? challenge.challengedUsername : challenge.challengerUsername;
+  const avatar = isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar;
+  const xp = isChallenger ? challenge.challengedXp : challenge.challengerXp;
+  const myPoints = isChallenger ? challenge.challengerPoints : challenge.challengedPoints;
+  const otherPoints = isChallenger ? challenge.challengedPoints : challenge.challengerPoints;
+  const myMoves = isChallenger ? challenge.challengerMoves : challenge.challengedMoves;
+  const otherMoves = isChallenger ? challenge.challengedMoves : challenge.challengerMoves;
+  const myGameId = isChallenger ? challenge.challengerGameId : challenge.challengedGameId;
+  const isWinner = challenge.winnerId === myProfileId;
+  const isTie = challenge.status === "completed" && challenge.winnerId === null;
+  const level = NUMBER_SEARCH_LEVELS[challenge.difficulty as NumberSearchDifficulty];
+  return <Card className="hover:shadow-md transition-shadow border-emerald-200/70 dark:border-emerald-800/40"><CardContent className="p-4"><div className="flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3"><Avatar src={avatar} name={opponent} size={10}/><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{opponent}</p><LevelBadge xp={xp} size="xs"/>{challenge.status === "completed" && <span className={`flex items-center gap-1 text-xs font-bold ${isWinner ? "text-yellow-600" : isTie ? "text-slate-500" : "text-red-500"}`}>{isWinner ? <><Crown className="h-3 w-3"/> Won +10 💎</> : isTie ? <><Minus className="h-3 w-3"/> Tie +2 💎</> : <><XCircle className="h-3 w-3"/> Lost</>}</span>}</div>
+      <div className="mt-0.5 flex flex-wrap items-center gap-2"><Badge className="border-emerald-200 bg-emerald-100 text-emerald-700">Number Search</Badge><span className="text-xs capitalize text-muted-foreground">{level.label} · {level.size}×{level.size} · {level.sequenceCount} sequences{level.mode === "adult" ? " · all directions" : ""} · same puzzle</span><span className="text-xs text-muted-foreground">{timeAgo(challenge.createdAt)}</span><span className="text-[10px] text-muted-foreground italic">{isChallenger ? "You challenged" : "Challenged you"}</span></div>
+      {(challenge.status === "accepted" || challenge.status === "completed" || myPoints !== null) && <div className="mt-2 flex items-center gap-3 text-xs"><span className="text-muted-foreground">You: <b className="text-foreground">{myPoints?.toLocaleString() ?? "—"}{myMoves != null ? ` (${myMoves} moves)` : ""}</b></span><span className="text-muted-foreground">Them: <b className="text-foreground">{otherPoints?.toLocaleString() ?? "—"}{otherMoves != null ? ` (${otherMoves} moves)` : ""}</b></span></div>}
+    </div></div>
+    <div className="flex shrink-0 flex-col items-end gap-2"><StatusBadge status={challenge.status}/>{challenge.status === "pending" && !isChallenger && <div className="flex gap-2"><Button size="sm" variant="outline" className="h-7 border-red-200 text-xs text-red-600 hover:bg-red-50" onClick={() => onDecline(challenge.id)} disabled={isResponding}>Decline</Button><Button size="sm" className="h-7 text-xs" onClick={() => onAccept(challenge.id)} disabled={isResponding}>Accept</Button></div>}{myGameId && (challenge.status === "accepted" || (challenge.status === "pending" && isChallenger)) && <Button size="sm" variant={challenge.status === "pending" ? "outline" : "default"} className="h-7 gap-1 text-xs" onClick={() => onPlay(challenge)}>{myPoints !== null ? "View" : challenge.status === "pending" ? "Play now" : "Play"}<ChevronRight className="h-3 w-3"/></Button>}{challenge.status === "completed" && onRematch && <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => onRematch(challenge)}><RotateCcw className="h-3 w-3"/> Rematch</Button>}</div>
+  </div></CardContent></Card>;
+}
+
 function ShikakuChallengeCard({ challenge, myProfileId, onAccept, onDecline, onPlay, onRematch, isResponding }: {
   challenge: ShikakuChallengeDetail; myProfileId: number; onAccept: (id: number) => void; onDecline: (id: number) => void;
   onPlay: (challenge: ShikakuChallengeDetail) => void; onRematch?: (challenge: ShikakuChallengeDetail) => void; isResponding: boolean;
@@ -1780,7 +1888,7 @@ export default function Challenges() {
   usePageMeta({
     title: "Game Challenges & Duels | Play Brain Games . Online",
     description:
-      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
+      "Create and join challenges for any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — compare scores, and compete with friends.",
     path: "/challenges",
   });
   const queryClient = useQueryClient();
@@ -1796,7 +1904,7 @@ export default function Challenges() {
     }
     const quizTabSubject = quizSubjectForGameId(tab);
     if (quizTabSubject) return quizGameId(quizTabSubject);
-    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "pipe-connect" || tab === "ball-roll" || tab === "maze" || tab === "maths-operator" || tab === "light-connect" || tab === "aptitude" || tab === "box-push" || tab === "liquid-tube" || tab === "ball-sort" || tab === "number-sums" || tab === "nonogram" || tab === "find-number" || tab === "solitaire" || tab === "spider" || tab === "freecell" || tab === "pyramid" || tab === "tripeaks" || tab === "crescent" || tab === "color-loops" || tab === "color-fill" || tab === "shikaku" || tab === "ring-sort" || tab === "bolt-sort" || tab === "traffic-jam" || tab === "parking-lot" || tab === "animal-escape" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
+    return tab === "recent" || tab === "sudoku" || tab === "memory" || tab === "jigsaw" || tab === "word-search" || tab === "minesweeper" || tab === "slide-puzzle" || tab === "game-2048" || tab === "jumble" || tab === "snake" || tab === "pipe-connect" || tab === "ball-roll" || tab === "maze" || tab === "maths-operator" || tab === "light-connect" || tab === "aptitude" || tab === "box-push" || tab === "liquid-tube" || tab === "ball-sort" || tab === "number-sums" || tab === "nonogram" || tab === "find-number" || tab === "solitaire" || tab === "spider" || tab === "freecell" || tab === "pyramid" || tab === "tripeaks" || tab === "crescent" || tab === "color-loops" || tab === "color-fill" || tab === "color-balls" || tab === "tens" || tab === "crossword" || tab === "number-search" || tab === "shikaku" || tab === "ring-sort" || tab === "bolt-sort" || tab === "traffic-jam" || tab === "parking-lot" || tab === "animal-escape" || tab === "odd-images" || tab === "memory-order" || tab === "mahjong" || tab === "rubiks" ? tab : "recent";
   });
   const [shareSheetData, setShareSheetData] = useState<{ token: string; label: string } | null>(null);
   const [rematchData, setRematchData] = useState<RematchData | null>(null);
@@ -2032,6 +2140,26 @@ export default function Challenges() {
   const { data: colorFillChallenges, isLoading: colorFillLoading } = useQuery<ColorFillChallengeDetail[]>({
     queryKey: ["color-fill-challenges", profileId],
     queryFn: () => customFetch<ColorFillChallengeDetail[]>(`/api/color-fill-challenges/for/${profileId}`),
+  });
+  const { data: colorBallsChallenges, isLoading: colorBallsLoading } = useQuery<ColorBallsChallengeDetail[]>({
+    queryKey: ["color-balls-challenges", profileId],
+    queryFn: () => customFetch<ColorBallsChallengeDetail[]>(`/api/color-balls-challenges/for/${profileId}`),
+  });
+  const { data: tensChallenges, isLoading: tensLoading } = useQuery<TensChallengeDetail[]>({
+    queryKey: ["tens-challenges", profileId],
+    queryFn: () => customFetch<TensChallengeDetail[]>(`/api/tens-challenges/for/${profileId}`),
+  });
+  const { data: crosswordChallenges, isLoading: crosswordLoading } = useQuery<CrosswordChallengeDetail[]>({
+    queryKey: ["crossword-challenges", profileId],
+    queryFn: () => customFetch<CrosswordChallengeDetail[]>(`/api/crossword-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
+  });
+  const { data: numberSearchChallenges, isLoading: numberSearchLoading } = useQuery<NumberSearchChallengeDetail[]>({
+    queryKey: ["number-search-challenges", profileId],
+    queryFn: () => customFetch<NumberSearchChallengeDetail[]>(`/api/number-search-challenges/for/${profileId}`),
+    enabled: !!profileId,
+    refetchInterval: 10000,
   });
   const { data: shikakuChallenges, isLoading: shikakuLoading } = useQuery<ShikakuChallengeDetail[]>({
     queryKey: ["shikaku-challenges", profileId],
@@ -2498,6 +2626,54 @@ export default function Challenges() {
       setRespondingId(null);
       if (vars.action === "accept" && result.gameId) {
         setLocation(`/color-fill?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondColorBallsMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<ColorBallsChallengeDetail & { gameId?: number }>(`/api/color-balls-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["color-balls-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/color-balls?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondTensMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<TensChallengeDetail & { gameId?: number }>(`/api/tens-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["tens-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/tens?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondCrosswordMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<CrosswordChallengeDetail & { gameId?: number }>(`/api/crossword-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["crossword-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/crossword?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
+      } else if (vars.action === "decline") toast("Challenge declined.");
+    },
+    onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
+  });
+
+  const respondNumberSearchMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "accept" | "decline" }) => customFetch<NumberSearchChallengeDetail & { gameId?: number }>(`/api/number-search-challenges/${id}/respond`, { method: "PATCH", data: { profileId, action } }),
+    onSuccess: (result, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["number-search-challenges"] });
+      setRespondingId(null);
+      if (vars.action === "accept" && result.gameId) {
+        setLocation(`/number-search?play=1&challengeId=${result.id}&gameId=${result.gameId}&difficulty=${result.difficulty}&seed=${result.seed}`);
       } else if (vars.action === "decline") toast("Challenge declined.");
     },
     onError: (error: Error) => { setRespondingId(null); toast.error(error.message || "Failed to respond to challenge"); },
@@ -3399,6 +3575,113 @@ export default function Challenges() {
     setShowNew(true);
   }, [profileId]);
 
+  const handleColorBallsAccept = useCallback((id: number) => { setRespondingId(id); respondColorBallsMutation.mutate({ id, action: "accept" }); }, [respondColorBallsMutation]);
+  const handleColorBallsDecline = useCallback((id: number) => { setRespondingId(id); respondColorBallsMutation.mutate({ id, action: "decline" }); }, [respondColorBallsMutation]);
+  const handleColorBallsPlay = useCallback((challenge: ColorBallsChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/color-balls?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleColorBallsRematch = useCallback((challenge: ColorBallsChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "color-balls",
+      colorBallsDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleTensAccept = useCallback((id: number) => { setRespondingId(id); respondTensMutation.mutate({ id, action: "accept" }); }, [respondTensMutation]);
+  const handleTensDecline = useCallback((id: number) => { setRespondingId(id); respondTensMutation.mutate({ id, action: "decline" }); }, [respondTensMutation]);
+  const handleTensPlay = useCallback((challenge: TensChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/tens?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleTensRematch = useCallback((challenge: TensChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "tens",
+      tensDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleCrosswordAccept = useCallback((id: number) => { setRespondingId(id); respondCrosswordMutation.mutate({ id, action: "accept" }); }, [respondCrosswordMutation]);
+  const handleCrosswordDecline = useCallback((id: number) => { setRespondingId(id); respondCrosswordMutation.mutate({ id, action: "decline" }); }, [respondCrosswordMutation]);
+  const handleCrosswordPlay = useCallback((challenge: CrosswordChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/crossword?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+
+  const handleCrosswordRematch = useCallback((challenge: CrosswordChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "crossword",
+      crosswordDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
+  const handleNumberSearchAccept = useCallback((id: number) => { setRespondingId(id); respondNumberSearchMutation.mutate({ id, action: "accept" }); }, [respondNumberSearchMutation]);
+  const handleNumberSearchDecline = useCallback((id: number) => { setRespondingId(id); respondNumberSearchMutation.mutate({ id, action: "decline" }); }, [respondNumberSearchMutation]);
+  const handleNumberSearchPlay = useCallback((challenge: NumberSearchChallengeDetail) => {
+    const gameId = challenge.challengerId === profileId ? challenge.challengerGameId : challenge.challengedGameId;
+    if (gameId) setLocation(`/number-search?play=1&challengeId=${challenge.id}&gameId=${gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+  }, [profileId, setLocation]);
+  const handleNumberSearchRematch = useCallback((challenge: NumberSearchChallengeDetail) => {
+    const isChallenger = challenge.challengerId === profileId;
+    const opponentId = isChallenger ? challenge.challengedId : challenge.challengerId;
+    if (!opponentId) {
+      toast.error("This challenge no longer has an opponent.");
+      return;
+    }
+    setRematchData({
+      opponent: {
+        id: opponentId,
+        username: isChallenger ? challenge.challengedUsername : challenge.challengerUsername,
+        avatar: isChallenger ? challenge.challengedAvatar : challenge.challengerAvatar,
+        gems: 0,
+      },
+      gameType: "number-search",
+      numberSearchDifficulty: challenge.difficulty,
+    });
+    setShowNew(true);
+  }, [profileId]);
+
   const handleShikakuAccept = useCallback((id: number) => { setRespondingId(id); respondShikakuMutation.mutate({ id, action: "accept" }); }, [respondShikakuMutation]);
   const handleShikakuDecline = useCallback((id: number) => { setRespondingId(id); respondShikakuMutation.mutate({ id, action: "decline" }); }, [respondShikakuMutation]);
   const handleShikakuPlay = useCallback((challenge: ShikakuChallengeDetail) => {
@@ -3957,10 +4240,26 @@ export default function Challenges() {
   const colorLoopsActive = colorLoopsChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const colorLoopsOutgoing = colorLoopsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
   const colorLoopsFinished = colorLoopsChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const colorBallsPending = colorBallsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const colorBallsActive = colorBallsChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const colorBallsOutgoing = colorBallsChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const colorBallsFinished = colorBallsChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const tensPending = tensChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const tensActive = tensChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const tensOutgoing = tensChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const tensFinished = tensChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
   const colorFillPending = colorFillChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
   const colorFillActive = colorFillChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const colorFillOutgoing = colorFillChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
   const colorFillFinished = colorFillChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const crosswordPending = crosswordChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const crosswordActive = crosswordChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const crosswordOutgoing = crosswordChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const crosswordFinished = crosswordChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
+  const numberSearchPending = numberSearchChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
+  const numberSearchActive = numberSearchChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
+  const numberSearchOutgoing = numberSearchChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
+  const numberSearchFinished = numberSearchChallenges?.filter((challenge) => challenge.status === "completed" || challenge.status === "declined" || challenge.status === "expired") ?? [];
   const shikakuPending = shikakuChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengedId === profileId) ?? [];
   const shikakuActive = shikakuChallenges?.filter((challenge) => challenge.status === "accepted") ?? [];
   const shikakuOutgoing = shikakuChallenges?.filter((challenge) => challenge.status === "pending" && challenge.challengerId === profileId) ?? [];
@@ -4054,7 +4353,11 @@ export default function Challenges() {
   const tripeaksAlert = tripeaksPending.length + tripeaksActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const crescentAlert = crescentPending.length + crescentActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const colorLoopsAlert = colorLoopsPending.length + colorLoopsActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const colorBallsAlert = colorBallsPending.length + colorBallsActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const tensAlert = tensPending.length + tensActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const colorFillAlert = colorFillPending.length + colorFillActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const crosswordAlert = crosswordPending.length + crosswordActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
+  const numberSearchAlert = numberSearchPending.length + numberSearchActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const shikakuAlert = shikakuPending.length + shikakuActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
   const boltSortAlert = BOLT_SORT_VISIBLE ? boltSortPending.length + boltSortActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length : 0;
   const trafficJamAlert = trafficJamPending.length + trafficJamActive.filter((challenge) => (challenge.challengerId === profileId ? challenge.challengerPoints : challenge.challengedPoints) == null).length;
@@ -4070,7 +4373,7 @@ export default function Challenges() {
     quizPending.filter((c) => c.subject === subject).length +
     quizActive.filter((c) => c.subject === subject && (c.challengerId === profileId ? c.challengerPoints : c.challengedPoints) == null).length;
   const quizAlert = (Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).reduce((sum, s) => sum + quizAlertFor(s), 0);
-  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + pipeConnectAlert + ballRollAlert + mazeAlert + mathsOperatorAlert + lightConnectAlert + aptitudeAlert + boxPushAlert + liquidTubeAlert + ballSortAlert + numberSumsAlert + nonogramAlert + findNumberAlert + solitaireAlert + spiderAlert + freecellAlert + pyramidAlert + tripeaksAlert + crescentAlert + colorLoopsAlert + colorFillAlert + shikakuAlert + ringSortAlert + boltSortAlert + trafficJamAlert + parkingLotAlert + animalEscapeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
+  const totalAlert = sudokuAlert + memoryAlert + jigsawAlert + wordSearchAlert + minesweeperAlert + slidePuzzleAlert + game2048Alert + jumbleAlert + snakeAlert + pipeConnectAlert + ballRollAlert + mazeAlert + mathsOperatorAlert + lightConnectAlert + aptitudeAlert + boxPushAlert + liquidTubeAlert + ballSortAlert + numberSumsAlert + nonogramAlert + findNumberAlert + solitaireAlert + spiderAlert + freecellAlert + pyramidAlert + tripeaksAlert + crescentAlert + colorLoopsAlert + colorFillAlert + colorBallsAlert + tensAlert + crosswordAlert + numberSearchAlert + shikakuAlert + ringSortAlert + boltSortAlert + trafficJamAlert + parkingLotAlert + animalEscapeAlert + mahjongAlert + oddImageAlert + memoryOrderAlert + rubiksAlert + quizAlert;
 
   // Merged cross-game feed for the "Recent" view, newest first.
   const recentItems = [
@@ -4103,6 +4406,10 @@ export default function Challenges() {
       ...(crescentChallenges ?? []).map((challenge) => ({ game: "crescent" as const, createdAt: challenge.createdAt, challenge })),
     ...(colorLoopsChallenges ?? []).map((challenge) => ({ game: "color-loops" as const, createdAt: challenge.createdAt, challenge })),
     ...(colorFillChallenges ?? []).map((challenge) => ({ game: "color-fill" as const, createdAt: challenge.createdAt, challenge })),
+    ...(colorBallsChallenges ?? []).map((challenge) => ({ game: "color-balls" as const, createdAt: challenge.createdAt, challenge })),
+    ...(tensChallenges ?? []).map((challenge) => ({ game: "tens" as const, createdAt: challenge.createdAt, challenge })),
+    ...(crosswordChallenges ?? []).map((challenge) => ({ game: "crossword" as const, createdAt: challenge.createdAt, challenge })),
+    ...(numberSearchChallenges ?? []).map((challenge) => ({ game: "number-search" as const, createdAt: challenge.createdAt, challenge })),
     ...(shikakuChallenges ?? []).map((challenge) => ({ game: "shikaku" as const, createdAt: challenge.createdAt, challenge })),
     ...(ringSortChallenges ?? []).map((challenge) => ({ game: "ring-sort" as const, createdAt: challenge.createdAt, challenge })),
     ...(BOLT_SORT_VISIBLE ? boltSortChallenges ?? [] : []).map((challenge) => ({ game: "bolt-sort" as const, createdAt: challenge.createdAt, challenge })),
@@ -4180,6 +4487,14 @@ export default function Challenges() {
         return <ColorLoopsChallengeCard key={`color-loops-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleColorLoopsAccept} onDecline={handleColorLoopsDecline} onPlay={handleColorLoopsPlay} onRematch={handleColorLoopsRematch} isResponding={responding} />;
       case "color-fill":
         return <ColorFillChallengeCard key={`color-fill-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleColorFillAccept} onDecline={handleColorFillDecline} onPlay={handleColorFillPlay} onRematch={handleColorFillRematch} isResponding={responding} />;
+      case "color-balls":
+        return <ColorBallsChallengeCard key={`color-balls-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleColorBallsAccept} onDecline={handleColorBallsDecline} onPlay={handleColorBallsPlay} onRematch={handleColorBallsRematch} isResponding={responding} />;
+      case "tens":
+        return <TensChallengeCard key={`tens-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleTensAccept} onDecline={handleTensDecline} onPlay={handleTensPlay} onRematch={handleTensRematch} isResponding={responding} />;
+      case "crossword":
+        return <CrosswordChallengeCard key={`crossword-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleCrosswordAccept} onDecline={handleCrosswordDecline} onPlay={handleCrosswordPlay} onRematch={handleCrosswordRematch} isResponding={responding} />;
+      case "number-search":
+        return <NumberSearchChallengeCard key={`number-search-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleNumberSearchAccept} onDecline={handleNumberSearchDecline} onPlay={handleNumberSearchPlay} onRematch={handleNumberSearchRematch} isResponding={responding} />;
       case "shikaku":
         return <ShikakuChallengeCard key={`shikaku-${item.challenge.id}`} challenge={item.challenge} myProfileId={profileId} onAccept={handleShikakuAccept} onDecline={handleShikakuDecline} onPlay={handleShikakuPlay} onRematch={handleShikakuRematch} isResponding={responding} />;
       case "bolt-sort":
@@ -4213,10 +4528,10 @@ export default function Challenges() {
   const recentHasData =
     challenges != null || duels != null || jigsawChallenges != null || ballRollChallenges != null || mazeChallenges != null ||
     wordSearchChallenges != null || minesweeperChallenges != null ||
-    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || pipeConnectChallenges != null || lightConnectChallenges != null || mathsOperatorChallenges != null || aptitudeChallenges != null || boxPushChallenges != null || liquidTubeChallenges != null || ballSortChallenges != null || numberSumsChallenges != null || nonogramChallenges != null || findNumberChallenges != null || solitaireChallenges != null || spiderChallenges != null || freecellChallenges != null || pyramidChallenges != null || tripeaksChallenges != null || crescentChallenges != null || colorLoopsChallenges != null || colorFillChallenges != null || shikakuChallenges != null || ringSortChallenges != null || boltSortChallenges != null || trafficJamChallenges != null || parkingLotChallenges != null || animalEscapeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
+    slidePuzzleChallenges != null || game2048Challenges != null || jumbleChallenges != null || snakeChallenges != null || pipeConnectChallenges != null || lightConnectChallenges != null || mathsOperatorChallenges != null || aptitudeChallenges != null || boxPushChallenges != null || liquidTubeChallenges != null || ballSortChallenges != null || numberSumsChallenges != null || nonogramChallenges != null || findNumberChallenges != null || solitaireChallenges != null || spiderChallenges != null || freecellChallenges != null || pyramidChallenges != null || tripeaksChallenges != null || crescentChallenges != null || colorLoopsChallenges != null || colorFillChallenges != null || colorBallsChallenges != null || tensChallenges != null || crosswordChallenges != null || numberSearchChallenges != null || shikakuChallenges != null || ringSortChallenges != null || boltSortChallenges != null || trafficJamChallenges != null || parkingLotChallenges != null || animalEscapeChallenges != null || mahjongChallenges != null || oddImageChallenges != null || memoryOrderChallenges != null || rubiksChallenges != null || quizChallenges != null;
   const isLoading = activeTab === "recent"
-    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || pipeConnectLoading || ballRollLoading || mazeLoading || lightConnectLoading || mathsOperatorLoading || aptitudeLoading || boxPushLoading || liquidTubeLoading || ballSortLoading || numberSumsLoading || nonogramLoading || findNumberLoading || solitaireLoading || spiderLoading || freecellLoading || pyramidLoading || tripeaksLoading || crescentLoading || colorLoopsLoading || colorFillLoading || shikakuLoading || ringSortLoading || boltSortLoading || trafficJamLoading || parkingLotLoading || animalEscapeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
-    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "pipe-connect" ? pipeConnectLoading : activeTab === "ball-roll" ? ballRollLoading : activeTab === "maze" ? mazeLoading : activeTab === "maths-operator" ? mathsOperatorLoading : activeTab === "light-connect" ? lightConnectLoading : activeTab === "aptitude" ? aptitudeLoading : activeTab === "box-push" ? boxPushLoading : activeTab === "liquid-tube" ? liquidTubeLoading : activeTab === "ball-sort" ? ballSortLoading : activeTab === "number-sums" ? numberSumsLoading : activeTab === "nonogram" ? nonogramLoading : activeTab === "find-number" ? findNumberLoading : activeTab === "solitaire" ? solitaireLoading : activeTab === "spider" ? spiderLoading : activeTab === "freecell" ? freecellLoading : activeTab === "pyramid" ? pyramidLoading : activeTab === "tripeaks" ? tripeaksLoading : activeTab === "crescent" ? crescentLoading : activeTab === "color-loops" ? colorLoopsLoading : activeTab === "color-fill" ? colorFillLoading : activeTab === "shikaku" ? shikakuLoading : activeTab === "ring-sort" ? ringSortLoading : activeTab === "bolt-sort" ? boltSortLoading : activeTab === "traffic-jam" ? trafficJamLoading : activeTab === "parking-lot" ? parkingLotLoading : activeTab === "animal-escape" ? animalEscapeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
+    ? !recentHasData && (challengesLoading || duelsLoading || jigsawLoading || wordSearchLoading || minesweeperLoading || slidePuzzleLoading || game2048Loading || jumbleLoading || snakeLoading || pipeConnectLoading || ballRollLoading || mazeLoading || lightConnectLoading || mathsOperatorLoading || aptitudeLoading || boxPushLoading || liquidTubeLoading || ballSortLoading || numberSumsLoading || nonogramLoading || findNumberLoading || solitaireLoading || spiderLoading || freecellLoading || pyramidLoading || tripeaksLoading || crescentLoading || colorLoopsLoading || colorFillLoading || colorBallsLoading || tensLoading || crosswordLoading || numberSearchLoading || shikakuLoading || ringSortLoading || boltSortLoading || trafficJamLoading || parkingLotLoading || animalEscapeLoading || mahjongLoading || oddImageLoading || memoryOrderLoading || rubiksLoading || quizLoading)
+    : activeTab === "sudoku" ? challengesLoading : activeTab === "memory" ? duelsLoading : activeTab === "jigsaw" ? jigsawLoading : activeTab === "word-search" ? wordSearchLoading : activeTab === "minesweeper" ? minesweeperLoading : activeTab === "slide-puzzle" ? slidePuzzleLoading : activeTab === "game-2048" ? game2048Loading : activeTab === "jumble" ? jumbleLoading : activeTab === "snake" ? snakeLoading : activeTab === "pipe-connect" ? pipeConnectLoading : activeTab === "ball-roll" ? ballRollLoading : activeTab === "maze" ? mazeLoading : activeTab === "maths-operator" ? mathsOperatorLoading : activeTab === "light-connect" ? lightConnectLoading : activeTab === "aptitude" ? aptitudeLoading : activeTab === "box-push" ? boxPushLoading : activeTab === "liquid-tube" ? liquidTubeLoading : activeTab === "ball-sort" ? ballSortLoading : activeTab === "number-sums" ? numberSumsLoading : activeTab === "nonogram" ? nonogramLoading : activeTab === "find-number" ? findNumberLoading : activeTab === "solitaire" ? solitaireLoading : activeTab === "spider" ? spiderLoading : activeTab === "freecell" ? freecellLoading : activeTab === "pyramid" ? pyramidLoading : activeTab === "tripeaks" ? tripeaksLoading : activeTab === "crescent" ? crescentLoading : activeTab === "color-loops" ? colorLoopsLoading : activeTab === "color-fill" ? colorFillLoading : activeTab === "color-balls" ? colorBallsLoading : activeTab === "tens" ? tensLoading : activeTab === "crossword" ? crosswordLoading : activeTab === "number-search" ? numberSearchLoading : activeTab === "shikaku" ? shikakuLoading : activeTab === "ring-sort" ? ringSortLoading : activeTab === "bolt-sort" ? boltSortLoading : activeTab === "traffic-jam" ? trafficJamLoading : activeTab === "parking-lot" ? parkingLotLoading : activeTab === "animal-escape" ? animalEscapeLoading : activeTab === "mahjong" ? mahjongLoading : activeTab === "odd-images" ? oddImageLoading : activeTab === "memory-order" ? memoryOrderLoading : activeTab === "rubiks" ? rubiksLoading : quizLoading;
 
   const activeQuizSubject = quizSubjectForGameId(activeTab);
   const quizTabChallenges = activeQuizSubject ? (quizChallenges ?? []).filter((c) => c.subject === activeQuizSubject) : [];
@@ -4286,6 +4601,10 @@ export default function Challenges() {
       ["crescent", "Crescent Solitaire", crescentAlert],
               ["color-loops", "Color Loops", colorLoopsAlert],
               ["color-fill", "Color Fill", colorFillAlert],
+              ["color-balls", "Color Balls", colorBallsAlert],
+              ["tens", "Tens", tensAlert],
+              ["crossword", "Crossword", crosswordAlert],
+              ["number-search", "Number Search", numberSearchAlert],
               ["shikaku", "Shikaku", shikakuAlert],
               ["ring-sort", "Ring Sort", ringSortAlert],
               ["bolt-sort", "Bolt Sort", boltSortAlert],
@@ -4334,7 +4653,7 @@ export default function Challenges() {
                 <Swords className="w-12 h-12 text-muted-foreground/30" />
                 <p className="font-semibold text-lg">No challenges yet</p>
                 <p className="text-sm text-muted-foreground max-w-xs">
-                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or the quizzes. Winner takes 10 gems!
+                  Challenge another player in any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or the quizzes. Winner takes 10 gems!
                 </p>
                 <Button className="mt-2 gap-2" onClick={openNewChallenge}>
                   <Swords className="w-4 h-4" /> Send your first challenge
@@ -4654,6 +4973,38 @@ export default function Challenges() {
           {colorFillFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{colorFillFinished.map((challenge) => <ColorFillChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorFillAccept} onDecline={handleColorFillDecline} onPlay={handleColorFillPlay} onRematch={handleColorFillRematch} isResponding={false}/>)}</section>}
           {(!colorFillChallenges || colorFillChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Color Fill challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to flood the same grid and compare points.</p><Button className="mt-2 gap-2 bg-violet-600 hover:bg-violet-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Color Fill challenge</Button></CardContent></Card>}
         </div>
+      ) : activeTab === "color-balls" ? (
+        <div className="space-y-6">
+          {colorBallsPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({colorBallsPending.length})</h2>{colorBallsPending.map((challenge) => <ColorBallsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorBallsAccept} onDecline={handleColorBallsDecline} onPlay={handleColorBallsPlay} onRematch={handleColorBallsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorBallsActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({colorBallsActive.length})</h2>{colorBallsActive.map((challenge) => <ColorBallsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorBallsAccept} onDecline={handleColorBallsDecline} onPlay={handleColorBallsPlay} onRematch={handleColorBallsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorBallsOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({colorBallsOutgoing.length})</h2>{colorBallsOutgoing.map((challenge) => <ColorBallsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorBallsAccept} onDecline={handleColorBallsDecline} onPlay={handleColorBallsPlay} onRematch={handleColorBallsRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {colorBallsFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{colorBallsFinished.map((challenge) => <ColorBallsChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleColorBallsAccept} onDecline={handleColorBallsDecline} onPlay={handleColorBallsPlay} onRematch={handleColorBallsRematch} isResponding={false}/>)}</section>}
+          {(!colorBallsChallenges || colorBallsChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Color Balls challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to pop matching color groups on the same grid and compare points.</p><Button className="mt-2 gap-2 bg-rose-600 hover:bg-rose-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Color Balls challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "tens" ? (
+        <div className="space-y-6">
+          {tensPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({tensPending.length})</h2>{tensPending.map((challenge) => <TensChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTensAccept} onDecline={handleTensDecline} onPlay={handleTensPlay} onRematch={handleTensRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tensActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({tensActive.length})</h2>{tensActive.map((challenge) => <TensChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTensAccept} onDecline={handleTensDecline} onPlay={handleTensPlay} onRematch={handleTensRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tensOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({tensOutgoing.length})</h2>{tensOutgoing.map((challenge) => <TensChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTensAccept} onDecline={handleTensDecline} onPlay={handleTensPlay} onRematch={handleTensRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {tensFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{tensFinished.map((challenge) => <TensChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleTensAccept} onDecline={handleTensDecline} onPlay={handleTensPlay} onRematch={handleTensRematch} isResponding={false}/>)}</section>}
+          {(!tensChallenges || tensChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Tens challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to connect adjacent numbers that sum to 10 on the same grid and compare points.</p><Button className="mt-2 gap-2 bg-indigo-600 hover:bg-indigo-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Tens challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "crossword" ? (
+        <div className="space-y-6">
+          {crosswordPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({crosswordPending.length})</h2>{crosswordPending.map((challenge) => <CrosswordChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrosswordAccept} onDecline={handleCrosswordDecline} onPlay={handleCrosswordPlay} onRematch={handleCrosswordRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crosswordActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({crosswordActive.length})</h2>{crosswordActive.map((challenge) => <CrosswordChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrosswordAccept} onDecline={handleCrosswordDecline} onPlay={handleCrosswordPlay} onRematch={handleCrosswordRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crosswordOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({crosswordOutgoing.length})</h2>{crosswordOutgoing.map((challenge) => <CrosswordChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrosswordAccept} onDecline={handleCrosswordDecline} onPlay={handleCrosswordPlay} onRematch={handleCrosswordRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {crosswordFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{crosswordFinished.map((challenge) => <CrosswordChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleCrosswordAccept} onDecline={handleCrosswordDecline} onPlay={handleCrosswordPlay} onRematch={handleCrosswordRematch} isResponding={false}/>)}</section>}
+          {(!crosswordChallenges || crosswordChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Crossword challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to solve the same crossword clues and grid, then compare points.</p><Button className="mt-2 gap-2 bg-amber-600 hover:bg-amber-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Crossword challenge</Button></CardContent></Card>}
+        </div>
+      ) : activeTab === "number-search" ? (
+        <div className="space-y-6">
+          {numberSearchPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({numberSearchPending.length})</h2>{numberSearchPending.map((challenge) => <NumberSearchChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSearchAccept} onDecline={handleNumberSearchDecline} onPlay={handleNumberSearchPlay} onRematch={handleNumberSearchRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSearchActive.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-blue-400 animate-pulse"/>In Progress ({numberSearchActive.length})</h2>{numberSearchActive.map((challenge) => <NumberSearchChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSearchAccept} onDecline={handleNumberSearchDecline} onPlay={handleNumberSearchPlay} onRematch={handleNumberSearchRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSearchOutgoing.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><Clock className="h-3.5 w-3.5"/>Waiting for them ({numberSearchOutgoing.length})</h2>{numberSearchOutgoing.map((challenge) => <NumberSearchChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSearchAccept} onDecline={handleNumberSearchDecline} onPlay={handleNumberSearchPlay} onRematch={handleNumberSearchRematch} isResponding={respondingId === challenge.id}/>)}</section>}
+          {numberSearchFinished.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><CheckCircle2 className="h-3.5 w-3.5"/>Finished</h2>{numberSearchFinished.map((challenge) => <NumberSearchChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleNumberSearchAccept} onDecline={handleNumberSearchDecline} onPlay={handleNumberSearchPlay} onRematch={handleNumberSearchRematch} isResponding={false}/>)}</section>}
+          {(!numberSearchChallenges || numberSearchChallenges.length === 0) && <Card><CardContent className="flex flex-col items-center gap-3 pb-10 pt-10 text-center"><LayoutGrid className="h-12 w-12 text-muted-foreground/30"/><p className="text-lg font-semibold">No Number Search challenges yet</p><p className="max-w-xs text-sm text-muted-foreground">Challenge a player to find the same hidden number sequences and compare points.</p><Button className="mt-2 gap-2 bg-emerald-600 hover:bg-emerald-700" onClick={openNewChallenge}><Swords className="h-4 w-4"/>Send a Number Search challenge</Button></CardContent></Card>}
+        </div>
       ) : activeTab === "shikaku" ? (
         <div className="space-y-6">
           {shikakuPending.length > 0 && <section className="space-y-3"><h2 className="text-xs font-bold uppercase tracking-widest text-foreground flex items-center gap-2 bg-card border rounded-lg px-3 py-1.5 w-fit shadow-sm"><div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse"/>Waiting for you ({shikakuPending.length})</h2>{shikakuPending.map((challenge) => <ShikakuChallengeCard key={challenge.id} challenge={challenge} myProfileId={profileId!} onAccept={handleShikakuAccept} onDecline={handleShikakuDecline} onPlay={handleShikakuPlay} onRematch={handleShikakuRematch} isResponding={respondingId === challenge.id}/>)}</section>}
@@ -4970,7 +5321,7 @@ export default function Challenges() {
         </h2>
         <p className="mt-2">
           No account is needed to start a challenge. Choose the Challenge button,
-            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or a quiz — to challenge another player on the same puzzle or questions.
+            select any game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, or a quiz — to challenge another player on the same puzzle or questions.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>

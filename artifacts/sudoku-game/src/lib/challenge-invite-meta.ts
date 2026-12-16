@@ -118,7 +118,11 @@ export const INVITE_GAME_META: Record<string, InviteGameMeta> = {
   crescent: { name: "Crescent Solitaire", apiPath: "/crescent-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("crescent"), chips: difficultyChips },
   "color-loops": { name: "Color Loops", apiPath: "/color-loops-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-loops"), chips: difficultyChips },
   "color-fill": { name: "Color Fill", apiPath: "/color-fill-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-fill"), chips: difficultyChips },
+  "color-balls": { name: "Color Balls", apiPath: "/color-balls-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-balls"), chips: difficultyChips },
+  "tens": { name: "Tens", apiPath: "/tens-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("tens"), chips: difficultyChips },
   "shikaku": { name: "Shikaku", apiPath: "/shikaku-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("shikaku"), chips: difficultyChips },
+  "crossword": { name: "Crossword", apiPath: "/crossword-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("crossword"), chips: difficultyChips },
+  "number-search": { name: "Number Search", apiPath: "/number-search-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("number-search"), chips: difficultyChips },
   "ring-sort": { name: "Ring Sort", apiPath: "/ring-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("ring-sort"), chips: difficultyChips },
   "bolt-sort": { name: "Bolt Sort", apiPath: "/bolt-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("bolt-sort"), chips: difficultyChips },
   "word-search": {
@@ -207,6 +211,8 @@ export function reChallengePayload(
       return { ...base, gridSize: c.gridSize ?? 2, level: c.level ?? 2, imageKey: c.imageKey ?? 1 };
     case "word-search":
       return { ...base, difficulty: c.difficulty ?? "beginner", theme: c.theme ?? "animals" };
+    case "number-search":
+      return { ...base, difficulty: c.difficulty ?? "easy" };
     case "minesweeper":
       return { ...base, difficulty: c.difficulty ?? "beginner" };
     case "slide-puzzle":

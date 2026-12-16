@@ -115,6 +115,66 @@
       ["Can two paths touch?", "Paths may sit beside each other, but they cannot share a cell or cross through one another. Each colour owns its own continuous line."]
     ]
   },
+  "/color-balls": {
+    "sections": [
+      [
+        "Think in groups, not single balls",
+        ["Only groups of two or more matching balls can be popped, so every tap spends a cluster. Tiny pairs are safe but score little; big groups score far more per ball because the reward grows quadratically. The real art is merging colours before you clear them — dropping balls into a column can connect two separate clusters of the same colour.", "On every level, scan for a move that would merge groups rather than simply picking the largest group available. Popping a bridge group can split another colour apart and leave stranded singles, while clearing the area beneath a column pulls matching balls together for a much larger pop later."]
+      ],
+      [
+        "Using gravity and column collapse",
+        ["After a group is removed, balls above fall straight down and any column left empty slides together with its neighbours. That means horizontal adjacency changes every move: two clusters that were separated by an empty column can suddenly touch. Look at the top of the board as well as the bottom, because falling balls often complete a merge you set up earlier.", "Clearing a full column is a strong way to tighten the board. Once a column disappears, the gap closes and remaining columns sit side by side, which often joins colours across the seam. Keep one eye on the board's silhouette so you do not accidentally isolate leftover singles in corners."]
+      ],
+      [
+        "Scoring, finishing, and avoiding leftovers",
+        ["Each popped group scores the number of balls times one less, so a group of eight is worth far more than two groups of four. The round ends automatically when no adjacent same-colour pair remains; clearing the entire board adds a large completion bonus and is treated as a win. Partial boards still score, but the completion bonus is where the big points are.", "Undo is free, so test a risky pop and rewind if it leaves more singles than you expected. Work from the bottom when you can, keep colours connected toward the centre, and treat every single ball as a warning sign that a merge opportunity was missed."]
+      ]
+    ],
+    "faq": [
+      ["Can I clear a single ball?", "No. You can only pop a connected group of two or more same-colour balls, four directions only."],
+      ["What happens when no moves remain?", "The round ends automatically. You receive points for the groups you cleared and a completion bonus if the whole board was cleared."]
+    ]
+  },
+  "/tens": {
+    "sections": [
+      [
+        "Think in chains, not single pairs",
+        ["Only a continuous path of adjacent tiles totaling exactly 10 can be cleared, so every move is a small route. Two-tile pairs are quick and safe, but longer chains score more because each cleared number is worth 10 points. The real art is planning paths that clear a crowded region and let gravity create new sums.", "Scan for chains that open up the board rather than spending the first 8+2 pair you spot. Clearing a path drops the tiles above it and slides empty columns together, which can bring two digits that add to 10 side by side."]
+      ],
+      [
+        "Using gravity and column collapse",
+        ["After a chain is removed, tiles above fall straight down and any column left empty slides together with its neighbours, so adjacency changes every move. Look at the whole board, not just the bottom, because falling digits often complete a route you set up earlier.", "Clearing a whole column is a strong way to tighten the board. Once a column disappears, the gap closes and remaining columns sit side by side, which often creates fresh sums across the seam."]
+      ],
+      [
+        "Scoring, shuffles, and finishing",
+        ["Each cleared chain of n numbers scores n × 10 points. The round ends automatically when no adjacent path totals 10; clearing the entire board adds a large completion bonus and is treated as a win. Partial boards still score, but the completion bonus is where the big points are.", "You get one shuffle per game. When no move remains, use it to reroll and rearrange the remaining numbers, guaranteeing a fresh valid path whenever at least two tiles are left. Undo is free, so test a risky route and rewind if it leaves too many isolated tiles."]
+      ]
+    ],
+    "faq": [
+      ["Can I clear a single number?", "No. A chain needs at least two adjacent tiles whose values add up to exactly 10, and each tile must touch the previous one."],
+      ["What happens when I run out of moves?", "If you still have your shuffle, the board rearranges and rerolls the remaining numbers so a new valid chain appears. Without a shuffle the round ends, and you keep points for chains already cleared."]
+    ]
+  },
+  "/crossword": {
+    "sections": [
+      [
+        "Read the grid like a web of crossings",
+        ["Every playable square belongs to an across clue and a down clue at the same time, so each letter you type is checked twice. Start with sure answers, then use their crossing letters to narrow the clues that intersect them. A confirmed letter often breaks open a whole corner of the grid.", "On Hard and Expert, some entries are written in reverse — right to left for across clues or bottom to top for down clues. The clue list marks these with an arrow (← or ↑), so check the direction before typing so you don't enter the word backwards."]
+      ],
+      [
+        "Working with word lengths and numbers",
+        ["Each clue starts at a numbered square and runs for exactly as many cells as the answer has letters. Count the squares before guessing a long word, and use the active-word highlight to see which cells belong to the clue you are filling. Tap a crossing cell again to switch between its across and down words.", "When two words conflict, the mistake is usually in the crossing letter. Undo your last entries one at a time rather than clearing the whole board, and check whether a reversed clue needs its letters entered in the opposite order."]
+      ],
+      [
+        "Hints, scoring, and finishing",
+        ["A hint reveals one correct letter in the active word, keeping your progress intact. The puzzle is solved only when every square matches its answers; filling all cells with a mistake ends without the win. Points scale with the level base, speed against par time, and move efficiency, while full solves award XP, gems, and achievements.", "Every Standard and Daily game generates a fresh grid, word set, and clues from its seed, so memorising answers helps less than reading the crossings. Daily challenges share one seed for all players, and friend challenges use the same puzzle for both players."]
+      ]
+    ],
+    "faq": [
+      ["What do the arrows next to some clues mean?", "On Hard and Expert, a ← arrow means the across answer is written right to left, and a ↑ arrow means the down answer is written bottom to top. Easy and Medium only use left-to-right and top-to-bottom entries."],
+      ["Does every game have the same words?", "No. Each Standard game generates a new seeded grid, word set, and clues. Only Daily challenges and friend challenges share a fixed puzzle between players."]
+    ]
+  },
   "/color-fill": {
     "sections": [
       [

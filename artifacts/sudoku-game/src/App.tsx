@@ -144,6 +144,14 @@ const ColorLoopsGame = lazy(() => import("@/pages/color-loops"));
 const ColorLoopsDailyChallengePage = lazy(() => import("@/pages/color-loops-challenge"));
 const ColorFillGame = lazy(() => import("@/pages/color-fill"));
 const ColorFillDailyChallengePage = lazy(() => import("@/pages/color-fill-challenge"));
+const ColorBallsGame = lazy(() => import("@/pages/color-balls"));
+const ColorBallsDailyChallengePage = lazy(() => import("@/pages/color-balls-challenge"));
+const TensGame = lazy(() => import("@/pages/tens"));
+const TensDailyChallengePage = lazy(() => import("@/pages/tens-challenge"));
+const CrosswordGame = lazy(() => import("@/pages/crossword"));
+const CrosswordDailyChallengePage = lazy(() => import("@/pages/crossword-challenge"));
+const NumberSearchGame = lazy(() => import("@/pages/number-search"));
+const NumberSearchDailyChallengePage = lazy(() => import("@/pages/number-search-challenge"));
 const ShikakuGame = lazy(() => import("@/pages/shikaku"));
 const ShikakuDailyChallengePage = lazy(() => import("@/pages/shikaku-challenge"));
 const RingSortGame = lazy(() => import("@/pages/ring-sort"));
@@ -519,6 +527,26 @@ function Router() {
               </Route>
               <Route path="/color-fill" component={ColorFillGame} />
               <Route path="/color-fill-challenge" component={ColorFillDailyChallengePage} />
+              <Route path="/leaderboard/color-balls">
+                {() => <Leaderboard gamePage="color-balls" />}
+              </Route>
+              <Route path="/color-balls" component={ColorBallsGame} />
+              <Route path="/color-balls-challenge" component={ColorBallsDailyChallengePage} />
+              <Route path="/leaderboard/tens">
+                {() => <Leaderboard gamePage="tens" />}
+              </Route>
+              <Route path="/tens" component={TensGame} />
+              <Route path="/tens-challenge" component={TensDailyChallengePage} />
+              <Route path="/leaderboard/crossword">
+                {() => <Leaderboard gamePage="crossword" />}
+              </Route>
+              <Route path="/crossword" component={CrosswordGame} />
+              <Route path="/crossword-challenge" component={CrosswordDailyChallengePage} />
+              <Route path="/leaderboard/number-search">
+                {() => <Leaderboard gamePage="number-search" />}
+              </Route>
+              <Route path="/number-search" component={NumberSearchGame} />
+              <Route path="/number-search-challenge" component={NumberSearchDailyChallengePage} />
               <Route path="/leaderboard/shikaku">
                 {() => <Leaderboard gamePage="shikaku" />}
               </Route>

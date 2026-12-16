@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lt, inArray } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
 import {
   getWeekPeriod,
   getMonthPeriod,
@@ -288,6 +288,33 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
         .where(range ? and(eq(colorFillGamesTable.status, "completed"), gte(colorFillGamesTable.completedAt, range.start), lt(colorFillGamesTable.completedAt, range.end)) : eq(colorFillGamesTable.status, "completed"))
     : [];
 
+  const colorBallsRows = gridSize === undefined
+    ? await db.select({ profileId: colorBallsGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: colorBallsGamesTable.points })
+        .from(colorBallsGamesTable).innerJoin(profilesTable, eq(colorBallsGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(colorBallsGamesTable.status, "completed"), gte(colorBallsGamesTable.completedAt, range.start), lt(colorBallsGamesTable.completedAt, range.end)) : eq(colorBallsGamesTable.status, "completed"))
+    : [];
+  const tensRows = gridSize === undefined
+    ? await db.select({ profileId: tensGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: tensGamesTable.points })
+        .from(tensGamesTable).innerJoin(profilesTable, eq(tensGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(tensGamesTable.status, "completed"), gte(tensGamesTable.completedAt, range.start), lt(tensGamesTable.completedAt, range.end)) : eq(tensGamesTable.status, "completed"))
+    : [];
+
+  const crosswordRows = gridSize === undefined
+    ? await db.select({ profileId: crosswordGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: crosswordGamesTable.points })
+        .from(crosswordGamesTable).innerJoin(profilesTable, eq(crosswordGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(crosswordGamesTable.status, "completed"), gte(crosswordGamesTable.completedAt, range.start), lt(crosswordGamesTable.completedAt, range.end)) : eq(crosswordGamesTable.status, "completed"))
+    : [];
+
+  const numberSearchRows = gridSize === undefined
+    ? await db.select({ profileId: numberSearchGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
+        xp: profilesTable.xp, points: numberSearchGamesTable.points })
+        .from(numberSearchGamesTable).innerJoin(profilesTable, eq(numberSearchGamesTable.profileId, profilesTable.id))
+        .where(range ? and(eq(numberSearchGamesTable.status, "completed"), gte(numberSearchGamesTable.completedAt, range.start), lt(numberSearchGamesTable.completedAt, range.end)) : eq(numberSearchGamesTable.status, "completed"))
+    : [];
+
   const shikakuRows = gridSize === undefined
     ? await db.select({ profileId: shikakuGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: shikakuGamesTable.points })
@@ -401,6 +428,10 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
       crescentGamesPlayed: number;
       colorLoopsGamesPlayed: number;
       colorFillGamesPlayed: number;
+      colorBallsGamesPlayed: number;
+      tensGamesPlayed: number;
+      crosswordGamesPlayed: number;
+      numberSearchGamesPlayed: number;
       shikakuGamesPlayed: number;
       ringSortGamesPlayed: number;
       boltSortGamesPlayed: number;
@@ -418,7 +449,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
 
   const ensureEntry = (profileId: number, username: string, avatar: string | null, xp: number) => {
     if (!grouped.has(profileId)) {
-      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, pipeConnectGamesPlayed: 0, ballRollGamesPlayed: 0, mazeGamesPlayed: 0, mathsOperatorGamesPlayed: 0, lightConnectGamesPlayed: 0, aptitudeGamesPlayed: 0, boxPushGamesPlayed: 0, liquidTubeGamesPlayed: 0, ballSortGamesPlayed: 0, numberSumsGamesPlayed: 0, nonogramGamesPlayed: 0, findNumberGamesPlayed: 0, solitaireGamesPlayed: 0, spiderGamesPlayed: 0, freecellGamesPlayed: 0, pyramidGamesPlayed: 0, tripeaksGamesPlayed: 0, crescentGamesPlayed: 0, colorLoopsGamesPlayed: 0, colorFillGamesPlayed: 0, shikakuGamesPlayed: 0, ringSortGamesPlayed: 0, boltSortGamesPlayed: 0, trafficJamGamesPlayed: 0, parkingLotGamesPlayed: 0, animalEscapeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, mahjongGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
+      grouped.set(profileId, { username, avatar, xp, totalPoints: 0, gamesPlayed: 0, sudokuGamesPlayed: 0, memoryGamesPlayed: 0, jigsawGamesPlayed: 0, wordSearchGamesPlayed: 0, minesweeperGamesPlayed: 0, slidePuzzleGamesPlayed: 0, game2048GamesPlayed: 0, jumbleGamesPlayed: 0, snakeGamesPlayed: 0, pipeConnectGamesPlayed: 0, ballRollGamesPlayed: 0, mazeGamesPlayed: 0, mathsOperatorGamesPlayed: 0, lightConnectGamesPlayed: 0, aptitudeGamesPlayed: 0, boxPushGamesPlayed: 0, liquidTubeGamesPlayed: 0, ballSortGamesPlayed: 0, numberSumsGamesPlayed: 0, nonogramGamesPlayed: 0, findNumberGamesPlayed: 0, solitaireGamesPlayed: 0, spiderGamesPlayed: 0, freecellGamesPlayed: 0, pyramidGamesPlayed: 0, tripeaksGamesPlayed: 0, crescentGamesPlayed: 0, colorLoopsGamesPlayed: 0, colorFillGamesPlayed: 0, colorBallsGamesPlayed: 0, tensGamesPlayed: 0, crosswordGamesPlayed: 0, numberSearchGamesPlayed: 0, shikakuGamesPlayed: 0, ringSortGamesPlayed: 0, boltSortGamesPlayed: 0, trafficJamGamesPlayed: 0, parkingLotGamesPlayed: 0, animalEscapeGamesPlayed: 0, oddImageGamesPlayed: 0, memoryOrderGamesPlayed: 0, mahjongGamesPlayed: 0, scienceQuizGamesPlayed: 0, mathsQuizGamesPlayed: 0, gkQuizGamesPlayed: 0 });
     }
     return grouped.get(profileId)!;
   };
@@ -652,6 +683,38 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     entry.colorFillGamesPlayed += 1;
   }
 
+  for (const row of colorBallsRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.colorBallsGamesPlayed += 1;
+  }
+
+  for (const row of tensRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.tensGamesPlayed += 1;
+  }
+
+  for (const row of crosswordRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.crosswordGamesPlayed += 1;
+  }
+
+  for (const row of numberSearchRows) {
+    if (!row.profileId) continue;
+    const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
+    entry.totalPoints += row.points ?? 0;
+    entry.gamesPlayed += 1;
+    entry.numberSearchGamesPlayed += 1;
+  }
+
   for (const row of shikakuRows) {
     if (!row.profileId) continue;
     const entry = ensureEntry(row.profileId, row.username, row.avatar ?? null, row.xp ?? 0);
@@ -806,6 +869,10 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     crescentGamesPlayed: data.crescentGamesPlayed,
     colorLoopsGamesPlayed: data.colorLoopsGamesPlayed,
     colorFillGamesPlayed: data.colorFillGamesPlayed,
+    colorBallsGamesPlayed: data.colorBallsGamesPlayed,
+    tensGamesPlayed: data.tensGamesPlayed,
+    crosswordGamesPlayed: data.crosswordGamesPlayed,
+    numberSearchGamesPlayed: data.numberSearchGamesPlayed,
     shikakuGamesPlayed: data.shikakuGamesPlayed,
     ringSortGamesPlayed: data.ringSortGamesPlayed,
     boltSortGamesPlayed: data.boltSortGamesPlayed,
@@ -1216,6 +1283,42 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
     colorLoopsByDifficulty.set(row.difficulty, current);
   }
 
+  const colorBallsRows2 = await db.select({ difficulty: colorBallsGamesTable.difficulty, points: colorBallsGamesTable.points })
+    .from(colorBallsGamesTable).where(range ? and(eq(colorBallsGamesTable.status, "completed"), eq(colorBallsGamesTable.profileId, profileId), gte(colorBallsGamesTable.completedAt, range.start), lt(colorBallsGamesTable.completedAt, range.end)) : and(eq(colorBallsGamesTable.status, "completed"), eq(colorBallsGamesTable.profileId, profileId)));
+  const colorBallsByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of colorBallsRows2) {
+    const current = colorBallsByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    colorBallsByDifficulty.set(row.difficulty, current);
+  }
+  const tensRows2 = await db.select({ difficulty: tensGamesTable.difficulty, points: tensGamesTable.points })
+    .from(tensGamesTable).where(range ? and(eq(tensGamesTable.status, "completed"), eq(tensGamesTable.profileId, profileId), gte(tensGamesTable.completedAt, range.start), lt(tensGamesTable.completedAt, range.end)) : and(eq(tensGamesTable.status, "completed"), eq(tensGamesTable.profileId, profileId)));
+  const tensByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of tensRows2) {
+    const current = tensByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    tensByDifficulty.set(row.difficulty, current);
+  }
+  const crosswordRows2 = await db.select({ difficulty: crosswordGamesTable.difficulty, points: crosswordGamesTable.points })
+    .from(crosswordGamesTable).where(range ? and(eq(crosswordGamesTable.status, "completed"), eq(crosswordGamesTable.profileId, profileId), gte(crosswordGamesTable.completedAt, range.start), lt(crosswordGamesTable.completedAt, range.end)) : and(eq(crosswordGamesTable.status, "completed"), eq(crosswordGamesTable.profileId, profileId)));
+  const crosswordByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of crosswordRows2) {
+    const current = crosswordByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    crosswordByDifficulty.set(row.difficulty, current);
+  }
+  const numberSearchRows2 = await db.select({ difficulty: numberSearchGamesTable.difficulty, points: numberSearchGamesTable.points })
+    .from(numberSearchGamesTable).where(range ? and(eq(numberSearchGamesTable.status, "completed"), eq(numberSearchGamesTable.profileId, profileId), gte(numberSearchGamesTable.completedAt, range.start), lt(numberSearchGamesTable.completedAt, range.end)) : and(eq(numberSearchGamesTable.status, "completed"), eq(numberSearchGamesTable.profileId, profileId)));
+  const numberSearchByDifficulty = new Map<string, { points: number; games: number }>();
+  for (const row of numberSearchRows2) {
+    const current = numberSearchByDifficulty.get(row.difficulty) ?? { points: 0, games: 0 };
+    current.points += row.points ?? 0;
+    current.games += 1;
+    numberSearchByDifficulty.set(row.difficulty, current);
+  }
   const colorFillRows2 = await db.select({ difficulty: colorFillGamesTable.difficulty, points: colorFillGamesTable.points })
     .from(colorFillGamesTable).where(range ? and(eq(colorFillGamesTable.status, "completed"), eq(colorFillGamesTable.profileId, profileId), gte(colorFillGamesTable.completedAt, range.start), lt(colorFillGamesTable.completedAt, range.end)) : and(eq(colorFillGamesTable.status, "completed"), eq(colorFillGamesTable.profileId, profileId)));
 
@@ -1481,10 +1584,30 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
       points: colorLoopsByDifficulty.get(difficulty)?.points ?? 0,
       games: colorLoopsByDifficulty.get(difficulty)?.games ?? 0,
     })),
+    colorBalls: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: colorBallsByDifficulty.get(difficulty)?.points ?? 0,
+      games: colorBallsByDifficulty.get(difficulty)?.games ?? 0,
+    })),
+    tens: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: tensByDifficulty.get(difficulty)?.points ?? 0,
+      games: tensByDifficulty.get(difficulty)?.games ?? 0,
+    })),
     colorFill: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
       difficulty,
       points: colorFillByDifficulty.get(difficulty)?.points ?? 0,
       games: colorFillByDifficulty.get(difficulty)?.games ?? 0,
+    })),
+    crossword: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: crosswordByDifficulty.get(difficulty)?.points ?? 0,
+      games: crosswordByDifficulty.get(difficulty)?.games ?? 0,
+    })),
+    numberSearch: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
+      difficulty,
+      points: numberSearchByDifficulty.get(difficulty)?.points ?? 0,
+      games: numberSearchByDifficulty.get(difficulty)?.games ?? 0,
     })),
     shikaku: (["easy", "medium", "hard", "expert"] as const).map((difficulty) => ({
       difficulty,

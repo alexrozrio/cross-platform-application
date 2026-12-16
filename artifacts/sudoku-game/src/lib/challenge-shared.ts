@@ -27,6 +27,10 @@ import type { TripeaksDifficulty } from "@/lib/tripeaks";
 import type { CrescentDifficulty } from "@/lib/crescent";
 import type { ColorLoopsDifficulty } from "@/lib/color-loops";
 import type { ColorFillDifficulty } from "@/lib/color-fill";
+import type { ColorBallsDifficulty } from "@/lib/color-balls";
+import type { TensDifficulty } from "@/lib/tens";
+import type { CrosswordDifficulty } from "@/lib/crossword";
+import type { NumberSearchDifficulty } from "@/lib/number-search";
 import type { ShikakuDifficulty } from "@/lib/shikaku";
 import type { RingSortDifficulty } from "@/lib/ring-sort";
 import type { BoltSortDifficulty } from "@/lib/bolt-sort";
@@ -51,7 +55,7 @@ export type MemoryGridSize = 2 | 4 | 6 | 8;
 export type JigsawGridSize = 2 | 3 | 4 | 5;
 export type JigsawLevel = 1 | 2 | 3;
 export type ChallengeStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
-export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "shikaku" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
+export type GameType = "sudoku" | "memory" | "jigsaw" | "word-search" | "minesweeper" | "slide-puzzle" | "game-2048" | "jumble" | "snake" | "pipe-connect" | "ball-roll" | "maze" | "maths-operator" | "light-connect" | "aptitude" | "box-push" | "liquid-tube" | "ball-sort" | "number-sums" | "nonogram" | "find-number" | "solitaire" | "spider" | "freecell" | "pyramid" | "tripeaks" | "crescent" | "color-loops" | "color-fill" | "color-balls" | "tens" | "shikaku" | "crossword" | "number-search" | "ring-sort" | "bolt-sort" | "traffic-jam" | "parking-lot" | "animal-escape" | "odd-images" | "memory-order" | "mahjong" | "rubiks" | QuizGameId;
 export type ChallengeTab = "recent" | GameType;
 
 export interface ChallengeDetail {
@@ -367,6 +371,50 @@ export interface ColorFillChallengeDetail {
   createdAt: string; expiresAt?: string; gameId?: number;
 }
 
+export interface ColorBallsChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: ColorBallsDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+export interface TensChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: TensDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+export interface CrosswordChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: CrosswordDifficulty; seed: number; size: number; wordCount: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
+export interface NumberSearchChallengeDetail {
+  id: number; challengerId: number; challengedId: number; difficulty: NumberSearchDifficulty; seed: number;
+  status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
+  challengerUsername: string; challengedUsername: string; challengerAvatar: string | null; challengedAvatar: string | null;
+  challengerXp: number; challengedXp: number; challengerPoints: number | null; challengedPoints: number | null;
+  challengerScore: number | null; challengedScore: number | null;
+  challengerMoves: number | null; challengedMoves: number | null;
+  challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null;
+  createdAt: string; expiresAt?: string; gameId?: number;
+}
+
 export interface ShikakuChallengeDetail {
   id: number; challengerId: number; challengedId: number; difficulty: ShikakuDifficulty; seed: number; clues: number;
   status: ChallengeStatus; challengerGameId: number | null; challengedGameId: number | null; winnerId: number | null;
@@ -562,7 +610,11 @@ export interface RematchData {
   crescentDifficulty?: CrescentDifficulty;
   colorLoopsDifficulty?: ColorLoopsDifficulty;
   colorFillDifficulty?: ColorFillDifficulty;
+  colorBallsDifficulty?: ColorBallsDifficulty;
+  tensDifficulty?: TensDifficulty;
   shikakuDifficulty?: ShikakuDifficulty;
+  crosswordDifficulty?: CrosswordDifficulty;
+  numberSearchDifficulty?: NumberSearchDifficulty;
   ringSortDifficulty?: RingSortDifficulty;
   boltSortDifficulty?: BoltSortDifficulty;
   trafficJamDifficulty?: TrafficJamDifficulty;
@@ -671,7 +723,11 @@ const BASE_GAME_NAMES: Record<Exclude<GameType, QuizGameId>, string> = {
   crescent: "Crescent Solitaire",
   "color-loops": "Color Loops",
   "color-fill": "Color Fill",
+  "color-balls": "Color Balls",
+  "tens": "Tens",
   "shikaku": "Shikaku",
+  "crossword": "Crossword",
+  "number-search": "Number Search",
   "ring-sort": "Ring Sort",
   "bolt-sort": "Bolt Sort",
   "traffic-jam": "Traffic Jam",

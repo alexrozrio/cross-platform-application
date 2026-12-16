@@ -43,6 +43,10 @@ import { Tripeaks } from "@/components/tripeaks-icon";
 import { Crescent } from "@/components/crescent-icon";
 import { ColorLoops } from "@/components/color-loops-icon";
 import { ColorFill } from "@/components/color-fill-icon";
+import { ColorBalls } from "@/components/color-balls-icon";
+import { Tens } from "@/components/tens-icon";
+import { Crossword } from "@/components/crossword-icon";
+import { NumberSearch } from "@/components/number-search-icon";
 import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
@@ -241,6 +245,30 @@ const THEMES: Record<string, GuideTheme> = {
     card: "border-violet-200/70 bg-violet-50/60 dark:border-violet-900/50 dark:bg-violet-950/20",
     btn: "bg-violet-700 text-white hover:bg-violet-800",
   },
+  "color-balls": {
+    section: "border-rose-200/70 dark:border-rose-900/50",
+    icon: "text-rose-700 dark:text-rose-300",
+    card: "border-rose-200/70 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
+    btn: "bg-rose-700 text-white hover:bg-rose-800",
+  },
+  "tens": {
+    section: "border-indigo-200/70 dark:border-indigo-900/50",
+    icon: "text-indigo-700 dark:text-indigo-300",
+    card: "border-indigo-200/70 bg-indigo-50/60 dark:border-indigo-900/50 dark:bg-indigo-950/20",
+    btn: "bg-indigo-700 text-white hover:bg-indigo-800",
+  },
+  "crossword": {
+    section: "border-amber-200/70 dark:border-amber-900/50",
+    icon: "text-amber-700 dark:text-amber-300",
+    card: "border-amber-200/70 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
+    btn: "bg-amber-700 text-white hover:bg-amber-800",
+  },
+  "number-search": {
+    section: "border-emerald-200/70 dark:border-emerald-900/50",
+    icon: "text-emerald-700 dark:text-emerald-300",
+    card: "border-emerald-200/70 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20",
+    btn: "bg-emerald-700 text-white hover:bg-emerald-800",
+  },
   "shikaku": {
     section: "border-sky-200/70 dark:border-sky-900/50",
     icon: "text-sky-700 dark:text-sky-300",
@@ -415,7 +443,7 @@ export default function Guides() {
   usePageMeta({
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -476,6 +504,10 @@ export default function Guides() {
           <a href="#crescent-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Crescent Solitaire guide</a>
           <a href="#color-loops-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Color Loops guide</a>
           <a href="#color-fill-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Color Fill guide</a>
+          <a href="#color-balls-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Color Balls guide</a>
+          <a href="#tens-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Tens guide</a>
+          <a href="#crossword-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Crossword guide</a>
+          <a href="#number-search-guide-title" className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Number Search guide</a>
           <a href="#shikaku-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Shikaku guide</a>
           <a href="#ring-sort-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Ring Sort guide</a>
           {BOLT_SORT_VISIBLE && (
@@ -507,7 +539,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Guest play", detail: "Start any game immediately. Progress is kept in the browser until you sign in." },
-          { title: "Kids mode", detail: "Shows only the smaller boards and easier levels — 3×3–6×6 Sudoku, short Memory boards, Easy–Medium Jigsaw, Word Search and Minesweeper, Odd Images and Memory Order Easy–Medium, and Easy–Medium quizzes." },
+          { title: "Kids mode", detail: "Shows only the smaller boards and easier levels — 3×3–6×6 Sudoku, short Memory boards, Easy–Medium Jigsaw, Word Search, Number Search and Minesweeper, Odd Images and Memory Order Easy–Medium, and Easy–Medium quizzes." },
           { title: "Adult & 4 All", detail: "Adult mode offers the larger boards and harder levels; the default 4 All mode shows every size and level for every game." },
         ]}
         details="A profile adds saved results, personal bests, game statistics, achievements, avatar themes, and daily streaks. Signing in is always optional — guest play keeps working either way, and the app remembers unfinished rounds so you can pick up where you left off."
@@ -533,7 +565,7 @@ export default function Guides() {
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -611,7 +643,7 @@ export default function Guides() {
         icon={Brain}
         intro={[
           "Memory Match is a concentration game. Cards begin face-down, and you reveal two at a time to find matching pairs. A successful match stays visible; a mismatch turns face-down again, so remembering each card's position and appearance is the heart of the game.",
-          "Choose a board from Easy (2×4, 4 pairs) up to Expert (8×8, 32 pairs) and a display style — images, numbers, or letters — all using identical matching rules. Your Game Mode controls which board sizes are offered.",
+          "Choose a board from Easy (2×4, 4 pairs) up to Expert (8×8, 32 pairs) and a display style — images, numbers, letters, short words, or Word ↔ Image (one picture card matched to its word) — all using identical matching rules. Your Game Mode controls which board sizes are offered.",
         ]}
         cards={[
           { title: "Easy / Medium", detail: "2×4 and 4×4 boards — 4 to 8 pairs, a short warm-up or a first game that teaches the flip-and-remember rhythm." },
@@ -1672,6 +1704,158 @@ export default function Guides() {
       />
 
       <GuideSection
+        id="color-balls"
+        title="Color Balls guide"
+        themeKey="color-balls"
+        icon={ColorBalls}
+        intro={[
+          "Color Balls is a same-colour group-clearing puzzle. The grid is packed with coloured balls; tap or click a connected group of two or more matching balls — four directions only — to pop it.",
+          "Choose a level — Easy (8×8 grid, 4 colors), Medium (10×10, 5 colors), Hard (10×12, 6 colors), or Expert (12×14, 7 colors). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is seeded and guaranteed to start with moves available, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "A handful of colours on compact grids — learn how falling balls and sliding columns merge groups." },
+          { title: "Hard / Expert · Adult", detail: "Six or seven colours on large grids — every pop must protect merges and avoid stranded singles." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Pop small groups only when they open a bigger merge. Balls above a cleared group fall straight down, and empty columns slide together, so look for pops that bring matching colours side by side. Clearing a full column tightens the board and often joins clusters across the seam. Treat leftover single balls as a warning sign — undo is free, so try another order."
+        article={[
+          {
+            heading: "Why the board keeps changing shape",
+            paragraphs: [
+              "Color Balls looks simple — find matching colours, pop groups — but the board is never static. Every removal drops the balls above it and closes any column that empties, which reshuffles adjacency across the whole grid. Two clusters that were separated a moment ago can become one large group after a single well-placed pop.",
+              "That makes the puzzle about planning merges rather than counting colours. Clearing the largest group on screen is often tempting, yet a smaller pop that drops a matching colour beside its twin can be worth much more. And because groups score the ball count times one less, merging before popping multiplies your score.",
+            ],
+          },
+          {
+            heading: "A reliable clearing routine",
+            paragraphs: [
+              "Start by scanning for pairs that can be merged rather than spent. Look underneath larger clusters: clearing the base of a column often lets a colour drop into contact with a group below. Clearing an entire column is especially valuable because the gap closes and pulls its neighbours together.",
+              "Keep an eye on singles. A lone ball of a colour surrounded by others can only be removed if the balls around it fall away, so avoid popping groups that isolate one. When no adjacent same-colour pair remains the round ends automatically; clearing the board completely earns the biggest bonus.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/color-balls", label: "Play Color Balls", primary: true },
+          { href: "/color-balls-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/color-balls", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="tens"
+        title="Tens guide"
+        themeKey="tens"
+        icon={Tens}
+        intro={[
+          "Tens is a number-path clearing puzzle. The board is filled with digits 1–9; tap or click adjacent tiles to build a continuous chain whose values add up to exactly 10, and the whole chain clears.",
+          "Choose a level — Easy (6×6 grid), Medium (8×8), Hard (10×10), or Expert (10×12). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is seeded and guaranteed to start with moves available, you get one shuffle per game, and undo is always one tap away.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Small grids with plenty of easy pairs — learn to trace chains and watch tiles fall and columns slide together." },
+          { title: "Hard / Expert · Adult", detail: "Large grids with fewer obvious sums — plan longer chains and save your single shuffle for a locked board." },
+        ]}
+        details="Each cleared chain of n numbers scores n × 10 points. Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        tips="Build chains outward from high digits such as 7, 8 and 9 — they need the shortest partners. A chain can bend and curve through adjacent tiles, so look for winding paths rather than straight lines. When tiles fall and empty columns slide, new sums appear across the seam. If no move remains, the shuffle button rearranges the remaining numbers once per game."
+        article={[
+          {
+            heading: "Why making 10 is a planning puzzle",
+            paragraphs: [
+              "Tens looks like simple addition, but the real constraint is adjacency. Every tile you pick must touch the previous one, so a valid sum depends on how numbers sit on the board, not just their values.",
+              "Clearing a chain drops the tiles above it and slides empty columns together, changing which digits are neighbours. A pair that was separated a moment ago can become connected after one well-placed clear, so the order you clear changes the whole board.",
+            ],
+          },
+          {
+            heading: "A reliable clearing routine",
+            paragraphs: [
+              "Start with the highest digits — 9 pairs only with 1, 8 pairs with 2 or 1+1, and 7 needs 3 or 2+1 — and trace outward from them. Clear chains that open access to crowded areas or merge columns, rather than spending the first easy sum you spot.",
+              "Avoid leaving isolated single tiles with no matching partner nearby. If no adjacent chain totals 10, use your one shuffle to reroll the remaining numbers and guarantee a fresh move; clearing the final tile earns the biggest completion bonus.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/tens", label: "Play Tens", primary: true },
+          { href: "/tens-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/tens", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="crossword"
+        title="Crossword guide"
+        themeKey="crossword"
+        icon={Crossword}
+        intro={[
+          "Crossword is a word puzzle on a numbered grid. Every playable cell belongs to one across clue and/or one down clue. Type a letter into each square so the words match their clues — numbered squares tell you where each clue starts.",
+          "Choose a level — Easy (7×7, 5 words), Medium (9×9, 8 words), Hard (11×11, 11 words), or Expert (13×13, 15 words). Easy and Medium read across left to right and down top to bottom. Hard and Expert also include right-to-left across entries and bottom-to-top down entries, clearly marked with arrows. Every game generates a fresh grid, words, and clues from its seed, and hints are available when a clue stumps you.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Compact grids with shorter words and standard reading directions — learn the numbered grid and crossing clues." },
+          { title: "Hard / Expert · Adult", detail: "Larger grids with longer words and reverse entries hidden among standard ones — check every clue's direction marker." },
+        ]}
+        details="Points scale with the level base, completion speed against par time, and move efficiency. Filling the whole grid correctly counts as a win and awards XP and gems scaled by level. Partial progress still scores on an early finish, but XP, gems, and achievements need a full solve. Daily challenges give every player the same seeded puzzle, and friend challenges compare points head-to-head."
+        tips="Start with clues whose answers you know for sure and anchor them — a confirmed crossing letter narrows the intersecting clue. Check clue direction markers on Hard and Expert: a left arrow (←) or up arrow (↑) means the answer is written in reverse. Use the crossing-cell toggle to switch between across and down words, and remember that a wrong letter can block several words at once."
+        article={[
+          {
+            heading: "How crossword cross-checking works",
+            paragraphs: [
+              "Every square on a crossword grid is shared between an across word and a down word, so each letter you place is a double constraint. Filling an easy across clue gives you letters for the down clues that cross it, which in turn unlock the across clues further along. That chain reaction is what makes crosswords feel like a logic puzzle rather than a vocabulary test.",
+              "Because words intersect, a single uncertain square can hold up two clues at once. If a word looks right but leaves awkward letter patterns in its crossings, check the crossing clue first — a single wrong letter is easier to spot there.",
+            ],
+          },
+          {
+            heading: "A reliable solving routine",
+            paragraphs: [
+              "Sweep the clue list for sure answers and fill those first. Work outward from your confirmed letters: count the squares in a clue and match that length to the reading direction, then test how the crossing letters fit. On Hard and Expert, confirm the direction of each entry before typing so you don't enter a reversed word backwards.",
+              "Keep an eye on the progress counter and the active word highlight. If two words start to conflict, undo your last entry or use a hint to reveal a correct letter in the active word. A completed grid with all words correct ends the game and awards full XP and gems.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/crossword", label: "Play Crossword", primary: true },
+          { href: "/crossword-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/crossword", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="number-search"
+        title="Number Search guide"
+        themeKey="number-search"
+        icon={NumberSearch}
+        intro={[
+          "Number Search hides short number sequences inside a grid filled with digits 0–9. Choose a level, then press on a sequence's first digit and drag to its last digit to mark it — the sequences you need appear in the side panel, and every sequence is placed in a straight line.",
+          "Choose a level — Easy (6×6, 5 sequences, 3 digits each), Medium (8×8, 7 sequences, 3–4 digits), Hard (10×10, 9 sequences, 4–5 digits), or Expert (12×12, 12 sequences, 4–6 digits). Easy and Medium hide sequences left-to-right and top-to-bottom only; Hard and Expert use all eight directions, including diagonals and reversed sequences. Every game generates a fresh grid and sequences from its seed, with up to two hints per game.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Smaller grids with shorter sequences in standard reading directions — learn the drag mechanic and build scanning habits." },
+          { title: "Hard / Expert · Adult", detail: "Bigger grids with longer sequences hidden in all eight directions — check diagonals and read sequences backwards as well as forwards." },
+        ]}
+        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, extra-try reduction after the sequence count (2.5% per try, floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full solve counts as a win."
+        tips="The side panel lists every sequence — cross them off as you find them. Scan for the first digit of each remaining sequence, then check the eight directions around it on Hard and Expert. Long sequences are easier to spot because they form a longer unbroken run. Try the daily challenge to find the same grid as other players, or send a friend challenge to compare points head-to-head."
+        article={[
+          {
+            heading: "From word search to number search",
+            paragraphs: [
+              "Number Search borrows the familiar grid-sweep format of word search and swaps letters for digits. Placing sequences in a digit grid is still a constraint problem — each sequence must fit inside the board without clashing with already-placed digits — but numbers add a useful twist: digits repeat far more often than letters, so local patterns matter less and careful directional scanning matters more.",
+              "Difficulty scales along three axes at once: the grid grows from 6×6 to 12×12, the number of hidden sequences rises from 5 to 12, and the allowed directions expand from just right and down to all eight compass directions.",
+            ],
+          },
+          {
+            heading: "Scanning techniques that find sequences faster",
+            paragraphs: [
+              "Work from the sequence list rather than wandering the grid. Take the first digit of a remaining sequence, locate every matching digit on the board, and test each possible direction from there. On Easy and Medium you only need to look right and down; once you reach Hard and Expert, extend the same check in all eight directions.",
+              "On the larger boards, sweep in overlapping patches and watch for repeated digits along rows and columns. Use a hint only when a sequence stays hidden — each hint costs points, and each wrong selection adds to the try count, so short accurate drags keep your score high.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/number-search", label: "Play Number Search", primary: true },
+          { href: "/number-search-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/number-search", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
         id="shikaku"
         title="Shikaku guide"
         themeKey="shikaku"
@@ -2177,6 +2361,7 @@ export default function Guides() {
           <Link href="/memory" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Memory Match</Link>
           <Link href="/jigsaw" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Jigsaw</Link>
           <Link href="/word-search" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Word Search</Link>
+          <Link href="/number-search" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Number Search</Link>
           <Link href="/minesweeper" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Minesweeper</Link>
           <Link href="/slide-puzzle" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Slide Puzzle</Link>
           <Link href="/odd-images" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Odd Images</Link>

@@ -37,6 +37,7 @@ import {
 import {
   type GridSize, type DisplayMode, type Card,
   shuffle, getPairs, buildDeck, formatTime, ALPHA_LABELS, getCardLabel,
+  WORD_LABELS, WORD_IMAGE_PICTURES, getWordImagePicture,
 } from '@/lib/memory-utils';
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
@@ -90,6 +91,28 @@ function memoryBookmarkPath(size: GridSize): string {
   return `/memory/${MEMORY_DIFFICULTY_SLUGS[size]}`;
 }
 
+const DISPLAY_MODES: DisplayMode[] = ['image', 'number', 'alpha', 'word', 'word-image'];
+
+function isDisplayMode(value: unknown): value is DisplayMode {
+  return typeof value === 'string' && (DISPLAY_MODES as string[]).includes(value);
+}
+
+function capitalizeWord(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+const WORD_FONT_CLASSES: Record<GridSize, [string, string, string]> = {
+  2: ['text-4xl sm:text-5xl', 'text-3xl sm:text-4xl', 'text-2xl sm:text-3xl'],
+  4: ['text-3xl sm:text-4xl', 'text-2xl sm:text-3xl', 'text-xl sm:text-2xl'],
+  6: ['text-xl sm:text-2xl', 'text-lg sm:text-xl', 'text-base sm:text-lg'],
+  8: ['text-sm sm:text-lg', 'text-xs sm:text-base', 'text-[10px] sm:text-sm'],
+};
+
+function wordFontClass(size: GridSize, length: number): string {
+  const bucket = length <= 3 ? 0 : length === 4 ? 1 : 2;
+  return WORD_FONT_CLASSES[size][bucket];
+}
+
 // ─── Card component ───────────────────────────────────────────────────────────
 
 function MemoryCard({
@@ -101,6 +124,7 @@ function MemoryCard({
   displayMode,
   hinted,
   fillHeight,
+  isPictureFace,
 }: {
   card: Card;
   themeId: string;
@@ -110,10 +134,16 @@ function MemoryCard({
   displayMode: DisplayMode;
   hinted?: boolean;
   fillHeight?: boolean;
+  isPictureFace?: boolean;
 }) {
   const theme = getTheme(themeId as any);
   const symbol = theme.symbols[(card.value - 1) % theme.symbols.length];
   const imageSrc = useThemeImageSrc(themeId, card.value);
+  const wordImagePic = getWordImagePicture(card.value);
+  const wordImageSrc = useThemeImageSrc(wordImagePic.themeId, wordImagePic.value);
+  const showingWordImagePicture = displayMode === 'word-image' && isPictureFace === true;
+  const isPictureMode = displayMode === 'image' || showingWordImagePicture;
+  const isWordFace = displayMode === 'word' || (displayMode === 'word-image' && !showingWordImagePicture);
 
   // Font sizes scale with grid: 2×4 biggest, 8×8 smallest — sized to fill ~70–80% of each card
   const imgSize = size === 8 ? 'text-3xl sm:text-4xl' : size === 6 ? 'text-4xl sm:text-5xl' : size === 4 ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-7xl';
@@ -128,12 +158,24 @@ function MemoryCard({
     : undefined;
 
   let frontContent: React.ReactNode;
-  if (displayMode === 'image') {
+  if (isPictureMode) {
+    const picSrc = showingWordImagePicture ? wordImageSrc : imageSrc;
+    const picSymbol = showingWordImagePicture ? wordImagePic.emoji : symbol;
+    const picAlt = showingWordImagePicture ? wordImagePic.word : symbol;
     // Real image file takes precedence; fall back to emoji if no image found
-    frontContent = imageSrc
-      ? <img src={imageSrc} alt={symbol} draggable={false}
+    frontContent = picSrc
+      ? <img src={picSrc} alt={picAlt} draggable={false}
           style={{ width: imgPx, height: imgPx, objectFit: 'contain', userSelect: 'none' }} />
-      : <span className={`${imgSize} leading-none`}>{symbol}</span>;
+      : <span className={`${imgSize} leading-none`}>{picSymbol}</span>;
+  } else if (isWordFace) {
+    const label = capitalizeWord(getCardLabel(card.value, displayMode));
+    frontContent = (
+      <span
+        className={`${wordFontClass(size, label.length)} font-extrabold leading-[1.05] tracking-tight break-words text-center max-w-full px-0.5 text-violet-700 dark:text-violet-200`}
+      >
+        {label}
+      </span>
+    );
   } else {
     const label = getCardLabel(card.value, displayMode);
     frontContent = (
@@ -219,7 +261,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   usePageMeta({
     title: `Play Memory Match Online Free | ${memoryMetaLabel}`,
     description:
-      "Play Memory Match with number, letter, or image cards. Learn a repeatable recall strategy and choose a 2×4, 4×4, 8×4, or 8×8 board.",
+      "Play Memory Match with image, number, letter, word, or word-and-picture cards. Learn a repeatable recall strategy and choose a 2×4, 4×4, 8×4, or 8×8 board.",
     path: bookmarkedSize && difficultySlug ? `/memory/${difficultySlug}` : "/memory",
   });
   const [, setLocation] = useLocation();
@@ -372,6 +414,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       setFlips(s.flips ?? 0);
       setElapsed(s.elapsed ?? 0);
       setGameId(s.gameId ?? null);
+      if (isDisplayMode(s.displayMode)) setDisplayMode(s.displayMode);
       setTipsUsed(Number.isFinite(s.tipsUsed) ? Math.max(0, Math.floor(s.tipsUsed ?? 0)) : 0);
       setHintedIds(s.hintedIds ?? []);
       setMatchedCount((s.cards as Card[]).filter((c) => c.matched).length);
@@ -388,10 +431,10 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     if (phase !== 'playing' || cards.length === 0 || hasSpecialGameQuery) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        gridSize, cards, flips, elapsed, gameId, tipsUsed, hintedIds, savedAt: Date.now(),
+        gridSize, cards, flips, elapsed, gameId, displayMode, tipsUsed, hintedIds, savedAt: Date.now(),
       }));
     } catch { /* quota exceeded — ignore */ }
-  }, [phase, gridSize, cards, flips, elapsed, gameId, tipsUsed, hintedIds, hasSpecialGameQuery]);
+  }, [phase, gridSize, cards, flips, elapsed, gameId, displayMode, tipsUsed, hintedIds, hasSpecialGameQuery]);
 
   // Timer
   useEffect(() => {
@@ -800,8 +843,8 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         <p>Memory Match is a classic concentration game where all cards start face-down.</p>
         <ul className="space-y-2 list-none">
           {[
-            'Tap any face-down card to flip it and reveal its symbol.',
-            'Tap a second card — if the symbols match, both cards stay face-up.',
+            'Tap any face-down card to flip it and reveal its symbol, number, letter, or word.',
+            'Tap a second card — if the cards match (picture to picture, or word to picture), both stay face-up.',
             'If they don\'t match, both cards flip back after a short delay.',
             'Match all pairs to complete the game.',
             'Fewer flips and less time earns a higher score.',
@@ -832,7 +875,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           <p className="font-semibold text-foreground mb-2">Mouse / Touch</p>
           <div className="space-y-1.5 text-muted-foreground">
             {[
-              ['Tap a face-down card', 'Flip it to reveal its symbol'],
+              ['Tap a face-down card', 'Flip it to reveal its symbol, number, letter, or word'],
               ['Tap a second card', 'Attempt a match'],
               ['Wait after a mismatch', 'Cards auto-flip back'],
               ['Reset button', 'Start the same grid over'],
@@ -883,7 +926,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           Memory Match is a practice game for recalling positions and spotting matching symbols; any learning benefit varies by player.
         </p>
         <p>
-          In the digital era the game has evolved far beyond a standard 52-card deck. Here you can play with themed emoji symbols across grids from a quick 2×4 sprint to a challenging 8×8 marathon, then compare your results on the leaderboard.
+          In the digital era the game has evolved far beyond a standard 52-card deck. Here you can play with themed images, numbers, letters, short words, or word-and-picture pairs across grids from a quick 2×4 sprint to a challenging 8×8 marathon, then compare your results on the leaderboard.
         </p>
       </div>
     </DialogContent>
@@ -935,19 +978,23 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
 
           {/* Display mode options, then symbol samples — below level selection */}
           <div className="relative z-10 mt-3 flex flex-col items-center gap-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
-            <div className="memory-display-toggle flex items-center gap-1 rounded-full border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
+            <div className="memory-display-toggle grid w-full max-w-md grid-cols-5 gap-0.5 rounded-xl border border-violet-200 bg-white/60 p-0.5 shadow-sm dark:border-violet-700/50 dark:bg-slate-950/30">
               {([
-                { id: 'image'  as DisplayMode, label: '🎴' , title: 'Images' },
-                { id: 'number' as DisplayMode, label: '123', title: 'Numbers' },
-                { id: 'alpha'  as DisplayMode, label: 'ABC', title: 'Letters' },
+                { id: 'image'      as DisplayMode, label: '🎴'        , title: 'Images' },
+                { id: 'number'     as DisplayMode, label: '123'       , title: 'Numbers' },
+                { id: 'alpha'      as DisplayMode, label: 'ABC'       , title: 'Letters' },
+                { id: 'word'       as DisplayMode, label: 'Words'     , title: 'Short words' },
+                { id: 'word-image' as DisplayMode, label: 'Word+Pic'  , title: 'Word ↔ Image: match each word with its picture' },
               ] as const).map(m => (
                 <button
                   key={m.id}
                   type="button"
                   title={m.title}
+                  aria-label={m.title}
+                  aria-pressed={displayMode === m.id}
                   onClick={() => setDisplayMode(m.id)}
                   className={[
-                    'rounded-full px-2.5 py-1 text-xs font-bold transition-all',
+                    'min-w-0 w-full rounded-lg px-1 py-1.5 text-[10px] font-bold leading-none whitespace-nowrap transition-all sm:text-xs',
                     displayMode === m.id
                       ? 'bg-violet-500 text-white shadow'
                       : 'text-muted-foreground hover:text-foreground',
@@ -957,17 +1004,29 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
                 </button>
               ))}
             </div>
-            <div className="memory-symbol-preview flex items-center justify-center gap-1.5">
+            <div className="memory-symbol-preview flex flex-wrap items-center justify-center gap-1.5">
               {displayMode === 'image'
                 ? theme.symbols.slice(0, 5).map((sym, i) => (
                     <MemoryThemeSymbol key={i} themeId={themeId} value={i + 1} sym={sym} />
                   ))
-                : (displayMode === 'number'
-                    ? ['1','2','3','4','5']
-                    : ALPHA_LABELS.slice(0, 5)
-                  ).map((lbl, i) => (
-                    <span key={i} className={`text-xl font-black leading-none ${displayMode === 'alpha' ? 'font-mono' : ''}`}>{lbl}</span>
-                  ))
+                : displayMode === 'word'
+                  ? WORD_LABELS.slice(0, 4).map((word) => (
+                      <span key={word} className="text-sm font-extrabold tracking-tight text-violet-700 dark:text-violet-200">{capitalizeWord(word)}</span>
+                    ))
+                  : displayMode === 'word-image'
+                    ? WORD_IMAGE_PICTURES.slice(0, 2).map((pic, i) => (
+                        <React.Fragment key={pic.word}>
+                          {i > 0 && <span className="text-muted-foreground">·</span>}
+                          <MemoryThemeSymbol themeId={pic.themeId} value={pic.value} sym={pic.emoji} />
+                          <span className="text-sm font-extrabold tracking-tight text-violet-700 dark:text-violet-200">{capitalizeWord(pic.word)}</span>
+                        </React.Fragment>
+                      ))
+                    : (displayMode === 'number'
+                        ? ['1','2','3','4','5']
+                        : ALPHA_LABELS.slice(0, 5)
+                      ).map((lbl, i) => (
+                        <span key={i} className={`text-xl font-black leading-none ${displayMode === 'alpha' ? 'font-mono' : ''}`}>{lbl}</span>
+                      ))
               }
             </div>
           </div>
@@ -1085,9 +1144,11 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
             <article>
               <h3 className="font-semibold text-foreground">Choose how cards look</h3>
               <p className="mt-1">
-                Switch between numbers, letters, and themed image symbols.
-                Display style changes the cards, not the matching rule: find
-                the two cards with the same symbol.
+                Switch between numbers, letters, short words, themed image
+                symbols, or Word ↔ Image, where one card shows a picture and
+                its partner shows the matching word. Display style changes the
+                cards, not the matching rule: find the two cards with the same
+                value.
               </p>
             </article>
             <article>
@@ -1318,6 +1379,18 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
 
   // ── Game board ───────────────────────────────────────────────────────────────
   const colClass = gridSize === 2 ? 'grid-cols-4' : gridSize === 4 ? 'grid-cols-4' : gridSize === 6 ? 'grid-cols-4' : 'grid-cols-8';
+  // In Word ↔ Image each pair shows one picture and one word. The first card
+  // of each value in the stable deck order is the picture.
+  const wordImagePictureIds = new Set<number>();
+  {
+    const seenValues = new Set<number>();
+    for (const c of cards) {
+      if (!seenValues.has(c.value)) {
+        seenValues.add(c.value);
+        wordImagePictureIds.add(c.id);
+      }
+    }
+  }
 
   return (
     <div className="max-w-2xl w-full space-y-4 animate-in fade-in duration-300 -mx-2 px-2 sm:mx-auto sm:px-0">
@@ -1330,37 +1403,32 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         onHelp={() => setInfoModal('rules')}
         className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
       />
-      {/* Top controls — single line */}
-      <GameActionBar placement="primary" className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
-
-        <HintButton
-          used={tipsUsed}
-          canRequest={!lockBoard && (tipsUsed < MAX_TIPS || canEarnExtraTip)}
-          isShowingRewardedTip={isShowingRewardedTip}
-          canShowRewardedTip={canEarnExtraTip}
-          onClick={() => tipsUsed < MAX_TIPS ? handleTip() : handleRewardedTip()}
-        />
-
-        {/* Mode toggle — game-specific display option */}
-        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 shrink-0">
+      {/* Top controls — display mode switch */}
+      <GameActionBar placement="primary" className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 px-1.5 text-xs sm:px-2">
+        <div className="grid w-full grid-cols-5 gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 sm:mx-auto sm:max-w-md">
           {([
-            { id: 'image'  as DisplayMode, title: '\u{1F3B4}' },
-            { id: 'number' as DisplayMode, title: '123' },
-            { id: 'alpha'  as DisplayMode, title: 'ABC' },
+            { id: 'image'      as DisplayMode, label: '\u{1F3B4}', tooltip: 'Image mode' },
+            { id: 'number'     as DisplayMode, label: '123'    , tooltip: 'Number mode' },
+            { id: 'alpha'      as DisplayMode, label: 'ABC'    , tooltip: 'Alpha mode' },
+            { id: 'word'       as DisplayMode, label: 'Word'   , tooltip: 'Word mode' },
+            { id: 'word-image' as DisplayMode, label: 'Word+Pic', tooltip: 'Word ↔ Image mode' },
           ] as const).map(m => (
             <button
               key={m.id}
               type="button"
               onClick={() => setDisplayMode(m.id)}
+              aria-label={m.tooltip}
+              aria-pressed={displayMode === m.id}
+              style={{ minWidth: 0 }}
               className={[
-                'px-1.5 py-0.5 rounded-md text-[10px] font-bold transition-all',
+                'min-w-0 w-full px-0.5 py-1.5 rounded-md text-[10px] font-bold leading-none whitespace-nowrap transition-all sm:text-xs',
                 displayMode === m.id
                   ? 'bg-background text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               ].join(' ')}
-              title={m.id === 'image' ? 'Image mode' : m.id === 'number' ? 'Number mode' : 'Alpha mode'}
+              title={m.tooltip}
             >
-              {m.title}
+              {m.label}
             </button>
           ))}
         </div>
@@ -1442,6 +1510,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
             displayMode={displayMode}
             hinted={hintedIds.includes(card.id)}
             fillHeight={gridSize === 4 || gridSize === 6 || gridSize === 8}
+            isPictureFace={wordImagePictureIds.has(card.id)}
           />
         ))}
       </div>
@@ -1457,6 +1526,14 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           { key: "pairs", icon: Trophy, value: `${matchedCount}/${totalPairs}`, suffix: "matched" },
         ]}
       >
+        <HintButton
+          used={tipsUsed}
+          canRequest={!lockBoard && (tipsUsed < MAX_TIPS || canEarnExtraTip)}
+          isShowingRewardedTip={isShowingRewardedTip}
+          canShowRewardedTip={canEarnExtraTip}
+          onClick={() => tipsUsed < MAX_TIPS ? handleTip() : handleRewardedTip()}
+        />
+
         <Button
           variant="ghost"
           size="icon"
@@ -1489,7 +1566,11 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           ? <>Theme: {theme.name} · <button onClick={() => setLocation('/themes')} className="underline underline-offset-2 hover:text-foreground transition-colors">Change</button></>
           : displayMode === 'number'
             ? 'Number mode · 1 – 32'
-            : 'Alpha mode · A–Z + a–f'
+            : displayMode === 'alpha'
+              ? 'Alpha mode · A–Z + a–f'
+              : displayMode === 'word'
+                ? 'Word mode · 32 short words'
+                : 'Word ↔ Image mode · match each word to its picture'
         }
       </p>
       {infoDialogs}
