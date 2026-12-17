@@ -345,7 +345,10 @@ export default function SnakePage() {
     setGame(updated);
     setRunFinished(true);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordSnakeCompletion(profileId, current.difficulty, SNAKE_LEVELS[current.difficulty].foods, finalState.foodsEaten, finalState.moves, elapsedRef.current, finalState.score, won);
     localStorage.removeItem(SAVE_KEY);

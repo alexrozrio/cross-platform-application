@@ -204,7 +204,10 @@ export default function ShikakuPage() {
     setRunFinished(true);
     setDrag(null); dragRef.current = null;
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = SHIKAKU_LEVELS[current.difficulty];
     recordShikakuCompletion(profileId, current.difficulty, current.puzzle.clues.length || level.maxRects, finalBoard.placedRects.length, elapsedRef.current, score, won);

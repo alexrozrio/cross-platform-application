@@ -224,7 +224,10 @@ export default function AnimalEscapePage() {
     setRunFinished(true);
     setSelectedPiece(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = ANIMAL_ESCAPE_LEVELS[current.difficulty];
     recordAnimalEscapeCompletion(profileId, current.difficulty, level.animals, finalState.moves, elapsedRef.current, score, won);

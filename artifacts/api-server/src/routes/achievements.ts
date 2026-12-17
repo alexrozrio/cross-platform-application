@@ -28,8 +28,60 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
     return;
   }
 
-  // ── Sudoku data ────────────────────────────────────────────────────────────
-  const completedSudoku = await db
+  // Every table is queried in parallel — this endpoint runs immediately after
+  // a game completes, and sequential queries delayed the unlock modal.
+  const [
+    completedSudoku,
+    dailyRows,
+    profileRow,
+    completedMemory,
+    completedJigsaw,
+    completedWordSearch,
+    completedMinesweeper,
+    completedSlidePuzzle,
+    completedGame2048,
+    completedJumble,
+    completedSnake,
+    completedPipeConnect,
+    completedBallRoll,
+    completedMaze,
+    completedMathsOperator,
+    completedLightConnect,
+    completedAptitude,
+    completedBoxPush,
+    completedLiquidTube,
+    completedBallSort,
+    completedNumberSums,
+    completedNonogram,
+    completedFindNumber,
+    completedSolitaire,
+    completedSpider,
+    completedFreecell,
+    completedPyramid,
+    completedTripeaks,
+    completedCrescent,
+    completedColorLoops,
+    completedColorFill,
+    completedColorBalls,
+    completedTens,
+    completedCrossword,
+    completedNumberSearch,
+    completedNumberPath,
+    completedColorConnect,
+    completedMastermind,
+    completedTypingRush,
+    completedShikaku,
+    completedRingSort,
+    completedBoltSort,
+    completedTrafficJam,
+    completedParkingLot,
+    completedAnimalEscape,
+    completedOddImages,
+    completedMemoryOrder,
+    completedMahjong,
+    completedQuiz,
+  ] = await Promise.all([
+    db
     .select({
       difficulty: puzzlesTable.difficulty,
       gridSize:   puzzlesTable.gridSize,
@@ -39,15 +91,500 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
     })
     .from(gamesTable)
     .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed")));
-
-  const dailyRows = await db
+    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed"))),
+    db
     .select({ puzzleId: gamesTable.puzzleId })
     .from(gamesTable)
     .innerJoin(dailyChallengesTable, eq(gamesTable.puzzleId, dailyChallengesTable.puzzleId))
-    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed")));
+    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed"))),
+    db.select().from(profilesTable).where(eq(profilesTable.id, profileId)),
+    db
+    .select({
+      gridSize:       memoryGamesTable.gridSize,
+      elapsedSeconds: memoryGamesTable.elapsedSeconds,
+      flips:          memoryGamesTable.flips,
+    })
+    .from(memoryGamesTable)
+    .where(and(eq(memoryGamesTable.profileId, profileId), eq(memoryGamesTable.status, "completed"))),
+    db
+    .select({
+      gridSize: jigsawGamesTable.gridSize,
+      level: jigsawGamesTable.level,
+      elapsedSeconds: jigsawGamesTable.elapsedSeconds,
+      dailyDate: jigsawGamesTable.dailyDate,
+      tipsUsed: jigsawGamesTable.tipsUsed,
+    })
+    .from(jigsawGamesTable)
+    .where(and(eq(jigsawGamesTable.profileId, profileId), eq(jigsawGamesTable.status, "completed"))),
+    db.select({
+    difficulty: wordSearchGamesTable.difficulty,
+    theme: wordSearchGamesTable.theme,
+    elapsedSeconds: wordSearchGamesTable.elapsedSeconds,
+    tipsUsed: wordSearchGamesTable.tipsUsed,
+    dailyDate: wordSearchGamesTable.dailyDate,
+  }).from(wordSearchGamesTable).where(and(
+    eq(wordSearchGamesTable.profileId, profileId), eq(wordSearchGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: minesweeperGamesTable.difficulty,
+    elapsedSeconds: minesweeperGamesTable.elapsedSeconds,
+    mistakes: minesweeperGamesTable.mistakes,
+    hintsUsed: minesweeperGamesTable.hintsUsed,
+    points: minesweeperGamesTable.points,
+    dailyDate: minesweeperGamesTable.dailyDate,
+  }).from(minesweeperGamesTable).where(and(
+    eq(minesweeperGamesTable.profileId, profileId), eq(minesweeperGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: slidePuzzleGamesTable.difficulty,
+    tileStyle: slidePuzzleGamesTable.tileStyle,
+    elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds,
+    hintsUsed: slidePuzzleGamesTable.hintsUsed,
+    points: slidePuzzleGamesTable.points,
+    dailyDate: slidePuzzleGamesTable.dailyDate,
+  }).from(slidePuzzleGamesTable).where(and(
+    eq(slidePuzzleGamesTable.profileId, profileId), eq(slidePuzzleGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: game2048GamesTable.difficulty,
+    elapsedSeconds: game2048GamesTable.elapsedSeconds,
+    moves: game2048GamesTable.moves,
+    maxTile: game2048GamesTable.maxTile,
+    points: game2048GamesTable.points,
+    dailyDate: game2048GamesTable.dailyDate,
+  }).from(game2048GamesTable).where(and(
+    eq(game2048GamesTable.profileId, profileId), eq(game2048GamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: jumbleGamesTable.difficulty,
+    elapsedSeconds: jumbleGamesTable.elapsedSeconds,
+    correct: jumbleGamesTable.correct,
+    questions: jumbleGamesTable.questions,
+    points: jumbleGamesTable.points,
+    dailyDate: jumbleGamesTable.dailyDate,
+    xpEarned: jumbleGamesTable.xpEarned,
+  }).from(jumbleGamesTable).where(and(
+    eq(jumbleGamesTable.profileId, profileId), eq(jumbleGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: snakeGamesTable.difficulty,
+    foods: snakeGamesTable.foods,
+    foodEaten: snakeGamesTable.foodEaten,
+    elapsedSeconds: snakeGamesTable.elapsedSeconds,
+    points: snakeGamesTable.points,
+    dailyDate: snakeGamesTable.dailyDate,
+  }).from(snakeGamesTable).where(and(
+    eq(snakeGamesTable.profileId, profileId), eq(snakeGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: pipeConnectGamesTable.difficulty,
+    size: pipeConnectGamesTable.size,
+    won: pipeConnectGamesTable.won,
+    moves: pipeConnectGamesTable.moves,
+    elapsedSeconds: pipeConnectGamesTable.elapsedSeconds,
+    points: pipeConnectGamesTable.points,
+    dailyDate: pipeConnectGamesTable.dailyDate,
+  }).from(pipeConnectGamesTable).where(and(
+    eq(pipeConnectGamesTable.profileId, profileId), eq(pipeConnectGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: ballRollGamesTable.difficulty,
+    cells: ballRollGamesTable.cells,
+    won: ballRollGamesTable.won,
+    moves: ballRollGamesTable.moves,
+    elapsedSeconds: ballRollGamesTable.elapsedSeconds,
+    dailyDate: ballRollGamesTable.dailyDate,
+  }).from(ballRollGamesTable).where(and(
+    eq(ballRollGamesTable.profileId, profileId), eq(ballRollGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: mazeGamesTable.difficulty,
+    size: mazeGamesTable.size,
+    won: mazeGamesTable.won,
+    moves: mazeGamesTable.moves,
+    elapsedSeconds: mazeGamesTable.elapsedSeconds,
+    dailyDate: mazeGamesTable.dailyDate,
+  }).from(mazeGamesTable).where(and(
+    eq(mazeGamesTable.profileId, profileId), eq(mazeGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: mathsOperatorGamesTable.difficulty,
+    elapsedSeconds: mathsOperatorGamesTable.elapsedSeconds,
+    correct: mathsOperatorGamesTable.correct,
+    questions: mathsOperatorGamesTable.questions,
+    points: mathsOperatorGamesTable.points,
+    dailyDate: mathsOperatorGamesTable.dailyDate,
+    xpEarned: mathsOperatorGamesTable.xpEarned,
+  }).from(mathsOperatorGamesTable).where(and(
+    eq(mathsOperatorGamesTable.profileId, profileId), eq(mathsOperatorGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: lightConnectGamesTable.difficulty,
+    size: lightConnectGamesTable.size,
+    won: lightConnectGamesTable.won,
+    moves: lightConnectGamesTable.moves,
+    elapsedSeconds: lightConnectGamesTable.elapsedSeconds,
+    points: lightConnectGamesTable.points,
+    dailyDate: lightConnectGamesTable.dailyDate,
+  }).from(lightConnectGamesTable).where(and(
+    eq(lightConnectGamesTable.profileId, profileId), eq(lightConnectGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: aptitudeGamesTable.difficulty,
+    elapsedSeconds: aptitudeGamesTable.elapsedSeconds,
+    correct: aptitudeGamesTable.correct,
+    questions: aptitudeGamesTable.questions,
+    points: aptitudeGamesTable.points,
+    dailyDate: aptitudeGamesTable.dailyDate,
+    xpEarned: aptitudeGamesTable.xpEarned,
+  }).from(aptitudeGamesTable).where(and(
+    eq(aptitudeGamesTable.profileId, profileId), eq(aptitudeGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: boxPushGamesTable.difficulty,
+    boxes: boxPushGamesTable.boxes,
+    won: boxPushGamesTable.won,
+    moves: boxPushGamesTable.moves,
+    pushes: boxPushGamesTable.pushes,
+    elapsedSeconds: boxPushGamesTable.elapsedSeconds,
+    points: boxPushGamesTable.points,
+    dailyDate: boxPushGamesTable.dailyDate,
+  }).from(boxPushGamesTable).where(and(
+    eq(boxPushGamesTable.profileId, profileId), eq(boxPushGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: liquidTubeGamesTable.difficulty,
+    colors: liquidTubeGamesTable.colors,
+    won: liquidTubeGamesTable.won,
+    moves: liquidTubeGamesTable.moves,
+    elapsedSeconds: liquidTubeGamesTable.elapsedSeconds,
+    points: liquidTubeGamesTable.points,
+    dailyDate: liquidTubeGamesTable.dailyDate,
+  }).from(liquidTubeGamesTable).where(and(
+    eq(liquidTubeGamesTable.profileId, profileId), eq(liquidTubeGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: ballSortGamesTable.difficulty,
+    colors: ballSortGamesTable.colors,
+    won: ballSortGamesTable.won,
+    moves: ballSortGamesTable.moves,
+    elapsedSeconds: ballSortGamesTable.elapsedSeconds,
+    points: ballSortGamesTable.points,
+    dailyDate: ballSortGamesTable.dailyDate,
+  }).from(ballSortGamesTable).where(and(
+    eq(ballSortGamesTable.profileId, profileId), eq(ballSortGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: numberSumsGamesTable.difficulty,
+    size: numberSumsGamesTable.size,
+    won: numberSumsGamesTable.won,
+    moves: numberSumsGamesTable.moves,
+    elapsedSeconds: numberSumsGamesTable.elapsedSeconds,
+    points: numberSumsGamesTable.points,
+    dailyDate: numberSumsGamesTable.dailyDate,
+  }).from(numberSumsGamesTable).where(and(
+    eq(numberSumsGamesTable.profileId, profileId), eq(numberSumsGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: nonogramGamesTable.difficulty,
+    size: nonogramGamesTable.size,
+    won: nonogramGamesTable.won,
+    moves: nonogramGamesTable.moves,
+    elapsedSeconds: nonogramGamesTable.elapsedSeconds,
+    points: nonogramGamesTable.points,
+    dailyDate: nonogramGamesTable.dailyDate,
+  }).from(nonogramGamesTable).where(and(
+    eq(nonogramGamesTable.profileId, profileId), eq(nonogramGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: findNumberGamesTable.difficulty,
+    size: findNumberGamesTable.size,
+    won: findNumberGamesTable.won,
+    moves: findNumberGamesTable.moves,
+    elapsedSeconds: findNumberGamesTable.elapsedSeconds,
+    points: findNumberGamesTable.points,
+    dailyDate: findNumberGamesTable.dailyDate,
+  }).from(findNumberGamesTable).where(and(
+    eq(findNumberGamesTable.profileId, profileId), eq(findNumberGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: solitaireGamesTable.difficulty,
+    size: solitaireGamesTable.size,
+    won: solitaireGamesTable.won,
+    moves: solitaireGamesTable.moves,
+    elapsedSeconds: solitaireGamesTable.elapsedSeconds,
+    points: solitaireGamesTable.points,
+    dailyDate: solitaireGamesTable.dailyDate,
+  }).from(solitaireGamesTable).where(and(
+    eq(solitaireGamesTable.profileId, profileId), eq(solitaireGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: spiderGamesTable.difficulty,
+    size: spiderGamesTable.size,
+    won: spiderGamesTable.won,
+    moves: spiderGamesTable.moves,
+    elapsedSeconds: spiderGamesTable.elapsedSeconds,
+    points: spiderGamesTable.points,
+    dailyDate: spiderGamesTable.dailyDate,
+  }).from(spiderGamesTable).where(and(
+    eq(spiderGamesTable.profileId, profileId), eq(spiderGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: freecellGamesTable.difficulty,
+    size: freecellGamesTable.size,
+    won: freecellGamesTable.won,
+    moves: freecellGamesTable.moves,
+    elapsedSeconds: freecellGamesTable.elapsedSeconds,
+    points: freecellGamesTable.points,
+    dailyDate: freecellGamesTable.dailyDate,
+  }).from(freecellGamesTable).where(and(
+    eq(freecellGamesTable.profileId, profileId), eq(freecellGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: pyramidGamesTable.difficulty,
+    size: pyramidGamesTable.size,
+    won: pyramidGamesTable.won,
+    moves: pyramidGamesTable.moves,
+    elapsedSeconds: pyramidGamesTable.elapsedSeconds,
+    points: pyramidGamesTable.points,
+    dailyDate: pyramidGamesTable.dailyDate,
+  }).from(pyramidGamesTable).where(and(
+    eq(pyramidGamesTable.profileId, profileId), eq(pyramidGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: tripeaksGamesTable.difficulty,
+    size: tripeaksGamesTable.size,
+    won: tripeaksGamesTable.won,
+    moves: tripeaksGamesTable.moves,
+    elapsedSeconds: tripeaksGamesTable.elapsedSeconds,
+    points: tripeaksGamesTable.points,
+    dailyDate: tripeaksGamesTable.dailyDate,
+  }).from(tripeaksGamesTable).where(and(
+    eq(tripeaksGamesTable.profileId, profileId), eq(tripeaksGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: crescentGamesTable.difficulty,
+    size: crescentGamesTable.size,
+    won: crescentGamesTable.won,
+    moves: crescentGamesTable.moves,
+    elapsedSeconds: crescentGamesTable.elapsedSeconds,
+    points: crescentGamesTable.points,
+    dailyDate: crescentGamesTable.dailyDate,
+  }).from(crescentGamesTable).where(and(
+    eq(crescentGamesTable.profileId, profileId), eq(crescentGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: colorLoopsGamesTable.difficulty,
+    pairs: colorLoopsGamesTable.pairs,
+    won: colorLoopsGamesTable.won,
+    moves: colorLoopsGamesTable.moves,
+    elapsedSeconds: colorLoopsGamesTable.elapsedSeconds,
+    points: colorLoopsGamesTable.points,
+    dailyDate: colorLoopsGamesTable.dailyDate,
+  }).from(colorLoopsGamesTable).where(and(
+    eq(colorLoopsGamesTable.profileId, profileId), eq(colorLoopsGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: colorFillGamesTable.difficulty,
+    regions: colorFillGamesTable.regions,
+    won: colorFillGamesTable.won,
+    moves: colorFillGamesTable.moves,
+    elapsedSeconds: colorFillGamesTable.elapsedSeconds,
+    points: colorFillGamesTable.points,
+    dailyDate: colorFillGamesTable.dailyDate,
+  }).from(colorFillGamesTable).where(and(
+    eq(colorFillGamesTable.profileId, profileId), eq(colorFillGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: colorBallsGamesTable.difficulty,
+    moves: colorBallsGamesTable.moves,
+    won: colorBallsGamesTable.won,
+    elapsedSeconds: colorBallsGamesTable.elapsedSeconds,
+    dailyDate: colorBallsGamesTable.dailyDate,
+  }).from(colorBallsGamesTable).where(and(
+    eq(colorBallsGamesTable.profileId, profileId), eq(colorBallsGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: tensGamesTable.difficulty,
+    moves: tensGamesTable.moves,
+    won: tensGamesTable.won,
+    elapsedSeconds: tensGamesTable.elapsedSeconds,
+    dailyDate: tensGamesTable.dailyDate,
+  }).from(tensGamesTable).where(and(
+    eq(tensGamesTable.profileId, profileId), eq(tensGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: crosswordGamesTable.difficulty,
+    moves: crosswordGamesTable.moves,
+    won: crosswordGamesTable.won,
+    elapsedSeconds: crosswordGamesTable.elapsedSeconds,
+    dailyDate: crosswordGamesTable.dailyDate,
+  }).from(crosswordGamesTable).where(and(
+    eq(crosswordGamesTable.profileId, profileId), eq(crosswordGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: numberSearchGamesTable.difficulty,
+    elapsedSeconds: numberSearchGamesTable.elapsedSeconds,
+    tipsUsed: numberSearchGamesTable.tipsUsed,
+    dailyDate: numberSearchGamesTable.dailyDate,
+  }).from(numberSearchGamesTable).where(and(
+    eq(numberSearchGamesTable.profileId, profileId), eq(numberSearchGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: numberPathGamesTable.difficulty,
+    elapsedSeconds: numberPathGamesTable.elapsedSeconds,
+    tipsUsed: numberPathGamesTable.tipsUsed,
+    dailyDate: numberPathGamesTable.dailyDate,
+  }).from(numberPathGamesTable).where(and(
+    eq(numberPathGamesTable.profileId, profileId), eq(numberPathGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: colorConnectGamesTable.difficulty,
+    elapsedSeconds: colorConnectGamesTable.elapsedSeconds,
+    tipsUsed: colorConnectGamesTable.tipsUsed,
+    dailyDate: colorConnectGamesTable.dailyDate,
+  }).from(colorConnectGamesTable).where(and(
+    eq(colorConnectGamesTable.profileId, profileId), eq(colorConnectGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: mastermindGamesTable.difficulty,
+    elapsedSeconds: mastermindGamesTable.elapsedSeconds,
+    tipsUsed: mastermindGamesTable.tipsUsed,
+    dailyDate: mastermindGamesTable.dailyDate,
+  }).from(mastermindGamesTable).where(and(
+    eq(mastermindGamesTable.profileId, profileId),
+    eq(mastermindGamesTable.status, "completed"),
+    eq(mastermindGamesTable.solved, true),
+  )),
+    db.select({
+    difficulty: typingRushGamesTable.difficulty,
+    elapsedSeconds: typingRushGamesTable.elapsedSeconds,
+    promptsCompleted: typingRushGamesTable.promptsCompleted,
+    correctChars: typingRushGamesTable.correctChars,
+    mistakes: typingRushGamesTable.mistakes,
+    tipsUsed: typingRushGamesTable.tipsUsed,
+    dailyDate: typingRushGamesTable.dailyDate,
+  }).from(typingRushGamesTable).where(and(
+    eq(typingRushGamesTable.profileId, profileId), eq(typingRushGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: shikakuGamesTable.difficulty,
+    clues: shikakuGamesTable.clues,
+    won: shikakuGamesTable.won,
+    moves: shikakuGamesTable.moves,
+    elapsedSeconds: shikakuGamesTable.elapsedSeconds,
+    points: shikakuGamesTable.points,
+    dailyDate: shikakuGamesTable.dailyDate,
+  }).from(shikakuGamesTable).where(and(
+    eq(shikakuGamesTable.profileId, profileId), eq(shikakuGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: ringSortGamesTable.difficulty,
+    colors: ringSortGamesTable.colors,
+    won: ringSortGamesTable.won,
+    moves: ringSortGamesTable.moves,
+    elapsedSeconds: ringSortGamesTable.elapsedSeconds,
+    points: ringSortGamesTable.points,
+    dailyDate: ringSortGamesTable.dailyDate,
+  }).from(ringSortGamesTable).where(and(
+    eq(ringSortGamesTable.profileId, profileId), eq(ringSortGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: boltSortGamesTable.difficulty,
+    colors: boltSortGamesTable.colors,
+    won: boltSortGamesTable.won,
+    moves: boltSortGamesTable.moves,
+    elapsedSeconds: boltSortGamesTable.elapsedSeconds,
+    points: boltSortGamesTable.points,
+    dailyDate: boltSortGamesTable.dailyDate,
+  }).from(boltSortGamesTable).where(and(
+    eq(boltSortGamesTable.profileId, profileId), eq(boltSortGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: trafficJamGamesTable.difficulty,
+    cars: trafficJamGamesTable.cars,
+    won: trafficJamGamesTable.won,
+    moves: trafficJamGamesTable.moves,
+    elapsedSeconds: trafficJamGamesTable.elapsedSeconds,
+    points: trafficJamGamesTable.points,
+    dailyDate: trafficJamGamesTable.dailyDate,
+  }).from(trafficJamGamesTable).where(and(
+    eq(trafficJamGamesTable.profileId, profileId), eq(trafficJamGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: parkingLotGamesTable.difficulty,
+    vehicles: parkingLotGamesTable.vehicles,
+    won: parkingLotGamesTable.won,
+    moves: parkingLotGamesTable.moves,
+    elapsedSeconds: parkingLotGamesTable.elapsedSeconds,
+    points: parkingLotGamesTable.points,
+    dailyDate: parkingLotGamesTable.dailyDate,
+  }).from(parkingLotGamesTable).where(and(
+    eq(parkingLotGamesTable.profileId, profileId), eq(parkingLotGamesTable.status, "completed"),
+  )),
+    db.select({
+    difficulty: animalEscapeGamesTable.difficulty,
+    animals: animalEscapeGamesTable.animals,
+    won: animalEscapeGamesTable.won,
+    moves: animalEscapeGamesTable.moves,
+    elapsedSeconds: animalEscapeGamesTable.elapsedSeconds,
+    points: animalEscapeGamesTable.points,
+    dailyDate: animalEscapeGamesTable.dailyDate,
+  }).from(animalEscapeGamesTable).where(and(
+    eq(animalEscapeGamesTable.profileId, profileId), eq(animalEscapeGamesTable.status, "completed"),
+  )),
+    db.select({
+    level: oddImageGamesTable.level,
+    theme: oddImageGamesTable.theme,
+    elapsedSeconds: oddImageGamesTable.elapsedSeconds,
+    questions: oddImageGamesTable.questions,
+    correct: oddImageGamesTable.correct,
+    won: oddImageGamesTable.won,
+    xpEarned: oddImageGamesTable.xpEarned,
+    dailyDate: oddImageGamesTable.dailyDate,
+  }).from(oddImageGamesTable).where(and(
+    eq(oddImageGamesTable.profileId, profileId), eq(oddImageGamesTable.status, "completed"),
+  )),
+    db.select({
+    level: memoryOrderGamesTable.level,
+    theme: memoryOrderGamesTable.theme,
+    elapsedSeconds: memoryOrderGamesTable.elapsedSeconds,
+    questions: memoryOrderGamesTable.questions,
+    correct: memoryOrderGamesTable.correct,
+    won: memoryOrderGamesTable.won,
+    xpEarned: memoryOrderGamesTable.xpEarned,
+    dailyDate: memoryOrderGamesTable.dailyDate,
+  }).from(memoryOrderGamesTable).where(and(
+    eq(memoryOrderGamesTable.profileId, profileId), eq(memoryOrderGamesTable.status, "completed"),
+  )),
+    db.select({
+    level: mahjongGamesTable.level,
+    elapsedSeconds: mahjongGamesTable.elapsedSeconds,
+    hintsUsed: mahjongGamesTable.hintsUsed,
+    undos: mahjongGamesTable.undos,
+    won: mahjongGamesTable.won,
+    xpEarned: mahjongGamesTable.xpEarned,
+    dailyDate: mahjongGamesTable.dailyDate,
+  }).from(mahjongGamesTable).where(and(
+    eq(mahjongGamesTable.profileId, profileId), eq(mahjongGamesTable.status, "completed"),
+  )),
+    db.select({
+    subject: quizGamesTable.subject,
+    level: quizGamesTable.level,
+    questions: quizGamesTable.questions,
+    correct: quizGamesTable.correct,
+    elapsedSeconds: quizGamesTable.elapsedSeconds,
+    points: quizGamesTable.points,
+    dailyDate: quizGamesTable.dailyDate,
+  }).from(quizGamesTable).where(and(
+    eq(quizGamesTable.profileId, profileId), eq(quizGamesTable.status, "completed"),
+  )),
+  ]);
+  const [profile] = profileRow;
 
-  const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
+  // ── Sudoku data ────────────────────────────────────────────────────────────
+
+
 
   const totalWins  = completedSudoku.length;
   const dailyCount = dailyRows.length;
@@ -102,14 +639,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const speed16x16Count = sudoku16x16Games.filter(g => g.elapsedSeconds < 900).length;
 
   // ── Memory Match data ──────────────────────────────────────────────────────
-  const completedMemory = await db
-    .select({
-      gridSize:       memoryGamesTable.gridSize,
-      elapsedSeconds: memoryGamesTable.elapsedSeconds,
-      flips:          memoryGamesTable.flips,
-    })
-    .from(memoryGamesTable)
-    .where(and(eq(memoryGamesTable.profileId, profileId), eq(memoryGamesTable.status, "completed")));
 
   const totalMemoryWins = completedMemory.length;
   const memoryStreak    = profile?.memoryStreak ?? 0;
@@ -144,26 +673,7 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const memoryAllGrids  = hasMemory2x2 && memory4x4Games.length > 0 && hasMemory6x6 && has8x8;
 
   // ── Jigsaw achievements ────────────────────────────────────────────────────
-  const completedJigsaw = await db
-    .select({
-      gridSize: jigsawGamesTable.gridSize,
-      level: jigsawGamesTable.level,
-      elapsedSeconds: jigsawGamesTable.elapsedSeconds,
-      dailyDate: jigsawGamesTable.dailyDate,
-      tipsUsed: jigsawGamesTable.tipsUsed,
-    })
-    .from(jigsawGamesTable)
-    .where(and(eq(jigsawGamesTable.profileId, profileId), eq(jigsawGamesTable.status, "completed")));
 
-  const completedWordSearch = await db.select({
-    difficulty: wordSearchGamesTable.difficulty,
-    theme: wordSearchGamesTable.theme,
-    elapsedSeconds: wordSearchGamesTable.elapsedSeconds,
-    tipsUsed: wordSearchGamesTable.tipsUsed,
-    dailyDate: wordSearchGamesTable.dailyDate,
-  }).from(wordSearchGamesTable).where(and(
-    eq(wordSearchGamesTable.profileId, profileId), eq(wordSearchGamesTable.status, "completed"),
-  ));
   const wordSearchWins = completedWordSearch.length;
   const wordSearchDailyCount = new Set(completedWordSearch.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
   const wordSearchThemeCount = new Set(completedWordSearch.map(({ theme }) => theme)).size;
@@ -172,16 +682,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastWordSearch = (difficulty: string, maxTime: number) => completedWordSearch.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Minesweeper data ──────────────────────────────────────────────────────
-  const completedMinesweeper = await db.select({
-    difficulty: minesweeperGamesTable.difficulty,
-    elapsedSeconds: minesweeperGamesTable.elapsedSeconds,
-    mistakes: minesweeperGamesTable.mistakes,
-    hintsUsed: minesweeperGamesTable.hintsUsed,
-    points: minesweeperGamesTable.points,
-    dailyDate: minesweeperGamesTable.dailyDate,
-  }).from(minesweeperGamesTable).where(and(
-    eq(minesweeperGamesTable.profileId, profileId), eq(minesweeperGamesTable.status, "completed"),
-  ));
   const minesweeperWins = completedMinesweeper.filter((game) => (game.points ?? 0) > 0);
   const minesweeperWinCount = minesweeperWins.length;
   const minesweeperDifficultyCount = new Set(minesweeperWins.map(({ difficulty }) => difficulty)).size;
@@ -191,16 +691,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastMinesweeper = (difficulty: string, maxTime: number) => minesweeperWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Slide Puzzle data ─────────────────────────────────────────────────────
-  const completedSlidePuzzle = await db.select({
-    difficulty: slidePuzzleGamesTable.difficulty,
-    tileStyle: slidePuzzleGamesTable.tileStyle,
-    elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds,
-    hintsUsed: slidePuzzleGamesTable.hintsUsed,
-    points: slidePuzzleGamesTable.points,
-    dailyDate: slidePuzzleGamesTable.dailyDate,
-  }).from(slidePuzzleGamesTable).where(and(
-    eq(slidePuzzleGamesTable.profileId, profileId), eq(slidePuzzleGamesTable.status, "completed"),
-  ));
   const slidePuzzleWins = completedSlidePuzzle.filter((game) => (game.points ?? 0) > 0);
   const slidePuzzleWinCount = slidePuzzleWins.length;
   const slidePuzzleDifficultyCount = new Set(slidePuzzleWins.map(({ difficulty }) => difficulty)).size;
@@ -210,16 +700,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastSlidePuzzle = (difficulty: string, maxTime: number) => slidePuzzleWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── 2048 data ────────────────────────────────────────────────────────────
-  const completedGame2048 = await db.select({
-    difficulty: game2048GamesTable.difficulty,
-    elapsedSeconds: game2048GamesTable.elapsedSeconds,
-    moves: game2048GamesTable.moves,
-    maxTile: game2048GamesTable.maxTile,
-    points: game2048GamesTable.points,
-    dailyDate: game2048GamesTable.dailyDate,
-  }).from(game2048GamesTable).where(and(
-    eq(game2048GamesTable.profileId, profileId), eq(game2048GamesTable.status, "completed"),
-  ));
   const game2048Wins = completedGame2048.filter((game) => (game.maxTile ?? 0) >= (GAME_2048_TARGET_TILES[game.difficulty] ?? GAME_2048_TARGET_TILES["4x4"]));
   const game2048WinCount = game2048Wins.length;
   const game2048DifficultyCount = new Set(game2048Wins.map(({ difficulty }) => difficulty)).size;
@@ -228,17 +708,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastGame2048 = (difficulty: string, maxTime: number) => game2048Wins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Jumble Words data ────────────────────────────────────────────────────
-  const completedJumble = await db.select({
-    difficulty: jumbleGamesTable.difficulty,
-    elapsedSeconds: jumbleGamesTable.elapsedSeconds,
-    correct: jumbleGamesTable.correct,
-    questions: jumbleGamesTable.questions,
-    points: jumbleGamesTable.points,
-    dailyDate: jumbleGamesTable.dailyDate,
-    xpEarned: jumbleGamesTable.xpEarned,
-  }).from(jumbleGamesTable).where(and(
-    eq(jumbleGamesTable.profileId, profileId), eq(jumbleGamesTable.status, "completed"),
-  ));
   const jumbleWins = completedJumble.filter((game) => quizStyleWon(game.xpEarned));
   const jumbleWinCount = jumbleWins.length;
   const jumbleDifficultyCount = new Set(jumbleWins.map(({ difficulty }) => difficulty)).size;
@@ -247,16 +716,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastJumble = (difficulty: string, maxTime: number) => jumbleWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Snake data ──────────────────────────────────────────────────────────
-  const completedSnake = await db.select({
-    difficulty: snakeGamesTable.difficulty,
-    foods: snakeGamesTable.foods,
-    foodEaten: snakeGamesTable.foodEaten,
-    elapsedSeconds: snakeGamesTable.elapsedSeconds,
-    points: snakeGamesTable.points,
-    dailyDate: snakeGamesTable.dailyDate,
-  }).from(snakeGamesTable).where(and(
-    eq(snakeGamesTable.profileId, profileId), eq(snakeGamesTable.status, "completed"),
-  ));
   const snakeWins = completedSnake.filter((game) => (game.foodEaten ?? 0) >= ((game.foods ?? 0) > 0 ? (game.foods ?? 0) : (SNAKE_TARGET_FOODS[game.difficulty] ?? Number.MAX_SAFE_INTEGER)));
   const snakeWinCount = snakeWins.length;
   const snakeDifficultyCount = new Set(snakeWins.map(({ difficulty }) => difficulty)).size;
@@ -265,17 +724,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastSnake = (difficulty: string, maxTime: number) => snakeWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Pipe Connect data ─────────────────────────────────────────────────────
-  const completedPipeConnect = await db.select({
-    difficulty: pipeConnectGamesTable.difficulty,
-    size: pipeConnectGamesTable.size,
-    won: pipeConnectGamesTable.won,
-    moves: pipeConnectGamesTable.moves,
-    elapsedSeconds: pipeConnectGamesTable.elapsedSeconds,
-    points: pipeConnectGamesTable.points,
-    dailyDate: pipeConnectGamesTable.dailyDate,
-  }).from(pipeConnectGamesTable).where(and(
-    eq(pipeConnectGamesTable.profileId, profileId), eq(pipeConnectGamesTable.status, "completed"),
-  ));
   const pipeConnectWins = completedPipeConnect.filter((game) => game.won === 1);
   const pipeConnectWinCount = pipeConnectWins.length;
   const pipeConnectDifficultyCount = new Set(pipeConnectWins.map(({ difficulty }) => difficulty)).size;
@@ -284,16 +732,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastPipeConnect = (difficulty: string, maxTime: number) => pipeConnectWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Ball Roll data ────────────────────────────────────────────────────────
-  const completedBallRoll = await db.select({
-    difficulty: ballRollGamesTable.difficulty,
-    cells: ballRollGamesTable.cells,
-    won: ballRollGamesTable.won,
-    moves: ballRollGamesTable.moves,
-    elapsedSeconds: ballRollGamesTable.elapsedSeconds,
-    dailyDate: ballRollGamesTable.dailyDate,
-  }).from(ballRollGamesTable).where(and(
-    eq(ballRollGamesTable.profileId, profileId), eq(ballRollGamesTable.status, "completed"),
-  ));
   const ballRollWins = completedBallRoll.filter((game) => game.won === 1);
   const ballRollWinCount = ballRollWins.length;
   const ballRollDifficultyCount = new Set(ballRollWins.map(({ difficulty }) => difficulty)).size;
@@ -302,16 +740,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastBallRoll = (difficulty: string, maxTime: number) => ballRollWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Maze data ────────────────────────────────────────────────────────────
-  const completedMaze = await db.select({
-    difficulty: mazeGamesTable.difficulty,
-    size: mazeGamesTable.size,
-    won: mazeGamesTable.won,
-    moves: mazeGamesTable.moves,
-    elapsedSeconds: mazeGamesTable.elapsedSeconds,
-    dailyDate: mazeGamesTable.dailyDate,
-  }).from(mazeGamesTable).where(and(
-    eq(mazeGamesTable.profileId, profileId), eq(mazeGamesTable.status, "completed"),
-  ));
   const mazeWins = completedMaze.filter((game) => game.won === 1);
   const mazeWinCount = mazeWins.length;
   const mazeDifficultyCount = new Set(mazeWins.map(({ difficulty }) => difficulty)).size;
@@ -320,17 +748,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastMaze = (difficulty: string, maxTime: number) => mazeWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Maths Operator data ──────────────────────────────────────────────────
-  const completedMathsOperator = await db.select({
-    difficulty: mathsOperatorGamesTable.difficulty,
-    elapsedSeconds: mathsOperatorGamesTable.elapsedSeconds,
-    correct: mathsOperatorGamesTable.correct,
-    questions: mathsOperatorGamesTable.questions,
-    points: mathsOperatorGamesTable.points,
-    dailyDate: mathsOperatorGamesTable.dailyDate,
-    xpEarned: mathsOperatorGamesTable.xpEarned,
-  }).from(mathsOperatorGamesTable).where(and(
-    eq(mathsOperatorGamesTable.profileId, profileId), eq(mathsOperatorGamesTable.status, "completed"),
-  ));
   const mathsOperatorWins = completedMathsOperator.filter((game) => quizStyleWon(game.xpEarned));
   const mathsOperatorWinCount = mathsOperatorWins.length;
   const mathsOperatorDifficultyCount = new Set(mathsOperatorWins.map(({ difficulty }) => difficulty)).size;
@@ -339,17 +756,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastMathsOperator = (difficulty: string, maxTime: number) => mathsOperatorWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Light Connect data ──────────────────────────────────────────────────
-  const completedLightConnect = await db.select({
-    difficulty: lightConnectGamesTable.difficulty,
-    size: lightConnectGamesTable.size,
-    won: lightConnectGamesTable.won,
-    moves: lightConnectGamesTable.moves,
-    elapsedSeconds: lightConnectGamesTable.elapsedSeconds,
-    points: lightConnectGamesTable.points,
-    dailyDate: lightConnectGamesTable.dailyDate,
-  }).from(lightConnectGamesTable).where(and(
-    eq(lightConnectGamesTable.profileId, profileId), eq(lightConnectGamesTable.status, "completed"),
-  ));
   const lightConnectWins = completedLightConnect.filter((game) => game.won === 1);
   const lightConnectWinCount = lightConnectWins.length;
   const lightConnectDifficultyCount = new Set(lightConnectWins.map(({ difficulty }) => difficulty)).size;
@@ -358,17 +764,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasFastLightConnect = (difficulty: string, maxTime: number) => lightConnectWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Aptitude data ────────────────────────────────────────────────────────
-  const completedAptitude = await db.select({
-    difficulty: aptitudeGamesTable.difficulty,
-    elapsedSeconds: aptitudeGamesTable.elapsedSeconds,
-    correct: aptitudeGamesTable.correct,
-    questions: aptitudeGamesTable.questions,
-    points: aptitudeGamesTable.points,
-    dailyDate: aptitudeGamesTable.dailyDate,
-    xpEarned: aptitudeGamesTable.xpEarned,
-  }).from(aptitudeGamesTable).where(and(
-    eq(aptitudeGamesTable.profileId, profileId), eq(aptitudeGamesTable.status, "completed"),
-  ));
   const aptitudeWins = completedAptitude.filter((game) => quizStyleWon(game.xpEarned));
   const aptitudeWinCount = aptitudeWins.length;
   const aptitudeDifficultyCount = new Set(aptitudeWins.map(({ difficulty }) => difficulty)).size;
@@ -378,18 +773,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Box Push data ─────────────────────────────────────────────────────────
   const BOX_PUSH_PAR_MOVES: Record<string, number> = { easy: 40, medium: 80, hard: 140, expert: 220 };
-  const completedBoxPush = await db.select({
-    difficulty: boxPushGamesTable.difficulty,
-    boxes: boxPushGamesTable.boxes,
-    won: boxPushGamesTable.won,
-    moves: boxPushGamesTable.moves,
-    pushes: boxPushGamesTable.pushes,
-    elapsedSeconds: boxPushGamesTable.elapsedSeconds,
-    points: boxPushGamesTable.points,
-    dailyDate: boxPushGamesTable.dailyDate,
-  }).from(boxPushGamesTable).where(and(
-    eq(boxPushGamesTable.profileId, profileId), eq(boxPushGamesTable.status, "completed"),
-  ));
   const boxPushWins = completedBoxPush.filter((game) => game.won === 1);
   const boxPushWinCount = boxPushWins.length;
   const boxPushDifficultyCount = new Set(boxPushWins.map(({ difficulty }) => difficulty)).size;
@@ -399,17 +782,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Liquid Tube data ──────────────────────────────────────────────────────
   const LIQUID_TUBE_PAR_MOVES: Record<string, number> = { easy: 18, medium: 32, hard: 48, expert: 66 };
-  const completedLiquidTube = await db.select({
-    difficulty: liquidTubeGamesTable.difficulty,
-    colors: liquidTubeGamesTable.colors,
-    won: liquidTubeGamesTable.won,
-    moves: liquidTubeGamesTable.moves,
-    elapsedSeconds: liquidTubeGamesTable.elapsedSeconds,
-    points: liquidTubeGamesTable.points,
-    dailyDate: liquidTubeGamesTable.dailyDate,
-  }).from(liquidTubeGamesTable).where(and(
-    eq(liquidTubeGamesTable.profileId, profileId), eq(liquidTubeGamesTable.status, "completed"),
-  ));
   const liquidTubeWins = completedLiquidTube.filter((game) => game.won === 1);
   const liquidTubeWinCount = liquidTubeWins.length;
   const liquidTubeDifficultyCount = new Set(liquidTubeWins.map(({ difficulty }) => difficulty)).size;
@@ -419,17 +791,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Ball Sort data ────────────────────────────────────────────────────────
   const BALL_SORT_PAR_MOVES: Record<string, number> = { easy: 18, medium: 32, hard: 48, expert: 66 };
-  const completedBallSort = await db.select({
-    difficulty: ballSortGamesTable.difficulty,
-    colors: ballSortGamesTable.colors,
-    won: ballSortGamesTable.won,
-    moves: ballSortGamesTable.moves,
-    elapsedSeconds: ballSortGamesTable.elapsedSeconds,
-    points: ballSortGamesTable.points,
-    dailyDate: ballSortGamesTable.dailyDate,
-  }).from(ballSortGamesTable).where(and(
-    eq(ballSortGamesTable.profileId, profileId), eq(ballSortGamesTable.status, "completed"),
-  ));
   const ballSortWins = completedBallSort.filter((game) => game.won === 1);
   const ballSortWinCount = ballSortWins.length;
   const ballSortDifficultyCount = new Set(ballSortWins.map(({ difficulty }) => difficulty)).size;
@@ -439,17 +800,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Number Sums data ──────────────────────────────────────────────────────
   const NUMBER_SUMS_PAR_MOVES: Record<string, number> = { easy: 24, medium: 40, hard: 60, expert: 90 };
-  const completedNumberSums = await db.select({
-    difficulty: numberSumsGamesTable.difficulty,
-    size: numberSumsGamesTable.size,
-    won: numberSumsGamesTable.won,
-    moves: numberSumsGamesTable.moves,
-    elapsedSeconds: numberSumsGamesTable.elapsedSeconds,
-    points: numberSumsGamesTable.points,
-    dailyDate: numberSumsGamesTable.dailyDate,
-  }).from(numberSumsGamesTable).where(and(
-    eq(numberSumsGamesTable.profileId, profileId), eq(numberSumsGamesTable.status, "completed"),
-  ));
   const numberSumsWins = completedNumberSums.filter((game) => game.won === 1);
   const numberSumsWinCount = numberSumsWins.length;
   const numberSumsDifficultyCount = new Set(numberSumsWins.map(({ difficulty }) => difficulty)).size;
@@ -459,17 +809,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Nonogram data ─────────────────────────────────────────────────────────
   const NONOGRAM_PAR_MOVES: Record<string, number> = { easy: 35, medium: 60, hard: 100, expert: 140 };
-  const completedNonogram = await db.select({
-    difficulty: nonogramGamesTable.difficulty,
-    size: nonogramGamesTable.size,
-    won: nonogramGamesTable.won,
-    moves: nonogramGamesTable.moves,
-    elapsedSeconds: nonogramGamesTable.elapsedSeconds,
-    points: nonogramGamesTable.points,
-    dailyDate: nonogramGamesTable.dailyDate,
-  }).from(nonogramGamesTable).where(and(
-    eq(nonogramGamesTable.profileId, profileId), eq(nonogramGamesTable.status, "completed"),
-  ));
   const nonogramWins = completedNonogram.filter((game) => game.won === 1);
   const nonogramWinCount = nonogramWins.length;
   const nonogramDifficultyCount = new Set(nonogramWins.map(({ difficulty }) => difficulty)).size;
@@ -479,17 +818,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Find the Number data ─────────────────────────────────────────────────────────
   const FIND_NUMBER_PAR_MOVES: Record<string, number> = { easy: 22, medium: 32, hard: 52, expert: 102 };
-  const completedFindNumber = await db.select({
-    difficulty: findNumberGamesTable.difficulty,
-    size: findNumberGamesTable.size,
-    won: findNumberGamesTable.won,
-    moves: findNumberGamesTable.moves,
-    elapsedSeconds: findNumberGamesTable.elapsedSeconds,
-    points: findNumberGamesTable.points,
-    dailyDate: findNumberGamesTable.dailyDate,
-  }).from(findNumberGamesTable).where(and(
-    eq(findNumberGamesTable.profileId, profileId), eq(findNumberGamesTable.status, "completed"),
-  ));
   const findNumberWins = completedFindNumber.filter((game) => game.won === 1);
   const findNumberWinCount = findNumberWins.length;
   const findNumberDifficultyCount = new Set(findNumberWins.map(({ difficulty }) => difficulty)).size;
@@ -499,17 +827,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Solitaire data ────────────────────────────────────────────────────────
   const SOLITAIRE_PAR_MOVES: Record<string, number> = { easy: 120, medium: 200, hard: 300, expert: 400 };
-  const completedSolitaire = await db.select({
-    difficulty: solitaireGamesTable.difficulty,
-    size: solitaireGamesTable.size,
-    won: solitaireGamesTable.won,
-    moves: solitaireGamesTable.moves,
-    elapsedSeconds: solitaireGamesTable.elapsedSeconds,
-    points: solitaireGamesTable.points,
-    dailyDate: solitaireGamesTable.dailyDate,
-  }).from(solitaireGamesTable).where(and(
-    eq(solitaireGamesTable.profileId, profileId), eq(solitaireGamesTable.status, "completed"),
-  ));
   const solitaireWins = completedSolitaire.filter((game) => game.won === 1);
   const solitaireWinCount = solitaireWins.length;
   const solitaireDifficultyCount = new Set(solitaireWins.map(({ difficulty }) => difficulty)).size;
@@ -519,17 +836,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Spider data ───────────────────────────────────────────────────────────
   const SPIDER_PAR_MOVES: Record<string, number> = { easy: 250, medium: 400, hard: 550, expert: 650 };
-  const completedSpider = await db.select({
-    difficulty: spiderGamesTable.difficulty,
-    size: spiderGamesTable.size,
-    won: spiderGamesTable.won,
-    moves: spiderGamesTable.moves,
-    elapsedSeconds: spiderGamesTable.elapsedSeconds,
-    points: spiderGamesTable.points,
-    dailyDate: spiderGamesTable.dailyDate,
-  }).from(spiderGamesTable).where(and(
-    eq(spiderGamesTable.profileId, profileId), eq(spiderGamesTable.status, "completed"),
-  ));
   const spiderWins = completedSpider.filter((game) => game.won === 1);
   const spiderWinCount = spiderWins.length;
   const spiderDifficultyCount = new Set(spiderWins.map(({ difficulty }) => difficulty)).size;
@@ -539,17 +845,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── FreeCell data ─────────────────────────────────────────────────────────
   const FREECELL_PAR_MOVES: Record<string, number> = { easy: 300, medium: 450, hard: 600, expert: 800 };
-  const completedFreecell = await db.select({
-    difficulty: freecellGamesTable.difficulty,
-    size: freecellGamesTable.size,
-    won: freecellGamesTable.won,
-    moves: freecellGamesTable.moves,
-    elapsedSeconds: freecellGamesTable.elapsedSeconds,
-    points: freecellGamesTable.points,
-    dailyDate: freecellGamesTable.dailyDate,
-  }).from(freecellGamesTable).where(and(
-    eq(freecellGamesTable.profileId, profileId), eq(freecellGamesTable.status, "completed"),
-  ));
   const freecellWins = completedFreecell.filter((game) => game.won === 1);
   const freecellWinCount = freecellWins.length;
   const freecellDifficultyCount = new Set(freecellWins.map(({ difficulty }) => difficulty)).size;
@@ -559,17 +854,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
 
   // ── Pyramid data ─────────────────────────────────────────────────────────
   const PYRAMID_PAR_MOVES: Record<string, number> = { easy: 120, medium: 150, hard: 180, expert: 220 };
-  const completedPyramid = await db.select({
-    difficulty: pyramidGamesTable.difficulty,
-    size: pyramidGamesTable.size,
-    won: pyramidGamesTable.won,
-    moves: pyramidGamesTable.moves,
-    elapsedSeconds: pyramidGamesTable.elapsedSeconds,
-    points: pyramidGamesTable.points,
-    dailyDate: pyramidGamesTable.dailyDate,
-  }).from(pyramidGamesTable).where(and(
-    eq(pyramidGamesTable.profileId, profileId), eq(pyramidGamesTable.status, "completed"),
-  ));
   const pyramidWins = completedPyramid.filter((game) => game.won === 1);
   const pyramidWinCount = pyramidWins.length;
   const pyramidDifficultyCount = new Set(pyramidWins.map(({ difficulty }) => difficulty)).size;
@@ -577,17 +861,6 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   const hasCleanPyramid = completedPyramid.some((game) => game.won === 1 && game.size !== 0 && game.moves <= (PYRAMID_PAR_MOVES[game.difficulty] ?? Infinity));
   const hasFastPyramid = (difficulty: string, maxTime: number) => pyramidWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
   const TRIPEAKS_PAR_MOVES: Record<string, number> = { easy: 120, medium: 150, hard: 180, expert: 220 };
-const completedTripeaks = await db.select({
-    difficulty: tripeaksGamesTable.difficulty,
-    size: tripeaksGamesTable.size,
-    won: tripeaksGamesTable.won,
-    moves: tripeaksGamesTable.moves,
-    elapsedSeconds: tripeaksGamesTable.elapsedSeconds,
-    points: tripeaksGamesTable.points,
-    dailyDate: tripeaksGamesTable.dailyDate,
-  }).from(tripeaksGamesTable).where(and(
-    eq(tripeaksGamesTable.profileId, profileId), eq(tripeaksGamesTable.status, "completed"),
-  ));
   const tripeaksWins = completedTripeaks.filter((game) => game.won === 1);
   const tripeaksWinCount = tripeaksWins.length;
   const tripeaksDifficultyCount = new Set(tripeaksWins.map(({ difficulty }) => difficulty)).size;
@@ -596,17 +869,6 @@ const completedTripeaks = await db.select({
   const hasFastTripeaks = (difficulty: string, maxTime: number) => tripeaksWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   const CRESCENT_PAR_MOVES: Record<string, number> = { easy: 200, medium: 260, hard: 320, expert: 380 };
-const completedCrescent = await db.select({
-    difficulty: crescentGamesTable.difficulty,
-    size: crescentGamesTable.size,
-    won: crescentGamesTable.won,
-    moves: crescentGamesTable.moves,
-    elapsedSeconds: crescentGamesTable.elapsedSeconds,
-    points: crescentGamesTable.points,
-    dailyDate: crescentGamesTable.dailyDate,
-  }).from(crescentGamesTable).where(and(
-    eq(crescentGamesTable.profileId, profileId), eq(crescentGamesTable.status, "completed"),
-  ));
   const crescentWins = completedCrescent.filter((game) => game.won === 1);
   const crescentWinCount = crescentWins.length;
   const crescentDifficultyCount = new Set(crescentWins.map(({ difficulty }) => difficulty)).size;
@@ -616,17 +878,6 @@ const completedCrescent = await db.select({
 
   // ── Color Loops data ──────────────────────────────────────────────────────
   const COLOR_LOOPS_PAR_MOVES: Record<string, number> = { easy: 8, medium: 12, hard: 16, expert: 22 };
-  const completedColorLoops = await db.select({
-    difficulty: colorLoopsGamesTable.difficulty,
-    pairs: colorLoopsGamesTable.pairs,
-    won: colorLoopsGamesTable.won,
-    moves: colorLoopsGamesTable.moves,
-    elapsedSeconds: colorLoopsGamesTable.elapsedSeconds,
-    points: colorLoopsGamesTable.points,
-    dailyDate: colorLoopsGamesTable.dailyDate,
-  }).from(colorLoopsGamesTable).where(and(
-    eq(colorLoopsGamesTable.profileId, profileId), eq(colorLoopsGamesTable.status, "completed"),
-  ));
   const colorLoopsWins = completedColorLoops.filter((game) => game.won === 1);
   const colorLoopsWinCount = colorLoopsWins.length;
   const colorLoopsDifficultyCount = new Set(colorLoopsWins.map(({ difficulty }) => difficulty)).size;
@@ -636,17 +887,6 @@ const completedCrescent = await db.select({
 
   // ── Color Fill data ───────────────────────────────────────────────────────
   const COLOR_FILL_PAR_MOVES: Record<string, number> = { easy: 21, medium: 31, hard: 43, expert: 57 };
-  const completedColorFill = await db.select({
-    difficulty: colorFillGamesTable.difficulty,
-    regions: colorFillGamesTable.regions,
-    won: colorFillGamesTable.won,
-    moves: colorFillGamesTable.moves,
-    elapsedSeconds: colorFillGamesTable.elapsedSeconds,
-    points: colorFillGamesTable.points,
-    dailyDate: colorFillGamesTable.dailyDate,
-  }).from(colorFillGamesTable).where(and(
-    eq(colorFillGamesTable.profileId, profileId), eq(colorFillGamesTable.status, "completed"),
-  ));
   const colorFillWins = completedColorFill.filter((game) => game.won === 1);
   const colorFillWinCount = colorFillWins.length;
   const colorFillDifficultyCount = new Set(colorFillWins.map(({ difficulty }) => difficulty)).size;
@@ -656,15 +896,6 @@ const completedCrescent = await db.select({
 
   // ── Color Balls data ──────────────────────────────────────────────────────
   const COLOR_BALLS_PAR_MOVES: Record<string, number> = { easy: 16, medium: 24, hard: 34, expert: 46 };
-  const completedColorBalls = await db.select({
-    difficulty: colorBallsGamesTable.difficulty,
-    moves: colorBallsGamesTable.moves,
-    won: colorBallsGamesTable.won,
-    elapsedSeconds: colorBallsGamesTable.elapsedSeconds,
-    dailyDate: colorBallsGamesTable.dailyDate,
-  }).from(colorBallsGamesTable).where(and(
-    eq(colorBallsGamesTable.profileId, profileId), eq(colorBallsGamesTable.status, "completed"),
-  ));
   const colorBallsWins = completedColorBalls.filter((game) => game.won === 1);
   const colorBallsWinCount = colorBallsWins.length;
   const colorBallsDifficultyCount = new Set(colorBallsWins.map(({ difficulty }) => difficulty)).size;
@@ -674,15 +905,6 @@ const completedCrescent = await db.select({
 
   // ── Tens data ─────────────────────────────────────────────────────────────
   const TENS_PAR_MOVES: Record<string, number> = { easy: 12, medium: 18, hard: 24, expert: 36 };
-  const completedTens = await db.select({
-    difficulty: tensGamesTable.difficulty,
-    moves: tensGamesTable.moves,
-    won: tensGamesTable.won,
-    elapsedSeconds: tensGamesTable.elapsedSeconds,
-    dailyDate: tensGamesTable.dailyDate,
-  }).from(tensGamesTable).where(and(
-    eq(tensGamesTable.profileId, profileId), eq(tensGamesTable.status, "completed"),
-  ));
   const tensWins = completedTens.filter((game) => game.won === 1);
   const tensWinCount = tensWins.length;
   const tensDifficultyCount = new Set(tensWins.map(({ difficulty }) => difficulty)).size;
@@ -692,15 +914,6 @@ const completedCrescent = await db.select({
 
   // ── Crossword data ────────────────────────────────────────────────────────
   const CROSSWORD_PAR_MOVES: Record<string, number> = { easy: 30, medium: 50, hard: 70, expert: 100 };
-  const completedCrossword = await db.select({
-    difficulty: crosswordGamesTable.difficulty,
-    moves: crosswordGamesTable.moves,
-    won: crosswordGamesTable.won,
-    elapsedSeconds: crosswordGamesTable.elapsedSeconds,
-    dailyDate: crosswordGamesTable.dailyDate,
-  }).from(crosswordGamesTable).where(and(
-    eq(crosswordGamesTable.profileId, profileId), eq(crosswordGamesTable.status, "completed"),
-  ));
   const crosswordWins = completedCrossword.filter((game) => game.won === 1);
   const crosswordWinCount = crosswordWins.length;
   const crosswordDifficultyCount = new Set(crosswordWins.map(({ difficulty }) => difficulty)).size;
@@ -709,14 +922,6 @@ const completedCrescent = await db.select({
   const hasFastCrossword = (difficulty: string, maxTime: number) => crosswordWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Number Search data ────────────────────────────────────────────────────
-  const completedNumberSearch = await db.select({
-    difficulty: numberSearchGamesTable.difficulty,
-    elapsedSeconds: numberSearchGamesTable.elapsedSeconds,
-    tipsUsed: numberSearchGamesTable.tipsUsed,
-    dailyDate: numberSearchGamesTable.dailyDate,
-  }).from(numberSearchGamesTable).where(and(
-    eq(numberSearchGamesTable.profileId, profileId), eq(numberSearchGamesTable.status, "completed"),
-  ));
   const numberSearchWins = completedNumberSearch.length;
   const numberSearchDifficultyCount = new Set(completedNumberSearch.map(({ difficulty }) => difficulty)).size;
   const numberSearchDailyCount = new Set(completedNumberSearch.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
@@ -724,14 +929,6 @@ const completedCrescent = await db.select({
   const hasFastNumberSearch = (difficulty: string, maxTime: number) => completedNumberSearch.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Number Path data ──────────────────────────────────────────────────────
-  const completedNumberPath = await db.select({
-    difficulty: numberPathGamesTable.difficulty,
-    elapsedSeconds: numberPathGamesTable.elapsedSeconds,
-    tipsUsed: numberPathGamesTable.tipsUsed,
-    dailyDate: numberPathGamesTable.dailyDate,
-  }).from(numberPathGamesTable).where(and(
-    eq(numberPathGamesTable.profileId, profileId), eq(numberPathGamesTable.status, "completed"),
-  ));
   const numberPathWins = completedNumberPath.length;
   const numberPathDifficultyCount = new Set(completedNumberPath.map(({ difficulty }) => difficulty)).size;
   const numberPathDailyCount = new Set(completedNumberPath.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
@@ -739,14 +936,6 @@ const completedCrescent = await db.select({
   const hasFastNumberPath = (difficulty: string, maxTime: number) => completedNumberPath.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Color Connect data ────────────────────────────────────────────────────
-  const completedColorConnect = await db.select({
-    difficulty: colorConnectGamesTable.difficulty,
-    elapsedSeconds: colorConnectGamesTable.elapsedSeconds,
-    tipsUsed: colorConnectGamesTable.tipsUsed,
-    dailyDate: colorConnectGamesTable.dailyDate,
-  }).from(colorConnectGamesTable).where(and(
-    eq(colorConnectGamesTable.profileId, profileId), eq(colorConnectGamesTable.status, "completed"),
-  ));
   const colorConnectWins = completedColorConnect.length;
   const colorConnectDifficultyCount = new Set(completedColorConnect.map(({ difficulty }) => difficulty)).size;
   const colorConnectDailyCount = new Set(completedColorConnect.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
@@ -754,16 +943,6 @@ const completedCrescent = await db.select({
   const hasFastColorConnect = (difficulty: string, maxTime: number) => completedColorConnect.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Mastermind data ───────────────────────────────────────────────────────
-  const completedMastermind = await db.select({
-    difficulty: mastermindGamesTable.difficulty,
-    elapsedSeconds: mastermindGamesTable.elapsedSeconds,
-    tipsUsed: mastermindGamesTable.tipsUsed,
-    dailyDate: mastermindGamesTable.dailyDate,
-  }).from(mastermindGamesTable).where(and(
-    eq(mastermindGamesTable.profileId, profileId),
-    eq(mastermindGamesTable.status, "completed"),
-    eq(mastermindGamesTable.solved, true),
-  ));
   const mastermindWins = completedMastermind.length;
   const mastermindDifficultyCount = new Set(completedMastermind.map(({ difficulty }) => difficulty)).size;
   const mastermindDailyCount = new Set(completedMastermind.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
@@ -772,17 +951,6 @@ const completedCrescent = await db.select({
 
   // ── Typing Rush data ──────────────────────────────────────────────────────
   const TYPING_RUSH_TARGETS: Record<string, number> = { easy: 12, medium: 14, hard: 10, expert: 10 };
-  const completedTypingRush = await db.select({
-    difficulty: typingRushGamesTable.difficulty,
-    elapsedSeconds: typingRushGamesTable.elapsedSeconds,
-    promptsCompleted: typingRushGamesTable.promptsCompleted,
-    correctChars: typingRushGamesTable.correctChars,
-    mistakes: typingRushGamesTable.mistakes,
-    tipsUsed: typingRushGamesTable.tipsUsed,
-    dailyDate: typingRushGamesTable.dailyDate,
-  }).from(typingRushGamesTable).where(and(
-    eq(typingRushGamesTable.profileId, profileId), eq(typingRushGamesTable.status, "completed"),
-  ));
   const typingRushWinsRows = completedTypingRush.filter((game) => game.promptsCompleted >= (TYPING_RUSH_TARGETS[game.difficulty] ?? Infinity));
   const typingRushWins = typingRushWinsRows.length;
   const typingRushDifficultyCount = new Set(typingRushWinsRows.map(({ difficulty }) => difficulty)).size;
@@ -796,17 +964,6 @@ const completedCrescent = await db.select({
 
   // ── Shikaku data ──────────────────────────────────────────────────────────
   const SHIKAKU_PAR_MOVES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
-  const completedShikaku = await db.select({
-    difficulty: shikakuGamesTable.difficulty,
-    clues: shikakuGamesTable.clues,
-    won: shikakuGamesTable.won,
-    moves: shikakuGamesTable.moves,
-    elapsedSeconds: shikakuGamesTable.elapsedSeconds,
-    points: shikakuGamesTable.points,
-    dailyDate: shikakuGamesTable.dailyDate,
-  }).from(shikakuGamesTable).where(and(
-    eq(shikakuGamesTable.profileId, profileId), eq(shikakuGamesTable.status, "completed"),
-  ));
   const shikakuWins = completedShikaku.filter((game) => game.won === 1);
   const shikakuWinCount = shikakuWins.length;
   const shikakuDifficultyCount = new Set(shikakuWins.map(({ difficulty }) => difficulty)).size;
@@ -816,17 +973,6 @@ const completedCrescent = await db.select({
 
   // ── Ring Sort data ────────────────────────────────────────────────────────
   const RING_SORT_PAR_MOVES: Record<string, number> = { easy: 30, medium: 48, hard: 66, expert: 84 };
-  const completedRingSort = await db.select({
-    difficulty: ringSortGamesTable.difficulty,
-    colors: ringSortGamesTable.colors,
-    won: ringSortGamesTable.won,
-    moves: ringSortGamesTable.moves,
-    elapsedSeconds: ringSortGamesTable.elapsedSeconds,
-    points: ringSortGamesTable.points,
-    dailyDate: ringSortGamesTable.dailyDate,
-  }).from(ringSortGamesTable).where(and(
-    eq(ringSortGamesTable.profileId, profileId), eq(ringSortGamesTable.status, "completed"),
-  ));
   const ringSortWins = completedRingSort.filter((game) => game.won === 1);
   const ringSortWinCount = ringSortWins.length;
   const ringSortDifficultyCount = new Set(ringSortWins.map(({ difficulty }) => difficulty)).size;
@@ -836,17 +982,6 @@ const completedCrescent = await db.select({
 
   // ── Bolt Sort data ────────────────────────────────────────────────────────
   const BOLT_SORT_PAR_MOVES: Record<string, number> = { easy: 30, medium: 48, hard: 66, expert: 84 };
-  const completedBoltSort = await db.select({
-    difficulty: boltSortGamesTable.difficulty,
-    colors: boltSortGamesTable.colors,
-    won: boltSortGamesTable.won,
-    moves: boltSortGamesTable.moves,
-    elapsedSeconds: boltSortGamesTable.elapsedSeconds,
-    points: boltSortGamesTable.points,
-    dailyDate: boltSortGamesTable.dailyDate,
-  }).from(boltSortGamesTable).where(and(
-    eq(boltSortGamesTable.profileId, profileId), eq(boltSortGamesTable.status, "completed"),
-  ));
   const boltSortWins = completedBoltSort.filter((game) => game.won === 1);
   const boltSortWinCount = boltSortWins.length;
   const boltSortDifficultyCount = new Set(boltSortWins.map(({ difficulty }) => difficulty)).size;
@@ -856,17 +991,6 @@ const completedCrescent = await db.select({
 
   // ── Traffic Jam data ──────────────────────────────────────────────────────
   const TRAFFIC_JAM_PAR_MOVES: Record<string, number> = { easy: 20, medium: 32, hard: 46, expert: 68 };
-  const completedTrafficJam = await db.select({
-    difficulty: trafficJamGamesTable.difficulty,
-    cars: trafficJamGamesTable.cars,
-    won: trafficJamGamesTable.won,
-    moves: trafficJamGamesTable.moves,
-    elapsedSeconds: trafficJamGamesTable.elapsedSeconds,
-    points: trafficJamGamesTable.points,
-    dailyDate: trafficJamGamesTable.dailyDate,
-  }).from(trafficJamGamesTable).where(and(
-    eq(trafficJamGamesTable.profileId, profileId), eq(trafficJamGamesTable.status, "completed"),
-  ));
   const trafficJamWins = completedTrafficJam.filter((game) => game.won === 1);
   const trafficJamWinCount = trafficJamWins.length;
   const trafficJamDifficultyCount = new Set(trafficJamWins.map(({ difficulty }) => difficulty)).size;
@@ -876,17 +1000,6 @@ const completedCrescent = await db.select({
 
   // ── Parking Lot data ──────────────────────────────────────────────────────
   const PARKING_LOT_PAR_MOVES: Record<string, number> = { easy: 6, medium: 9, hard: 12, expert: 20 };
-  const completedParkingLot = await db.select({
-    difficulty: parkingLotGamesTable.difficulty,
-    vehicles: parkingLotGamesTable.vehicles,
-    won: parkingLotGamesTable.won,
-    moves: parkingLotGamesTable.moves,
-    elapsedSeconds: parkingLotGamesTable.elapsedSeconds,
-    points: parkingLotGamesTable.points,
-    dailyDate: parkingLotGamesTable.dailyDate,
-  }).from(parkingLotGamesTable).where(and(
-    eq(parkingLotGamesTable.profileId, profileId), eq(parkingLotGamesTable.status, "completed"),
-  ));
   const parkingLotWins = completedParkingLot.filter((game) => game.won === 1);
   const parkingLotWinCount = parkingLotWins.length;
   const parkingLotDifficultyCount = new Set(parkingLotWins.map(({ difficulty }) => difficulty)).size;
@@ -896,17 +1009,6 @@ const completedCrescent = await db.select({
 
   // ── Animal Escape data ──────────────────────────────────────────────────────
   const ANIMAL_ESCAPE_PAR_MOVES: Record<string, number> = { easy: 22, medium: 38, hard: 48, expert: 66 };
-  const completedAnimalEscape = await db.select({
-    difficulty: animalEscapeGamesTable.difficulty,
-    animals: animalEscapeGamesTable.animals,
-    won: animalEscapeGamesTable.won,
-    moves: animalEscapeGamesTable.moves,
-    elapsedSeconds: animalEscapeGamesTable.elapsedSeconds,
-    points: animalEscapeGamesTable.points,
-    dailyDate: animalEscapeGamesTable.dailyDate,
-  }).from(animalEscapeGamesTable).where(and(
-    eq(animalEscapeGamesTable.profileId, profileId), eq(animalEscapeGamesTable.status, "completed"),
-  ));
   const animalEscapeWins = completedAnimalEscape.filter((game) => game.won === 1);
   const animalEscapeWinCount = animalEscapeWins.length;
   const animalEscapeDifficultyCount = new Set(animalEscapeWins.map(({ difficulty }) => difficulty)).size;
@@ -915,58 +1017,12 @@ const completedCrescent = await db.select({
   const hasFastAnimalEscape = (difficulty: string, maxTime: number) => animalEscapeWins.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
   // ── Odd Images data ───────────────────────────────────────────────────────
-  const completedOddImages = await db.select({
-    level: oddImageGamesTable.level,
-    theme: oddImageGamesTable.theme,
-    elapsedSeconds: oddImageGamesTable.elapsedSeconds,
-    questions: oddImageGamesTable.questions,
-    correct: oddImageGamesTable.correct,
-    won: oddImageGamesTable.won,
-    xpEarned: oddImageGamesTable.xpEarned,
-    dailyDate: oddImageGamesTable.dailyDate,
-  }).from(oddImageGamesTable).where(and(
-    eq(oddImageGamesTable.profileId, profileId), eq(oddImageGamesTable.status, "completed"),
-  ));
 
   // ── Memory Order data ──────────────────────────────────────────────────────
-  const completedMemoryOrder = await db.select({
-    level: memoryOrderGamesTable.level,
-    theme: memoryOrderGamesTable.theme,
-    elapsedSeconds: memoryOrderGamesTable.elapsedSeconds,
-    questions: memoryOrderGamesTable.questions,
-    correct: memoryOrderGamesTable.correct,
-    won: memoryOrderGamesTable.won,
-    xpEarned: memoryOrderGamesTable.xpEarned,
-    dailyDate: memoryOrderGamesTable.dailyDate,
-  }).from(memoryOrderGamesTable).where(and(
-    eq(memoryOrderGamesTable.profileId, profileId), eq(memoryOrderGamesTable.status, "completed"),
-  ));
 
   // ── Mahjong data ───────────────────────────────────────────────────────────
-  const completedMahjong = await db.select({
-    level: mahjongGamesTable.level,
-    elapsedSeconds: mahjongGamesTable.elapsedSeconds,
-    hintsUsed: mahjongGamesTable.hintsUsed,
-    undos: mahjongGamesTable.undos,
-    won: mahjongGamesTable.won,
-    xpEarned: mahjongGamesTable.xpEarned,
-    dailyDate: mahjongGamesTable.dailyDate,
-  }).from(mahjongGamesTable).where(and(
-    eq(mahjongGamesTable.profileId, profileId), eq(mahjongGamesTable.status, "completed"),
-  ));
 
   // ── Quiz data (each subject has its own achievement set) ─────────────────
-  const completedQuiz = await db.select({
-    subject: quizGamesTable.subject,
-    level: quizGamesTable.level,
-    questions: quizGamesTable.questions,
-    correct: quizGamesTable.correct,
-    elapsedSeconds: quizGamesTable.elapsedSeconds,
-    points: quizGamesTable.points,
-    dailyDate: quizGamesTable.dailyDate,
-  }).from(quizGamesTable).where(and(
-    eq(quizGamesTable.profileId, profileId), eq(quizGamesTable.status, "completed"),
-  ));
   const quizWinsBySubject = new Map<string, typeof completedQuiz>();
   for (const game of completedQuiz) {
     if ((game.points ?? 0) <= 0) continue;

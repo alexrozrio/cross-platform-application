@@ -17,7 +17,6 @@ import { TournamentWinModal } from "@/components/tournament-win-modal";
 import { EventModal } from "@/components/event-modal";
 import { GameResultVisibilityContext } from "@/components/game-result-visibility-context";
 import { GameNavRail } from "@/components/game-nav-rail";
-import { GameLandingGuide } from "@/components/game-landing-guide";
 import { useThemeBg } from "@/hooks/use-theme-bg";
 import { CONSENT_OPEN_EVENT } from "@/lib/consent";
 import { buildLegalHref } from "@/lib/legal-navigation";
@@ -288,7 +287,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           <GameResultVisibilityContext.Provider value={setGameResultVisible}>
             {children}
-            <GameLandingGuide location={location} search={search} />
           </GameResultVisibilityContext.Provider>
         </main>
       </div>

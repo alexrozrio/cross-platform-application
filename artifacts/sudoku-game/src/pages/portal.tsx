@@ -612,13 +612,13 @@ export default function Portal() {
     applicationCategory: "GameApplication",
     operatingSystem: "Web",
     description:
-      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
+      "Play free games — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with daily challenges, leaderboards, guest play, and optional synced progress.",
     url: new URL("/", window.location.origin).toString(),
   };
   usePageMeta({
     title: "Free Puzzle & Quiz Games Online | Play Brain Games . Online",
     description:
-      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Mastermind, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
+      "Play free browser-based Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes. Choose a game, join daily challenges, and play as a guest or sync progress.",
     path: "/",
     structuredData: landingPageSchema,
   });
@@ -3299,7 +3299,12 @@ export default function Portal() {
             Liquid Tube asks you to sort colored liquid between tubes. Ball Sort
             asks you to sort colored balls between tubes. Color Loops asks you
             to connect matching dots without crossings. Color Fill asks you to
-            flood regions to their numbered sizes. Shikaku asks you to tile the
+            flood regions to their numbered sizes. Color Balls asks you to tap
+            groups of matching color balls to pop them. Tens asks you to
+            connect adjacent numbers that add up to 10. Crossword asks you to
+            fill a numbered crossword grid from across and down clues. Typing
+            Rush asks you to type words and sentences before the countdown
+            runs out. Shikaku asks you to tile the
             grid with rectangles that match each clue. Ring Sort asks you to
             stack colored rings on matching pegs. Solitaire, Spider Solitaire,
             FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, and
@@ -3583,8 +3588,14 @@ export default function Portal() {
           <Link href="/snake" className="font-semibold text-primary underline-offset-2 hover:underline">
             Snake setup
           </Link>
+          <Link href="/maze" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Maze setup
+          </Link>
           <Link href="/pipe-connect" className="font-semibold text-primary underline-offset-2 hover:underline">
             Pipe Connect setup
+          </Link>
+          <Link href="/ball-roll" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Ball Roll setup
           </Link>
           <Link href="/maths-operator" className="font-semibold text-primary underline-offset-2 hover:underline">
             Maths Operator setup
@@ -3661,6 +3672,9 @@ export default function Portal() {
           <Link href="/typing-rush" className="font-semibold text-primary underline-offset-2 hover:underline">
             Typing Rush setup
           </Link>
+          <Link href="/shikaku" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Shikaku setup
+          </Link>
           <Link href="/ring-sort" className="font-semibold text-primary underline-offset-2 hover:underline">
             Ring Sort setup
           </Link>
@@ -3674,6 +3688,9 @@ export default function Portal() {
           </Link>
           <Link href="/parking-lot" className="font-semibold text-primary underline-offset-2 hover:underline">
             Parking Lot setup
+          </Link>
+          <Link href="/animal-escape" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Animal Escape setup
           </Link>
           <Link href="/odd-images" className="font-semibold text-primary underline-offset-2 hover:underline">
             Odd Images setup
@@ -3726,8 +3743,14 @@ export default function Portal() {
           <Link href="/snake-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Snake challenge
           </Link>
+          <Link href="/maze-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Maze challenge
+          </Link>
           <Link href="/pipe-connect-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Pipe Connect challenge
+          </Link>
+          <Link href="/ball-roll-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Ball Roll challenge
           </Link>
           <Link href="/maths-operator-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Maths Operator challenge
@@ -3804,6 +3827,9 @@ export default function Portal() {
           <Link href="/typing-rush-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Typing Rush challenge
           </Link>
+          <Link href="/shikaku-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Shikaku challenge
+          </Link>
           <Link href="/ring-sort-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Ring Sort challenge
           </Link>
@@ -3817,6 +3843,9 @@ export default function Portal() {
           </Link>
           <Link href="/parking-lot-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Parking Lot challenge
+          </Link>
+          <Link href="/animal-escape-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Try today’s Animal Escape challenge
           </Link>
           <Link href="/odd-images-challenge" className="font-semibold text-primary underline-offset-2 hover:underline">
             Try today’s Odd Images challenge

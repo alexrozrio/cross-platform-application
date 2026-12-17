@@ -342,8 +342,10 @@ export default function ColorBallsPage() {
     setRunFinished(true);
     setHintCells([]);
     if (won) {
-      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordColorBallsCompletion(profileId, current.difficulty, finalGame.clearedBalls, colorBallsTotal(finalGame.board), finalGame.moves, elapsedRef.current, finalScore, won);
     localStorage.removeItem(SAVE_KEY);

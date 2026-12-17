@@ -227,7 +227,10 @@ export default function TrafficJamPage() {
     setRunFinished(true);
     setSelectedCar(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = TRAFFIC_JAM_LEVELS[current.difficulty];
     recordTrafficJamCompletion(profileId, current.difficulty, level.cars, finalState.moves, elapsedRef.current, score, won);

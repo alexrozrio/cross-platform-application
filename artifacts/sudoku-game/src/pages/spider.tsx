@@ -254,7 +254,10 @@ export default function SpiderPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordSpiderCompletion(profileId, current.difficulty, SPIDER_LEVELS[current.difficulty].suitCount, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

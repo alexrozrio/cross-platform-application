@@ -247,7 +247,10 @@ export default function TripeaksPage() {
     setHintFlash(null);
     setDeniedIdx(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordTripeaksCompletion(profileId, current.difficulty, TRIPEAKS_LEVELS[current.difficulty].maxPasses, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

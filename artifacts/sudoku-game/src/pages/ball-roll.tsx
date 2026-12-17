@@ -266,7 +266,10 @@ export default function BallRollPage() {
     setRolling(false);
     if (rollRafRef.current) { cancelAnimationFrame(rollRafRef.current); rollRafRef.current = null; }
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordBallRollCompletion(profileId, current.difficulty, puzzle ? puzzle.cols * puzzle.rows : 16, finalBoard.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

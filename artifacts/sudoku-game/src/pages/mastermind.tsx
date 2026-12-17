@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import {
   BookOpen, Check, Clock3, Cloud, Delete, Flag, Hash, Heart, Home, Keyboard,
   LayoutGrid, Leaf, Moon, Palette, Pause, Play, RotateCcw, Scroll, Send, Shapes,
-  Share2, Sparkles, Star, Sun, Timer, Trophy, Type, Undo2, X, Zap,
+  Share2, Sparkles, Star, Sun, Timer, Trophy, Type, Undo2, Zap,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,7 +16,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
+import { GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -230,6 +230,7 @@ export default function MastermindPage() {
   const hintTimerRef = React.useRef<number | null>(null);
   const stateRef = React.useRef<MastermindGameState | null>(null);
   const elapsedRef = React.useRef(0);
+  const historyScrollRef = React.useRef<HTMLDivElement | null>(null);
   elapsedRef.current = elapsed;
 
   usePageMeta({
@@ -360,6 +361,8 @@ export default function MastermindPage() {
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.note();
       recordMastermindCompletion(profileId, current.difficulty, finalState.guesses.length, elapsedRef.current);
+    } else {
+      sounds.gameover();
     }
     localStorage.removeItem(SAVE_KEY);
     setHasSavedGame(false);
@@ -415,14 +418,6 @@ export default function MastermindPage() {
     if (next.status === "won") sounds.note(); else sounds.click();
     applyState(next);
     if (next.status !== "playing") scheduleFinish(next);
-  };
-
-  const resetBoard = () => {
-    const current = stateRef.current;
-    if (!current || !game || runFinished || paused) return;
-    sounds.click();
-    setHintMessage(null);
-    applyState(clearMastermindDraft(current) ?? current);
   };
 
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
@@ -707,6 +702,16 @@ export default function MastermindPage() {
   const symbols = game ? mastermindSymbolSet(activeVariant, game.state.symbolCount) : mastermindSymbolSet(activeVariant, 7);
   const canUseHintNow = Boolean(game && game.state.status === "playing" && !paused && canUseMastermindHint(game.state));
   const currentRow = game ? game.state.guesses.length : 0;
+
+  React.useEffect(() => {
+    const container = historyScrollRef.current;
+    const row = container?.querySelector<HTMLElement>('[data-current-row="true"]');
+    if (!container || !row) return;
+    const cRect = container.getBoundingClientRect();
+    const rRect = row.getBoundingClientRect();
+    if (rRect.bottom > cRect.bottom) container.scrollTop += rRect.bottom - cRect.bottom + 8;
+    else if (rRect.top < cRect.top) container.scrollTop -= cRect.top - rRect.top + 8;
+  }, [currentRow, game?.state.status, game?.savedAt]);
   const canSubmit = Boolean(game && canSubmitMastermindGuess(game.state));
   const canPlace = Boolean(game && game.state.status === "playing" && !paused && game.state.draft.length < game.state.codeLength);
 
@@ -815,14 +820,6 @@ export default function MastermindPage() {
             </section>
           </MobileContentDisclosure>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
-          <GameActionBar placement="primary" className="mb-2 border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-amber-100 text-xs dark:border-rose-800/60 dark:from-rose-950/60 dark:via-card dark:to-amber-950/50">
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.draft.length === 0 || game.state.status !== "playing" || paused} onClick={removePeg} aria-label="Remove last peg"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.draft.length === 0 || game.state.status !== "playing" || paused} onClick={clearDraft} aria-label="Clear guess"><Delete className="h-4 w-4" /><span className="hidden sm:inline">Clear</span></Button>
-            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <HintButton used={game.state.hintsUsed} canRequest={hint.canRequest && canUseHintNow} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-          </GameActionBar>
-
           <div className="relative mx-auto w-full max-w-[540px]">
             <div className="relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950 p-2.5 shadow-lg shadow-slate-900/30 sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[11px] text-white/65">
@@ -837,7 +834,7 @@ export default function MastermindPage() {
                     : <span key={i} className="inline-grid h-10 w-10 place-items-center rounded-full border-2 border-dashed border-white/20 text-sm font-bold text-white/35" aria-label="Hidden peg">?</span>;
                 })}
               </div>
-              <div className="space-y-1.5" role="list" aria-label="Guess history">
+              <div ref={historyScrollRef} className="relative max-h-[248px] space-y-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-none sm:overflow-visible" role="list" aria-label="Guess history">
                 {Array.from({ length: game.state.maxGuesses }, (_, rowIndex) => {
                   const entry = game.state.guesses[rowIndex];
                   const isCurrent = rowIndex === currentRow && game.state.status === "playing";
@@ -847,6 +844,7 @@ export default function MastermindPage() {
                     <div
                       key={rowIndex}
                       role="listitem"
+                      data-current-row={isCurrent ? "true" : undefined}
                       className={`grid min-h-11 grid-cols-[1.1rem_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border px-2 py-1 transition ${isCurrent ? "border-rose-400/60 bg-rose-400/[0.08]" : isActive ? "border-white/10 bg-white/[0.05]" : "border-transparent bg-white/[0.015]"}`}
                     >
                       <span className={`text-center text-[10px] font-bold tabular-nums ${isCurrent ? "text-rose-300" : "text-white/35"}`}>{rowIndex + 1}</span>
@@ -933,7 +931,11 @@ export default function MastermindPage() {
               { key: "hints", icon: Sparkles, value: `${game.state.hintsUsed}/${MASTERMIND_HINT_CAP}`, suffix: "hints" },
             ]}
           >
-            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} aria-label="Clear current guess" title="Clear current guess"><X className="h-4 w-4" /></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.draft.length === 0 || game.state.status !== "playing" || paused} onClick={removePeg} aria-label="Remove last peg"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.state.draft.length === 0 || game.state.status !== "playing" || paused} onClick={clearDraft} aria-label="Clear guess"><Delete className="h-4 w-4" /><span className="hidden sm:inline">Clear</span></Button>
+            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
+            <HintButton used={game.state.hintsUsed} canRequest={hint.canRequest && canUseHintNow} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <GameSoundToggle sounds={sounds} />
             {game.state.status === "playing" && (
               <select aria-label="Peg style" title="Changing peg style starts a new game" value={game.variant} onChange={(event) => { const next = event.target.value as MastermindVariant; if (game.dailyDate || game.challengeId) startGame(game.difficulty, next, game.dailyDate, game.seed, game.gameId, game.challengeId); else startGame(game.difficulty, next); }} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">

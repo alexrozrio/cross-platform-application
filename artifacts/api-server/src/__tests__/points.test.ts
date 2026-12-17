@@ -55,8 +55,8 @@ describe('calcPoints', () => {
   });
 
   it('scales correctly for 16×16 expert at par', () => {
-    // base = 2500 * 3.0 = 7500; par = 2700; at par → no time bonus
-    expect(calcPoints(16, 'expert', 2700, 0, 0)).toBe(7500);
+    // base = 2000 * 3.0 = 6000; par = 2700; at par → no time bonus
+    expect(calcPoints(16, 'expert', 2700, 0, 0)).toBe(6000);
   });
 
   it('scales correctly for 4×4 medium', () => {

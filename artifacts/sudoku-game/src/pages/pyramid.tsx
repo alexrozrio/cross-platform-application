@@ -247,7 +247,10 @@ export default function PyramidPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordPyramidCompletion(profileId, current.difficulty, PYRAMID_LEVELS[current.difficulty].maxPasses, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

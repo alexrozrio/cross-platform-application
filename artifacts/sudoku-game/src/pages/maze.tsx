@@ -231,8 +231,10 @@ export default function MazePage() {
     setRunFinished(true);
     setPaused(false);
     if (won) {
-      setShowConfetti(true);
-      window.setTimeout(() => setShowConfetti(false), 3000);
+      setTimeout(() => setShowConfetti(false), 3000);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordMazeCompletion(profileId, {
       difficulty: completed.difficulty,

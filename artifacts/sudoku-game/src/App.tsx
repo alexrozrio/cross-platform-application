@@ -12,6 +12,7 @@ import { LoginRewardModal } from "@/components/login-reward-modal";
 import { canShowRewardedAds, showAdToDoubleLoginReward } from "@/lib/rewarded-ads";
 import { useAdsConfiguration } from "@/lib/ad-configuration";
 import { Layout } from "@/components/layout";
+import { GameLandingGuide } from "@/components/game-landing-guide";
 import { PageLoader } from "@/components/page-loader";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { ConsentManager } from "@/components/consent-manager";
@@ -255,6 +256,7 @@ function Router() {
   const { rewardState, claimReward, dismissReward } = useLoginReward();
   const adsConfiguration = useAdsConfiguration();
   const [location, setLocation] = useLocation();
+  const search = useSearch();
 
   React.useEffect(() => {
     const content = shouldNoindexPath(location) ? "noindex, follow" : "index, follow";
@@ -654,6 +656,8 @@ function Router() {
               <Route path="/terms" component={TermsOfService} />
               <Route component={NotFound} />
             </Switch>
+            {/* Mounted inside Suspense so the guide does not flash before a lazy game page loads. */}
+            <GameLandingGuide location={location} search={search} />
           </Suspense>
         </Layout>
       </ErrorBoundary>

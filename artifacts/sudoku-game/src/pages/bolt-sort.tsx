@@ -165,7 +165,10 @@ export default function BoltSortPage() {
     setRunFinished(true);
     setSelectedPeg(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = BOLT_SORT_LEVELS[current.difficulty];
     recordBoltSortCompletion(profileId, current.difficulty, level.colors, finalState.moves, elapsedRef.current, score, won);

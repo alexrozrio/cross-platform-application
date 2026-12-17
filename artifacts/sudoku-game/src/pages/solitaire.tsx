@@ -257,7 +257,10 @@ export default function SolitairePage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordSolitaireCompletion(profileId, current.difficulty, SOLITAIRE_LEVELS[current.difficulty].drawCount, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

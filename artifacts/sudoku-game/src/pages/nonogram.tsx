@@ -173,7 +173,10 @@ export default function NonogramPage() {
     setRunFinished(true);
     setHintCell(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = NONOGRAM_LEVELS[current.difficulty];
     recordNonogramCompletion(profileId, current.difficulty, level.size, finalState.moves, elapsedRef.current, score, won);

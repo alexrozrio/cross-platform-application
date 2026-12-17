@@ -169,7 +169,10 @@ export default function FindNumberPage() {
     setRunFinished(true);
     setHintCell(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = FIND_NUMBER_LEVELS[current.difficulty];
     recordFindNumberCompletion(profileId, current.difficulty, level.size, finalState.moves, elapsedRef.current, score, won);

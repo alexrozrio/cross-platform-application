@@ -260,7 +260,10 @@ export default function FreecellPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordFreecellCompletion(profileId, current.difficulty, FREECELL_LEVELS[current.difficulty].freeCells, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

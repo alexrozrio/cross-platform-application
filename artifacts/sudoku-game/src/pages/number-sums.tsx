@@ -174,7 +174,10 @@ export default function NumberSumsPage() {
     setRunFinished(true);
     setHintCell(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = NUMBER_SUMS_LEVELS[current.difficulty];
     recordNumberSumsCompletion(profileId, current.difficulty, level.size, finalState.moves, elapsedRef.current, score, won);

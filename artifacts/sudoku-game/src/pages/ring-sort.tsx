@@ -276,7 +276,10 @@ export default function RingSortPage() {
     setRunFinished(true);
     setSelectedPeg(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = RING_SORT_LEVELS[current.difficulty];
     recordRingSortCompletion(profileId, current.difficulty, level.colors, finalState.moves, elapsedRef.current, score, won);

@@ -305,8 +305,10 @@ export default function CrosswordPage() {
     setRunFinished(true);
     setHintCells([]);
     if (won) {
-      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordCrosswordCompletion(profileId, finalGame.difficulty, solved, finalPuzzle.wordCount, finalGame.moves, elapsedRef.current, finalScore, won);
     localStorage.removeItem(SAVE_KEY);

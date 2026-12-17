@@ -248,7 +248,10 @@ export default function CrescentPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     recordCrescentCompletion(profileId, current.difficulty, CRESCENT_LEVELS[current.difficulty].redeals, finalState.moves, elapsedRef.current, score, won);
     localStorage.removeItem(SAVE_KEY);

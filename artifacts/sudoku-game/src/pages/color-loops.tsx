@@ -193,7 +193,10 @@ export default function ColorLoopsPage() {
     setRunFinished(true);
     setStrokePair(null); setStroke([]); strokeRef.current = null;
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = COLOR_LOOPS_LEVELS[current.difficulty];
     recordColorLoopsCompletion(profileId, current.difficulty, level.pairs, finalState.moves, elapsedRef.current, score, won);

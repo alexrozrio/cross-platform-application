@@ -1754,14 +1754,14 @@ export default function Game({ id }: { id: string }) {
               </div>
             )}
           </div>
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
-        </div>
       </div>
     );
   }
@@ -1893,6 +1893,12 @@ export default function Game({ id }: { id: string }) {
                 </div>
               </div>
             )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
           </div>
         </div>
 
@@ -2041,12 +2047,6 @@ export default function Game({ id }: { id: string }) {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/sudoku")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/sudoku")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=sudoku")}><BarChart3 className="h-4 w-4" /> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
-        </div>
       </div>
     );
   }

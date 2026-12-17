@@ -199,7 +199,10 @@ export default function ParkingLotPage() {
     setRunFinished(true);
     setSelectedVehicle(null);
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = PARKING_LOT_LEVELS[current.difficulty];
     recordParkingLotCompletion(profileId, current.difficulty, level.vehicles, finalState.moves, elapsedRef.current, score, won);

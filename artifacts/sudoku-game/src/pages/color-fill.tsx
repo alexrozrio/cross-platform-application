@@ -201,7 +201,10 @@ export default function ColorFillPage() {
     setRunFinished(true);
     setSelectedRegion(null); strokeRef.current = null;
     if (won) {
-      setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
+      setTimeout(() => setShowConfetti(false), 3200);
+      sounds.complete();
+    } else {
+      sounds.gameover();
     }
     const level = COLOR_FILL_LEVELS[current.difficulty];
     recordColorFillCompletion(profileId, current.difficulty, level.colors, finalBoard.moves, elapsedRef.current, score, won);
