@@ -66,10 +66,10 @@ export const COLOR_BALLS_PALETTE = [
   { name: "Rose", hex: "#f43f5e" },
   { name: "Amber", hex: "#f59e0b" },
   { name: "Emerald", hex: "#10b981" },
-  { name: "Sky", hex: "#0ea5e9" },
+  { name: "Sky", hex: "#2563eb" },
   { name: "Violet", hex: "#8b5cf6" },
   { name: "Orange", hex: "#f97316" },
-  { name: "Teal", hex: "#14b8a6" },
+  { name: "Teal", hex: "#0891b2" },
   { name: "Pink", hex: "#ec4899" },
 ] as const;
 

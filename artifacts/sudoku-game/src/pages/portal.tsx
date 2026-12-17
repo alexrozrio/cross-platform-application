@@ -68,6 +68,7 @@ import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/ma
 import { RUBIKS_LEVELS, RUBIKS_VISIBLE } from "@/lib/rubiks";
 import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, type QuizLevel, type QuizSubject } from "@/lib/quiz";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
+import { portalMobileRowSizes } from "@/lib/portal-grid-layout";
 import { FavoriteButton } from "@/components/favorite-button";
 import { useFavorites } from "@/hooks/use-favorites";
 import { GAME_CATEGORY_LABELS, GAME_CATEGORY_ORDER, type GameCategory } from "@/lib/game-categories";
@@ -3650,12 +3651,18 @@ function optimalPortalColumns(count: number, max: number): number {
   return best;
 }
 
+const PORTAL_MOBILE_ROW_ITEM_CLASSES: Record<number, string[]> = {
+  1: ["col-span-2 col-start-3"],
+  2: ["col-span-2 col-start-2", "col-span-2 col-start-4"],
+  3: ["col-span-2 col-start-1", "col-span-2 col-start-3", "col-span-2 col-start-5"],
+};
 const PORTAL_GRID_COLS_BASE: Record<number, string> = {
   1: "grid-cols-1",
   2: "grid-cols-2",
   3: "grid-cols-3",
   4: "grid-cols-4",
   5: "grid-cols-5",
+  6: "grid-cols-6",
 };
 const PORTAL_GRID_COLS_SM: Record<number, string> = {
   2: "sm:grid-cols-2",
@@ -3676,10 +3683,9 @@ const PORTAL_GRID_COLS_XL: Record<number, string> = {
   6: "xl:grid-cols-6",
 };
 
-function portalGridClass(count: number): string {
+function portalGridClass(count: number, balancedMobileRows: boolean): string {
   if (count <= 1) return "mx-auto w-full max-w-[15rem] grid-cols-1";
-  if (count > 6) return "grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
-  const base = optimalPortalColumns(count, 3);
+  const base = balancedMobileRows ? 6 : optimalPortalColumns(count, 3);
   const sm = optimalPortalColumns(count, 4);
   const lg = optimalPortalColumns(count, 5);
   const xl = optimalPortalColumns(count, 6);
@@ -3757,57 +3763,76 @@ function PortalGameEntries({
 
   return (
     <div className="space-y-4">
-      {sections.map(({ key, label, games: sectionGames }) => (
-        <div key={key} className="space-y-2">
-          <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card md:text-foreground">
-            {key === "heading" && <Star className="mr-1 inline-block h-3.5 w-3.5 -translate-y-px fill-amber-400 text-amber-500" />}
-            {label}
-          </p>
-          <div className={`grid gap-2.5 ${portalGridClass(sectionGames.length)}`}>
-            {sectionGames.map((game) => {
-              const Icon = game.icon;
-              const image = GAME_IMAGES[game.id];
-              return (
-                <div
-                  key={game.id}
-                  className={`group relative isolate aspect-square overflow-hidden rounded-2xl border border-border/60 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg ${game.gradient}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpen(game.href)}
-                    aria-label={game.name}
-                    className="absolute inset-0 z-[5]"
+      {sections.map(({ key, label, games: sectionGames }) => {
+        const mobileRowSizes = portalMobileRowSizes(sectionGames.length);
+        const useBalancedMobileRows = sectionGames.length > 4 && sectionGames.length % 3 !== 0;
+        const renderGameTile = (game: PortalGameEntry, layoutClass = "") => {
+          const Icon = game.icon;
+          const image = GAME_IMAGES[game.id];
+          return (
+            <div
+              key={game.id}
+              className={`group relative isolate ${layoutClass} aspect-square overflow-hidden rounded-2xl border border-border/60 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg ${game.gradient}`}
+            >
+              <button
+                type="button"
+                onClick={() => onOpen(game.href)}
+                aria-label={game.name}
+                className="absolute inset-0 z-[5]"
+              />
+              {image ? (
+                <>
+                  <img
+                    src={image}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl"
                   />
-                  {image ? (
-                    <>
-                      <img
-                        src={image}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl"
-                      />
-                      <img
-                        src={image}
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </>
-                  ) : (
-                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 shadow-sm ring-1 ring-black/5 dark:bg-slate-950/50 dark:ring-white/10">
-                        <Icon className={`h-8 w-8 ${game.color}`} />
-                      </span>
-                      <span className="text-center text-sm font-black leading-tight text-slate-900 dark:text-white">{game.name}</span>
-                    </span>
-                  )}
-                  <FavoriteButton gameId={game.id} className="absolute right-0 top-0 z-10 h-7 w-7 bg-white/70 dark:bg-slate-950/60" />
-                </div>
-              );
-            })}
+                  <img
+                    src={image}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                </>
+              ) : (
+                <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 shadow-sm ring-1 ring-black/5 dark:bg-slate-950/50 dark:ring-white/10">
+                    <Icon className={`h-8 w-8 ${game.color}`} />
+                  </span>
+                  <span className="text-center text-sm font-black leading-tight text-slate-900 dark:text-white">{game.name}</span>
+                </span>
+              )}
+              <FavoriteButton gameId={game.id} className="absolute right-0 top-0 z-10 h-7 w-7 bg-white/70 dark:bg-slate-950/60" />
+            </div>
+          );
+        };
+        return (
+          <div key={key} className="space-y-2">
+            <p className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-card md:text-foreground">
+              {key === "heading" && <Star className="mr-1 inline-block h-3.5 w-3.5 -translate-y-px fill-amber-400 text-amber-500" />}
+              {label}
+            </p>
+            <div className={`grid gap-2.5 ${portalGridClass(sectionGames.length, useBalancedMobileRows)}`}>
+              {useBalancedMobileRows ? (() => {
+                let offset = 0;
+                return mobileRowSizes.map((rowSize, rowIndex) => {
+                  const rowGames = sectionGames.slice(offset, offset + rowSize);
+                  offset += rowSize;
+                  return (
+                    <div key={rowIndex} className="col-span-full grid grid-cols-6 gap-2.5 md:contents">
+                      {rowGames.map((game, itemIndex) => renderGameTile(
+                        game,
+                        `${PORTAL_MOBILE_ROW_ITEM_CLASSES[rowSize][itemIndex]} md:col-span-1 md:col-start-auto`,
+                      ))}
+                    </div>
+                  );
+                });
+              })() : sectionGames.map((game) => renderGameTile(game))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

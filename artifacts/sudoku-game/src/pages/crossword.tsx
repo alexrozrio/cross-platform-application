@@ -8,7 +8,7 @@ import { Confetti } from "@/components/confetti";
 import { GameResultEarned } from "@/components/game-result-earned";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
-import { GameStatsBar } from "@/components/game-stats-bar";
+import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { appShareUrlForPath } from "@/lib/app-links";
@@ -764,7 +764,7 @@ export default function CrosswordPage() {
   const acrossClues = puzzle ? puzzle.clues.filter((clue) => clue.direction === "across") : [];
   const downClues = puzzle ? puzzle.clues.filter((clue) => clue.direction === "down") : [];
 
-  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
+  return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-5xl pb-[calc(14rem+max(env(safe-area-inset-bottom,0px),var(--native-safe-area-inset-bottom,0px)))] md:pb-8" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
     <GamePageHeader
       title={"Crossword"}
@@ -868,7 +868,7 @@ export default function CrosswordPage() {
             </section>
           </MobileContentDisclosure>
 
-        </> : puzzle ? <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
+        </> : puzzle ? <section className="flex flex-col rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           <input
             ref={inputRef}
             type="text"
@@ -883,12 +883,12 @@ export default function CrosswordPage() {
             spellCheck={false}
             className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
           />
-          {activeClue && <div className="mb-2 flex flex-wrap items-center justify-center gap-2 text-center">
+          {activeClue && <div className="order-2 mb-2 hidden flex-wrap items-center justify-center gap-2 text-center sm:order-1 sm:flex">
             <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{clueDirectionText(activeClue)} · {activeClue.number}</span>
             <span className="text-sm font-medium text-foreground">{activeClue.clue} <span className="text-muted-foreground">({activeClue.length})</span></span>
           </div>}
 
-          <div className="relative mx-auto w-full max-w-[600px]">
+          <div className="relative order-1 mx-auto w-full max-w-[600px] sm:order-2">
             <div className="rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-amber-100 p-2 shadow-inner dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 sm:p-4">
               <div
                 className="relative mx-auto grid w-full touch-manipulation select-none gap-[2px] rounded-xl bg-slate-300 p-[2px] dark:bg-slate-700"
@@ -926,13 +926,18 @@ export default function CrosswordPage() {
             )}
           </div>
 
-          <div className="mx-auto mt-3 h-1.5 w-full max-w-[600px] overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          {activeClue && <div className="order-2 mb-3 flex flex-wrap items-center justify-center gap-2 text-center sm:hidden">
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{clueDirectionText(activeClue)} · {activeClue.number}</span>
+            <span className="text-sm font-medium text-foreground">{activeClue.clue} <span className="text-muted-foreground">({activeClue.length})</span></span>
+          </div>}
+
+          <div className="order-4 mx-auto mt-3 h-1.5 w-full max-w-[600px] overflow-hidden rounded-full bg-muted sm:order-3" aria-hidden="true">
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 transition-all" style={{ width: `${progressPct}%` }} />
           </div>
 
           <GameStatsBar
             accent="amber"
-            className="mt-2 flex-wrap justify-center"
+            className="order-5 mt-2 flex-wrap justify-center sm:order-4"
             stats={[
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
@@ -940,30 +945,15 @@ export default function CrosswordPage() {
               { key: "words", icon: Check, value: `${solvedWords}/${puzzle.wordCount}`, suffix: "words" },
               { key: "filled", icon: Zap, value: `${filledCount}/${totalCells}`, suffix: "letters" },
             ]}
-          >
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo entry"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
-            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
-            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={togglePause} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} aria-label="Reset puzzle" title="Clear the grid"><RotateCcw className="h-4 w-4" /></Button>
+          />
 
-            <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId ? (
-              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as CrosswordDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
-                {availableDifficulties.map((id) => { const l = CROSSWORD_LEVELS[id]; return <option key={id} value={id}>{l.label}</option>; })}
-              </select>
-            ) : null}
-
-            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
-          </GameStatsBar>
-
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">
+          <p className="order-6 mt-2 text-center text-[11px] text-muted-foreground sm:order-6">
             {paused
               ? "Puzzle paused — resume when ready"
               : `Type letters · Arrow keys move · Tab next clue · Space switches direction · Backspace erases · ${totalCells - filledCount} cells left`}
           </p>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="order-3 mt-4 grid gap-3 sm:order-7 sm:grid-cols-2">
             {([
               { title: "Across", clues: acrossClues, reversedHint: "Hard & Expert also include right-to-left ← entries" },
               { title: "Down", clues: downClues, reversedHint: "Hard & Expert also include bottom-to-top ↑ entries" },
@@ -995,6 +985,26 @@ export default function CrosswordPage() {
               </section>
             ))}
           </div>
+
+          <GameActionBar
+            placement="primary"
+            accent="amber"
+            className="crossword-mobile-action-bar fixed inset-x-2 bottom-[calc(5rem+max(env(safe-area-inset-bottom,0px),var(--native-safe-area-inset-bottom,0px)))] z-40 flex-wrap justify-around gap-1 bg-card/95 px-2 py-2 shadow-lg backdrop-blur-md md:static md:order-5 md:mt-3 md:flex-nowrap md:justify-center md:bg-transparent md:shadow-none md:backdrop-blur-none"
+          >
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo entry"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
+            <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={togglePause} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={resetBoard} aria-label="Reset puzzle" title="Clear the grid"><RotateCcw className="h-4 w-4" /></Button>
+            <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId ? (
+              <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as CrosswordDifficulty)} className="h-8 shrink-0 rounded-lg border border-amber-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
+                {availableDifficulties.map((id) => { const l = CROSSWORD_LEVELS[id]; return <option key={id} value={id}>{l.label}</option>; })}
+              </select>
+            ) : null}
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
+          </GameActionBar>
+
         </section> : null}
       </section>
     </div>
