@@ -687,7 +687,7 @@ export default function NumberSearchPage() {
                     ? "bg-amber-300 text-amber-950 ring-2 ring-inset ring-amber-600 dark:bg-amber-400/80 dark:text-amber-950 dark:ring-amber-200"
                     : "bg-blue-500 text-white ring-2 ring-inset ring-blue-800 shadow-inner dark:bg-blue-400 dark:text-blue-950 dark:ring-blue-100"
                   : "bg-emerald-50 text-slate-800 hover:bg-emerald-100 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800");
-                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${digit}${foundSequence ? `, part of ${foundSequence}` : ""}`} onPointerDown={(e) => { if (e.pointerType !== "touch") e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-emerald-200/70 text-[clamp(10px,2.4vw,18px)] font-bold transition-colors dark:border-emerald-800/60 sm:text-lg ${baseClass}`}>{digit}</button>;
+                return <button key={index} data-cell={index} aria-label={`Row ${r + 1}, column ${c + 1}, ${digit}${foundSequence ? `, part of ${foundSequence}` : ""}`} onPointerDown={(e) => { if (e.pointerType !== "touch") e.preventDefault(); startDrag(index); }} onTouchStart={(e) => { if (e.touches.length === 1) startDrag(index); }} className={`aspect-square min-w-0 touch-none select-none border-[0.5px] border-emerald-200/70 text-[clamp(15px,4.6vw,18px)] font-bold transition-colors dark:border-emerald-800/60 sm:text-lg ${baseClass}`}>{digit}</button>;
               }))}
             </div>
             </div>
