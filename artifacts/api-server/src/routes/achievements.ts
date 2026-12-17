@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -723,6 +723,77 @@ const completedCrescent = await db.select({
   const noTipNumberSearchCount = completedNumberSearch.filter(({ tipsUsed }) => tipsUsed === 0).length;
   const hasFastNumberSearch = (difficulty: string, maxTime: number) => completedNumberSearch.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
 
+  // ── Number Path data ──────────────────────────────────────────────────────
+  const completedNumberPath = await db.select({
+    difficulty: numberPathGamesTable.difficulty,
+    elapsedSeconds: numberPathGamesTable.elapsedSeconds,
+    tipsUsed: numberPathGamesTable.tipsUsed,
+    dailyDate: numberPathGamesTable.dailyDate,
+  }).from(numberPathGamesTable).where(and(
+    eq(numberPathGamesTable.profileId, profileId), eq(numberPathGamesTable.status, "completed"),
+  ));
+  const numberPathWins = completedNumberPath.length;
+  const numberPathDifficultyCount = new Set(completedNumberPath.map(({ difficulty }) => difficulty)).size;
+  const numberPathDailyCount = new Set(completedNumberPath.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const noTipNumberPathCount = completedNumberPath.filter(({ tipsUsed }) => tipsUsed === 0).length;
+  const hasFastNumberPath = (difficulty: string, maxTime: number) => completedNumberPath.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Color Connect data ────────────────────────────────────────────────────
+  const completedColorConnect = await db.select({
+    difficulty: colorConnectGamesTable.difficulty,
+    elapsedSeconds: colorConnectGamesTable.elapsedSeconds,
+    tipsUsed: colorConnectGamesTable.tipsUsed,
+    dailyDate: colorConnectGamesTable.dailyDate,
+  }).from(colorConnectGamesTable).where(and(
+    eq(colorConnectGamesTable.profileId, profileId), eq(colorConnectGamesTable.status, "completed"),
+  ));
+  const colorConnectWins = completedColorConnect.length;
+  const colorConnectDifficultyCount = new Set(completedColorConnect.map(({ difficulty }) => difficulty)).size;
+  const colorConnectDailyCount = new Set(completedColorConnect.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const noTipColorConnectCount = completedColorConnect.filter(({ tipsUsed }) => tipsUsed === 0).length;
+  const hasFastColorConnect = (difficulty: string, maxTime: number) => completedColorConnect.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Mastermind data ───────────────────────────────────────────────────────
+  const completedMastermind = await db.select({
+    difficulty: mastermindGamesTable.difficulty,
+    elapsedSeconds: mastermindGamesTable.elapsedSeconds,
+    tipsUsed: mastermindGamesTable.tipsUsed,
+    dailyDate: mastermindGamesTable.dailyDate,
+  }).from(mastermindGamesTable).where(and(
+    eq(mastermindGamesTable.profileId, profileId),
+    eq(mastermindGamesTable.status, "completed"),
+    eq(mastermindGamesTable.solved, true),
+  ));
+  const mastermindWins = completedMastermind.length;
+  const mastermindDifficultyCount = new Set(completedMastermind.map(({ difficulty }) => difficulty)).size;
+  const mastermindDailyCount = new Set(completedMastermind.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const noTipMastermindCount = completedMastermind.filter(({ tipsUsed }) => tipsUsed === 0).length;
+  const hasFastMastermind = (difficulty: string, maxTime: number) => completedMastermind.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
+  // ── Typing Rush data ──────────────────────────────────────────────────────
+  const TYPING_RUSH_TARGETS: Record<string, number> = { easy: 12, medium: 14, hard: 10, expert: 10 };
+  const completedTypingRush = await db.select({
+    difficulty: typingRushGamesTable.difficulty,
+    elapsedSeconds: typingRushGamesTable.elapsedSeconds,
+    promptsCompleted: typingRushGamesTable.promptsCompleted,
+    correctChars: typingRushGamesTable.correctChars,
+    mistakes: typingRushGamesTable.mistakes,
+    tipsUsed: typingRushGamesTable.tipsUsed,
+    dailyDate: typingRushGamesTable.dailyDate,
+  }).from(typingRushGamesTable).where(and(
+    eq(typingRushGamesTable.profileId, profileId), eq(typingRushGamesTable.status, "completed"),
+  ));
+  const typingRushWinsRows = completedTypingRush.filter((game) => game.promptsCompleted >= (TYPING_RUSH_TARGETS[game.difficulty] ?? Infinity));
+  const typingRushWins = typingRushWinsRows.length;
+  const typingRushDifficultyCount = new Set(typingRushWinsRows.map(({ difficulty }) => difficulty)).size;
+  const typingRushDailyCount = new Set(typingRushWinsRows.map(({ dailyDate }) => dailyDate).filter((date): date is string => !!date)).size;
+  const noTipTypingRushCount = typingRushWinsRows.filter(({ tipsUsed }) => tipsUsed === 0).length;
+  const hasAccurateTypingRush = typingRushWinsRows.some(({ correctChars, mistakes }) => {
+    const total = correctChars + mistakes;
+    return total > 0 && correctChars / total >= 0.95;
+  });
+  const hasFastTypingRush = (difficulty: string, maxTime: number) => typingRushWinsRows.some((game) => game.difficulty === difficulty && game.elapsedSeconds < maxTime);
+
   // ── Shikaku data ──────────────────────────────────────────────────────────
   const SHIKAKU_PAR_MOVES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
   const completedShikaku = await db.select({
@@ -1402,6 +1473,59 @@ const completedCrescent = await db.select({
     number_search_daily_7: { unlocked: numberSearchDailyCount >= 7, progress: Math.min(numberSearchDailyCount, 7), total: 7 },
     number_search_daily_30: { unlocked: numberSearchDailyCount >= 30, progress: Math.min(numberSearchDailyCount, 30), total: 30 },
     number_search_daily_100: { unlocked: numberSearchDailyCount >= 100, progress: Math.min(numberSearchDailyCount, 100), total: 100 },
+    number_path_first: { unlocked: numberPathWins >= 1, progress: Math.min(numberPathWins, 1), total: 1 },
+    number_path_10: { unlocked: numberPathWins >= 10, progress: Math.min(numberPathWins, 10), total: 10 },
+    number_path_50: { unlocked: numberPathWins >= 50, progress: Math.min(numberPathWins, 50), total: 50 },
+    number_path_100: { unlocked: numberPathWins >= 100, progress: Math.min(numberPathWins, 100), total: 100 },
+    number_path_all_levels: { unlocked: numberPathDifficultyCount === 4, progress: numberPathDifficultyCount, total: 4 },
+    number_path_no_tips_10: { unlocked: noTipNumberPathCount >= 10, progress: Math.min(noTipNumberPathCount, 10), total: 10 },
+    number_path_speed_easy: { unlocked: hasFastNumberPath("easy", 60), progress: hasFastNumberPath("easy", 60) ? 1 : 0, total: 1 },
+    number_path_speed_medium: { unlocked: hasFastNumberPath("medium", 150), progress: hasFastNumberPath("medium", 150) ? 1 : 0, total: 1 },
+    number_path_speed_hard: { unlocked: hasFastNumberPath("hard", 300), progress: hasFastNumberPath("hard", 300) ? 1 : 0, total: 1 },
+    number_path_speed_expert: { unlocked: hasFastNumberPath("expert", 540), progress: hasFastNumberPath("expert", 540) ? 1 : 0, total: 1 },
+    number_path_daily_7: { unlocked: numberPathDailyCount >= 7, progress: Math.min(numberPathDailyCount, 7), total: 7 },
+    number_path_daily_30: { unlocked: numberPathDailyCount >= 30, progress: Math.min(numberPathDailyCount, 30), total: 30 },
+    number_path_daily_100: { unlocked: numberPathDailyCount >= 100, progress: Math.min(numberPathDailyCount, 100), total: 100 },
+    color_connect_first: { unlocked: colorConnectWins >= 1, progress: Math.min(colorConnectWins, 1), total: 1 },
+    color_connect_10: { unlocked: colorConnectWins >= 10, progress: Math.min(colorConnectWins, 10), total: 10 },
+    color_connect_50: { unlocked: colorConnectWins >= 50, progress: Math.min(colorConnectWins, 50), total: 50 },
+    color_connect_100: { unlocked: colorConnectWins >= 100, progress: Math.min(colorConnectWins, 100), total: 100 },
+    color_connect_all_levels: { unlocked: colorConnectDifficultyCount === 4, progress: colorConnectDifficultyCount, total: 4 },
+    color_connect_no_tips_10: { unlocked: noTipColorConnectCount >= 10, progress: Math.min(noTipColorConnectCount, 10), total: 10 },
+    color_connect_speed_easy: { unlocked: hasFastColorConnect("easy", 60), progress: hasFastColorConnect("easy", 60) ? 1 : 0, total: 1 },
+    color_connect_speed_medium: { unlocked: hasFastColorConnect("medium", 150), progress: hasFastColorConnect("medium", 150) ? 1 : 0, total: 1 },
+    color_connect_speed_hard: { unlocked: hasFastColorConnect("hard", 300), progress: hasFastColorConnect("hard", 300) ? 1 : 0, total: 1 },
+    color_connect_speed_expert: { unlocked: hasFastColorConnect("expert", 540), progress: hasFastColorConnect("expert", 540) ? 1 : 0, total: 1 },
+    color_connect_daily_7: { unlocked: colorConnectDailyCount >= 7, progress: Math.min(colorConnectDailyCount, 7), total: 7 },
+    color_connect_daily_30: { unlocked: colorConnectDailyCount >= 30, progress: Math.min(colorConnectDailyCount, 30), total: 30 },
+    color_connect_daily_100: { unlocked: colorConnectDailyCount >= 100, progress: Math.min(colorConnectDailyCount, 100), total: 100 },
+    mastermind_first: { unlocked: mastermindWins >= 1, progress: Math.min(mastermindWins, 1), total: 1 },
+    mastermind_10: { unlocked: mastermindWins >= 10, progress: Math.min(mastermindWins, 10), total: 10 },
+    mastermind_50: { unlocked: mastermindWins >= 50, progress: Math.min(mastermindWins, 50), total: 50 },
+    mastermind_100: { unlocked: mastermindWins >= 100, progress: Math.min(mastermindWins, 100), total: 100 },
+    mastermind_all_levels: { unlocked: mastermindDifficultyCount === 4, progress: mastermindDifficultyCount, total: 4 },
+    mastermind_no_hints_10: { unlocked: noTipMastermindCount >= 10, progress: Math.min(noTipMastermindCount, 10), total: 10 },
+    mastermind_speed_easy: { unlocked: hasFastMastermind("easy", 60), progress: hasFastMastermind("easy", 60) ? 1 : 0, total: 1 },
+    mastermind_speed_medium: { unlocked: hasFastMastermind("medium", 90), progress: hasFastMastermind("medium", 90) ? 1 : 0, total: 1 },
+    mastermind_speed_hard: { unlocked: hasFastMastermind("hard", 150), progress: hasFastMastermind("hard", 150) ? 1 : 0, total: 1 },
+    mastermind_speed_expert: { unlocked: hasFastMastermind("expert", 240), progress: hasFastMastermind("expert", 240) ? 1 : 0, total: 1 },
+    mastermind_daily_7: { unlocked: mastermindDailyCount >= 7, progress: Math.min(mastermindDailyCount, 7), total: 7 },
+    mastermind_daily_30: { unlocked: mastermindDailyCount >= 30, progress: Math.min(mastermindDailyCount, 30), total: 30 },
+    mastermind_daily_100: { unlocked: mastermindDailyCount >= 100, progress: Math.min(mastermindDailyCount, 100), total: 100 },
+    typing_rush_first: { unlocked: typingRushWins >= 1, progress: Math.min(typingRushWins, 1), total: 1 },
+    typing_rush_10: { unlocked: typingRushWins >= 10, progress: Math.min(typingRushWins, 10), total: 10 },
+    typing_rush_50: { unlocked: typingRushWins >= 50, progress: Math.min(typingRushWins, 50), total: 50 },
+    typing_rush_100: { unlocked: typingRushWins >= 100, progress: Math.min(typingRushWins, 100), total: 100 },
+    typing_rush_all_levels: { unlocked: typingRushDifficultyCount === 4, progress: typingRushDifficultyCount, total: 4 },
+    typing_rush_no_tips_10: { unlocked: noTipTypingRushCount >= 10, progress: Math.min(noTipTypingRushCount, 10), total: 10 },
+    typing_rush_accuracy_95: { unlocked: hasAccurateTypingRush, progress: hasAccurateTypingRush ? 1 : 0, total: 1 },
+    typing_rush_speed_easy: { unlocked: hasFastTypingRush("easy", 70), progress: hasFastTypingRush("easy", 70) ? 1 : 0, total: 1 },
+    typing_rush_speed_medium: { unlocked: hasFastTypingRush("medium", 90), progress: hasFastTypingRush("medium", 90) ? 1 : 0, total: 1 },
+    typing_rush_speed_hard: { unlocked: hasFastTypingRush("hard", 130), progress: hasFastTypingRush("hard", 130) ? 1 : 0, total: 1 },
+    typing_rush_speed_expert: { unlocked: hasFastTypingRush("expert", 180), progress: hasFastTypingRush("expert", 180) ? 1 : 0, total: 1 },
+    typing_rush_daily_7: { unlocked: typingRushDailyCount >= 7, progress: Math.min(typingRushDailyCount, 7), total: 7 },
+    typing_rush_daily_30: { unlocked: typingRushDailyCount >= 30, progress: Math.min(typingRushDailyCount, 30), total: 30 },
+    typing_rush_daily_100: { unlocked: typingRushDailyCount >= 100, progress: Math.min(typingRushDailyCount, 100), total: 100 },
     shikaku_first: { unlocked: shikakuWinCount >= 1, progress: Math.min(shikakuWinCount, 1), total: 1 },
     shikaku_10: { unlocked: shikakuWinCount >= 10, progress: Math.min(shikakuWinCount, 10), total: 10 },
     shikaku_50: { unlocked: shikakuWinCount >= 50, progress: Math.min(shikakuWinCount, 50), total: 50 },

@@ -30,7 +30,7 @@ vi.mock("../lib/ad-configuration", () => ({
   getAdsConfiguration: adsConfiguration.getAdsConfiguration,
 }));
 
-import { usePortalNativeAd } from "../lib/native-portal-ad";
+import { useNativeAdPlacement, usePortalNativeAd } from "../lib/native-portal-ad";
 
 afterEach(() => {
   capacitor.isNativePlatform.mockReturnValue(true);
@@ -81,5 +81,21 @@ describe("usePortalNativeAd", () => {
     expect(capacitor.setPortalAdVisible).not.toHaveBeenCalledWith({ visible: true });
     unmount();
     expect(capacitor.setPortalAdVisible).toHaveBeenLastCalledWith({ visible: false });
+  });
+
+  it("toggles the native placement when the visible flag changes", async () => {
+    const { rerender, unmount } = renderHook(
+      ({ visible }) => useNativeAdPlacement(visible),
+      { initialProps: { visible: false } },
+    );
+
+    expect(capacitor.setPortalAdVisible).not.toHaveBeenCalled();
+    rerender({ visible: true });
+    await waitFor(() =>
+      expect(capacitor.setPortalAdVisible).toHaveBeenCalledWith({ visible: true }),
+    );
+    rerender({ visible: false });
+    expect(capacitor.setPortalAdVisible).toHaveBeenLastCalledWith({ visible: false });
+    unmount();
   });
 });

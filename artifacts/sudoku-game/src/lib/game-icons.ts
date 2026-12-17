@@ -42,12 +42,16 @@ import { Tens as TensIcon } from "@/components/tens-icon";
 import { Shikaku as ShikakuIcon } from "@/components/shikaku-icon";
 import { Crossword as CrosswordIcon } from "@/components/crossword-icon";
 import { NumberSearch as NumberSearchIcon } from "@/components/number-search-icon";
+import { NumberPath as NumberPathIcon } from "@/components/number-path-icon";
+import { ColorConnect as ColorConnectIcon } from "@/components/color-connect-icon";
+import { Mastermind as MastermindIcon } from "@/components/mastermind-icon";
 import { RingSort as RingSortIcon } from "@/components/ring-sort-icon";
 import { BoltSort as BoltSortIcon } from "@/components/bolt-sort-icon";
 import { TrafficJam as TrafficJamIcon } from "@/components/traffic-jam-icon";
 import { ParkingLot as ParkingLotIcon } from "@/components/parking-lot-icon";
 import { AnimalEscape as AnimalEscapeIcon } from "@/components/animal-escape-icon";
 import { BallRoll as BallRollIcon } from "@/components/ball-roll-icon";
+import { TypingRush as TypingRushIcon } from "@/components/typing-rush-icon";
 
 /**
  * Shared game icons used across the app (challenges, leaderboards, home).
@@ -88,6 +92,10 @@ export const GAME_ICONS: Record<string, LucideIcon> = {
   "shikaku": ShikakuIcon,
   "crossword": CrosswordIcon,
   "number-search": NumberSearchIcon,
+  "number-path": NumberPathIcon,
+  "color-connect": ColorConnectIcon,
+  "mastermind": MastermindIcon,
+  "typing-rush": TypingRushIcon,
   "ring-sort": RingSortIcon,
   "bolt-sort": BoltSortIcon,
   "traffic-jam": TrafficJamIcon,
@@ -142,6 +150,10 @@ export const GAME_ICON_COLORS: Record<string, string> = {
   "shikaku": "text-sky-600",
   "crossword": "text-amber-700",
   "number-search": "text-emerald-600",
+  "number-path": "text-indigo-600",
+  "color-connect": "text-purple-600",
+  "mastermind": "text-rose-600",
+  "typing-rush": "text-sky-600",
   "ring-sort": "text-indigo-600",
   "bolt-sort": "text-orange-600",
   "traffic-jam": "text-red-600",

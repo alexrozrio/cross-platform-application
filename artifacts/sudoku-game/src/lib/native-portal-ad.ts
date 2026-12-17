@@ -8,16 +8,19 @@ interface NativeAdsPlugin {
 
 const nativeAds = registerPlugin<NativeAdsPlugin>("NativeAds");
 
-export function usePortalNativeAd() {
+export function useNativeAdPlacement(visible: boolean) {
   useEffect(() => {
+    if (!visible) {
+      return;
+    }
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
       return;
     }
 
     let active = true;
-    const setVisible = (visible: boolean) => {
-      void nativeAds.setPortalAdVisible({ visible }).catch((error: unknown) => {
-        console.error("[Ads] Could not update the portal native ad placement:", error);
+    const setVisible = (next: boolean) => {
+      void nativeAds.setPortalAdVisible({ visible: next }).catch((error: unknown) => {
+        console.error("[Ads] Could not update the native ad placement:", error);
       });
     };
 
@@ -33,5 +36,9 @@ export function usePortalNativeAd() {
       active = false;
       setVisible(false);
     };
-  }, []);
+  }, [visible]);
+}
+
+export function usePortalNativeAd() {
+  useNativeAdPlacement(true);
 }

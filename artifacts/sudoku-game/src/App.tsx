@@ -152,6 +152,14 @@ const CrosswordGame = lazy(() => import("@/pages/crossword"));
 const CrosswordDailyChallengePage = lazy(() => import("@/pages/crossword-challenge"));
 const NumberSearchGame = lazy(() => import("@/pages/number-search"));
 const NumberSearchDailyChallengePage = lazy(() => import("@/pages/number-search-challenge"));
+const NumberPathGame = lazy(() => import("@/pages/number-path"));
+const NumberPathDailyChallengePage = lazy(() => import("@/pages/number-path-challenge"));
+const ColorConnectGame = lazy(() => import("@/pages/color-connect"));
+const ColorConnectDailyChallengePage = lazy(() => import("@/pages/color-connect-challenge"));
+const MastermindGame = lazy(() => import("@/pages/mastermind"));
+const MastermindDailyChallengePage = lazy(() => import("@/pages/mastermind-challenge"));
+const TypingRushGame = lazy(() => import("@/pages/typing-rush"));
+const TypingRushDailyChallengePage = lazy(() => import("@/pages/typing-rush-challenge"));
 const ShikakuGame = lazy(() => import("@/pages/shikaku"));
 const ShikakuDailyChallengePage = lazy(() => import("@/pages/shikaku-challenge"));
 const RingSortGame = lazy(() => import("@/pages/ring-sort"));
@@ -547,6 +555,26 @@ function Router() {
               </Route>
               <Route path="/number-search" component={NumberSearchGame} />
               <Route path="/number-search-challenge" component={NumberSearchDailyChallengePage} />
+              <Route path="/leaderboard/color-connect">
+                {() => <Leaderboard gamePage="color-connect" />}
+              </Route>
+              <Route path="/color-connect" component={ColorConnectGame} />
+              <Route path="/color-connect-challenge" component={ColorConnectDailyChallengePage} />
+              <Route path="/leaderboard/number-path">
+                {() => <Leaderboard gamePage="number-path" />}
+              </Route>
+              <Route path="/number-path" component={NumberPathGame} />
+              <Route path="/number-path-challenge" component={NumberPathDailyChallengePage} />
+              <Route path="/leaderboard/mastermind">
+                {() => <Leaderboard gamePage="mastermind" />}
+              </Route>
+              <Route path="/mastermind" component={MastermindGame} />
+              <Route path="/mastermind-challenge" component={MastermindDailyChallengePage} />
+              <Route path="/leaderboard/typing-rush">
+                {() => <Leaderboard gamePage="typing-rush" />}
+              </Route>
+              <Route path="/typing-rush" component={TypingRushGame} />
+              <Route path="/typing-rush-challenge" component={TypingRushDailyChallengePage} />
               <Route path="/leaderboard/shikaku">
                 {() => <Leaderboard gamePage="shikaku" />}
               </Route>

@@ -54,3 +54,7 @@ export * from "./color-balls-games";
 export * from "./tens-games";
 export * from "./crossword-games";
 export * from "./number-search-games";
+export * from "./number-path-games";
+export * from "./color-connect-games";
+export * from "./mastermind-games";
+export * from "./typing-rush-games";

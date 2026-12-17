@@ -16,12 +16,12 @@ export const GAME_CATEGORY_LABELS: Record<GameCategory, string> = {
 };
 
 const GAME_CATEGORY_MEMBERS: Record<GameCategory, readonly string[]> = {
-  number: ["sudoku", "game-2048", "maths-operator", "number-sums", "nonogram", "find-number", "tens", "number-search"],
-  word: ["word-search", "jumble", "crossword"],
+  number: ["sudoku", "game-2048", "maths-operator", "number-sums", "nonogram", "find-number", "tens", "number-search", "mastermind"],
+  word: ["word-search", "jumble", "crossword", "typing-rush"],
   memory: ["memory", "memory-order", "odd-images"],
   tiles: ["jigsaw", "mahjong"],
   sliding: ["slide-puzzle", "traffic-jam", "parking-lot", "animal-escape"],
-  connect: ["pipe-connect", "light-connect", "ball-roll", "color-loops", "color-fill", "color-balls", "shikaku"],
+  connect: ["pipe-connect", "light-connect", "ball-roll", "color-loops", "color-connect", "color-fill", "color-balls", "shikaku", "number-path"],
   sorting: ["box-push", "liquid-tube", "ball-sort", "ring-sort", "bolt-sort"],
   cards: ["solitaire", "spider", "freecell", "pyramid", "tripeaks", "crescent"],
   arcade: ["minesweeper", "snake", "maze", "rubiks"],

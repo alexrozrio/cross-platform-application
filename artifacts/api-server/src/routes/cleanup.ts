@@ -12,7 +12,7 @@ import {
   boxPushGamesTable,
   colorLoopsGamesTable,
   colorFillGamesTable,
-  colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable,
+  colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, typingRushChallengesTable,
   shikakuGamesTable,
   freecellGamesTable,
   pyramidGamesTable,
@@ -52,7 +52,7 @@ import {
   boxPushChallengesTable,
   colorLoopsChallengesTable,
   colorFillChallengesTable,
-  colorBallsChallengesTable, tensChallengesTable, crosswordChallengesTable, numberSearchChallengesTable,
+  colorBallsChallengesTable, tensChallengesTable, crosswordChallengesTable, numberSearchChallengesTable, numberPathChallengesTable, colorConnectChallengesTable, mastermindChallengesTable,
   shikakuChallengesTable,
   jigsawChallengesTable,
   jumbleChallengesTable,
@@ -88,7 +88,7 @@ const router: IRouter = Router();
 
 const GAME_TABLES = [
   gamesTable, animalEscapeGamesTable, aptitudeGamesTable, ballSortGamesTable, ballRollGamesTable, boltSortGamesTable,
-  boxPushGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, shikakuGamesTable, game2048GamesTable, jigsawGamesTable,
+  boxPushGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, game2048GamesTable, jigsawGamesTable,
   jumbleGamesTable, lightConnectGamesTable, liquidTubeGamesTable, mahjongGamesTable,
   mathsOperatorGamesTable, memoryGamesTable, memoryOrderGamesTable, minesweeperGamesTable,
   nonogramGamesTable, findNumberGamesTable, numberSumsGamesTable, oddImageGamesTable, pipeConnectGamesTable, quizGamesTable, ringSortGamesTable,
@@ -98,7 +98,7 @@ const GAME_TABLES = [
 
 const CHALLENGE_TABLES = [
   challengesTable, animalEscapeChallengesTable, aptitudeChallengesTable,
-  ballSortChallengesTable, ballRollChallengesTable, boltSortChallengesTable, boxPushChallengesTable, colorLoopsChallengesTable, colorFillChallengesTable, colorBallsChallengesTable, tensChallengesTable, crosswordChallengesTable, numberSearchChallengesTable, shikakuChallengesTable,
+  ballSortChallengesTable, ballRollChallengesTable, boltSortChallengesTable, boxPushChallengesTable, colorLoopsChallengesTable, colorFillChallengesTable, colorBallsChallengesTable, tensChallengesTable, crosswordChallengesTable, numberSearchChallengesTable, numberPathChallengesTable, colorConnectChallengesTable, mastermindChallengesTable, shikakuChallengesTable,
   jigsawChallengesTable, jumbleChallengesTable, lightConnectChallengesTable,
   liquidTubeChallengesTable, mahjongChallengesTable, mathsOperatorChallengesTable,
   memoryOrderChallengesTable, minesweeperChallengesTable, nonogramChallengesTable, findNumberChallengesTable, numberSumsChallengesTable, oddImageChallengesTable,

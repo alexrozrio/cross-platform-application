@@ -34,7 +34,7 @@ import {
   crescentGamesTable,
   colorLoopsGamesTable,
   colorFillGamesTable,
-  colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable,
+  colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable,
   shikakuGamesTable,
   ringSortGamesTable,
   boltSortGamesTable,
@@ -323,6 +323,35 @@ async function awardBadgesForPeriod(
         eq(numberSearchGamesTable.status, "completed"),
         gte(numberSearchGamesTable.completedAt, range.start),
         lt(numberSearchGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: numberPathGamesTable.profileId, points: numberPathGamesTable.points })
+      .from(numberPathGamesTable)
+      .where(and(
+        eq(numberPathGamesTable.status, "completed"),
+        gte(numberPathGamesTable.completedAt, range.start),
+        lt(numberPathGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: colorConnectGamesTable.profileId, points: colorConnectGamesTable.points })
+      .from(colorConnectGamesTable)
+      .where(and(
+        eq(colorConnectGamesTable.status, "completed"),
+        gte(colorConnectGamesTable.completedAt, range.start),
+        lt(colorConnectGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: mastermindGamesTable.profileId, points: mastermindGamesTable.points })
+      .from(mastermindGamesTable)
+      .where(and(
+        eq(mastermindGamesTable.status, "completed"),
+        eq(mastermindGamesTable.solved, true),
+        gte(mastermindGamesTable.completedAt, range.start),
+        lt(mastermindGamesTable.completedAt, range.end),
+      )),
+    db.select({ profileId: typingRushGamesTable.profileId, points: typingRushGamesTable.points })
+      .from(typingRushGamesTable)
+      .where(and(
+        eq(typingRushGamesTable.status, "completed"),
+        gte(typingRushGamesTable.completedAt, range.start),
+        lt(typingRushGamesTable.completedAt, range.end),
       )),
     db.select({ profileId: shikakuGamesTable.profileId, points: shikakuGamesTable.points })
       .from(shikakuGamesTable)

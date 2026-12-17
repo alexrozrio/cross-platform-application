@@ -47,6 +47,10 @@ import { ColorBalls } from "@/components/color-balls-icon";
 import { Tens } from "@/components/tens-icon";
 import { Crossword } from "@/components/crossword-icon";
 import { NumberSearch } from "@/components/number-search-icon";
+import { NumberPath } from "@/components/number-path-icon";
+import { ColorConnect } from "@/components/color-connect-icon";
+import { Mastermind } from "@/components/mastermind-icon";
+import { TypingRush } from "@/components/typing-rush-icon";
 import { Shikaku } from "@/components/shikaku-icon";
 import { RingSort } from "@/components/ring-sort-icon";
 import { BoltSort } from "@/components/bolt-sort-icon";
@@ -269,6 +273,30 @@ const THEMES: Record<string, GuideTheme> = {
     card: "border-emerald-200/70 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20",
     btn: "bg-emerald-700 text-white hover:bg-emerald-800",
   },
+  "number-path": {
+    section: "border-indigo-200/70 dark:border-indigo-900/50",
+    icon: "text-indigo-700 dark:text-indigo-300",
+    card: "border-indigo-200/70 bg-indigo-50/60 dark:border-indigo-900/50 dark:bg-indigo-950/20",
+    btn: "bg-indigo-700 text-white hover:bg-indigo-800",
+  },
+  "color-connect": {
+    section: "border-purple-200/70 dark:border-purple-900/50",
+    icon: "text-purple-700 dark:text-purple-300",
+    card: "border-purple-200/70 bg-purple-50/60 dark:border-purple-900/50 dark:bg-purple-950/20",
+    btn: "bg-purple-700 text-white hover:bg-purple-800",
+  },
+  "mastermind": {
+    section: "border-rose-200/70 dark:border-rose-900/50",
+    icon: "text-rose-700 dark:text-rose-300",
+    card: "border-rose-200/70 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
+    btn: "bg-rose-700 text-white hover:bg-rose-800",
+  },
+  "typing-rush": {
+    section: "border-sky-200/70 dark:border-sky-900/50",
+    icon: "text-sky-700 dark:text-sky-300",
+    card: "border-sky-200/70 bg-sky-50/60 dark:border-sky-900/50 dark:bg-sky-950/20",
+    btn: "bg-sky-700 text-white hover:bg-sky-800",
+  },
   "shikaku": {
     section: "border-sky-200/70 dark:border-sky-900/50",
     icon: "text-sky-700 dark:text-sky-300",
@@ -443,7 +471,7 @@ export default function Guides() {
   usePageMeta({
     title: "Game Guides: Every Puzzle Explained | Play Brain Games . Online",
     description:
-      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
+      "Learn every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — with practical strategies, history, and tips.",
     path: "/guides",
     type: "article",
   });
@@ -508,6 +536,10 @@ export default function Guides() {
           <a href="#tens-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Tens guide</a>
           <a href="#crossword-guide-title" className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Crossword guide</a>
           <a href="#number-search-guide-title" className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">Number Search guide</a>
+          <a href="#number-path-guide-title" className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Number Path guide</a>
+          <a href="#color-connect-guide-title" className="rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1.5 text-sm font-semibold text-purple-700 dark:text-purple-300">Color Connect guide</a>
+          <a href="#mastermind-guide-title" className="rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300">Mastermind guide</a>
+          <a href="#typing-rush-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Typing Rush guide</a>
           <a href="#shikaku-guide-title" className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">Shikaku guide</a>
           <a href="#ring-sort-guide-title" className="rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Ring Sort guide</a>
           {BOLT_SORT_VISIBLE && (
@@ -539,7 +571,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Guest play", detail: "Start any game immediately. Progress is kept in the browser until you sign in." },
-          { title: "Kids mode", detail: "Shows only the smaller boards and easier levels — 3×3–6×6 Sudoku, short Memory boards, Easy–Medium Jigsaw, Word Search, Number Search and Minesweeper, Odd Images and Memory Order Easy–Medium, and Easy–Medium quizzes." },
+          { title: "Kids mode", detail: "Shows only the smaller boards and easier levels — 3×3–6×6 Sudoku, short Memory boards, Easy–Medium Jigsaw, Word Search, Number Search, Number Path, Color Connect, Typing Rush, Mastermind and Minesweeper, Odd Images and Memory Order Easy–Medium, and Easy–Medium quizzes." },
           { title: "Adult & 4 All", detail: "Adult mode offers the larger boards and harder levels; the default 4 All mode shows every size and level for every game." },
         ]}
         details="A profile adds saved results, personal bests, game statistics, achievements, avatar themes, and daily streaks. Signing in is always optional — guest play keeps working either way, and the app remembers unfinished rounds so you can pick up where you left off."
@@ -565,7 +597,7 @@ export default function Guides() {
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -1856,6 +1888,159 @@ export default function Guides() {
       />
 
       <GuideSection
+        id="number-path"
+        title="Number Path guide"
+        themeKey="number-path"
+        icon={NumberPath}
+        intro={[
+          "Number Path is a single-line grid puzzle. Each board contains numbered checkpoints from 1 to n — start your path on 1, visit every number in ascending order, and finish on the highest number while stepping through every cell of the grid exactly once.",
+          "Choose a level — Easy (5×5, numbers 1–5), Medium (6×6, numbers 1–6), Hard (7×7, numbers 1–8), or Expert (8×8, numbers 1–10). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is generated from its seed and always has a solution, and you can backtrack at any time.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Smaller grids with fewer checkpoints — learn to plan one continuous line that visits each number in order and fills every cell." },
+          { title: "Hard / Expert · Adult", detail: "Larger grids with more checkpoints and tighter empty-cell routing — watch for cells that would become isolated if you pass them by." },
+        ]}
+        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full path that covers every cell counts as a win."
+        tips="Start on 1 and look ahead to the next checkpoint before committing. Empty cells must all be covered, so avoid cutting off corners or making narrow pockets you cannot reach later. Tap any cell already on your path to cut back and redraw from there. A hint highlights the next step on the solution path — use it only when a route gets stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
+        article={[
+          {
+            heading: "One continuous line through every cell",
+            paragraphs: [
+              "Number Path is a Hamiltonian-path puzzle: you need a single unbroken route through every cell of the grid, with the numbered checkpoints visited in order. The numbers turn a free-form line puzzle into a sequence puzzle — the path must pass through 1 first, then 2, then 3, and so on, ending on the highest number.",
+              "Difficulty scales along two axes at once: the grid grows from 5×5 to 8×8, and the number of checkpoints rises from 5 to 10, which forces the line to take longer detours between consecutive numbers.",
+            ],
+          },
+          {
+            heading: "Planning routes and backtracking",
+            paragraphs: [
+              "Look at the next checkpoint and count the cells between them. If a stretch is short, leave enough cells for the rest of the route; if it is long, route through open areas before entering dead ends. Corners and edges are easiest to strand, so sweep through them while you still have space to leave.",
+              "Dragging over an earlier cell cuts the path back to that point, and tapping any path cell does the same. Redraw from there without resetting the whole board, and remember that each reset beyond the free allowance reduces your score.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/number-path", label: "Play Number Path", primary: true },
+          { href: "/number-path-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/number-path", label: "Leaderboard" },
+        ]}
+      />
+
+
+      <GuideSection
+        id="color-connect"
+        title="Color Connect guide"
+        themeKey="color-connect"
+        icon={ColorConnect}
+        intro={[
+          "Color Connect is a free-style line puzzle. Matching colored dots are arranged in pairs along opposite edges of the board — all down the top and bottom, or all across the left and right. Draw a freehand line between each matching pair without touching or crossing another color's line or dot.",
+          "Choose a level — Easy (4 color pairs), Medium (5 pairs), Hard (6 pairs), or Expert (7 pairs). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Every board is generated from its seed with a guaranteed non-crossing solution, and you can redraw lines freely.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Fewer color pairs on opposite edges — learn to draw each freehand line from one dot to its matching dot without crossing another color." },
+          { title: "Hard / Expert · Adult", detail: "More color pairs and tighter routes through the board — plan curved lines carefully so every later pair still has open space." },
+        ]}
+        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; a board counts as a win when every matching pair has a freehand line between its two dots."
+        tips="Work from the outside pairs inward — colors near the corners or edge ends often have the least room to curve. Colors sit in a different order on each edge, so expect routes to bend around each other. Leave generous space between lines so later pairs can pass through, and keep routes smooth rather than hugging another color. Starting again from either dot redraws that color's line without resetting the board. A hint highlights one valid connecting line when you get stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
+        article={[
+          {
+            heading: "Free-style lines between opposite edges",
+            paragraphs: [
+              "Each board places its colored dots in pairs along two opposite edges: either all across the top and bottom, or all down the left and right. A completed line starts on one dot and ends on its matching twin, bending freely anywhere inside the board. Lines never follow cells and do not need to cover the board.",
+              "Two different colors can never touch or cross each other, and a line cannot pass through another color's dot. Difficulty rises with the number of color pairs, from 4 on Easy to 7 on Expert, leaving less room to route each new line.",
+            ],
+          },
+          {
+            heading: "Planning routes and redrawing",
+            paragraphs: [
+              "Because colors are shuffled independently on the two edges, matching dots rarely sit straight across from each other. Curve lines around neighboring colors, and when pairs crowd the board, draw short outer pairs first and leave space for longer inner pairs to weave through. Every seed has a verified non-crossing solution.",
+              "Start again from either dot of a completed color to redraw that line — the old line is replaced only when the new one reaches its matching dot. Only a full reset clears every line and counts toward the reset penalty beyond the free allowance.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/color-connect", label: "Play Color Connect", primary: true },
+          { href: "/color-connect-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/color-connect", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="mastermind"
+        title="Mastermind guide"
+        themeKey="mastermind"
+        icon={Mastermind}
+        intro={[
+          "Mastermind is a code-breaking deduction puzzle. A secret ordered row of colored pegs is hidden behind the board — build your own row of pegs, submit it as a guess, and learn how many pegs are exact matches and how many are misplaced.",
+          "Choose a level — Easy (4 pegs, 4 symbols), Medium (4 pegs, 5 symbols), Hard (5 pegs, 6 symbols), or Expert (5 pegs, 7 symbols). Every level gives 12 tries. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Play with numbers, colors, letters, or icons — icon pegs use the icon set selected in Theme, and changing the peg style during a game starts a new game.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Four-peg codes with 4–5 symbols and 12 tries — learn to read exact and misplaced feedback with plenty of room to experiment." },
+          { title: "Hard / Expert · Adult", detail: "Five-peg codes with 6–7 symbols and 12 tries — harder to narrow down quickly, rewarding systematic deduction and careful duplicate handling." },
+        ]}
+        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), plus a guess bonus up to +35% for solving with fewer tries and a time bonus up to +35% for beating par time. Each hint narrows the score by 20% (floor 40%), and only cracked codes score points with a minimum of 10 points for a solve. Completing a code awards XP and gems by level."
+        tips="Use a few opening guesses with distinct symbols to discover which symbols belong in the code before repeating any. Exact feedback (green) means the symbol is right and in the right position; misplaced feedback (amber) means the symbol is in the code but in another spot. Duplicates count only as often as they appear in the secret — if a guess repeats a symbol twice and only one copy exists, the second copy shows no match. Lock in exact positions as soon as you find them, then use misplaced counts to work out ordering. Each hint reveals one unrevealed secret position, up to three per game."
+        article={[
+          {
+            heading: "How exact and misplaced feedback works",
+            paragraphs: [
+              "After each guess, Mastermind first matches every peg that has the same symbol in the same position — these are exact matches. Among the remaining pegs it then counts symbols that appear in the secret but in a different position, limited by how often each symbol occurs in the secret after exact matches are removed. That duplicate handling is what makes the feedback trustworthy even when symbols repeat.",
+              "Difficulty scales along two axes at once: the code length grows from 4 to 5 pegs and the available symbols rise from 4 to 7, while every level gives 12 tries — so each level demands a tighter deduction strategy.",
+            ],
+          },
+          {
+            heading: "Deduction strategies that crack codes faster",
+            paragraphs: [
+              "Start with distinct symbols so each feedback peg tells you whether those symbols are in play at all. When exact matches appear, keep those symbols fixed in later guesses to test only the remaining positions. If everything is misplaced, the symbols are right but the order is wrong — rotate them systematically rather than guessing randomly.",
+              "Group tests by position: swap two pegs at a time to see whether exact matches increase, and use a fresh symbol only when a position seems impossible to fill with known symbols. On five-peg levels, keeping track of symbol counts matters more than eliminating single pegs. Save hints for the last one or two positions so the score penalty stays small.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/mastermind", label: "Play Mastermind", primary: true },
+          { href: "/mastermind-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/mastermind", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
+        id="typing-rush"
+        title="Typing Rush guide"
+        themeKey="typing-rush"
+        icon={TypingRush}
+        intro={[
+          "Typing Rush is a timed typing game. A word or sentence appears on screen and you type it into the box below before the countdown runs out — each prompt you finish clears the board and brings up the next one, and your points grow with every prompt, correct character, and second saved.",
+          "Choose a level — Easy (12 short words, 90 seconds), Medium (14 longer words, 2 minutes), Hard (10 short sentences, 3 minutes), or Expert (10 long sentences, 4 minutes). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Prompts are generated from the level seed, so daily challenges and friend duels use the same prompts for everyone.",
+        ]}
+        cards={[
+          { title: "Easy / Medium · Kids", detail: "Short words first, then longer words — generous countdowns and lenient accuracy floors make it easy to build speed and confidence." },
+          { title: "Hard / Expert · Adult", detail: "Short sentences and then long sentences — longer countdowns, bigger point values, and stricter accuracy for practised typists." },
+        ]}
+        details="Points come from prompts completed (unitPoints per prompt by level) plus one point per correctly typed character, scaled by an accuracy factor that runs from the level's lenient floor (Easy 92%, Medium 80%, Hard 90%, Expert 75%) up to 100%. Finishing every target prompt before time runs out adds a time bonus proportional to the seconds saved; each time hint costs 10% (floor 70%). Completed sessions with at least one prompt score a minimum of 10 points. Completing a round awards XP and gems by level."
+        tips="Accuracy matters more than raw speed — a mismatch adds a mistake and lowers your accuracy factor, so type at a steady rhythm instead of racing and backspacing. Look one word ahead in sentences so your fingers keep moving. The countdown pauses when you pause the game, and a time hint adds five seconds at the cost of a small score penalty, up to three per round. Skip a prompt only when it is blocking you. Try the daily challenge for the same prompts as other players, or send a friend challenge to compare points head-to-head."
+        article={[
+          {
+            heading: "How the countdown and prompts work",
+            paragraphs: [
+              "Each round starts with a fixed number of prompts and a countdown timer. The current word or sentence is shown with the characters you have already typed highlighted, and the game compares your input against the prompt as you type. A prompt completes automatically the moment your input matches it exactly — the next prompt appears and the timer keeps running.",
+              "Prompts are drawn from level-specific word and sentence banks using a seed, so a daily challenge or friend duel hands every player the same sequence. Easy and Medium use single words, while Hard and Expert use full sentences with punctuation and capitals.",
+            ],
+          },
+          {
+            heading: "Scoring, accuracy, and time hints",
+            paragraphs: [
+              "Every completed prompt earns its level's unit points plus 1 point per correct character, then the total is scaled by accuracy — from the level's lenient floor up to 100%. Finishing all target prompts stops the clock and adds a time bonus based on how many seconds remain; running out of time ends the round with points for the prompts you did finish.",
+              "Mistakes are counted whenever your input diverges from the prompt, so clean typing is rewarded. Up to three time hints add five seconds each and reduce the score by 10% per hint, with a 70% floor. Progress is saved automatically so you can leave and resume a round later.",
+            ],
+          },
+        ]}
+        links={[
+          { href: "/typing-rush", label: "Play Typing Rush", primary: true },
+          { href: "/typing-rush-challenge", label: "Daily challenge" },
+          { href: "/leaderboard/typing-rush", label: "Leaderboard" },
+        ]}
+      />
+
+      <GuideSection
         id="shikaku"
         title="Shikaku guide"
         themeKey="shikaku"
@@ -2362,6 +2547,10 @@ export default function Guides() {
           <Link href="/jigsaw" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Jigsaw</Link>
           <Link href="/word-search" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Word Search</Link>
           <Link href="/number-search" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Number Search</Link>
+          <Link href="/number-path" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Number Path</Link>
+          <Link href="/color-connect" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Color Connect</Link>
+          <Link href="/mastermind" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Mastermind</Link>
+          <Link href="/typing-rush" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Typing Rush</Link>
           <Link href="/minesweeper" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Minesweeper</Link>
           <Link href="/slide-puzzle" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Slide Puzzle</Link>
           <Link href="/odd-images" className="rounded-lg border border-border bg-background px-4 py-2 font-semibold text-foreground transition-colors hover:bg-muted">Play Odd Images</Link>

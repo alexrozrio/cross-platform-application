@@ -33,6 +33,7 @@ import gameFeatures from '@/config/game-features.json';
 import { GameCover } from "@/components/game-cover";
 import { GamePageHeader } from "@/components/game-page-header";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { useNativeAdPlacement } from "@/lib/native-portal-ad";
 
 interface ActiveGame {
   id: number;
@@ -74,6 +75,7 @@ export default function SudokuHome({
   modeSlug,
   autoStartFromBookmark = false,
 }: SudokuHomeProps = {}) {
+  useNativeAdPlacement(!autoStartFromBookmark);
   const bookmarkedSize = gridSizeFromSlug(gridSlug);
   const bookmarkedDifficulty = difficultyFromSlug(difficultySlug);
   const routeTitle = bookmarkedSize && bookmarkedDifficulty

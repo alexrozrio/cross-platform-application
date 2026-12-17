@@ -1320,7 +1320,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `CREATE UNIQUE INDEX IF NOT EXISTS crossword_challenges_share_token_idx ON crossword_challenges(share_token)`,
     `CREATE INDEX IF NOT EXISTS crossword_challenges_challenger_id_idx ON crossword_challenges(challenger_id)`,
     `CREATE INDEX IF NOT EXISTS crossword_challenges_challenged_id_idx ON crossword_challenges(challenged_id)`,
-    `CREATE TABLE IF NOT EXISTS number_search_games (
+    `CREATE TABLE IF NOT EXISTS number_path_games (
       id serial PRIMARY KEY,
       profile_id integer REFERENCES profiles(id),
       difficulty text NOT NULL,
@@ -1336,15 +1336,15 @@ export async function ensureDatabaseSchema(): Promise<void> {
       completed_at timestamptz,
       created_at timestamptz NOT NULL DEFAULT now()
     )`,
-    `CREATE INDEX IF NOT EXISTS number_search_games_profile_id_idx
-      ON number_search_games(profile_id)`,
-    `CREATE INDEX IF NOT EXISTS number_search_games_status_completed_at_idx
-      ON number_search_games(status, completed_at)`,
-    `CREATE INDEX IF NOT EXISTS number_search_games_daily_date_idx
-      ON number_search_games(daily_date)`,
-    `CREATE INDEX IF NOT EXISTS number_search_games_challenge_id_idx
-      ON number_search_games(challenge_id)`,
-    `CREATE TABLE IF NOT EXISTS number_search_challenges (
+    `CREATE INDEX IF NOT EXISTS number_path_games_profile_id_idx
+      ON number_path_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS number_path_games_status_completed_at_idx
+      ON number_path_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS number_path_games_daily_date_idx
+      ON number_path_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS number_path_games_challenge_id_idx
+      ON number_path_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS number_path_challenges (
       id serial PRIMARY KEY,
       challenger_id integer NOT NULL REFERENCES profiles(id),
       challenged_id integer REFERENCES profiles(id),
@@ -1352,15 +1352,143 @@ export async function ensureDatabaseSchema(): Promise<void> {
       difficulty text NOT NULL,
       seed integer NOT NULL,
       status text NOT NULL DEFAULT 'pending',
-      challenger_game_id integer REFERENCES number_search_games(id),
-      challenged_game_id integer REFERENCES number_search_games(id),
+      challenger_game_id integer REFERENCES number_path_games(id),
+      challenged_game_id integer REFERENCES number_path_games(id),
       winner_id integer REFERENCES profiles(id),
       created_at timestamptz NOT NULL DEFAULT now(),
       expires_at timestamptz NOT NULL
     )`,
-    `CREATE UNIQUE INDEX IF NOT EXISTS number_search_challenges_share_token_idx ON number_search_challenges(share_token)`,
-    `CREATE INDEX IF NOT EXISTS number_search_challenges_challenger_id_idx ON number_search_challenges(challenger_id)`,
-    `CREATE INDEX IF NOT EXISTS number_search_challenges_challenged_id_idx ON number_search_challenges(challenged_id)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS number_path_challenges_share_token_idx ON number_path_challenges(share_token)`,
+    `CREATE INDEX IF NOT EXISTS number_path_challenges_challenger_id_idx ON number_path_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS number_path_challenges_challenged_id_idx ON number_path_challenges(challenged_id)`,
+    `CREATE TABLE IF NOT EXISTS color_connect_games (
+      id serial PRIMARY KEY,
+      profile_id integer REFERENCES profiles(id),
+      difficulty text NOT NULL,
+      daily_date text,
+      challenge_id integer,
+      status text NOT NULL DEFAULT 'active',
+      elapsed_seconds integer NOT NULL DEFAULT 0,
+      tries integer NOT NULL DEFAULT 0,
+      tips_used integer NOT NULL DEFAULT 0,
+      points integer,
+      xp_earned integer,
+      gems_earned integer,
+      completed_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+    `CREATE INDEX IF NOT EXISTS color_connect_games_profile_id_idx
+      ON color_connect_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS color_connect_games_status_completed_at_idx
+      ON color_connect_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS color_connect_games_daily_date_idx
+      ON color_connect_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS color_connect_games_challenge_id_idx
+      ON color_connect_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS color_connect_challenges (
+      id serial PRIMARY KEY,
+      challenger_id integer NOT NULL REFERENCES profiles(id),
+      challenged_id integer REFERENCES profiles(id),
+      share_token text,
+      difficulty text NOT NULL,
+      seed integer NOT NULL,
+      status text NOT NULL DEFAULT 'pending',
+      challenger_game_id integer REFERENCES color_connect_games(id),
+      challenged_game_id integer REFERENCES color_connect_games(id),
+      winner_id integer REFERENCES profiles(id),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS color_connect_challenges_share_token_idx ON color_connect_challenges(share_token)`,
+    `CREATE INDEX IF NOT EXISTS color_connect_challenges_challenger_id_idx ON color_connect_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS color_connect_challenges_challenged_id_idx ON color_connect_challenges(challenged_id)`,
+    `CREATE TABLE IF NOT EXISTS mastermind_games (
+      id serial PRIMARY KEY,
+      profile_id integer REFERENCES profiles(id),
+      difficulty text NOT NULL,
+      daily_date text,
+      challenge_id integer,
+      status text NOT NULL DEFAULT 'active',
+      solved boolean NOT NULL DEFAULT false,
+      elapsed_seconds integer NOT NULL DEFAULT 0,
+      tries integer NOT NULL DEFAULT 0,
+      tips_used integer NOT NULL DEFAULT 0,
+      points integer,
+      xp_earned integer,
+      gems_earned integer,
+      completed_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+    `ALTER TABLE mastermind_games ADD COLUMN IF NOT EXISTS solved boolean NOT NULL DEFAULT false`,
+    `CREATE INDEX IF NOT EXISTS mastermind_games_profile_id_idx
+      ON mastermind_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS mastermind_games_status_completed_at_idx
+      ON mastermind_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS mastermind_games_daily_date_idx
+      ON mastermind_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS mastermind_games_challenge_id_idx
+      ON mastermind_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS mastermind_challenges (
+      id serial PRIMARY KEY,
+      challenger_id integer NOT NULL REFERENCES profiles(id),
+      challenged_id integer REFERENCES profiles(id),
+      share_token text,
+      difficulty text NOT NULL,
+      seed integer NOT NULL,
+      status text NOT NULL DEFAULT 'pending',
+      challenger_game_id integer REFERENCES mastermind_games(id),
+      challenged_game_id integer REFERENCES mastermind_games(id),
+      winner_id integer REFERENCES profiles(id),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS mastermind_challenges_share_token_idx ON mastermind_challenges(share_token)`,
+    `CREATE INDEX IF NOT EXISTS mastermind_challenges_challenger_id_idx ON mastermind_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS mastermind_challenges_challenged_id_idx ON mastermind_challenges(challenged_id)`,
+    `CREATE TABLE IF NOT EXISTS typing_rush_games (
+      id serial PRIMARY KEY,
+      profile_id integer REFERENCES profiles(id),
+      difficulty text NOT NULL,
+      daily_date text,
+      challenge_id integer,
+      status text NOT NULL DEFAULT 'active',
+      elapsed_seconds integer NOT NULL DEFAULT 0,
+      prompts_completed integer NOT NULL DEFAULT 0,
+      correct_chars integer NOT NULL DEFAULT 0,
+      mistakes integer NOT NULL DEFAULT 0,
+      skipped integer NOT NULL DEFAULT 0,
+      tips_used integer NOT NULL DEFAULT 0,
+      points integer,
+      xp_earned integer,
+      gems_earned integer,
+      completed_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_games_profile_id_idx
+      ON typing_rush_games(profile_id)`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_games_status_completed_at_idx
+      ON typing_rush_games(status, completed_at)`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_games_daily_date_idx
+      ON typing_rush_games(daily_date)`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_games_challenge_id_idx
+      ON typing_rush_games(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS typing_rush_challenges (
+      id serial PRIMARY KEY,
+      challenger_id integer NOT NULL REFERENCES profiles(id),
+      challenged_id integer REFERENCES profiles(id),
+      share_token text,
+      difficulty text NOT NULL,
+      seed integer NOT NULL,
+      status text NOT NULL DEFAULT 'pending',
+      challenger_game_id integer REFERENCES typing_rush_games(id),
+      challenged_game_id integer REFERENCES typing_rush_games(id),
+      winner_id integer REFERENCES profiles(id),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS typing_rush_challenges_share_token_idx ON typing_rush_challenges(share_token)`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_challenges_challenger_id_idx ON typing_rush_challenges(challenger_id)`,
+    `CREATE INDEX IF NOT EXISTS typing_rush_challenges_challenged_id_idx ON typing_rush_challenges(challenged_id)`,
     `CREATE TABLE IF NOT EXISTS shikaku_games (
       id serial PRIMARY KEY,
       profile_id integer REFERENCES profiles(id),
@@ -1950,6 +2078,14 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `ALTER TABLE IF EXISTS crossword_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS number_search_games ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS number_search_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS number_path_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS number_path_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS color_connect_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS color_connect_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS mastermind_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS mastermind_challenges ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS typing_rush_games ENABLE ROW LEVEL SECURITY`,
+    `ALTER TABLE IF EXISTS typing_rush_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS maze_games ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS maze_challenges ENABLE ROW LEVEL SECURITY`,
     `ALTER TABLE IF EXISTS shikaku_games ENABLE ROW LEVEL SECURITY`,
@@ -1999,6 +2135,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "color_balls_challenges",
       "crossword_challenges",
       "number_search_challenges",
+      "number_path_challenges",
+      "color_connect_challenges",
+      "mastermind_challenges",
+      "typing_rush_challenges",
       "shikaku_challenges",
       "freecell_challenges",
       "game_2048_challenges",

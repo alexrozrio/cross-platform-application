@@ -123,6 +123,10 @@ export const INVITE_GAME_META: Record<string, InviteGameMeta> = {
   "shikaku": { name: "Shikaku", apiPath: "/shikaku-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("shikaku"), chips: difficultyChips },
   "crossword": { name: "Crossword", apiPath: "/crossword-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("crossword"), chips: difficultyChips },
   "number-search": { name: "Number Search", apiPath: "/number-search-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("number-search"), chips: difficultyChips },
+  "number-path": { name: "Number Path", apiPath: "/number-path-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("number-path"), chips: difficultyChips },
+  "color-connect": { name: "Color Connect", apiPath: "/color-connect-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("color-connect"), chips: difficultyChips },
+  "mastermind": { name: "Mastermind", apiPath: "/mastermind-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("mastermind"), chips: difficultyChips },
+  "typing-rush": { name: "Typing Rush", apiPath: "/typing-rush-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("typing-rush"), chips: difficultyChips },
   "ring-sort": { name: "Ring Sort", apiPath: "/ring-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("ring-sort"), chips: difficultyChips },
   "bolt-sort": { name: "Bolt Sort", apiPath: "/bolt-sort-challenges", respondMethod: "PATCH", playUrl: difficultyPlayUrl("bolt-sort"), chips: difficultyChips },
   "word-search": {
@@ -212,6 +216,14 @@ export function reChallengePayload(
     case "word-search":
       return { ...base, difficulty: c.difficulty ?? "beginner", theme: c.theme ?? "animals" };
     case "number-search":
+      return { ...base, difficulty: c.difficulty ?? "easy" };
+    case "number-path":
+      return { ...base, difficulty: c.difficulty ?? "easy" };
+    case "color-connect":
+      return { ...base, difficulty: c.difficulty ?? "easy" };
+    case "mastermind":
+      return { ...base, difficulty: c.difficulty ?? "easy" };
+    case "typing-rush":
       return { ...base, difficulty: c.difficulty ?? "easy" };
     case "minesweeper":
       return { ...base, difficulty: c.difficulty ?? "beginner" };

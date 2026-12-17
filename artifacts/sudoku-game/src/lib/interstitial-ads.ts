@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useEffect, useRef } from "react";
 import { getAdsConfiguration } from "./ad-configuration";
+import { useNativeAdPlacement } from "./native-portal-ad";
 
 interface InterstitialAdsPlugin {
   showAfterGame(): Promise<void>;
@@ -55,6 +56,9 @@ export async function showInterstitialAfterGame() {
 }
 
 export function useInterstitialAfterGame(isComplete: boolean, isPlaying: boolean) {
+  // The native card replaces the global banner on the game home and result
+  // screens; active gameplay keeps only the banner.
+  useNativeAdPlacement(!isPlaying);
   const initialized = useRef(false);
   const wasComplete = useRef(false);
   const playedThisSession = useRef(false);

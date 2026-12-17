@@ -63,6 +63,10 @@ import { COLOR_BALLS_LEVELS, type ColorBallsDifficulty } from "@/lib/color-balls
 import { TENS_LEVELS, type TensDifficulty } from "@/lib/tens";
 import { CROSSWORD_LEVELS, type CrosswordDifficulty } from "@/lib/crossword";
 import { NUMBER_SEARCH_LEVELS, type NumberSearchDifficulty } from "@/lib/number-search";
+import { NUMBER_PATH_LEVELS, type NumberPathDifficulty } from "@/lib/number-path";
+import { COLOR_CONNECT_LEVELS, type ColorConnectDifficulty } from "@/lib/color-connect";
+import { MASTERMIND_LEVELS, type MastermindDifficulty } from "@/lib/mastermind";
+import { TYPING_RUSH_LEVELS, type TypingRushDifficulty } from "@/lib/typing-rush";
 import { SHIKAKU_LEVELS, type ShikakuDifficulty } from "@/lib/shikaku";
 import { RING_SORT_LEVELS, type RingSortDifficulty } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE, type BoltSortDifficulty } from "@/lib/bolt-sort";
@@ -117,6 +121,10 @@ import {
   type TensChallengeDetail,
   type CrosswordChallengeDetail,
   type NumberSearchChallengeDetail,
+  type NumberPathChallengeDetail,
+  type ColorConnectChallengeDetail,
+  type MastermindChallengeDetail,
+  type TypingRushChallengeDetail,
   type ShikakuChallengeDetail,
   type RingSortChallengeDetail,
   type BoltSortChallengeDetail,
@@ -209,6 +217,10 @@ export function NewChallengeDialog({
   const tensLevels = (Object.keys(TENS_LEVELS) as TensDifficulty[]).filter((level) => gameMode === "children" ? TENS_LEVELS[level].mode === "baby" : gameMode === "adult" ? TENS_LEVELS[level].mode === "adult" : true);
   const crosswordLevels = (Object.keys(CROSSWORD_LEVELS) as CrosswordDifficulty[]).filter((level) => gameMode === "children" ? CROSSWORD_LEVELS[level].mode === "baby" : gameMode === "adult" ? CROSSWORD_LEVELS[level].mode === "adult" : true);
   const numberSearchLevels = (Object.keys(NUMBER_SEARCH_LEVELS) as NumberSearchDifficulty[]).filter((level) => gameMode === "children" ? NUMBER_SEARCH_LEVELS[level].mode === "baby" : gameMode === "adult" ? NUMBER_SEARCH_LEVELS[level].mode === "adult" : true);
+  const numberPathLevels = (Object.keys(NUMBER_PATH_LEVELS) as NumberPathDifficulty[]).filter((level) => gameMode === "children" ? NUMBER_PATH_LEVELS[level].mode === "baby" : gameMode === "adult" ? NUMBER_PATH_LEVELS[level].mode === "adult" : true);
+  const colorConnectLevels = (Object.keys(COLOR_CONNECT_LEVELS) as ColorConnectDifficulty[]).filter((level) => gameMode === "children" ? COLOR_CONNECT_LEVELS[level].mode === "baby" : gameMode === "adult" ? COLOR_CONNECT_LEVELS[level].mode === "adult" : true);
+  const mastermindLevels = (Object.keys(MASTERMIND_LEVELS) as MastermindDifficulty[]).filter((level) => gameMode === "children" ? MASTERMIND_LEVELS[level].mode === "baby" : gameMode === "adult" ? MASTERMIND_LEVELS[level].mode === "adult" : true);
+  const typingRushLevels = (Object.keys(TYPING_RUSH_LEVELS) as TypingRushDifficulty[]).filter((level) => gameMode === "children" ? TYPING_RUSH_LEVELS[level].mode === "baby" : gameMode === "adult" ? TYPING_RUSH_LEVELS[level].mode === "adult" : true);
   const shikakuLevels = (Object.keys(SHIKAKU_LEVELS) as ShikakuDifficulty[]).filter((level) => gameMode === "children" ? SHIKAKU_LEVELS[level].mode === "baby" : gameMode === "adult" ? SHIKAKU_LEVELS[level].mode === "adult" : true);
   const boltSortLevels = (Object.keys(BOLT_SORT_LEVELS) as BoltSortDifficulty[]).filter((level) => gameMode === "children" ? BOLT_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? BOLT_SORT_LEVELS[level].mode === "adult" : true);
   const ringSortLevels = (Object.keys(RING_SORT_LEVELS) as RingSortDifficulty[]).filter((level) => gameMode === "children" ? RING_SORT_LEVELS[level].mode === "baby" : gameMode === "adult" ? RING_SORT_LEVELS[level].mode === "adult" : true);
@@ -253,6 +265,10 @@ export function NewChallengeDialog({
   const defaultTensDifficulty: TensDifficulty = tensLevels[0] ?? "easy";
   const defaultCrosswordDifficulty: CrosswordDifficulty = crosswordLevels[0] ?? "easy";
   const defaultNumberSearchDifficulty: NumberSearchDifficulty = numberSearchLevels[0] ?? "easy";
+  const defaultNumberPathDifficulty: NumberPathDifficulty = numberPathLevels[0] ?? "easy";
+  const defaultColorConnectDifficulty: ColorConnectDifficulty = colorConnectLevels[0] ?? "easy";
+  const defaultMastermindDifficulty: MastermindDifficulty = mastermindLevels[0] ?? "easy";
+  const defaultTypingRushDifficulty: TypingRushDifficulty = typingRushLevels[0] ?? "easy";
   const defaultShikakuDifficulty: ShikakuDifficulty = shikakuLevels[0] ?? "easy";
   const defaultBoltSortDifficulty: BoltSortDifficulty = boltSortLevels[0] ?? "easy";
   const trafficJamLevels = (Object.keys(TRAFFIC_JAM_LEVELS) as TrafficJamDifficulty[]).filter((level) => gameMode === "children" ? TRAFFIC_JAM_LEVELS[level].mode === "baby" : gameMode === "adult" ? TRAFFIC_JAM_LEVELS[level].mode === "adult" : true);
@@ -304,6 +320,10 @@ export function NewChallengeDialog({
   const [tensDifficulty, setTensDifficulty] = useState<TensDifficulty>(defaultTensDifficulty);
   const [crosswordDifficulty, setCrosswordDifficulty] = useState<CrosswordDifficulty>(defaultCrosswordDifficulty);
   const [numberSearchDifficulty, setNumberSearchDifficulty] = useState<NumberSearchDifficulty>(defaultNumberSearchDifficulty);
+  const [numberPathDifficulty, setNumberPathDifficulty] = useState<NumberPathDifficulty>(defaultNumberPathDifficulty);
+  const [colorConnectDifficulty, setColorConnectDifficulty] = useState<ColorConnectDifficulty>(defaultColorConnectDifficulty);
+  const [mastermindDifficulty, setMastermindDifficulty] = useState<MastermindDifficulty>(defaultMastermindDifficulty);
+  const [typingRushDifficulty, setTypingRushDifficulty] = useState<TypingRushDifficulty>(defaultTypingRushDifficulty);
   const [shikakuDifficulty, setShikakuDifficulty] = useState<ShikakuDifficulty>(defaultShikakuDifficulty);
   const [boltSortDifficulty, setBoltSortDifficulty] = useState<BoltSortDifficulty>(defaultBoltSortDifficulty);
   const [trafficJamDifficulty, setTrafficJamDifficulty] = useState<TrafficJamDifficulty>(defaultTrafficJamDifficulty);
@@ -383,6 +403,10 @@ export function NewChallengeDialog({
       if (initialData.tensDifficulty && tensLevels.includes(initialData.tensDifficulty)) setTensDifficulty(initialData.tensDifficulty);
       if (initialData.crosswordDifficulty && crosswordLevels.includes(initialData.crosswordDifficulty)) setCrosswordDifficulty(initialData.crosswordDifficulty);
       if (initialData.numberSearchDifficulty && numberSearchLevels.includes(initialData.numberSearchDifficulty)) setNumberSearchDifficulty(initialData.numberSearchDifficulty);
+      if (initialData.numberPathDifficulty && numberPathLevels.includes(initialData.numberPathDifficulty)) setNumberPathDifficulty(initialData.numberPathDifficulty);
+      if (initialData.colorConnectDifficulty && colorConnectLevels.includes(initialData.colorConnectDifficulty)) setColorConnectDifficulty(initialData.colorConnectDifficulty);
+      if (initialData.mastermindDifficulty && mastermindLevels.includes(initialData.mastermindDifficulty)) setMastermindDifficulty(initialData.mastermindDifficulty);
+      if (initialData.typingRushDifficulty && typingRushLevels.includes(initialData.typingRushDifficulty)) setTypingRushDifficulty(initialData.typingRushDifficulty);
       if (initialData.shikakuDifficulty && shikakuLevels.includes(initialData.shikakuDifficulty)) setShikakuDifficulty(initialData.shikakuDifficulty);
       if (initialData.boltSortDifficulty && boltSortLevels.includes(initialData.boltSortDifficulty)) setBoltSortDifficulty(initialData.boltSortDifficulty);
       if (initialData.trafficJamDifficulty && trafficJamLevels.includes(initialData.trafficJamDifficulty)) setTrafficJamDifficulty(initialData.trafficJamDifficulty);
@@ -901,6 +925,62 @@ export function NewChallengeDialog({
     onError: () => toast.error("Failed to send Number Search challenge"),
   });
 
+  const createNumberPathMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: NumberPathDifficulty }) =>
+      customFetch<NumberPathChallengeDetail>("/api/number-path-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["number-path-challenges"] });
+      toast.success(`Number Path challenge sent to ${selected?.username}!`, { description: "Connect 1 to the last number on the same grid while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/number-path?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Number Path challenge"),
+  });
+
+  const createColorConnectMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: ColorConnectDifficulty }) =>
+      customFetch<ColorConnectChallengeDetail>("/api/color-connect-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["color-connect-challenges"] });
+      toast.success(`Color Connect challenge sent to ${selected?.username}!`, { description: "Connect the same color pairs without crossing lines while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/color-connect?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Color Connect challenge"),
+  });
+
+  const createMastermindMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: MastermindDifficulty }) =>
+      customFetch<MastermindChallengeDetail>("/api/mastermind-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["mastermind-challenges"] });
+      toast.success(`Mastermind challenge sent to ${selected?.username}!`, { description: "Crack the same secret code while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/mastermind?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Mastermind challenge"),
+  });
+
+  const createTypingRushMutation = useMutation({
+    mutationFn: (data: { challengerId: number; challengedId: number; difficulty: TypingRushDifficulty }) =>
+      customFetch<TypingRushChallengeDetail>("/api/typing-rush-challenges", { method: "POST", data }),
+    onSuccess: (challenge) => {
+      queryClient.invalidateQueries({ queryKey: ["typing-rush-challenges"] });
+      toast.success(`Typing Rush challenge sent to ${selected?.username}!`, { description: "Type the same prompts against the clock while they decide." });
+      onClose();
+      if (challenge.gameId) {
+        setLocation(`/typing-rush?play=1&challengeId=${challenge.id}&gameId=${challenge.gameId}&difficulty=${challenge.difficulty}&seed=${challenge.seed}`);
+      }
+    },
+    onError: () => toast.error("Failed to send Typing Rush challenge"),
+  });
+
   const createShikakuMutation = useMutation({
     mutationFn: (data: { challengerId: number; challengedId: number; difficulty: ShikakuDifficulty }) =>
       customFetch<ShikakuChallengeDetail>("/api/shikaku-challenges", { method: "POST", data }),
@@ -1194,6 +1274,18 @@ export function NewChallengeDialog({
     } else if (gameType === "number-search") {
       const validDifficulty = numberSearchLevels.includes(numberSearchDifficulty) ? numberSearchDifficulty : (numberSearchLevels[0] ?? "easy");
       createNumberSearchMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "number-path") {
+      const validDifficulty = numberPathLevels.includes(numberPathDifficulty) ? numberPathDifficulty : (numberPathLevels[0] ?? "easy");
+      createNumberPathMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "typing-rush") {
+      const validDifficulty = typingRushLevels.includes(typingRushDifficulty) ? typingRushDifficulty : (typingRushLevels[0] ?? "easy");
+      createTypingRushMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "color-connect") {
+      const validDifficulty = colorConnectLevels.includes(colorConnectDifficulty) ? colorConnectDifficulty : (colorConnectLevels[0] ?? "easy");
+      createColorConnectMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
+    } else if (gameType === "mastermind") {
+      const validDifficulty = mastermindLevels.includes(mastermindDifficulty) ? mastermindDifficulty : (mastermindLevels[0] ?? "easy");
+      createMastermindMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
     } else if (gameType === "shikaku") {
       const validDifficulty = shikakuLevels.includes(shikakuDifficulty) ? shikakuDifficulty : (shikakuLevels[0] ?? "easy");
       createShikakuMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
@@ -1365,6 +1457,22 @@ export function NewChallengeDialog({
       const validDifficulty = numberSearchLevels.includes(numberSearchDifficulty) ? numberSearchDifficulty : (numberSearchLevels[0] ?? "easy");
       endpoint = "/api/number-search-challenges"; queryKey = "number-search-challenges";
       data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "number-path") {
+      const validDifficulty = numberPathLevels.includes(numberPathDifficulty) ? numberPathDifficulty : (numberPathLevels[0] ?? "easy");
+      endpoint = "/api/number-path-challenges"; queryKey = "number-path-challenges";
+      data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "typing-rush") {
+      const validDifficulty = typingRushLevels.includes(typingRushDifficulty) ? typingRushDifficulty : (typingRushLevels[0] ?? "easy");
+      endpoint = "/api/typing-rush-challenges"; queryKey = "typing-rush-challenges";
+      data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "color-connect") {
+      const validDifficulty = colorConnectLevels.includes(colorConnectDifficulty) ? colorConnectDifficulty : (colorConnectLevels[0] ?? "easy");
+      endpoint = "/api/color-connect-challenges"; queryKey = "color-connect-challenges";
+      data = { ...data, difficulty: validDifficulty };
+    } else if (gameType === "mastermind") {
+      const validDifficulty = mastermindLevels.includes(mastermindDifficulty) ? mastermindDifficulty : (mastermindLevels[0] ?? "easy");
+      endpoint = "/api/mastermind-challenges"; queryKey = "mastermind-challenges";
+      data = { ...data, difficulty: validDifficulty };
     } else if (gameType === "shikaku") {
       const validDifficulty = shikakuLevels.includes(shikakuDifficulty) ? shikakuDifficulty : (shikakuLevels[0] ?? "easy");
       endpoint = "/api/shikaku-challenges"; queryKey = "shikaku-challenges";
@@ -1415,7 +1523,7 @@ export function NewChallengeDialog({
   };
 
   const isPending =
-    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createBallRollMutation.isPending || createMazeMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createColorFillMutation.isPending || createColorBallsMutation.isPending || createTensMutation.isPending || createCrosswordMutation.isPending || createNumberSearchMutation.isPending || createShikakuMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
+    createSudokuMutation.isPending || createMemoryMutation.isPending || createJigsawMutation.isPending || createWordSearchMutation.isPending || createMinesweeperMutation.isPending || createSlidePuzzleMutation.isPending || createGame2048Mutation.isPending || createJumbleMutation.isPending || createSnakeMutation.isPending || createPipeConnectMutation.isPending || createBallRollMutation.isPending || createMazeMutation.isPending || createMathsOperatorMutation.isPending || createLightConnectMutation.isPending || createAptitudeMutation.isPending || createBoxPushMutation.isPending || createLiquidTubeMutation.isPending || createBallSortMutation.isPending || createNumberSumsMutation.isPending || createNonogramMutation.isPending || createFindNumberMutation.isPending || createSolitaireMutation.isPending || createSpiderMutation.isPending || createFreecellMutation.isPending || createPyramidMutation.isPending || createTripeaksMutation.isPending || createCrescentMutation.isPending || createColorLoopsMutation.isPending || createColorFillMutation.isPending || createColorBallsMutation.isPending || createTensMutation.isPending || createCrosswordMutation.isPending || createNumberSearchMutation.isPending || createNumberPathMutation.isPending || createColorConnectMutation.isPending || createMastermindMutation.isPending || createTypingRushMutation.isPending || createShikakuMutation.isPending || createRingSortMutation.isPending || createBoltSortMutation.isPending || createMahjongMutation.isPending || createOddImageMutation.isPending || createMemoryOrderMutation.isPending || createQuizMutation.isPending;
   const isLinkPending = openChallengeMutation.isPending;
 
   const handleClose = () => {
@@ -1460,6 +1568,10 @@ export function NewChallengeDialog({
                       ["tens", "Tens"],
                       ["crossword", "Crossword"],
                       ["number-search", "Number Search"],
+                      ["number-path", "Number Path"],
+                      ["color-connect", "Color Connect"],
+                      ["mastermind", "Mastermind"],
+                      ["typing-rush", "Typing Rush"],
                       ["shikaku", "Shikaku"],
                       ["ring-sort", "Ring Sort"],
                       ["bolt-sort", "Bolt Sort"],
@@ -1870,6 +1982,46 @@ export function NewChallengeDialog({
                   <Select value={numberSearchDifficulty} onValueChange={(value) => setNumberSearchDifficulty(value as NumberSearchDifficulty)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{numberSearchLevels.map((level) => <SelectItem key={level} value={level}>{NUMBER_SEARCH_LEVELS[level].label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "number-path" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={numberPathDifficulty} onValueChange={(value) => setNumberPathDifficulty(value as NumberPathDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{numberPathLevels.map((level) => <SelectItem key={level} value={level}>{NUMBER_PATH_LEVELS[level].label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "color-connect" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={colorConnectDifficulty} onValueChange={(value) => setColorConnectDifficulty(value as ColorConnectDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{colorConnectLevels.map((level) => <SelectItem key={level} value={level}>{COLOR_CONNECT_LEVELS[level].label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "mastermind" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={mastermindDifficulty} onValueChange={(value) => setMastermindDifficulty(value as MastermindDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{mastermindLevels.map((level) => <SelectItem key={level} value={level}>{MASTERMIND_LEVELS[level].label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {gameType === "typing-rush" && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Level</label>
+                  <Select value={typingRushDifficulty} onValueChange={(value) => setTypingRushDifficulty(value as TypingRushDifficulty)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{typingRushLevels.map((level) => <SelectItem key={level} value={level}>{TYPING_RUSH_LEVELS[level].label} — {TYPING_RUSH_LEVELS[level].description}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               )}
