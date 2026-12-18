@@ -396,6 +396,12 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   // Restore from localStorage on mount (before URL auto-start)
   useEffect(() => {
     if (hasSpecialGameQuery) return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const isBareMemoryHome =
+      !bookmarkedSize &&
+      window.location.pathname.replace(/\/+$/, "") === "/memory" &&
+      !["size", "gridSize", "start", "challenge", "duelGameId"].some((key) => urlParams.has(key));
+    if (isBareMemoryHome) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
@@ -406,7 +412,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
       }
       // If the URL is requesting a specific size that differs from the saved
       // game, discard the saved game and let the URL auto-start run instead.
-      const urlParams = new URLSearchParams(window.location.search);
       const requestedSize = bookmarkedSize ?? parseInt(urlParams.get('size') ?? urlParams.get('gridSize') ?? '', 10);
       if (!isNaN(requestedSize) && requestedSize !== s.gridSize) {
         localStorage.removeItem(STORAGE_KEY);
