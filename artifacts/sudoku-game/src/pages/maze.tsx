@@ -173,6 +173,7 @@ export default function MazePage() {
   const mazeBoardRef = React.useRef<HTMLDivElement | null>(null);
   const [mazeBoardWidth, setMazeBoardWidth] = React.useState(320);
   const dragRef = React.useRef<{ lastX: number; lastY: number } | null>(null);
+  const tracePointerRef = React.useRef<number | null>(null);
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
   useInterstitialAfterGame(Boolean(session && runFinished), Boolean(session && started && !runFinished));
 
@@ -450,29 +451,34 @@ export default function MazePage() {
       move(direction);
     }
   };
-  const handleBoardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const current = activeSessionRef.current;
-    const t = e.touches[0];
     const board = mazeBoardRef.current;
-    if (!current || !t || !board || paused || finishedRef.current) return;
+    if (!current || !board || paused || finishedRef.current || e.button !== 0) return;
     const rect = board.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     const size = current.state.puzzle.size;
-    const col = Math.max(0, Math.min(size - 1, Math.floor(((t.clientX - rect.left) / rect.width) * size)));
-    const row = Math.max(0, Math.min(size - 1, Math.floor(((t.clientY - rect.top) / rect.height) * size)));
+    const col = Math.max(0, Math.min(size - 1, Math.floor(((e.clientX - rect.left) / rect.width) * size)));
+    const row = Math.max(0, Math.min(size - 1, Math.floor(((e.clientY - rect.top) / rect.height) * size)));
     if (row * size + col !== current.state.player) return;
-    dragRef.current = { lastX: t.clientX, lastY: t.clientY };
+    tracePointerRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { lastX: e.clientX, lastY: e.clientY };
   };
-  const handleBoardTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const t = e.touches[0];
-    if (t) applyTrace(t.clientX, t.clientY);
+  const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (tracePointerRef.current !== e.pointerId) return;
+    const samples = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
+    for (const sample of samples) applyTrace(sample.clientX, sample.clientY);
   };
-  const handleBoardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    const t = e.changedTouches[0];
-    if (t) applyTrace(t.clientX, t.clientY);
+  const clearBoardPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (tracePointerRef.current !== e.pointerId) return;
+    applyTrace(e.clientX, e.clientY);
+    tracePointerRef.current = null;
     dragRef.current = null;
   };
-  const handleBoardTouchCancel = () => {
+  const handleBoardPointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (tracePointerRef.current !== e.pointerId) return;
+    tracePointerRef.current = null;
     dragRef.current = null;
   };
 
@@ -700,10 +706,11 @@ export default function MazePage() {
       </GameActionBar>
 
       {state && <div className="mx-auto w-full max-w-[640px] touch-none" style={{ touchAction: "none" }}
-        onTouchStart={handleBoardTouchStart}
-        onTouchMove={handleBoardTouchMove}
-        onTouchEnd={handleBoardTouchEnd}
-        onTouchCancel={handleBoardTouchCancel}
+        onPointerDown={handleBoardPointerDown}
+        onPointerMove={handleBoardPointerMove}
+        onPointerUp={clearBoardPointer}
+        onPointerCancel={handleBoardPointerCancel}
+        onLostPointerCapture={(event) => { if (tracePointerRef.current === event.pointerId) handleBoardPointerCancel(event); }}
       >
         <div className="mb-1 flex justify-between text-xs font-bold"><span className="text-emerald-700 dark:text-emerald-300">START</span><span className="text-rose-700 dark:text-rose-300">EXIT</span></div>
         <div role="grid" ref={mazeBoardRef} aria-label={`${cfg?.label} maze`} className="grid aspect-square w-full overflow-hidden rounded-lg border-2 border-slate-700 bg-slate-950" style={{ gridTemplateColumns: `repeat(${state.puzzle.size}, minmax(0, 1fr))` }}>

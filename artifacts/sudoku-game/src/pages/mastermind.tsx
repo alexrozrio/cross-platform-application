@@ -114,10 +114,10 @@ const PEG_SIZES = {
   sm: "h-8 w-8 text-xs",
   md: "h-10 w-10 text-sm",
   lg: "h-12 w-12 text-base",
-  palette: "h-9 w-9 text-xs sm:h-12 sm:w-12 sm:text-base",
+  palette: "h-9 w-9 text-xs sm:h-8 sm:w-8 sm:text-xs",
 } as const;
 
-const PEG_ICON_SIZES = { xs: 16, sm: 22, md: 28, lg: 34, palette: 26 } as const;
+const PEG_ICON_SIZES = { xs: 16, sm: 22, md: 28, lg: 34, palette: 18 } as const;
 
 function Peg({
   def,
@@ -919,8 +919,8 @@ export default function MastermindPage() {
               <span className="font-semibold text-muted-foreground">{selectedSlot !== null ? "Pick a replacement peg" : "Pick a peg"}</span>
               <span className="text-[11px] text-muted-foreground">{selectedSlot !== null && game.state.draft.length > 0 ? `Editing peg ${selectedSlot + 1}` : `${game.state.draft.length}/${game.state.codeLength} placed`}</span>
             </div>
-            <div className="mx-auto w-full overflow-x-auto overscroll-x-contain rounded-2xl border bg-background/70 p-1.5 sm:max-w-[414px] sm:p-2.5">
-              <div className="flex w-max flex-nowrap gap-1.5 sm:gap-2">
+            <div className="mx-auto w-full overflow-x-auto overscroll-x-contain rounded-2xl border bg-background/70 p-1.5 sm:max-w-[300px] sm:p-1.5">
+              <div className="flex w-max flex-nowrap gap-1">
                 {symbols.map((def) => {
                   const label = labelForSymbol(activeVariant, def);
                   return (

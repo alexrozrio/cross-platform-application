@@ -538,7 +538,7 @@ export default function SudokuHome({
                      selectedMode === 'alpha' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
                   ].join(' ')}
                 >
-                  <Type className="w-3 h-3" /> Letters
+                  <Type className="w-3 h-3" /> Text
                 </button>
               )}
               {availableModes.includes('image') && (
@@ -556,7 +556,7 @@ export default function SudokuHome({
                      selectedMode === 'image' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
                   ].join(' ')}
                 >
-                  <ThemeIcon themeId={availableThemeId} value={1} size={12} /> {activeTheme.name}
+                  <ThemeIcon themeId={availableThemeId} value={1} size={12} /> Images or icons
                 </button>
               )}
               {availableModes.includes('image') && (
@@ -567,10 +567,10 @@ export default function SudokuHome({
             </div>
             {selectedMode === 'image' && availableModes.includes('image') && (
               <div className="mt-2 space-y-2">
+                {imageThemes.length > 1 && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={event => setThemeId(event.target.value)} className="h-9 w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold text-foreground dark:border-sky-800">{imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
                 <div className="flex items-center justify-center gap-1.5 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-2 dark:border-sky-800/50 dark:bg-slate-950/20" aria-hidden="true">
                   {[1, 2, 3, 4, 5, 6].map((value) => <ThemeIcon key={value} themeId={availableThemeId} value={value} size={22} />)}
                 </div>
-                {imageThemes.length > 1 && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={event => setThemeId(event.target.value)} className="h-9 w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold text-foreground dark:border-sky-800">{imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
               </div>
             )}
           </div>
