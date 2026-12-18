@@ -859,7 +859,7 @@ export default function MastermindPage() {
                     : <span key={i} className="inline-grid h-10 w-10 place-items-center rounded-full border-2 border-dashed border-white/20 text-sm font-bold text-white/35" aria-label="Hidden peg">?</span>;
                 })}
               </div>
-              <div ref={historyScrollRef} className="relative max-h-[248px] space-y-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-[398px]" role="list" aria-label="Guess history">
+              <div ref={historyScrollRef} className="relative max-h-[248px] space-y-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-[360px]" role="list" aria-label="Guess history">
                 {Array.from({ length: game.state.maxGuesses }, (_, rowIndex) => {
                   const entry = game.state.guesses[rowIndex];
                   const isCurrent = rowIndex === currentRow && game.state.status === "playing";
