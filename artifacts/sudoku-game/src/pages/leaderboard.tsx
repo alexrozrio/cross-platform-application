@@ -81,12 +81,17 @@ import { COLOR_LOOPS_LEVELS } from "@/lib/color-loops";
 import { NUMBER_PATH_LEVELS } from "@/lib/number-path";
 import { COLOR_CONNECT_LEVELS } from "@/lib/color-connect";
 import { MASTERMIND_LEVELS } from "@/lib/mastermind";
-import { TYPING_RUSH_LEVELS } from "@/lib/typing-rush";
 import { RING_SORT_LEVELS } from "@/lib/ring-sort";
 import { BOLT_SORT_LEVELS, BOLT_SORT_VISIBLE } from "@/lib/bolt-sort";
 import { TRAFFIC_JAM_LEVELS } from "@/lib/traffic-jam";
 import { PARKING_LOT_LEVELS } from "@/lib/parking-lot";
 import { ANIMAL_ESCAPE_LEVELS } from "@/lib/animal-escape";
+import { MAZE_LEVELS } from "@/lib/maze";
+import { BALL_ROLL_LEVELS } from "@/lib/ball-roll";
+import { PYRAMID_LEVELS } from "@/lib/pyramid";
+import { TRIPEAKS_LEVELS } from "@/lib/tripeaks";
+import { CRESCENT_LEVELS } from "@/lib/crescent";
+import { TYPING_RUSH_LEVELS } from "@/lib/typing-rush";
 import { ODD_IMAGE_LEVELS, ODD_IMAGE_LEVEL_ORDER, type OddImageLevel } from "@/lib/odd-images";
 import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } from "@/lib/memory-order";
 import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
@@ -217,6 +222,8 @@ const SCORE_TIER_ROWS: {
   { game: "Memory Order", tier: "quick", bases: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].basePoints), xps: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].xp) },
   { game: "Memory Match", tier: "quick", bases: [150, 250, 600, 1300], xps: [1, 1, 2, 3] },
   { game: "Snake", tier: "standard", bases: levelBases(SNAKE_LEVELS), xps: levelXps(SNAKE_LEVELS) },
+  { game: "Maze", tier: "standard", bases: levelBases(MAZE_LEVELS), xps: levelXps(MAZE_LEVELS) },
+  { game: "Ball Roll", tier: "standard", bases: levelBases(BALL_ROLL_LEVELS), xps: levelXps(BALL_ROLL_LEVELS) },
   { game: "Pipe Connect", tier: "standard", bases: levelBases(PIPE_CONNECT_LEVELS), xps: levelXps(PIPE_CONNECT_LEVELS) },
   { game: "Light Connect", tier: "standard", bases: levelBases(LIGHT_CONNECT_LEVELS), xps: levelXps(LIGHT_CONNECT_LEVELS) },
   { game: "Aptitude", tier: "standard", bases: levelBases(APTITUDE_LEVELS), xps: levelXps(APTITUDE_LEVELS) },
@@ -231,7 +238,16 @@ const SCORE_TIER_ROWS: {
   { game: "Solitaire", tier: "standard", bases: levelBases(SOLITAIRE_LEVELS), xps: levelXps(SOLITAIRE_LEVELS) },
   { game: "Spider Solitaire", tier: "standard", bases: levelBases(SPIDER_LEVELS), xps: levelXps(SPIDER_LEVELS) },
   { game: "FreeCell Solitaire", tier: "standard", bases: levelBases(FREECELL_LEVELS), xps: levelXps(FREECELL_LEVELS) },
+  { game: "Pyramid Solitaire", tier: "long", bases: levelBases(PYRAMID_LEVELS), xps: levelXps(PYRAMID_LEVELS) },
+  { game: "Tripeaks Solitaire", tier: "long", bases: levelBases(TRIPEAKS_LEVELS), xps: levelXps(TRIPEAKS_LEVELS) },
+  { game: "Crescent Solitaire", tier: "long", bases: levelBases(CRESCENT_LEVELS), xps: levelXps(CRESCENT_LEVELS) },
   { game: "Color Loops", tier: "standard", bases: levelBases(COLOR_LOOPS_LEVELS), xps: levelXps(COLOR_LOOPS_LEVELS) },
+  { game: "Color Fill", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
+  { game: "Color Balls", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
+  { game: "Tens", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
+  { game: "Crossword", tier: "standard", bases: [300, 550, 950, 1700], xps: [1, 2, 3, 4] },
+  { game: "Shikaku", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
+  { game: "Typing Rush", tier: "standard", bases: levelBases(TYPING_RUSH_LEVELS), xps: levelXps(TYPING_RUSH_LEVELS) },
   { game: "Ring Sort", tier: "standard", bases: levelBases(RING_SORT_LEVELS), xps: levelXps(RING_SORT_LEVELS) },
   ...(BOLT_SORT_VISIBLE ? [{ game: "Bolt Sort", tier: "standard" as const, bases: levelBases(BOLT_SORT_LEVELS), xps: levelXps(BOLT_SORT_LEVELS) }] : []),
   { game: "Traffic Jam", tier: "standard", bases: levelBases(TRAFFIC_JAM_LEVELS), xps: levelXps(TRAFFIC_JAM_LEVELS) },
@@ -260,6 +276,7 @@ const SCORE_FORMULAS: { game: string; formula: string }[] = [
   { game: "Quiz · Odd Images · Memory Order", formula: "base × (0.5 + 0.5 × accuracy) × (1 + time bonus ≤ +50%)" },
   { game: "Board puzzles (Box Push · Liquid Tube · Color Loops · Ring Sort · Traffic Jam · Parking Lot · Animal Escape · Bolt Sort)", formula: "base × time factor × move factor · win ×1, give-up ×0.25" },
   { game: "Pipe Connect · Light Connect", formula: "base × time factor (1.0× under par → 0.5×) × move factor · solved boards only" },
+  { game: "Maze · Ball Roll", formula: "base × (1 + time bonus) × move efficiency · solved boards only" },
   { game: "Snake", formula: "base × food factor × (1 + time bonus) × move efficiency · endless run" },
   { game: "Jumble · Maths Operator · Aptitude", formula: "base × accuracy factor × speed factor × attempt factor" },
   { game: "Word Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
@@ -268,6 +285,10 @@ const SCORE_FORMULAS: { game: string; formula: string }[] = [
   { game: "Color Connect", formula: "base × (1 + time bonus) × reset factor × hint factor" },
   { game: "Mastermind", formula: "base × (1 + guess bonus ≤ +35% + time bonus ≤ +35%) × hint factor (floor 0.4) · solved codes only" },
   { game: "Minesweeper", formula: "base × (1 + time bonus) × mistake factor × hint factor · wins only" },
+  { game: "Pyramid · Tripeaks · Crescent", formula: "base × time and move efficiency; cleared cards and win bonuses vary by game" },
+  { game: "Color Fill · Color Balls · Tens · Shikaku", formula: "base × time factor × move or progress efficiency · solved boards only" },
+  { game: "Crossword", formula: "base × time factor × move efficiency × hint/completion factor" },
+  { game: "Typing Rush", formula: "base + completed prompt/character points + time bonus − mistakes/skips" },
   { game: "Slide Puzzle", formula: "base × (1 + time bonus) × move factor × hint factor · wins only" },
   { game: "2048", formula: "base × tile factor (≤1.5×) × (1 + time bonus) × move factor" },
   { game: "Mahjong", formula: "base × (1 + speed bonus ≤ +50%) × efficiency · full clear only" },

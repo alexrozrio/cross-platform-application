@@ -19,6 +19,7 @@ const modalKey = (profileId: number) => `modal_shown_badge_ids_v2_${profileId}`;
 // under one profile must not re-appear if the active profileId changes
 // (guest ↔ signed-in sync, re-login, etc.).
 const GLOBAL_MODAL_KEY = "modal_shown_badge_ids_v2_global";
+const BASELINE_KEY = "modal_shown_badge_ids_v2_initialized";
 
 // Only surface badges awarded within this window — avoids re-notifying
 // about wins from many months ago for users upgrading from the old code.
@@ -62,6 +63,20 @@ export function useBadgeNotifier(profileId: number | null) {
     if (!data || !profileId) return;
 
     const shownIds = loadShownIds(profileId);
+
+    // The first response for a newly installed app (or a profile with no
+    // notification state) is a baseline, not a set of newly earned wins.
+    // Persist every historical badge immediately so previous weekly/monthly
+    // results are never replayed as tournament-win modals.
+    if (!localStorage.getItem(BASELINE_KEY)) {
+      data.forEach((b) => shownIds.add(b.id));
+      saveShownIds(profileId, shownIds);
+      try {
+        localStorage.setItem(BASELINE_KEY, "true");
+      } catch { /* ignore */ }
+      return;
+    }
+
     const cutoff = Date.now() - MAX_AGE_MS;
 
     // Surface badges that: (a) haven't been shown yet in the modal AND
