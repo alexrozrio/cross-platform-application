@@ -163,7 +163,7 @@ router.get("/mahjong-games/leaderboard", async (req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(mahjongGamesTable)
-    .innerJoin(profilesTable, eq(mahjongGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(mahjongGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(level
       ? and(eq(mahjongGamesTable.status, "completed"), eq(mahjongGamesTable.level, level))
       : eq(mahjongGamesTable.status, "completed"), isNotNull(mahjongGamesTable.profileId)))
@@ -224,7 +224,7 @@ router.get("/mahjong-games/daily-challenge/leaderboard", async (req, res): Promi
   const date = challengeDate;
   const rows = await db.select({ profileId: mahjongGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: mahjongGamesTable.points, elapsedSeconds: mahjongGamesTable.elapsedSeconds })
-    .from(mahjongGamesTable).innerJoin(profilesTable, eq(mahjongGamesTable.profileId, profilesTable.id))
+    .from(mahjongGamesTable).innerJoin(profilesTable, and(eq(mahjongGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(mahjongGamesTable.dailyDate, date), eq(mahjongGamesTable.status, "completed")))
     .orderBy(desc(mahjongGamesTable.points), asc(mahjongGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

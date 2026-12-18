@@ -158,7 +158,7 @@ router.get("/pipe-connect-games/leaderboard", async (_req, res): Promise<void> =
     gamesPlayed: count(),
   })
     .from(pipeConnectGamesTable)
-    .innerJoin(profilesTable, eq(pipeConnectGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(pipeConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(pipeConnectGamesTable.status, "completed"), isNotNull(pipeConnectGamesTable.profileId)))
     .groupBy(pipeConnectGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(pipeConnectGamesTable.points)))
@@ -217,7 +217,7 @@ router.get("/pipe-connect-daily-challenge/leaderboard", async (req, res): Promis
   const date = challengeDate;
   const rows = await db.select({ profileId: pipeConnectGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: pipeConnectGamesTable.points, score: pipeConnectGamesTable.score, elapsedSeconds: pipeConnectGamesTable.elapsedSeconds })
-    .from(pipeConnectGamesTable).innerJoin(profilesTable, eq(pipeConnectGamesTable.profileId, profilesTable.id))
+    .from(pipeConnectGamesTable).innerJoin(profilesTable, and(eq(pipeConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(pipeConnectGamesTable.dailyDate, date), eq(pipeConnectGamesTable.status, "completed")))
     .orderBy(desc(pipeConnectGamesTable.points), asc(pipeConnectGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

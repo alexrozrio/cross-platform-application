@@ -5,6 +5,8 @@ import { z } from "zod/v4";
 export const profilesTable = pgTable("profiles", {
   id: serial("id").primaryKey(),
   username: text("username").notNull(),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  isTester: boolean("is_tester").notNull().default(false),
   avatar: text("avatar"),
   theme: text("theme").notNull().default("light"),
   imageTheme: text("image_theme").notNull().default("shapes"),

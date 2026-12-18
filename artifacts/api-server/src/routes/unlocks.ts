@@ -18,11 +18,22 @@ const ITEM_COSTS: Record<ItemType, Record<string, number>> = {
 };
 
 const VALID_TYPES = Object.keys(ITEM_COSTS) as ItemType[];
+const ALL_ITEMS = Object.entries(ITEM_COSTS).flatMap(([itemType, items]) =>
+  Object.keys(items).map((itemId) => ({ itemType: itemType as ItemType, itemId })),
+);
 
 router.get("/unlocks/:profileId", async (req, res): Promise<void> => {
   const profileId = parseInt(req.params.profileId, 10);
   if (isNaN(profileId)) {
     res.status(400).json({ error: "Invalid profileId" });
+    return;
+  }
+  const [profile] = await db
+    .select({ isAdmin: profilesTable.isAdmin })
+    .from(profilesTable)
+    .where(eq(profilesTable.id, profileId));
+  if (profile?.isAdmin) {
+    res.json(ALL_ITEMS);
     return;
   }
   const rows = await db
@@ -49,14 +60,17 @@ router.post("/unlock", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Unknown item" });
     return;
   }
-  if (cost === 0) {
-    res.status(400).json({ error: "Item is free — no unlock needed" });
-    return;
-  }
-
   const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
   if (!profile) {
     res.status(404).json({ error: "Profile not found" });
+    return;
+  }
+  if (profile.isAdmin) {
+    res.json({ gemsRemaining: profile.gems ?? 0 });
+    return;
+  }
+  if (cost === 0) {
+    res.status(400).json({ error: "Item is free — no unlock needed" });
     return;
   }
 

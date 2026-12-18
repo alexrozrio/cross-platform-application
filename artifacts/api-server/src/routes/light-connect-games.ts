@@ -158,7 +158,7 @@ router.get("/light-connect-games/leaderboard", async (_req, res): Promise<void> 
     gamesPlayed: count(),
   })
     .from(lightConnectGamesTable)
-    .innerJoin(profilesTable, eq(lightConnectGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(lightConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(lightConnectGamesTable.status, "completed"), isNotNull(lightConnectGamesTable.profileId)))
     .groupBy(lightConnectGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(lightConnectGamesTable.points)))
@@ -217,7 +217,7 @@ router.get("/light-connect-daily-challenge/leaderboard", async (req, res): Promi
   const date = challengeDate;
   const rows = await db.select({ profileId: lightConnectGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: lightConnectGamesTable.points, score: lightConnectGamesTable.score, elapsedSeconds: lightConnectGamesTable.elapsedSeconds })
-    .from(lightConnectGamesTable).innerJoin(profilesTable, eq(lightConnectGamesTable.profileId, profilesTable.id))
+    .from(lightConnectGamesTable).innerJoin(profilesTable, and(eq(lightConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(lightConnectGamesTable.dailyDate, date), eq(lightConnectGamesTable.status, "completed")))
     .orderBy(desc(lightConnectGamesTable.points), asc(lightConnectGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

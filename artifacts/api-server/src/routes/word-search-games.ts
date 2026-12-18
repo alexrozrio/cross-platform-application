@@ -143,7 +143,7 @@ router.get("/word-search-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(wordSearchGamesTable)
-    .innerJoin(profilesTable, eq(wordSearchGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(wordSearchGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(wordSearchGamesTable.status, "completed"), isNotNull(wordSearchGamesTable.profileId)))
     .groupBy(wordSearchGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(wordSearchGamesTable.points)))
@@ -202,7 +202,7 @@ router.get("/word-search-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: wordSearchGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: wordSearchGamesTable.points, elapsedSeconds: wordSearchGamesTable.elapsedSeconds })
-    .from(wordSearchGamesTable).innerJoin(profilesTable, eq(wordSearchGamesTable.profileId, profilesTable.id))
+    .from(wordSearchGamesTable).innerJoin(profilesTable, and(eq(wordSearchGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(wordSearchGamesTable.dailyDate, date), eq(wordSearchGamesTable.status, "completed")))
     .orderBy(desc(wordSearchGamesTable.points), asc(wordSearchGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

@@ -164,7 +164,7 @@ router.get("/crossword-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(crosswordGamesTable)
-    .innerJoin(profilesTable, eq(crosswordGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(crosswordGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(crosswordGamesTable.status, "completed"), isNotNull(crosswordGamesTable.profileId)))
     .groupBy(crosswordGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(crosswordGamesTable.points)))
@@ -223,7 +223,7 @@ router.get("/crossword-daily-challenge/leaderboard", async (req, res): Promise<v
   const date = challengeDate;
   const rows = await db.select({ profileId: crosswordGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: crosswordGamesTable.points, score: crosswordGamesTable.score, elapsedSeconds: crosswordGamesTable.elapsedSeconds })
-    .from(crosswordGamesTable).innerJoin(profilesTable, eq(crosswordGamesTable.profileId, profilesTable.id))
+    .from(crosswordGamesTable).innerJoin(profilesTable, and(eq(crosswordGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(crosswordGamesTable.dailyDate, date), eq(crosswordGamesTable.status, "completed")))
     .orderBy(desc(crosswordGamesTable.points), asc(crosswordGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

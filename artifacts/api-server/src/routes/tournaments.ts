@@ -52,7 +52,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
     })
     .from(gamesTable)
     .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .innerJoin(profilesTable, eq(gamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(
       range
         ? and(
@@ -74,7 +74,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
           points: memoryGamesTable.points,
         })
         .from(memoryGamesTable)
-        .innerJoin(profilesTable, eq(memoryGamesTable.profileId, profilesTable.id))
+        .innerJoin(profilesTable, and(eq(memoryGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(
           range
             ? and(
@@ -96,7 +96,7 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
           points: jigsawGamesTable.points,
         })
         .from(jigsawGamesTable)
-        .innerJoin(profilesTable, eq(jigsawGamesTable.profileId, profilesTable.id))
+        .innerJoin(profilesTable, and(eq(jigsawGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(
           range
             ? and(
@@ -111,305 +111,305 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
   const wordSearchRows = gridSize === undefined
     ? await db.select({ profileId: wordSearchGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: wordSearchGamesTable.points })
-        .from(wordSearchGamesTable).innerJoin(profilesTable, eq(wordSearchGamesTable.profileId, profilesTable.id))
+        .from(wordSearchGamesTable).innerJoin(profilesTable, and(eq(wordSearchGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(wordSearchGamesTable.status, "completed"), gte(wordSearchGamesTable.completedAt, range.start), lt(wordSearchGamesTable.completedAt, range.end)) : eq(wordSearchGamesTable.status, "completed"))
     : [];
 
   const minesweeperRows = gridSize === undefined
     ? await db.select({ profileId: minesweeperGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: minesweeperGamesTable.points })
-        .from(minesweeperGamesTable).innerJoin(profilesTable, eq(minesweeperGamesTable.profileId, profilesTable.id))
+        .from(minesweeperGamesTable).innerJoin(profilesTable, and(eq(minesweeperGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(minesweeperGamesTable.status, "completed"), gte(minesweeperGamesTable.completedAt, range.start), lt(minesweeperGamesTable.completedAt, range.end)) : eq(minesweeperGamesTable.status, "completed"))
     : [];
 
   const slidePuzzleRows = gridSize === undefined
     ? await db.select({ profileId: slidePuzzleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: slidePuzzleGamesTable.points })
-        .from(slidePuzzleGamesTable).innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
+        .from(slidePuzzleGamesTable).innerJoin(profilesTable, and(eq(slidePuzzleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(slidePuzzleGamesTable.status, "completed"), gte(slidePuzzleGamesTable.completedAt, range.start), lt(slidePuzzleGamesTable.completedAt, range.end)) : eq(slidePuzzleGamesTable.status, "completed"))
     : [];
 
   const game2048Rows = gridSize === undefined
     ? await db.select({ profileId: game2048GamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: game2048GamesTable.points })
-        .from(game2048GamesTable).innerJoin(profilesTable, eq(game2048GamesTable.profileId, profilesTable.id))
+        .from(game2048GamesTable).innerJoin(profilesTable, and(eq(game2048GamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(game2048GamesTable.status, "completed"), gte(game2048GamesTable.completedAt, range.start), lt(game2048GamesTable.completedAt, range.end)) : eq(game2048GamesTable.status, "completed"))
     : [];
 
   const jumbleRows = gridSize === undefined
     ? await db.select({ profileId: jumbleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: jumbleGamesTable.points })
-        .from(jumbleGamesTable).innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
+        .from(jumbleGamesTable).innerJoin(profilesTable, and(eq(jumbleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(jumbleGamesTable.status, "completed"), gte(jumbleGamesTable.completedAt, range.start), lt(jumbleGamesTable.completedAt, range.end)) : eq(jumbleGamesTable.status, "completed"))
     : [];
 
   const snakeRows = gridSize === undefined
     ? await db.select({ profileId: snakeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: snakeGamesTable.points })
-        .from(snakeGamesTable).innerJoin(profilesTable, eq(snakeGamesTable.profileId, profilesTable.id))
+        .from(snakeGamesTable).innerJoin(profilesTable, and(eq(snakeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(snakeGamesTable.status, "completed"), gte(snakeGamesTable.completedAt, range.start), lt(snakeGamesTable.completedAt, range.end)) : eq(snakeGamesTable.status, "completed"))
     : [];
 
   const pipeConnectRows = gridSize === undefined
     ? await db.select({ profileId: pipeConnectGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: pipeConnectGamesTable.points })
-        .from(pipeConnectGamesTable).innerJoin(profilesTable, eq(pipeConnectGamesTable.profileId, profilesTable.id))
+        .from(pipeConnectGamesTable).innerJoin(profilesTable, and(eq(pipeConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(pipeConnectGamesTable.status, "completed"), gte(pipeConnectGamesTable.completedAt, range.start), lt(pipeConnectGamesTable.completedAt, range.end)) : eq(pipeConnectGamesTable.status, "completed"))
     : [];
 
   const ballRollRows = gridSize === undefined
     ? await db.select({ profileId: ballRollGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: ballRollGamesTable.points })
-        .from(ballRollGamesTable).innerJoin(profilesTable, eq(ballRollGamesTable.profileId, profilesTable.id))
+        .from(ballRollGamesTable).innerJoin(profilesTable, and(eq(ballRollGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(ballRollGamesTable.status, "completed"), gte(ballRollGamesTable.completedAt, range.start), lt(ballRollGamesTable.completedAt, range.end)) : eq(ballRollGamesTable.status, "completed"))
     : [];
 
   const mazeRows = gridSize === undefined
     ? await db.select({ profileId: mazeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: mazeGamesTable.points })
-        .from(mazeGamesTable).innerJoin(profilesTable, eq(mazeGamesTable.profileId, profilesTable.id))
+        .from(mazeGamesTable).innerJoin(profilesTable, and(eq(mazeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(mazeGamesTable.status, "completed"), gte(mazeGamesTable.completedAt, range.start), lt(mazeGamesTable.completedAt, range.end)) : eq(mazeGamesTable.status, "completed"))
     : [];
 
   const mathsOperatorRows = gridSize === undefined
     ? await db.select({ profileId: mathsOperatorGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: mathsOperatorGamesTable.points })
-        .from(mathsOperatorGamesTable).innerJoin(profilesTable, eq(mathsOperatorGamesTable.profileId, profilesTable.id))
+        .from(mathsOperatorGamesTable).innerJoin(profilesTable, and(eq(mathsOperatorGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(mathsOperatorGamesTable.status, "completed"), gte(mathsOperatorGamesTable.completedAt, range.start), lt(mathsOperatorGamesTable.completedAt, range.end)) : eq(mathsOperatorGamesTable.status, "completed"))
     : [];
 
   const lightConnectRows = gridSize === undefined
     ? await db.select({ profileId: lightConnectGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: lightConnectGamesTable.points })
-        .from(lightConnectGamesTable).innerJoin(profilesTable, eq(lightConnectGamesTable.profileId, profilesTable.id))
+        .from(lightConnectGamesTable).innerJoin(profilesTable, and(eq(lightConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(lightConnectGamesTable.status, "completed"), gte(lightConnectGamesTable.completedAt, range.start), lt(lightConnectGamesTable.completedAt, range.end)) : eq(lightConnectGamesTable.status, "completed"))
     : [];
 
   const aptitudeRows = gridSize === undefined
     ? await db.select({ profileId: aptitudeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: aptitudeGamesTable.points })
-        .from(aptitudeGamesTable).innerJoin(profilesTable, eq(aptitudeGamesTable.profileId, profilesTable.id))
+        .from(aptitudeGamesTable).innerJoin(profilesTable, and(eq(aptitudeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(aptitudeGamesTable.status, "completed"), gte(aptitudeGamesTable.completedAt, range.start), lt(aptitudeGamesTable.completedAt, range.end)) : eq(aptitudeGamesTable.status, "completed"))
     : [];
 
   const boxPushRows = gridSize === undefined
     ? await db.select({ profileId: boxPushGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: boxPushGamesTable.points })
-        .from(boxPushGamesTable).innerJoin(profilesTable, eq(boxPushGamesTable.profileId, profilesTable.id))
+        .from(boxPushGamesTable).innerJoin(profilesTable, and(eq(boxPushGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(boxPushGamesTable.status, "completed"), gte(boxPushGamesTable.completedAt, range.start), lt(boxPushGamesTable.completedAt, range.end)) : eq(boxPushGamesTable.status, "completed"))
     : [];
 
   const liquidTubeRows = gridSize === undefined
     ? await db.select({ profileId: liquidTubeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: liquidTubeGamesTable.points })
-        .from(liquidTubeGamesTable).innerJoin(profilesTable, eq(liquidTubeGamesTable.profileId, profilesTable.id))
+        .from(liquidTubeGamesTable).innerJoin(profilesTable, and(eq(liquidTubeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(liquidTubeGamesTable.status, "completed"), gte(liquidTubeGamesTable.completedAt, range.start), lt(liquidTubeGamesTable.completedAt, range.end)) : eq(liquidTubeGamesTable.status, "completed"))
     : [];
 
   const ballSortRows = gridSize === undefined
     ? await db.select({ profileId: ballSortGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: ballSortGamesTable.points })
-        .from(ballSortGamesTable).innerJoin(profilesTable, eq(ballSortGamesTable.profileId, profilesTable.id))
+        .from(ballSortGamesTable).innerJoin(profilesTable, and(eq(ballSortGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(ballSortGamesTable.status, "completed"), gte(ballSortGamesTable.completedAt, range.start), lt(ballSortGamesTable.completedAt, range.end)) : eq(ballSortGamesTable.status, "completed"))
     : [];
 
   const numberSumsRows = gridSize === undefined
     ? await db.select({ profileId: numberSumsGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: numberSumsGamesTable.points })
-        .from(numberSumsGamesTable).innerJoin(profilesTable, eq(numberSumsGamesTable.profileId, profilesTable.id))
+        .from(numberSumsGamesTable).innerJoin(profilesTable, and(eq(numberSumsGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(numberSumsGamesTable.status, "completed"), gte(numberSumsGamesTable.completedAt, range.start), lt(numberSumsGamesTable.completedAt, range.end)) : eq(numberSumsGamesTable.status, "completed"))
     : [];
 
   const nonogramRows = gridSize === undefined
     ? await db.select({ profileId: nonogramGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: nonogramGamesTable.points })
-        .from(nonogramGamesTable).innerJoin(profilesTable, eq(nonogramGamesTable.profileId, profilesTable.id))
+        .from(nonogramGamesTable).innerJoin(profilesTable, and(eq(nonogramGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(nonogramGamesTable.status, "completed"), gte(nonogramGamesTable.completedAt, range.start), lt(nonogramGamesTable.completedAt, range.end)) : eq(nonogramGamesTable.status, "completed"))
     : [];
 
   const findNumberRows = gridSize === undefined
     ? await db.select({ profileId: findNumberGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: findNumberGamesTable.points })
-        .from(findNumberGamesTable).innerJoin(profilesTable, eq(findNumberGamesTable.profileId, profilesTable.id))
+        .from(findNumberGamesTable).innerJoin(profilesTable, and(eq(findNumberGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(findNumberGamesTable.status, "completed"), gte(findNumberGamesTable.completedAt, range.start), lt(findNumberGamesTable.completedAt, range.end)) : eq(findNumberGamesTable.status, "completed"))
     : [];
 
   const solitaireRows = gridSize === undefined
     ? await db.select({ profileId: solitaireGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: solitaireGamesTable.points })
-        .from(solitaireGamesTable).innerJoin(profilesTable, eq(solitaireGamesTable.profileId, profilesTable.id))
+        .from(solitaireGamesTable).innerJoin(profilesTable, and(eq(solitaireGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(solitaireGamesTable.status, "completed"), gte(solitaireGamesTable.completedAt, range.start), lt(solitaireGamesTable.completedAt, range.end)) : eq(solitaireGamesTable.status, "completed"))
     : [];
 
   const spiderRows = gridSize === undefined
     ? await db.select({ profileId: spiderGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: spiderGamesTable.points })
-        .from(spiderGamesTable).innerJoin(profilesTable, eq(spiderGamesTable.profileId, profilesTable.id))
+        .from(spiderGamesTable).innerJoin(profilesTable, and(eq(spiderGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(spiderGamesTable.status, "completed"), gte(spiderGamesTable.completedAt, range.start), lt(spiderGamesTable.completedAt, range.end)) : eq(spiderGamesTable.status, "completed"))
     : [];
 
   const freecellRows = gridSize === undefined
     ? await db.select({ profileId: freecellGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: freecellGamesTable.points })
-        .from(freecellGamesTable).innerJoin(profilesTable, eq(freecellGamesTable.profileId, profilesTable.id))
+        .from(freecellGamesTable).innerJoin(profilesTable, and(eq(freecellGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(freecellGamesTable.status, "completed"), gte(freecellGamesTable.completedAt, range.start), lt(freecellGamesTable.completedAt, range.end)) : eq(freecellGamesTable.status, "completed"))
     : [];
 
   const pyramidRows = gridSize === undefined
     ? await db.select({ profileId: pyramidGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: pyramidGamesTable.points })
-        .from(pyramidGamesTable).innerJoin(profilesTable, eq(pyramidGamesTable.profileId, profilesTable.id))
+        .from(pyramidGamesTable).innerJoin(profilesTable, and(eq(pyramidGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(pyramidGamesTable.status, "completed"), gte(pyramidGamesTable.completedAt, range.start), lt(pyramidGamesTable.completedAt, range.end)) : eq(pyramidGamesTable.status, "completed"))
     : [];
   const tripeaksRows = gridSize === undefined
     ? await db.select({ profileId: tripeaksGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: tripeaksGamesTable.points })
-        .from(tripeaksGamesTable).innerJoin(profilesTable, eq(tripeaksGamesTable.profileId, profilesTable.id))
+        .from(tripeaksGamesTable).innerJoin(profilesTable, and(eq(tripeaksGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(tripeaksGamesTable.status, "completed"), gte(tripeaksGamesTable.completedAt, range.start), lt(tripeaksGamesTable.completedAt, range.end)) : eq(tripeaksGamesTable.status, "completed"))
     : [];
   const crescentRows = gridSize === undefined
     ? await db.select({ profileId: crescentGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: crescentGamesTable.points })
-        .from(crescentGamesTable).innerJoin(profilesTable, eq(crescentGamesTable.profileId, profilesTable.id))
+        .from(crescentGamesTable).innerJoin(profilesTable, and(eq(crescentGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(crescentGamesTable.status, "completed"), gte(crescentGamesTable.completedAt, range.start), lt(crescentGamesTable.completedAt, range.end)) : eq(crescentGamesTable.status, "completed"))
     : [];
 
   const colorLoopsRows = gridSize === undefined
     ? await db.select({ profileId: colorLoopsGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: colorLoopsGamesTable.points })
-        .from(colorLoopsGamesTable).innerJoin(profilesTable, eq(colorLoopsGamesTable.profileId, profilesTable.id))
+        .from(colorLoopsGamesTable).innerJoin(profilesTable, and(eq(colorLoopsGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(colorLoopsGamesTable.status, "completed"), gte(colorLoopsGamesTable.completedAt, range.start), lt(colorLoopsGamesTable.completedAt, range.end)) : eq(colorLoopsGamesTable.status, "completed"))
     : [];
 
   const colorFillRows = gridSize === undefined
     ? await db.select({ profileId: colorFillGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: colorFillGamesTable.points })
-        .from(colorFillGamesTable).innerJoin(profilesTable, eq(colorFillGamesTable.profileId, profilesTable.id))
+        .from(colorFillGamesTable).innerJoin(profilesTable, and(eq(colorFillGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(colorFillGamesTable.status, "completed"), gte(colorFillGamesTable.completedAt, range.start), lt(colorFillGamesTable.completedAt, range.end)) : eq(colorFillGamesTable.status, "completed"))
     : [];
 
   const colorBallsRows = gridSize === undefined
     ? await db.select({ profileId: colorBallsGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: colorBallsGamesTable.points })
-        .from(colorBallsGamesTable).innerJoin(profilesTable, eq(colorBallsGamesTable.profileId, profilesTable.id))
+        .from(colorBallsGamesTable).innerJoin(profilesTable, and(eq(colorBallsGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(colorBallsGamesTable.status, "completed"), gte(colorBallsGamesTable.completedAt, range.start), lt(colorBallsGamesTable.completedAt, range.end)) : eq(colorBallsGamesTable.status, "completed"))
     : [];
   const tensRows = gridSize === undefined
     ? await db.select({ profileId: tensGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: tensGamesTable.points })
-        .from(tensGamesTable).innerJoin(profilesTable, eq(tensGamesTable.profileId, profilesTable.id))
+        .from(tensGamesTable).innerJoin(profilesTable, and(eq(tensGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(tensGamesTable.status, "completed"), gte(tensGamesTable.completedAt, range.start), lt(tensGamesTable.completedAt, range.end)) : eq(tensGamesTable.status, "completed"))
     : [];
 
   const crosswordRows = gridSize === undefined
     ? await db.select({ profileId: crosswordGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: crosswordGamesTable.points })
-        .from(crosswordGamesTable).innerJoin(profilesTable, eq(crosswordGamesTable.profileId, profilesTable.id))
+        .from(crosswordGamesTable).innerJoin(profilesTable, and(eq(crosswordGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(crosswordGamesTable.status, "completed"), gte(crosswordGamesTable.completedAt, range.start), lt(crosswordGamesTable.completedAt, range.end)) : eq(crosswordGamesTable.status, "completed"))
     : [];
 
   const numberSearchRows = gridSize === undefined
     ? await db.select({ profileId: numberSearchGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: numberSearchGamesTable.points })
-        .from(numberSearchGamesTable).innerJoin(profilesTable, eq(numberSearchGamesTable.profileId, profilesTable.id))
+        .from(numberSearchGamesTable).innerJoin(profilesTable, and(eq(numberSearchGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(numberSearchGamesTable.status, "completed"), gte(numberSearchGamesTable.completedAt, range.start), lt(numberSearchGamesTable.completedAt, range.end)) : eq(numberSearchGamesTable.status, "completed"))
     : [];
 
   const numberPathRows = gridSize === undefined
     ? await db.select({ profileId: numberPathGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: numberPathGamesTable.points })
-        .from(numberPathGamesTable).innerJoin(profilesTable, eq(numberPathGamesTable.profileId, profilesTable.id))
+        .from(numberPathGamesTable).innerJoin(profilesTable, and(eq(numberPathGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(numberPathGamesTable.status, "completed"), gte(numberPathGamesTable.completedAt, range.start), lt(numberPathGamesTable.completedAt, range.end)) : eq(numberPathGamesTable.status, "completed"))
     : [];
 
   const colorConnectRows = gridSize === undefined
     ? await db.select({ profileId: colorConnectGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: colorConnectGamesTable.points })
-        .from(colorConnectGamesTable).innerJoin(profilesTable, eq(colorConnectGamesTable.profileId, profilesTable.id))
+        .from(colorConnectGamesTable).innerJoin(profilesTable, and(eq(colorConnectGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(colorConnectGamesTable.status, "completed"), gte(colorConnectGamesTable.completedAt, range.start), lt(colorConnectGamesTable.completedAt, range.end)) : eq(colorConnectGamesTable.status, "completed"))
     : [];
 
   const mastermindRows = gridSize === undefined
     ? await db.select({ profileId: mastermindGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: mastermindGamesTable.points })
-        .from(mastermindGamesTable).innerJoin(profilesTable, eq(mastermindGamesTable.profileId, profilesTable.id))
+        .from(mastermindGamesTable).innerJoin(profilesTable, and(eq(mastermindGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(mastermindGamesTable.status, "completed"), eq(mastermindGamesTable.solved, true), gte(mastermindGamesTable.completedAt, range.start), lt(mastermindGamesTable.completedAt, range.end)) : and(eq(mastermindGamesTable.status, "completed"), eq(mastermindGamesTable.solved, true)))
     : [];
 
   const typingRushRows = gridSize === undefined
     ? await db.select({ profileId: typingRushGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: typingRushGamesTable.points })
-        .from(typingRushGamesTable).innerJoin(profilesTable, eq(typingRushGamesTable.profileId, profilesTable.id))
+        .from(typingRushGamesTable).innerJoin(profilesTable, and(eq(typingRushGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(typingRushGamesTable.status, "completed"), gte(typingRushGamesTable.completedAt, range.start), lt(typingRushGamesTable.completedAt, range.end)) : eq(typingRushGamesTable.status, "completed"))
     : [];
 
   const shikakuRows = gridSize === undefined
     ? await db.select({ profileId: shikakuGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: shikakuGamesTable.points })
-        .from(shikakuGamesTable).innerJoin(profilesTable, eq(shikakuGamesTable.profileId, profilesTable.id))
+        .from(shikakuGamesTable).innerJoin(profilesTable, and(eq(shikakuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(shikakuGamesTable.status, "completed"), gte(shikakuGamesTable.completedAt, range.start), lt(shikakuGamesTable.completedAt, range.end)) : eq(shikakuGamesTable.status, "completed"))
     : [];
 
   const ringSortRows = gridSize === undefined
     ? await db.select({ profileId: ringSortGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: ringSortGamesTable.points })
-        .from(ringSortGamesTable).innerJoin(profilesTable, eq(ringSortGamesTable.profileId, profilesTable.id))
+        .from(ringSortGamesTable).innerJoin(profilesTable, and(eq(ringSortGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(ringSortGamesTable.status, "completed"), gte(ringSortGamesTable.completedAt, range.start), lt(ringSortGamesTable.completedAt, range.end)) : eq(ringSortGamesTable.status, "completed"))
     : [];
 
   const boltSortRows = gridSize === undefined
     ? await db.select({ profileId: boltSortGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: boltSortGamesTable.points })
-        .from(boltSortGamesTable).innerJoin(profilesTable, eq(boltSortGamesTable.profileId, profilesTable.id))
+        .from(boltSortGamesTable).innerJoin(profilesTable, and(eq(boltSortGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(boltSortGamesTable.status, "completed"), gte(boltSortGamesTable.completedAt, range.start), lt(boltSortGamesTable.completedAt, range.end)) : eq(boltSortGamesTable.status, "completed"))
     : [];
 
   const trafficJamRows = gridSize === undefined
     ? await db.select({ profileId: trafficJamGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: trafficJamGamesTable.points })
-        .from(trafficJamGamesTable).innerJoin(profilesTable, eq(trafficJamGamesTable.profileId, profilesTable.id))
+        .from(trafficJamGamesTable).innerJoin(profilesTable, and(eq(trafficJamGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(trafficJamGamesTable.status, "completed"), gte(trafficJamGamesTable.completedAt, range.start), lt(trafficJamGamesTable.completedAt, range.end)) : eq(trafficJamGamesTable.status, "completed"))
     : [];
 
   const parkingLotRows = gridSize === undefined
     ? await db.select({ profileId: parkingLotGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: parkingLotGamesTable.points })
-        .from(parkingLotGamesTable).innerJoin(profilesTable, eq(parkingLotGamesTable.profileId, profilesTable.id))
+        .from(parkingLotGamesTable).innerJoin(profilesTable, and(eq(parkingLotGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(parkingLotGamesTable.status, "completed"), gte(parkingLotGamesTable.completedAt, range.start), lt(parkingLotGamesTable.completedAt, range.end)) : eq(parkingLotGamesTable.status, "completed"))
     : [];
 
   const animalEscapeRows = gridSize === undefined
     ? await db.select({ profileId: animalEscapeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: animalEscapeGamesTable.points })
-        .from(animalEscapeGamesTable).innerJoin(profilesTable, eq(animalEscapeGamesTable.profileId, profilesTable.id))
+        .from(animalEscapeGamesTable).innerJoin(profilesTable, and(eq(animalEscapeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(animalEscapeGamesTable.status, "completed"), gte(animalEscapeGamesTable.completedAt, range.start), lt(animalEscapeGamesTable.completedAt, range.end)) : eq(animalEscapeGamesTable.status, "completed"))
     : [];
 
   const quizRows = gridSize === undefined
     ? await db.select({ profileId: quizGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: quizGamesTable.points, subject: quizGamesTable.subject })
-        .from(quizGamesTable).innerJoin(profilesTable, eq(quizGamesTable.profileId, profilesTable.id))
+        .from(quizGamesTable).innerJoin(profilesTable, and(eq(quizGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(quizGamesTable.status, "completed"), gte(quizGamesTable.completedAt, range.start), lt(quizGamesTable.completedAt, range.end)) : eq(quizGamesTable.status, "completed"))
     : [];
 
   const oddImageRows = gridSize === undefined
     ? await db.select({ profileId: oddImageGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: oddImageGamesTable.points })
-        .from(oddImageGamesTable).innerJoin(profilesTable, eq(oddImageGamesTable.profileId, profilesTable.id))
+        .from(oddImageGamesTable).innerJoin(profilesTable, and(eq(oddImageGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(oddImageGamesTable.status, "completed"), gte(oddImageGamesTable.completedAt, range.start), lt(oddImageGamesTable.completedAt, range.end)) : eq(oddImageGamesTable.status, "completed"))
     : [];
 
   const memoryOrderRows = gridSize === undefined
     ? await db.select({ profileId: memoryOrderGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: memoryOrderGamesTable.points })
-        .from(memoryOrderGamesTable).innerJoin(profilesTable, eq(memoryOrderGamesTable.profileId, profilesTable.id))
+        .from(memoryOrderGamesTable).innerJoin(profilesTable, and(eq(memoryOrderGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(memoryOrderGamesTable.status, "completed"), gte(memoryOrderGamesTable.completedAt, range.start), lt(memoryOrderGamesTable.completedAt, range.end)) : eq(memoryOrderGamesTable.status, "completed"))
     : [];
 
   const mahjongRows = gridSize === undefined
     ? await db.select({ profileId: mahjongGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
         xp: profilesTable.xp, points: mahjongGamesTable.points })
-        .from(mahjongGamesTable).innerJoin(profilesTable, eq(mahjongGamesTable.profileId, profilesTable.id))
+        .from(mahjongGamesTable).innerJoin(profilesTable, and(eq(mahjongGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
         .where(range ? and(eq(mahjongGamesTable.status, "completed"), gte(mahjongGamesTable.completedAt, range.start), lt(mahjongGamesTable.completedAt, range.end)) : eq(mahjongGamesTable.status, "completed"))
     : [];
 

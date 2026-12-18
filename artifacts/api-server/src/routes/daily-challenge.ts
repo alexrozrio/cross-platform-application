@@ -156,7 +156,7 @@ router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
         avatar: profilesTable.avatar,
       })
       .from(gamesTable)
-      .innerJoin(profilesTable, eq(gamesTable.profileId, profilesTable.id))
+      .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
       .where(
         and(
           eq(gamesTable.puzzleId, puzzle.id),

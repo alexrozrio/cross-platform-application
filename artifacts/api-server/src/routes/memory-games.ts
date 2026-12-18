@@ -201,7 +201,7 @@ router.get("/memory-games/leaderboard", async (req, res): Promise<void> => {
         lastCompletedAt: max(memoryGamesTable.completedAt),
       })
       .from(memoryGamesTable)
-      .innerJoin(profilesTable, eq(memoryGamesTable.profileId, profilesTable.id))
+      .innerJoin(profilesTable, and(eq(memoryGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
       .where(and(eq(memoryGamesTable.status, "completed"), isNotNull(memoryGamesTable.profileId)))
       .groupBy(memoryGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
       .orderBy(desc(sum(memoryGamesTable.points)))
@@ -239,7 +239,7 @@ router.get("/memory-games/leaderboard", async (req, res): Promise<void> => {
       completedAt: memoryGamesTable.completedAt,
     })
     .from(memoryGamesTable)
-    .innerJoin(profilesTable, eq(memoryGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(memoryGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(memoryGamesTable.status, "completed"), eq(memoryGamesTable.gridSize, gridSize!)))
     .orderBy(desc(memoryGamesTable.points))
     .limit(20);

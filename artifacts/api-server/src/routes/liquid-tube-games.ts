@@ -159,7 +159,7 @@ router.get("/liquid-tube-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(liquidTubeGamesTable)
-    .innerJoin(profilesTable, eq(liquidTubeGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(liquidTubeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(liquidTubeGamesTable.status, "completed"), isNotNull(liquidTubeGamesTable.profileId)))
     .groupBy(liquidTubeGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(liquidTubeGamesTable.points)))
@@ -218,7 +218,7 @@ router.get("/liquid-tube-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: liquidTubeGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: liquidTubeGamesTable.points, score: liquidTubeGamesTable.score, elapsedSeconds: liquidTubeGamesTable.elapsedSeconds })
-    .from(liquidTubeGamesTable).innerJoin(profilesTable, eq(liquidTubeGamesTable.profileId, profilesTable.id))
+    .from(liquidTubeGamesTable).innerJoin(profilesTable, and(eq(liquidTubeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(liquidTubeGamesTable.dailyDate, date), eq(liquidTubeGamesTable.status, "completed")))
     .orderBy(desc(liquidTubeGamesTable.points), asc(liquidTubeGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

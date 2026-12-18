@@ -170,7 +170,7 @@ router.get("/slide-puzzle-games/leaderboard", async (_req, res): Promise<void> =
     gamesPlayed: count(),
   })
     .from(slidePuzzleGamesTable)
-    .innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(slidePuzzleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(slidePuzzleGamesTable.status, "completed"), isNotNull(slidePuzzleGamesTable.profileId)))
     .groupBy(slidePuzzleGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(slidePuzzleGamesTable.points)))
@@ -229,7 +229,7 @@ router.get("/slide-puzzle-daily-challenge/leaderboard", async (req, res): Promis
   const date = challengeDate;
   const rows = await db.select({ profileId: slidePuzzleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: slidePuzzleGamesTable.points, elapsedSeconds: slidePuzzleGamesTable.elapsedSeconds })
-    .from(slidePuzzleGamesTable).innerJoin(profilesTable, eq(slidePuzzleGamesTable.profileId, profilesTable.id))
+    .from(slidePuzzleGamesTable).innerJoin(profilesTable, and(eq(slidePuzzleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(slidePuzzleGamesTable.dailyDate, date), eq(slidePuzzleGamesTable.status, "completed")))
     .orderBy(desc(slidePuzzleGamesTable.points), asc(slidePuzzleGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

@@ -269,7 +269,7 @@ router.get("/memory-challenges/leaderboard", async (req, res): Promise<void> => 
       completedAt: memoryChallengeCompletionsTable.completedAt,
     })
     .from(memoryChallengeCompletionsTable)
-    .innerJoin(profilesTable, eq(memoryChallengeCompletionsTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(memoryChallengeCompletionsTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(
       and(
         eq(memoryChallengeCompletionsTable.type, type),

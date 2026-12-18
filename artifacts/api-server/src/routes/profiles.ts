@@ -60,6 +60,8 @@ router.post("/profiles/sync", async (req, res): Promise<void> => {
 
   const [newProfile] = await db.insert(profilesTable).values({
     username: autoUsername,
+    isAdmin: false,
+    isTester: false,
     avatar: avatar ?? null,
     replitUserId: replitUserId ?? null,
     deviceId: deviceId ?? null,
@@ -203,6 +205,8 @@ router.post("/profiles", async (req, res): Promise<void> => {
 
   const [profile] = await db.insert(profilesTable).values({
     username: parsed.data.username,
+    isAdmin: false,
+    isTester: false,
     avatar: parsed.data.avatar ?? null,
     theme: parsed.data.theme ?? "light",
     highlightErrors: parsed.data.highlightErrors ?? true,

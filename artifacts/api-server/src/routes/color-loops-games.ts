@@ -159,7 +159,7 @@ router.get("/color-loops-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(colorLoopsGamesTable)
-    .innerJoin(profilesTable, eq(colorLoopsGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(colorLoopsGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(colorLoopsGamesTable.status, "completed"), isNotNull(colorLoopsGamesTable.profileId)))
     .groupBy(colorLoopsGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(colorLoopsGamesTable.points)))
@@ -218,7 +218,7 @@ router.get("/color-loops-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: colorLoopsGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: colorLoopsGamesTable.points, score: colorLoopsGamesTable.score, elapsedSeconds: colorLoopsGamesTable.elapsedSeconds })
-    .from(colorLoopsGamesTable).innerJoin(profilesTable, eq(colorLoopsGamesTable.profileId, profilesTable.id))
+    .from(colorLoopsGamesTable).innerJoin(profilesTable, and(eq(colorLoopsGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(colorLoopsGamesTable.dailyDate, date), eq(colorLoopsGamesTable.status, "completed")))
     .orderBy(desc(colorLoopsGamesTable.points), asc(colorLoopsGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

@@ -162,7 +162,7 @@ router.get("/shikaku-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(shikakuGamesTable)
-    .innerJoin(profilesTable, eq(shikakuGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(shikakuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(shikakuGamesTable.status, "completed"), isNotNull(shikakuGamesTable.profileId)))
     .groupBy(shikakuGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(shikakuGamesTable.points)))
@@ -221,7 +221,7 @@ router.get("/shikaku-daily-challenge/leaderboard", async (req, res): Promise<voi
   const date = challengeDate;
   const rows = await db.select({ profileId: shikakuGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: shikakuGamesTable.points, score: shikakuGamesTable.score, elapsedSeconds: shikakuGamesTable.elapsedSeconds })
-    .from(shikakuGamesTable).innerJoin(profilesTable, eq(shikakuGamesTable.profileId, profilesTable.id))
+    .from(shikakuGamesTable).innerJoin(profilesTable, and(eq(shikakuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(shikakuGamesTable.dailyDate, date), eq(shikakuGamesTable.status, "completed")))
     .orderBy(desc(shikakuGamesTable.points), asc(shikakuGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

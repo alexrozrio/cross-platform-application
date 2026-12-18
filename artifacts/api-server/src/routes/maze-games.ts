@@ -231,7 +231,7 @@ async function leaderboard(date?: string) {
     score: mazeGamesTable.score,
     elapsedSeconds: mazeGamesTable.elapsedSeconds,
   }).from(mazeGamesTable)
-    .innerJoin(profilesTable, eq(mazeGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(mazeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(whereClause)
     .orderBy(desc(mazeGamesTable.points), asc(mazeGamesTable.elapsedSeconds))
     .limit(200);
@@ -249,7 +249,7 @@ router.get("/maze-games/leaderboard", async (_req, res): Promise<void> => {
     totalPoints: sum(mazeGamesTable.points),
     gamesPlayed: count(),
   }).from(mazeGamesTable)
-    .innerJoin(profilesTable, eq(mazeGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(mazeGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(mazeGamesTable.status, "completed"), isNotNull(mazeGamesTable.profileId)))
     .groupBy(mazeGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(mazeGamesTable.points))).limit(100);

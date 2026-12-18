@@ -27,8 +27,12 @@ import { toast } from "sonner";
 import { applyMazeDrag, createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, mazeSolutionPath, moveMazePlayer, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
 import { recordMazeCompletion } from "@/lib/maze-stats";
 import type { MazeChallengeDetail } from "@/lib/challenge-shared";
+import { useImageTheme } from "@/hooks/use-image-theme";
+import { getTheme } from "@/lib/themes";
+import { ThemeIcon } from "@/components/theme-icons";
 
 const SAVE_KEY = "brain-games-maze-session";
+const PLAYER_ICON_KEY = "brain-games-maze-player-icon";
 const WALLS = { north: 1, east: 2, south: 4, west: 8 } as const;
 const KEY_DIRECTIONS: Record<string, MazeDirection> = {
   ArrowUp: "north", w: "north",
@@ -97,10 +101,25 @@ export default function MazePage() {
   const queryClient = useQueryClient();
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
+  const { themeId } = useImageTheme();
+  const imageTheme = getTheme(themeId);
+  const [playerIconValue, setPlayerIconValue] = React.useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(PLAYER_ICON_KEY));
+      return Number.isInteger(saved) && saved > 0 ? saved : 1;
+    } catch { return 1; }
+  });
   const availableDifficulties = MAZE_DIFFICULTIES.filter((difficulty) =>
     gameMode === "children" ? MAZE_LEVELS[difficulty].mode === "baby" :
       gameMode === "adult" ? MAZE_LEVELS[difficulty].mode === "adult" : true,
   );
+  React.useEffect(() => {
+    if (playerIconValue > imageTheme.symbols.length) setPlayerIconValue(1);
+  }, [playerIconValue, imageTheme.symbols.length]);
+  const choosePlayerIcon = (value: number) => {
+    setPlayerIconValue(value);
+    try { localStorage.setItem(PLAYER_ICON_KEY, String(value)); } catch { /* optional preference */ }
+  };
   const [session, setSession] = React.useState<MazeSession | null>(null);
   const [elapsed, setElapsed] = React.useState(0);
   const [started, setStarted] = React.useState(false);
@@ -121,9 +140,18 @@ export default function MazePage() {
   const activeSessionRef = React.useRef(session);
   activeSessionRef.current = session;
   const mazeBoardRef = React.useRef<HTMLDivElement | null>(null);
+  const [mazeBoardWidth, setMazeBoardWidth] = React.useState(320);
   const dragRef = React.useRef<{ anchorX: number; anchorY: number; threshold: number } | null>(null);
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
   useInterstitialAfterGame(Boolean(session && runFinished), Boolean(session && started && !runFinished));
+
+  React.useEffect(() => {
+    const board = mazeBoardRef.current;
+    if (!board) return;
+    const observer = new ResizeObserver(([entry]) => setMazeBoardWidth(entry.contentRect.width));
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [session?.savedAt]);
 
   usePageMeta({
     title: "Maze Game | Play Brain Games",
@@ -506,6 +534,13 @@ export default function MazePage() {
               </button>;
             })}
           </div>
+          <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose maze player icon">
+            {imageTheme.symbols.slice(0, 8).map((_, index) => {
+              const value = index + 1;
+              const selected = playerIconValue === value;
+              return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-white transition dark:bg-slate-900 ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={30} /></button>;
+            })}
+          </div>
         </section>
         <aside className="space-y-3">
           <div className="game-home-actions grid grid-cols-2 gap-3 lg:grid-cols-1">
@@ -560,6 +595,13 @@ export default function MazePage() {
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{level.size}×{level.size} maze</span>
             </button>;
+          })}
+        </div>
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Choose an animal and start a new maze">
+          {imageTheme.symbols.slice(0, 8).map((_, index) => {
+            const value = index + 1;
+            const selected = playerIconValue === value;
+            return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value} and start ${cfg?.label ?? "selected level"} maze`} aria-pressed={selected} onClick={() => { choosePlayerIcon(value); startGame(session.difficulty); }} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={30} /></button>;
           })}
         </div>
         {session.dailyDate && <DailyChallengePlayNav dailyDate={session.dailyDate} endpoint="/api/maze-daily-challenge" hrefFor={(item) => `/maze?start=1&dailyDate=${item.date}&difficulty=${item.difficulty}&seed=${item.seed}`} />}
@@ -619,7 +661,7 @@ export default function MazePage() {
               role="gridcell"
               aria-label={isPlayer ? "You are here" : isStart ? "Start" : isExit ? "Exit" : `Maze cell ${index + 1}`}
               className={`grid aspect-square min-h-0 min-w-0 place-items-center text-[10px] sm:text-sm ${
-                isPlayer ? "bg-amber-300 text-slate-950" :
+                isPlayer ? "bg-slate-900" :
                   isStart ? "bg-emerald-400 text-emerald-950" :
                     isExit ? "bg-rose-400 text-rose-950" :
                       isHint ? "bg-amber-200/70 dark:bg-amber-500/50" : "bg-slate-900"
@@ -631,7 +673,7 @@ export default function MazePage() {
                 borderLeft: walls & WALLS.west ? "2px solid #cbd5e1" : "0",
               }}
             >
-              {isPlayer ? <span aria-hidden="true" className="block rounded-full bg-slate-950" style={{ width: "min(12px, 50%)", aspectRatio: "1 / 1" }} /> : isStart ? "S" : isExit ? "E" : null}
+              {isPlayer ? <span aria-hidden="true" className="grid h-full w-full place-items-center overflow-hidden"><ThemeIcon themeId={themeId} value={playerIconValue} size={Math.max(10, Math.min(36, Math.floor(mazeBoardWidth / state.puzzle.size * 0.72)))} /></span> : isStart ? <ArrowRight aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={3} /> : isExit ? <Home aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={2.75} /> : null}
             </div>;
           })}
         </div>
@@ -657,6 +699,15 @@ export default function MazePage() {
         </select>}
         <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-rose-700" onClick={() => setShowEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
       </GameStatsBar>
+      <div className="w-full max-w-full overflow-x-auto rounded-xl border border-teal-200/70 bg-teal-50/70 px-2 py-1.5 dark:border-teal-800/50 dark:bg-teal-950/25" role="group" aria-label="Change maze player icon" style={{ scrollbarWidth: "thin", touchAction: "pan-x" }}>
+        <div className="flex w-max min-w-full flex-nowrap justify-start gap-2 sm:justify-center">
+          {imageTheme.symbols.slice(0, 8).map((_, index) => {
+            const value = index + 1;
+            const selected = playerIconValue === value;
+            return <button key={value} type="button" aria-label={`Change player to ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-1 ring-teal-300/60" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={28} /></button>;
+          })}
+        </div>
+      </div>
       <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Swipe or drag in a direction to keep moving through open corridors (slide back to undo), or use arrow keys, WASD, or the direction pad."}</p>
     </section>}
 

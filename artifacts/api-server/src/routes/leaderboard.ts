@@ -34,7 +34,7 @@ router.get("/leaderboard", async (req, res): Promise<void> => {
       })
       .from(gamesTable)
       .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-      .innerJoin(profilesTable, eq(gamesTable.profileId, profilesTable.id))
+      .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
       .where(and(eq(gamesTable.status, "completed"), isNotNull(gamesTable.profileId)))
       .groupBy(gamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
       .orderBy(desc(sum(gamesTable.points)))
@@ -80,7 +80,7 @@ router.get("/leaderboard", async (req, res): Promise<void> => {
     })
     .from(gamesTable)
     .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .innerJoin(profilesTable, eq(gamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(gamesTable.status, "completed"), eq(puzzlesTable.gridSize, gridSize)))
     .orderBy(asc(gamesTable.elapsedSeconds))
     .limit(limit);

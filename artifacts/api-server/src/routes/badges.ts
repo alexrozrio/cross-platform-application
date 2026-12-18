@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { db, badgesTable, profilesTable } from "@workspace/db";
 import { ensureTournamentAwards } from "../utils/awards";
 
@@ -19,7 +19,10 @@ router.get("/badges/share/:token", async (req, res): Promise<void> => {
     })
     .from(badgesTable)
     .innerJoin(profilesTable, eq(badgesTable.profileId, profilesTable.id))
-    .where(eq(badgesTable.shareToken, req.params.token));
+    .where(and(
+      eq(badgesTable.shareToken, req.params.token),
+      eq(profilesTable.isTester, false),
+    ));
 
   if (rows.length === 0) {
     res.status(404).json({ error: "Badge not found" });
@@ -40,9 +43,21 @@ router.get("/badges/:profileId", async (req, res): Promise<void> => {
   await ensureTournamentAwards();
 
   const badges = await db
-    .select()
+    .select({
+      id: badgesTable.id,
+      profileId: badgesTable.profileId,
+      badgeType: badgesTable.badgeType,
+      tournamentPeriod: badgesTable.tournamentPeriod,
+      totalPoints: badgesTable.totalPoints,
+      shareToken: badgesTable.shareToken,
+      awardedAt: badgesTable.awardedAt,
+    })
     .from(badgesTable)
-    .where(eq(badgesTable.profileId, profileId))
+    .innerJoin(profilesTable, eq(badgesTable.profileId, profilesTable.id))
+    .where(and(
+      eq(badgesTable.profileId, profileId),
+      eq(profilesTable.isTester, false),
+    ))
     .orderBy(desc(badgesTable.awardedAt));
 
   res.json(

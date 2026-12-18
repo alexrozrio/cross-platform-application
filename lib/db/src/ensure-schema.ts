@@ -10,6 +10,8 @@ import { pool } from "./index";
  */
 export async function ensureDatabaseSchema(): Promise<void> {
   const statements = [
+    `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false`,
+    `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_tester boolean NOT NULL DEFAULT false`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS image_theme text NOT NULL DEFAULT 'shapes'`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS font_theme text NOT NULL DEFAULT 'default'`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS font_size text NOT NULL DEFAULT 'default'`,

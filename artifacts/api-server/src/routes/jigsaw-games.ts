@@ -283,7 +283,7 @@ router.get("/jigsaw-daily-challenge/leaderboard", async (req, res): Promise<void
     points: jigsawGamesTable.points,
     elapsedSeconds: jigsawGamesTable.elapsedSeconds,
   }).from(jigsawGamesTable)
-    .innerJoin(profilesTable, eq(jigsawGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(jigsawGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(jigsawGamesTable.dailyDate, date), eq(jigsawGamesTable.status, "completed")))
     .orderBy(desc(jigsawGamesTable.points), asc(jigsawGamesTable.elapsedSeconds));
 
@@ -319,7 +319,7 @@ router.get("/jigsaw-games/leaderboard", async (req, res): Promise<void> => {
     gamesPlayed: count(),
     bestTime: min(jigsawGamesTable.elapsedSeconds),
   }).from(jigsawGamesTable)
-    .innerJoin(profilesTable, eq(jigsawGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(jigsawGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(...conditions))
     .groupBy(jigsawGamesTable.profileId, profilesTable.username, profilesTable.avatar)
     .orderBy(desc(sum(jigsawGamesTable.points)))

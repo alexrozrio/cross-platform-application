@@ -160,7 +160,7 @@ router.get("/crescent-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(crescentGamesTable)
-    .innerJoin(profilesTable, eq(crescentGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(crescentGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(crescentGamesTable.status, "completed"), isNotNull(crescentGamesTable.profileId)))
     .groupBy(crescentGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(crescentGamesTable.points)))
@@ -219,7 +219,7 @@ router.get("/crescent-daily-challenge/leaderboard", async (req, res): Promise<vo
   const date = challengeDate;
   const rows = await db.select({ profileId: crescentGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: crescentGamesTable.points, score: crescentGamesTable.score, elapsedSeconds: crescentGamesTable.elapsedSeconds })
-    .from(crescentGamesTable).innerJoin(profilesTable, eq(crescentGamesTable.profileId, profilesTable.id))
+    .from(crescentGamesTable).innerJoin(profilesTable, and(eq(crescentGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(crescentGamesTable.dailyDate, date), eq(crescentGamesTable.status, "completed")))
     .orderBy(desc(crescentGamesTable.points), asc(crescentGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

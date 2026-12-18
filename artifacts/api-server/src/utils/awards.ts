@@ -1,4 +1,4 @@
-import { eq, and, gte, lt, sql } from "drizzle-orm";
+import { eq, and, gte, lt, sql, inArray } from "drizzle-orm";
 import {
   db,
   gamesTable,
@@ -405,7 +405,17 @@ async function awardBadgesForPeriod(
 
   if (totals.size === 0) return 0;
 
+  const eligibleProfiles = await db
+    .select({ id: profilesTable.id })
+    .from(profilesTable)
+    .where(and(
+      inArray(profilesTable.id, Array.from(totals.keys())),
+      eq(profilesTable.isTester, false),
+    ));
+  const eligibleProfileIds = new Set(eligibleProfiles.map((profile) => profile.id));
+
   const ranked = Array.from(totals.entries())
+    .filter(([profileId]) => eligibleProfileIds.has(profileId))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
 
@@ -451,7 +461,11 @@ export async function awardPreviousPeriodBadges(): Promise<void> {
   const weeklyExists = await db
     .select({ id: badgesTable.id })
     .from(badgesTable)
-    .where(eq(badgesTable.tournamentPeriod, prevWeek))
+    .innerJoin(profilesTable, eq(badgesTable.profileId, profilesTable.id))
+    .where(and(
+      eq(badgesTable.tournamentPeriod, prevWeek),
+      eq(profilesTable.isTester, false),
+    ))
     .limit(1);
 
   if (weeklyExists.length === 0) {
@@ -465,7 +479,11 @@ export async function awardPreviousPeriodBadges(): Promise<void> {
   const monthlyExists = await db
     .select({ id: badgesTable.id })
     .from(badgesTable)
-    .where(eq(badgesTable.tournamentPeriod, prevMonth))
+    .innerJoin(profilesTable, eq(badgesTable.profileId, profilesTable.id))
+    .where(and(
+      eq(badgesTable.tournamentPeriod, prevMonth),
+      eq(profilesTable.isTester, false),
+    ))
     .limit(1);
 
   if (monthlyExists.length === 0) {

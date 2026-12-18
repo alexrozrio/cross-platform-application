@@ -159,7 +159,7 @@ router.get("/traffic-jam-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(trafficJamGamesTable)
-    .innerJoin(profilesTable, eq(trafficJamGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(trafficJamGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(trafficJamGamesTable.status, "completed"), isNotNull(trafficJamGamesTable.profileId)))
     .groupBy(trafficJamGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(trafficJamGamesTable.points)))
@@ -218,7 +218,7 @@ router.get("/traffic-jam-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: trafficJamGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: trafficJamGamesTable.points, score: trafficJamGamesTable.score, elapsedSeconds: trafficJamGamesTable.elapsedSeconds })
-    .from(trafficJamGamesTable).innerJoin(profilesTable, eq(trafficJamGamesTable.profileId, profilesTable.id))
+    .from(trafficJamGamesTable).innerJoin(profilesTable, and(eq(trafficJamGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(trafficJamGamesTable.dailyDate, date), eq(trafficJamGamesTable.status, "completed")))
     .orderBy(desc(trafficJamGamesTable.points), asc(trafficJamGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

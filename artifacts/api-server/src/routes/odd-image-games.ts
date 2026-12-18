@@ -182,7 +182,7 @@ router.get("/odd-image-games/leaderboard", async (req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(oddImageGamesTable)
-    .innerJoin(profilesTable, eq(oddImageGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(oddImageGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(level
       ? and(eq(oddImageGamesTable.status, "completed"), eq(oddImageGamesTable.level, level))
       : eq(oddImageGamesTable.status, "completed"), isNotNull(oddImageGamesTable.profileId)))
@@ -243,7 +243,7 @@ router.get("/odd-image-games/daily-challenge/leaderboard", async (req, res): Pro
   const date = challengeDate;
   const rows = await db.select({ profileId: oddImageGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: oddImageGamesTable.points, elapsedSeconds: oddImageGamesTable.elapsedSeconds })
-    .from(oddImageGamesTable).innerJoin(profilesTable, eq(oddImageGamesTable.profileId, profilesTable.id))
+    .from(oddImageGamesTable).innerJoin(profilesTable, and(eq(oddImageGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(oddImageGamesTable.dailyDate, date), eq(oddImageGamesTable.status, "completed")))
     .orderBy(desc(oddImageGamesTable.points), asc(oddImageGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

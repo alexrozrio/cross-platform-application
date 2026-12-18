@@ -160,7 +160,7 @@ router.get("/tripeaks-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(tripeaksGamesTable)
-    .innerJoin(profilesTable, eq(tripeaksGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(tripeaksGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(tripeaksGamesTable.status, "completed"), isNotNull(tripeaksGamesTable.profileId)))
     .groupBy(tripeaksGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(tripeaksGamesTable.points)))
@@ -219,7 +219,7 @@ router.get("/tripeaks-daily-challenge/leaderboard", async (req, res): Promise<vo
   const date = challengeDate;
   const rows = await db.select({ profileId: tripeaksGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: tripeaksGamesTable.points, score: tripeaksGamesTable.score, elapsedSeconds: tripeaksGamesTable.elapsedSeconds })
-    .from(tripeaksGamesTable).innerJoin(profilesTable, eq(tripeaksGamesTable.profileId, profilesTable.id))
+    .from(tripeaksGamesTable).innerJoin(profilesTable, and(eq(tripeaksGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(tripeaksGamesTable.dailyDate, date), eq(tripeaksGamesTable.status, "completed")))
     .orderBy(desc(tripeaksGamesTable.points), asc(tripeaksGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

@@ -159,7 +159,7 @@ router.get("/nonogram-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(nonogramGamesTable)
-    .innerJoin(profilesTable, eq(nonogramGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(nonogramGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(nonogramGamesTable.status, "completed"), isNotNull(nonogramGamesTable.profileId)))
     .groupBy(nonogramGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(nonogramGamesTable.points)))
@@ -218,7 +218,7 @@ router.get("/nonogram-daily-challenge/leaderboard", async (req, res): Promise<vo
   const date = challengeDate;
   const rows = await db.select({ profileId: nonogramGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: nonogramGamesTable.points, score: nonogramGamesTable.score, elapsedSeconds: nonogramGamesTable.elapsedSeconds })
-    .from(nonogramGamesTable).innerJoin(profilesTable, eq(nonogramGamesTable.profileId, profilesTable.id))
+    .from(nonogramGamesTable).innerJoin(profilesTable, and(eq(nonogramGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(nonogramGamesTable.dailyDate, date), eq(nonogramGamesTable.status, "completed")))
     .orderBy(desc(nonogramGamesTable.points), asc(nonogramGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

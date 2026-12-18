@@ -156,7 +156,7 @@ router.get("/maths-operator-games/leaderboard", async (_req, res): Promise<void>
     gamesPlayed: count(),
   })
     .from(mathsOperatorGamesTable)
-    .innerJoin(profilesTable, eq(mathsOperatorGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(mathsOperatorGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(mathsOperatorGamesTable.status, "completed"), isNotNull(mathsOperatorGamesTable.profileId)))
     .groupBy(mathsOperatorGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(mathsOperatorGamesTable.points)))
@@ -215,7 +215,7 @@ router.get("/maths-operator-daily-challenge/leaderboard", async (req, res): Prom
   const date = challengeDate;
   const rows = await db.select({ profileId: mathsOperatorGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: mathsOperatorGamesTable.points, score: mathsOperatorGamesTable.score, correct: mathsOperatorGamesTable.correct, elapsedSeconds: mathsOperatorGamesTable.elapsedSeconds })
-    .from(mathsOperatorGamesTable).innerJoin(profilesTable, eq(mathsOperatorGamesTable.profileId, profilesTable.id))
+    .from(mathsOperatorGamesTable).innerJoin(profilesTable, and(eq(mathsOperatorGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(mathsOperatorGamesTable.dailyDate, date), eq(mathsOperatorGamesTable.status, "completed")))
     .orderBy(desc(mathsOperatorGamesTable.points), asc(mathsOperatorGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

@@ -158,7 +158,7 @@ router.get("/parking-lot-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(parkingLotGamesTable)
-    .innerJoin(profilesTable, eq(parkingLotGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(parkingLotGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(parkingLotGamesTable.status, "completed"), isNotNull(parkingLotGamesTable.profileId)))
     .groupBy(parkingLotGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(parkingLotGamesTable.points)))
@@ -217,7 +217,7 @@ router.get("/parking-lot-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: parkingLotGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: parkingLotGamesTable.points, score: parkingLotGamesTable.score, elapsedSeconds: parkingLotGamesTable.elapsedSeconds })
-    .from(parkingLotGamesTable).innerJoin(profilesTable, eq(parkingLotGamesTable.profileId, profilesTable.id))
+    .from(parkingLotGamesTable).innerJoin(profilesTable, and(eq(parkingLotGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(parkingLotGamesTable.dailyDate, date), eq(parkingLotGamesTable.status, "completed")))
     .orderBy(desc(parkingLotGamesTable.points), asc(parkingLotGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

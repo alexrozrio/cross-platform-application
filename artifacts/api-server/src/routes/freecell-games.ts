@@ -160,7 +160,7 @@ router.get("/freecell-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(freecellGamesTable)
-    .innerJoin(profilesTable, eq(freecellGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(freecellGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(freecellGamesTable.status, "completed"), isNotNull(freecellGamesTable.profileId)))
     .groupBy(freecellGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(freecellGamesTable.points)))
@@ -219,7 +219,7 @@ router.get("/freecell-daily-challenge/leaderboard", async (req, res): Promise<vo
   const date = challengeDate;
   const rows = await db.select({ profileId: freecellGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: freecellGamesTable.points, score: freecellGamesTable.score, elapsedSeconds: freecellGamesTable.elapsedSeconds })
-    .from(freecellGamesTable).innerJoin(profilesTable, eq(freecellGamesTable.profileId, profilesTable.id))
+    .from(freecellGamesTable).innerJoin(profilesTable, and(eq(freecellGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(freecellGamesTable.dailyDate, date), eq(freecellGamesTable.status, "completed")))
     .orderBy(desc(freecellGamesTable.points), asc(freecellGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

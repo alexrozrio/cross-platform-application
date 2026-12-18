@@ -156,7 +156,7 @@ router.get("/jumble-games/leaderboard", async (_req, res): Promise<void> => {
     gamesPlayed: count(),
   })
     .from(jumbleGamesTable)
-    .innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(jumbleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(jumbleGamesTable.status, "completed"), isNotNull(jumbleGamesTable.profileId)))
     .groupBy(jumbleGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(jumbleGamesTable.points)))
@@ -215,7 +215,7 @@ router.get("/jumble-daily-challenge/leaderboard", async (req, res): Promise<void
   const date = challengeDate;
   const rows = await db.select({ profileId: jumbleGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: jumbleGamesTable.points, score: jumbleGamesTable.score, correct: jumbleGamesTable.correct, elapsedSeconds: jumbleGamesTable.elapsedSeconds })
-    .from(jumbleGamesTable).innerJoin(profilesTable, eq(jumbleGamesTable.profileId, profilesTable.id))
+    .from(jumbleGamesTable).innerJoin(profilesTable, and(eq(jumbleGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(jumbleGamesTable.dailyDate, date), eq(jumbleGamesTable.status, "completed")))
     .orderBy(desc(jumbleGamesTable.points), asc(jumbleGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();

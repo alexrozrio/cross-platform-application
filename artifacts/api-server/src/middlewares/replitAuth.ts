@@ -185,7 +185,7 @@ async function syncGoogleProfile(
 
   const [profile] = await db
     .insert(profilesTable)
-    .values({ username: displayName, avatar: photo || null, replitUserId: userId })
+    .values({ username: displayName, avatar: photo || null, replitUserId: userId, isAdmin: false, isTester: false })
     .returning();
 
   return profile;
@@ -247,7 +247,7 @@ async function getOrCreateDevUser(): Promise<{
     (
       await db
         .insert(profilesTable)
-        .values({ username: firstName, avatar: null, replitUserId: userId })
+        .values({ username: firstName, avatar: null, replitUserId: userId, isAdmin: false, isTester: false })
         .returning()
     )[0];
 

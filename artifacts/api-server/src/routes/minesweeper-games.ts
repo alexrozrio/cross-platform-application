@@ -140,7 +140,7 @@ router.get("/minesweeper-games/leaderboard", async (_req, res): Promise<void> =>
     gamesPlayed: count(),
   })
     .from(minesweeperGamesTable)
-    .innerJoin(profilesTable, eq(minesweeperGamesTable.profileId, profilesTable.id))
+    .innerJoin(profilesTable, and(eq(minesweeperGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(minesweeperGamesTable.status, "completed"), isNotNull(minesweeperGamesTable.profileId)))
     .groupBy(minesweeperGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
     .orderBy(desc(sum(minesweeperGamesTable.points)))
@@ -199,7 +199,7 @@ router.get("/minesweeper-daily-challenge/leaderboard", async (req, res): Promise
   const date = challengeDate;
   const rows = await db.select({ profileId: minesweeperGamesTable.profileId, username: profilesTable.username, avatar: profilesTable.avatar,
     points: minesweeperGamesTable.points, elapsedSeconds: minesweeperGamesTable.elapsedSeconds })
-    .from(minesweeperGamesTable).innerJoin(profilesTable, eq(minesweeperGamesTable.profileId, profilesTable.id))
+    .from(minesweeperGamesTable).innerJoin(profilesTable, and(eq(minesweeperGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(and(eq(minesweeperGamesTable.dailyDate, date), eq(minesweeperGamesTable.status, "completed")))
     .orderBy(desc(minesweeperGamesTable.points), asc(minesweeperGamesTable.elapsedSeconds));
   const bestByPlayer = new Map<number, (typeof rows)[number]>();
