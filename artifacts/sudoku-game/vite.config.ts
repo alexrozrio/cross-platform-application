@@ -33,6 +33,12 @@ export default defineConfig(({ mode }) => {
       dedupe: ["react", "react-dom"],
     },
     root: path.resolve(import.meta.dirname),
+    // The Android Capacitor assets directory contains prerendered HTML with
+    // references to the production bundle. Limit dependency crawling to the
+    // actual SPA entry so Vite does not scan those generated pages in dev.
+    optimizeDeps: {
+      entries: ["index.html"],
+    },
     build: {
       outDir: path.resolve(import.meta.dirname, "dist/public"),
       emptyOutDir: true,

@@ -915,28 +915,24 @@ export default function MastermindPage() {
               <span className="font-semibold text-muted-foreground">{selectedSlot !== null ? "Pick a replacement peg" : "Pick a peg"}</span>
               <span className="text-[11px] text-muted-foreground">{selectedSlot !== null && game.state.draft.length > 0 ? `Editing peg ${selectedSlot + 1}` : `${game.state.draft.length}/${game.state.codeLength} placed`}</span>
             </div>
-            <div className="rounded-2xl border bg-background/70 p-1.5 sm:p-2.5">
-              <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-2">
-                {(symbols.length === 7 ? [symbols.slice(0, 4), symbols.slice(4)] : [symbols]).map((group, groupIndex) => (
-                  <div key={groupIndex} className="flex flex-wrap justify-center gap-1.5 sm:contents">
-                    {group.map((def) => {
-                      const label = labelForSymbol(activeVariant, def);
-                      return (
-                        <button
-                          key={def.value}
-                          type="button"
-                          disabled={!canPlace}
-                          onClick={() => placePeg(def.value)}
-                          aria-label={`Place ${label}`}
-                          title={label}
-                          className="rounded-full p-0 transition hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:p-0.5"
-                        >
-                          <Peg def={def} size="palette" label={label} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+            <div className="mx-auto w-full overflow-x-auto overscroll-x-contain rounded-2xl border bg-background/70 p-1.5 sm:max-w-[462px] sm:p-2.5">
+              <div className="flex w-max flex-nowrap gap-1.5 sm:gap-2">
+                {symbols.map((def) => {
+                  const label = labelForSymbol(activeVariant, def);
+                  return (
+                    <button
+                      key={def.value}
+                      type="button"
+                      disabled={!canPlace}
+                      onClick={() => placePeg(def.value)}
+                      aria-label={`Place ${label}`}
+                      title={label}
+                      className="shrink-0 rounded-full p-0 transition hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:p-0.5"
+                    >
+                      <Peg def={def} size="palette" label={label} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <Button onClick={submitDraft} disabled={!canSubmit || paused} className="w-full gap-2 bg-rose-600 text-white hover:bg-rose-700">
