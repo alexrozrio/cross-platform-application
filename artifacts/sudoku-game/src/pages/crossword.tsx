@@ -155,6 +155,20 @@ export default function CrosswordPage() {
   elapsedRef.current = elapsed;
   const pausedRef = React.useRef(false);
   pausedRef.current = paused;
+  const activeClueIdRef = React.useRef<number | null>(null);
+  const activeCellRef = React.useRef<number | null>(null);
+  const selectActiveClue = React.useCallback((id: number | null) => {
+    activeClueIdRef.current = id;
+    setActiveClueId(id);
+  }, []);
+  const selectActiveCell = React.useCallback((index: number | null) => {
+    activeCellRef.current = index;
+    setActiveCell(index);
+  }, []);
+  const commitGame = React.useCallback((next: SavedGame) => {
+    activeGameRef.current = next;
+    setGame(next);
+  }, []);
 
   const puzzle = React.useMemo<CrosswordPuzzle | null>(
     () => (game ? generateCrossword(game.difficulty, game.seed) : null),
@@ -183,8 +197,8 @@ export default function CrosswordPage() {
       const savedPuzzle = generateCrossword(saved.difficulty, saved.seed);
       setGame(saved);
       setElapsed(saved.elapsed);
-      setActiveClueId(savedPuzzle.clues[0]?.id ?? null);
-      setActiveCell(savedPuzzle.clues[0]?.cells[0] ?? null);
+      selectActiveClue(savedPuzzle.clues[0]?.id ?? null);
+      selectActiveCell(savedPuzzle.clues[0]?.cells[0] ?? null);
       setStarted(saved.moves > 0 || saved.filled.some(Boolean));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -301,7 +315,7 @@ export default function CrosswordPage() {
     const progress = crosswordProgress(finalPuzzle, finalGame.filled);
     const finalScore = crosswordPoints(finalGame.difficulty, elapsedRef.current, finalGame.moves, won, progress);
     const solved = crosswordSolvedWords(finalPuzzle, finalGame.filled);
-    setGame(finalGame);
+    commitGame(finalGame);
     setRunFinished(true);
     setHintCells([]);
     if (won) {
@@ -330,14 +344,16 @@ export default function CrosswordPage() {
     const clues = crosswordCluesForCell(puzzle, index);
     if (clues.length === 0) return;
     sounds.click();
-    if (activeCell === index) {
+    const currentCell = activeCellRef.current;
+    const currentClueId = activeClueIdRef.current;
+    if (currentCell === index) {
       if (clues.length > 1) {
-        const next = clues.find((clue) => clue.id !== activeClueId) ?? clues[0];
-        setActiveClueId(next.id);
+        const next = clues.find((clue) => clue.id !== currentClueId) ?? clues[0];
+        selectActiveClue(next.id);
       }
     } else {
-      setActiveCell(index);
-      if (!clues.some((clue) => clue.id === activeClueId)) setActiveClueId(clues[0].id);
+      selectActiveCell(index);
+      if (!clues.some((clue) => clue.id === currentClueId)) selectActiveClue(clues[0].id);
     }
     focusInput();
   };
@@ -346,33 +362,35 @@ export default function CrosswordPage() {
     const current = activeGameRef.current;
     if (!current || runFinished) return;
     sounds.click();
-    setActiveClueId(clue.id);
+    selectActiveClue(clue.id);
     const firstEmpty = clue.cells.find((cell) => !(current.filled[cell] ?? ""));
-    setActiveCell(firstEmpty ?? clue.cells[0]);
+    selectActiveCell(firstEmpty ?? clue.cells[0]);
     setHintCells([]);
     focusInput();
   };
 
   const applyLetter = (letter: string) => {
     const current = activeGameRef.current;
-    if (!current || !puzzle || runFinished || pausedRef.current || activeCell == null || !activeClue) return;
-    if (puzzle.cells[activeCell] == null) return;
+    const cell = activeCellRef.current;
+    const clue = puzzle && activeClueIdRef.current != null ? puzzle.clues.find((item) => item.id === activeClueIdRef.current) ?? null : null;
+    if (!current || !puzzle || runFinished || pausedRef.current || cell == null || !clue) return;
+    if (puzzle.cells[cell] == null) return;
     sounds.click();
     setStarted(true);
     setHintCells([]);
     const nextFilled = current.filled.slice();
-    const previous = nextFilled[activeCell] ?? "";
+    const previous = nextFilled[cell] ?? "";
     let next = current;
     if (previous !== letter) {
       const snapshot: Snapshot = { filled: current.filled.slice(), moves: current.moves };
-      nextFilled[activeCell] = letter;
+      nextFilled[cell] = letter;
       next = {
         ...current,
         filled: nextFilled,
         moves: current.moves + 1,
         history: [...current.history.slice(-99), snapshot],
       };
-      setGame(next);
+      commitGame(next);
       if (crosswordIsSolved(puzzle, nextFilled)) {
         sounds.note();
         finishRound(next, true);
@@ -381,27 +399,29 @@ export default function CrosswordPage() {
       const allFilled = puzzle.cells.every((cell, index) => cell == null || (nextFilled[index] ?? "") !== "");
       if (allFilled) toast.info("Every cell is filled — some letters still need another look.", { duration: 2600 });
     }
-    const nextCellIndex = crosswordStepCell(activeClue, activeCell, 1);
-    if (nextCellIndex >= 0) setActiveCell(nextCellIndex);
+    const nextCellIndex = crosswordStepCell(clue, cell, 1);
+    if (nextCellIndex >= 0) selectActiveCell(nextCellIndex);
   };
 
   const eraseLetter = () => {
     const current = activeGameRef.current;
-    if (!current || !puzzle || runFinished || pausedRef.current || activeCell == null) return;
-    let target = activeCell;
+    const cell = activeCellRef.current;
+    if (!current || !puzzle || runFinished || pausedRef.current || cell == null) return;
+    let target = cell;
     const nextFilled = current.filled.slice();
     if ((nextFilled[target] ?? "") === "") {
-      if (!activeClue) return;
-      const prev = crosswordStepCell(activeClue, target, -1);
+      const clue = activeClueIdRef.current != null ? puzzle.clues.find((item) => item.id === activeClueIdRef.current) ?? null : null;
+      if (!clue) return;
+      const prev = crosswordStepCell(clue, target, -1);
       if (prev < 0) return;
       target = prev;
-      setActiveCell(prev);
+      selectActiveCell(prev);
     }
     if ((nextFilled[target] ?? "") === "") return;
     sounds.click();
     const snapshot: Snapshot = { filled: current.filled.slice(), moves: current.moves };
     nextFilled[target] = "";
-    setGame({
+    commitGame({
       ...current,
       filled: nextFilled,
       history: [...current.history.slice(-99), snapshot],
@@ -411,40 +431,43 @@ export default function CrosswordPage() {
 
   const moveSelection = (dr: number, dc: number) => {
     const current = activeGameRef.current;
+    const cell = activeCellRef.current;
     if (!current || !puzzle || runFinished || pausedRef.current) return;
-    if (activeCell == null) {
+    if (cell == null) {
       chooseClue(puzzle.clues[0]);
       return;
     }
     const size = puzzle.size;
-    const row = Math.floor(activeCell / size);
-    const col = activeCell % size;
+    const row = Math.floor(cell / size);
+    const col = cell % size;
     const nr = row + dr;
     const nc = col + dc;
     if (nr < 0 || nr >= size || nc < 0 || nc >= size) return;
     const index = nr * size + nc;
     if (puzzle.cells[index] == null) return;
     const clues = crosswordCluesForCell(puzzle, index);
-    setActiveCell(index);
+    selectActiveCell(index);
     const wantedDirection = dr !== 0 ? "down" : "across";
     const preferred = clues.find((clue) => clue.direction === wantedDirection);
-    if (preferred) setActiveClueId(preferred.id);
-    else if (!(activeClue && clues.some((clue) => clue.id === activeClue.id))) setActiveClueId(clues[0]?.id ?? null);
+    const currentClueId = activeClueIdRef.current;
+    if (preferred) selectActiveClue(preferred.id);
+    else if (!clues.some((clue) => clue.id === currentClueId)) selectActiveClue(clues[0]?.id ?? null);
     focusInput();
   };
 
   const toggleDirection = () => {
-    if (!puzzle || activeCell == null) return;
-    const clues = crosswordCluesForCell(puzzle, activeCell);
+    const cell = activeCellRef.current;
+    if (!puzzle || cell == null) return;
+    const clues = crosswordCluesForCell(puzzle, cell);
     if (clues.length < 2) return;
-    const next = clues.find((clue) => clue.id !== activeClueId) ?? clues[0];
+    const next = clues.find((clue) => clue.id !== activeClueIdRef.current) ?? clues[0];
     sounds.click();
-    setActiveClueId(next.id);
+    selectActiveClue(next.id);
   };
 
   const cycleClue = (delta: number) => {
     if (!puzzle || puzzle.clues.length === 0) return;
-    const index = puzzle.clues.findIndex((clue) => clue.id === activeClueId);
+    const index = puzzle.clues.findIndex((clue) => clue.id === activeClueIdRef.current);
     const next = puzzle.clues[(index + delta + puzzle.clues.length) % puzzle.clues.length];
     chooseClue(next);
   };
@@ -454,7 +477,7 @@ export default function CrosswordPage() {
     if (!current || runFinished || pausedRef.current || current.history.length === 0) return;
     sounds.click();
     const last = current.history[current.history.length - 1];
-    setGame({
+    commitGame({
       ...current,
       filled: last.filled,
       moves: last.moves,
@@ -468,14 +491,14 @@ export default function CrosswordPage() {
     const current = activeGameRef.current;
     if (!current || !puzzle || runFinished || pausedRef.current) return;
     sounds.click();
-    setGame({
+    commitGame({
       ...current,
       filled: new Array(puzzle.size * puzzle.size).fill(""),
       moves: 0,
       history: [],
     });
-    setActiveClueId(puzzle.clues[0]?.id ?? null);
-    setActiveCell(puzzle.clues[0]?.cells[0] ?? null);
+    selectActiveClue(puzzle.clues[0]?.id ?? null);
+    selectActiveCell(puzzle.clues[0]?.cells[0] ?? null);
     setHintCells([]);
     focusInput();
   };
@@ -489,7 +512,7 @@ export default function CrosswordPage() {
     void earnedViaAd;
     const current = activeGameRef.current;
     if (!current || !puzzle || runFinished || pausedRef.current) return;
-    const hint = crosswordFindHint(puzzle, current.filled, activeClueId);
+    const hint = crosswordFindHint(puzzle, current.filled, activeClueIdRef.current);
     if (!hint) return;
     sounds.note();
     setStarted(true);
@@ -502,9 +525,9 @@ export default function CrosswordPage() {
       history: [...current.history.slice(-99), snapshot],
       hintsUsed: (current.hintsUsed ?? 0) + 1,
     };
-    setGame(next);
-    setActiveClueId(hint.clueId);
-    setActiveCell(hint.cellIndex);
+    commitGame(next);
+    selectActiveClue(hint.clueId);
+    selectActiveCell(hint.cellIndex);
     setHintCells([hint.cellIndex]);
     if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
     hintTimerRef.current = window.setTimeout(() => setHintCells([]), 3500);
@@ -512,7 +535,7 @@ export default function CrosswordPage() {
       if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
       winTimerRef.current = window.setTimeout(() => finishRound(next, true), 350);
     }
-  }, [activeClueId, finishRound, puzzle, runFinished, sounds]);
+  }, [finishRound, puzzle, runFinished, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
 
   const startGame = (level: CrosswordDifficulty, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
@@ -529,10 +552,10 @@ export default function CrosswordPage() {
       ...(dailyDate ? { dailyDate } : {}), ...(existingGameId ? { gameId: existingGameId } : {}), ...(challengeId ? { challengeId } : {}),
     };
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
-    setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
+    commitGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
     setElapsed(0); setChallengeResult(null); setHintCells([]); finishedRef.current = false;
-    setActiveClueId(freshPuzzle.clues[0]?.id ?? null);
-    setActiveCell(freshPuzzle.clues[0]?.cells[0] ?? null);
+    selectActiveClue(freshPuzzle.clues[0]?.id ?? null);
+    selectActiveCell(freshPuzzle.clues[0]?.cells[0] ?? null);
     setLocation(dailyDate
       ? `/crossword?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
       : challengeId
@@ -611,9 +634,9 @@ export default function CrosswordPage() {
     if (!game || !puzzle || runFinished) return;
     const current = activeGameRef.current;
     if (!current) return;
-    if (puzzle.clues.some((clue) => clue.id === activeClueId)) return;
-    setActiveClueId(puzzle.clues[0]?.id ?? null);
-    setActiveCell(puzzle.clues[0]?.cells[0] ?? null);
+    if (puzzle.clues.some((clue) => clue.id === activeClueIdRef.current)) return;
+    selectActiveClue(puzzle.clues[0]?.id ?? null);
+    selectActiveCell(puzzle.clues[0]?.cells[0] ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puzzle, runFinished]);
 

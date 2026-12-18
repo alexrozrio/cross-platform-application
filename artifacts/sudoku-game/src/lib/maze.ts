@@ -15,9 +15,9 @@ export interface MazeLevel {
 
 export const MAZE_LEVELS: Record<MazeDifficulty, MazeLevel> = {
   easy: { difficulty: "easy", label: "Easy", description: "8×8 maze", size: 8, mode: "baby", parSeconds: 90, basePoints: 250, xp: 1, gems: 1 },
-  medium: { difficulty: "medium", label: "Medium", description: "12×12 maze", size: 12, mode: "baby", parSeconds: 180, basePoints: 450, xp: 2, gems: 2 },
-  hard: { difficulty: "hard", label: "Hard", description: "16×16 maze", size: 16, mode: "adult", parSeconds: 360, basePoints: 800, xp: 3, gems: 3 },
-  expert: { difficulty: "expert", label: "Expert", description: "20×20 maze", size: 20, mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5 },
+  medium: { difficulty: "medium", label: "Medium", description: "10×10 maze", size: 10, mode: "baby", parSeconds: 180, basePoints: 450, xp: 2, gems: 2 },
+  hard: { difficulty: "hard", label: "Hard", description: "12×12 maze", size: 12, mode: "adult", parSeconds: 360, basePoints: 800, xp: 3, gems: 3 },
+  expert: { difficulty: "expert", label: "Expert", description: "16×16 maze", size: 16, mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5 },
 };
 
 export const MAZE_DIFFICULTIES = Object.keys(MAZE_LEVELS) as MazeDifficulty[];
@@ -126,6 +126,73 @@ export function undoMazeMove(state: MazeGameState): MazeGameState {
   if (state.won || state.path.length <= 1) return state;
   const path = state.path.slice(0, -1);
   return { ...state, player: path[path.length - 1], moves: Math.max(0, state.moves - 1), path };
+}
+
+function stepMazeWithUndo(state: MazeGameState, direction: MazeDirection): { state: MazeGameState; moved: boolean } {
+  if (!mazeCanMove(state.puzzle, state.player, direction)) return { state, moved: false };
+  const { dx, dy } = DIRECTIONS[direction];
+  const target = state.player + dy * state.puzzle.size + dx;
+  if (state.path.length >= 2 && state.path[state.path.length - 2] === target) {
+    const undone = undoMazeMove(state);
+    return undone === state ? { state, moved: false } : { state: undone, moved: true };
+  }
+  const next = moveMazePlayer(state, direction);
+  return next === state ? { state, moved: false } : { state: next, moved: true };
+}
+
+export interface MazeDragAnchor {
+  anchorX: number;
+  anchorY: number;
+  threshold: number;
+}
+
+export interface MazeDragResult {
+  state: MazeGameState;
+  anchorX: number;
+  anchorY: number;
+  moved: boolean;
+  won: boolean;
+}
+
+/**
+ * Advances the player from finger displacement rather than absolute cell
+ * positions, so drags keep working when cells are small.
+ */
+export function applyMazeDrag(
+  state: MazeGameState,
+  anchor: MazeDragAnchor,
+  clientX: number,
+  clientY: number,
+): MazeDragResult {
+  if (state.won) {
+    return { state, anchorX: anchor.anchorX, anchorY: anchor.anchorY, moved: false, won: true };
+  }
+  const threshold = Math.max(1, anchor.threshold);
+  const dx = clientX - anchor.anchorX;
+  const dy = clientY - anchor.anchorY;
+  const candidates: { direction: MazeDirection; distance: number }[] = [];
+  if (Math.abs(dx) >= threshold) {
+    candidates.push({ direction: dx > 0 ? "east" : "west", distance: Math.abs(dx) });
+  }
+  if (Math.abs(dy) >= threshold) {
+    candidates.push({ direction: dy > 0 ? "south" : "north", distance: Math.abs(dy) });
+  }
+  if (!candidates.length) {
+    return { state, anchorX: anchor.anchorX, anchorY: anchor.anchorY, moved: false, won: false };
+  }
+  candidates.sort((a, b) => b.distance - a.distance);
+  for (const candidate of candidates) {
+    const attempt = stepMazeWithUndo(state, candidate.direction);
+    if (!attempt.moved) continue;
+    return {
+      state: attempt.state,
+      anchorX: clientX,
+      anchorY: clientY,
+      moved: true,
+      won: attempt.state.won,
+    };
+  }
+  return { state, anchorX: clientX, anchorY: clientY, moved: false, won: false };
 }
 
 export function createMazeGame(difficulty: MazeDifficulty, seed: number): MazeGameState {

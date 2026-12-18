@@ -876,7 +876,7 @@ export default function RingSortPage() {
               <div className="ring-sort-pegs-scroll overflow-x-auto overflow-y-hidden pt-6">
               <div className="ring-sort-peg-row relative mx-auto flex w-max min-w-full items-end justify-center gap-2 sm:gap-3 lg:gap-4" role="group" aria-label="Ring pegs">
                 {(viewPegs ?? game.state.pegs).map((peg, index) => {
-                  const uniform = peg.length === 0 || peg.every((c) => c === peg[0]);
+                  const complete = peg.length === capacity && peg.every((c) => c === peg[0]);
                   const isSelected = selectedPeg === index;
                   const isHintSrc = hintMove?.src === index;
                   const isHintDst = hintMove?.dst === index;
@@ -909,7 +909,7 @@ export default function RingSortPage() {
                       disabled={paused || Boolean(game.state.won)}
                       ref={(el) => { pegRefs.current[index] = el; }}
                       onClick={() => tapPeg(index)}
-                      aria-label={`Peg ${index + 1}${empty ? " (empty)" : `, top color ${peg[peg.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
+                      aria-label={`Peg ${index + 1}${empty ? " (empty)" : `, top color ${peg[peg.length - 1] + 1}`}${complete ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
                       className={`group relative flex w-12 shrink-0 flex-col justify-end px-[3px] pb-[3px] pt-1 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isHintSrc || isHintDst || isSelected
                           ? "-translate-y-1"
@@ -920,7 +920,7 @@ export default function RingSortPage() {
                       {/* Contact shadow grounding the peg on the base rail */}
                       <span className="pointer-events-none absolute bottom-0 left-1/2 h-2 w-[120%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-[3px]" aria-hidden="true" />
                       {/* Selection / drop-target / hint / sorted glow behind the rings */}
-                      {(isSelected || canReceive || isHintSrc || isHintDst || (uniform && !empty)) && (
+                      {(isSelected || canReceive || isHintSrc || isHintDst || complete) && (
                         <span
                           className={`absolute inset-x-0 bottom-2 top-8 rounded-full blur-lg transition-colors animate-pulse ${
                             isHintSrc || isHintDst
@@ -951,7 +951,7 @@ export default function RingSortPage() {
                         {Array.from({ length: capacity }, (_, slot) => ringSlot(slot, "bottom"))}
                       </span>
                       {/* Sorted check */}
-                      {uniform && !empty && !game.state.won && (
+                      {complete && !game.state.won && (
                         <span className="absolute right-0.5 top-4 z-30 grid h-4 w-4 place-items-center rounded-full bg-emerald-400/90 text-[9px] font-black text-emerald-950" aria-hidden="true">✓</span>
                       )}
                       {/* Peg number */}

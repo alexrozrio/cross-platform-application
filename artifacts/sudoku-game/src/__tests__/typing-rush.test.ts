@@ -11,6 +11,7 @@ import {
   typingRushDuration,
   typingRushRemainingSeconds,
   typingRushInputStatus,
+  highlightTypingRushPrompt,
   typingRushAccuracy,
   typingRushWpm,
   registerTypingRushMistake,
@@ -108,6 +109,20 @@ describe('typing rush input rules', () => {
     expect(typingRushInputStatus('The cat sleeps.', 'THE  CAT')).toBe('prefix');
     expect(typingRushInputStatus('The cat sleeps.', 'the dog')).toBe('mismatch');
     expect(typingRushInputStatus('The cat sleeps.', '   ')).toBe('empty');
+  });
+
+  it('highlights only the correctly typed prefix, including sentence spaces', () => {
+    const maskFor = (prompt: string, input: string) =>
+      highlightTypingRushPrompt(prompt, input)
+        .map((typed, index) => (typed ? prompt[index] : '·'))
+        .join('');
+    expect(maskFor('cat', '')).toBe('···');
+    expect(maskFor('cat', 'ca')).toBe('ca·');
+    expect(maskFor('cat', 'cx')).toBe('c··');
+    expect(maskFor('the cat', 'the c')).toBe('the c··');
+    expect(maskFor('the cat', 'the ca')).toBe('the ca·');
+    expect(maskFor('The cat.', 'THE  CA')).toBe('The ca··');
+    expect(maskFor('The cat.', 'the dog')).toBe('The ····');
   });
 
   it('completes prompts, counts characters, and wins at the target', () => {

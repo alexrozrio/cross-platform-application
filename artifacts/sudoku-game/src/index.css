@@ -1499,6 +1499,11 @@ html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > but
       env(safe-area-inset-bottom, 0px),
       var(--native-safe-area-inset-bottom, 0px)
     );
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    translate: none;
+    transform: translateY(-50%);
     top: calc(
       (100dvh + var(--app-modal-safe-top) - var(--app-modal-safe-bottom)) / 2
     );

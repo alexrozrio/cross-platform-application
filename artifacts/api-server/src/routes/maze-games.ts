@@ -7,7 +7,7 @@ import { CHALLENGE_ACTIVE_TTL_MS, CHALLENGE_INVITATION_TTL_MS, expireChallengeIf
 
 const router: IRouter = Router();
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const SIZES = { easy: 8, medium: 12, hard: 16, expert: 20 } as const;
+const SIZES = { easy: 8, medium: 10, hard: 12, expert: 16 } as const;
 const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 90, medium: 180, hard: 360, expert: 600 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;

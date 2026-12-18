@@ -268,6 +268,16 @@ export function placeMastermindPeg(state: MastermindGameState, value: number): M
   return { ...state, draft: [...state.draft, value] };
 }
 
+export function setMastermindPeg(state: MastermindGameState, position: number, value: number): MastermindGameState | null {
+  if (state.status !== "playing") return null;
+  if (!Number.isInteger(value) || value < 0 || value >= state.symbolCount) return null;
+  if (!Number.isInteger(position) || position < 0 || position > state.draft.length || position >= state.codeLength) return null;
+  const draft = [...state.draft];
+  if (position === draft.length) draft.push(value);
+  else draft[position] = value;
+  return { ...state, draft };
+}
+
 export function removeLastMastermindPeg(state: MastermindGameState): MastermindGameState | null {
   if (state.status !== "playing" || state.draft.length === 0) return null;
   return { ...state, draft: state.draft.slice(0, -1) };

@@ -20,7 +20,8 @@ import {
   createTypingRushGame, parseTypingRushGame, serializeTypingRushGame,
   typingRushRemainingSeconds, typingRushDuration, typingRushInputStatus,
   typingRushAccuracy, typingRushWpm, typingRushScore, typingRushGameScore,
-  currentTypingRushPrompt, normalizeTypingText, registerTypingRushMistake,
+  currentTypingRushPrompt, registerTypingRushMistake,
+  highlightTypingRushPrompt,
   completeTypingRushPrompt, skipTypingRushPrompt, advanceTypingRushClock,
   applyTypingRushTimeHint,
   TYPING_RUSH_LEVELS, TYPING_RUSH_DIFFICULTIES, TYPING_RUSH_TIME_HINT_SECONDS, TYPING_RUSH_MAX_TIME_HINTS,
@@ -82,15 +83,8 @@ function loadSaved(): SavedGame | null {
 const fmt = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
 
 function highlightPrompt(prompt: string, input: string) {
-  const typed = normalizeTypingText(input);
-  let acc = "";
-  return Array.from(prompt).map((ch, index) => {
-    const norm = normalizeTypingText(ch);
-    const start = acc.length;
-    acc += norm;
-    const typedCount = acc.length === start ? (typed.length > 0 && start < typed.length) : acc.length <= typed.length;
-    return { ch, index, typed: typedCount };
-  });
+  const mask = highlightTypingRushPrompt(prompt, input);
+  return Array.from(prompt).map((ch, index) => ({ ch, index, typed: Boolean(mask[index]) }));
 }
 
 export default function TypingRushPage() {
@@ -582,7 +576,8 @@ export default function TypingRushPage() {
 
   const cfg = game ? TYPING_RUSH_LEVELS[game.difficulty] : null;
   const activeState = game?.state ?? null;
-  const prompt = activeState ? currentTypingRushPrompt(activeState) : null;
+  const awaitingResult = Boolean(activeState && activeState.finishedAt !== null);
+  const prompt = activeState && !awaitingResult ? currentTypingRushPrompt(activeState) : null;
   const inputStatus = prompt ? typingRushInputStatus(prompt, input) : "empty";
   const remaining = activeState ? typingRushRemainingSeconds(activeState) : 0;
   const duration = activeState ? typingRushDuration(activeState) : 0;
@@ -704,7 +699,7 @@ export default function TypingRushPage() {
               <p className="text-xs text-sky-100/70">The countdown is frozen. Take your time.</p>
               <Button size="sm" className="gap-1.5 bg-sky-500 text-white hover:bg-sky-600" onClick={() => setPaused(false)}><Play className="h-4 w-4" /> Resume</Button>
             </div> : <div className="flex min-h-[170px] flex-col items-center justify-center rounded-xl border border-white/10 bg-white/5 p-4 text-center sm:min-h-[210px]">
-              {prompt ? <>
+              {awaitingResult ? <p className="text-2xl font-bold text-sky-300 sm:text-3xl">{activeState?.won ? "All prompts complete!" : "Time's up!"}</p> : prompt ? <>
                 <p className="mb-1 text-[10px] font-bold uppercase tracking-[.2em] text-sky-200/70">Type this {cfg?.promptKind === "word" ? "word" : "sentence"}</p>
                 <p className={`font-semibold leading-snug tracking-wide ${cfg?.promptKind === "word" ? "text-3xl sm:text-4xl" : game.difficulty === "expert" ? "text-lg sm:text-2xl" : "text-xl sm:text-2xl"}`} aria-label={prompt}>
                   {highlightPrompt(prompt, input).map(({ ch, index, typed }) => (
@@ -720,8 +715,8 @@ export default function TypingRushPage() {
                 type="text"
                 value={input}
                 onChange={handleInputChange}
-                disabled={paused}
-                placeholder={paused ? "Paused" : started ? "Type here…" : "Start typing to begin the countdown…"}
+                disabled={paused || awaitingResult}
+                placeholder={paused ? "Paused" : awaitingResult ? "Finished" : started ? "Type here…" : "Start typing to begin the countdown…"}
                 aria-label="Typing input"
                 autoComplete="off"
                 autoCorrect="off"

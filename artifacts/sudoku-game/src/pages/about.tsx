@@ -117,8 +117,8 @@ const BALL_ROLL_FEATURES = [
 ];
 
 const MAZE_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 8×8 and Medium 12×12 suit Kids mode; Hard 16×16 and Expert 20×20 are the Adult challenges." },
-  { icon: Puzzle, label: "Navigate from start to exit", desc: "Move from the green start to the red exit with arrow keys, WASD, or on-screen controls — undo, reset, and hints help when stuck." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 8×8 and Medium 10×10 suit Kids mode; Hard 12×12 and Expert 16×16 are the Adult challenges." },
+  { icon: Puzzle, label: "Navigate from start to exit", desc: "Move from the green start to the red exit by swiping or dragging through corridors, or with arrow keys, WASD, and on-screen controls — undo, reset, and hints help when stuck." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Explore the same seeded maze each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient routes close to the shortest path." },
 ];
@@ -509,10 +509,11 @@ export default function About() {
         </p>
         <p>
           In Maze, start in the green top-left corner and find the route to the
-          red exit in the bottom-right corner. Move one cell at a time with the
-          arrow keys, WASD, or the on-screen controls across boards from a
-          compact 8×8 Easy to a sprawling 20×20 Expert, with Kids and Adult
-          modes controlling which sizes are offered. Undo a wrong turn, reset
+          red exit in the bottom-right corner. Swipe or drag in a direction to keep
+          moving through open corridors, or use the arrow keys, WASD, or the
+          on-screen controls across boards from a compact 8×8 Easy to a
+          16×16 Expert, with Kids and Adult modes controlling which sizes are
+          offered. Undo a wrong turn, reset
           the maze, or use a hint to highlight the solution route. Points
           reward fast solves and efficient routes, and the daily challenge
           gives every player the same seeded maze.

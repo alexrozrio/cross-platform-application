@@ -1018,8 +1018,8 @@ export default function Guides() {
         themeKey="maze"
         icon={RouteIcon}
         intro={[
-          "Maze is a navigation puzzle on a freshly generated grid of walls and open passages. You start in the top-left corner and need to reach the exit in the bottom-right corner. Move one cell at a time with the arrow keys, WASD, or the on-screen directional buttons.",
-          "Choose a level — Easy (8×8), Medium (12×12), Hard (16×16), or Expert (20×20). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Undo a wrong turn, reset the same maze, or use a hint to reveal the solution route.",
+          "Maze is a navigation puzzle on a freshly generated grid of walls and open passages. You start in the top-left corner and need to reach the exit in the bottom-right corner. Swipe or drag in a direction to keep moving through open corridors, or use the arrow keys, WASD, or the on-screen directional buttons.",
+          "Choose a level — Easy (8×8), Medium (10×10), Hard (12×12), or Expert (16×16). Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Undo a wrong turn, reset the same maze, or use a hint to reveal the solution route.",
         ]}
         cards={[
           { title: "Easy / Medium · Kids", detail: "Smaller boards with short routes — a comfortable way to learn the controls and practice spotting dead ends." },

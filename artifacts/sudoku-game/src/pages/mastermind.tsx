@@ -27,7 +27,7 @@ import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   MASTERMIND_LEVELS, MASTERMIND_DIFFICULTIES, MASTERMIND_VARIANTS, MASTERMIND_VARIANT_IDS,
   MASTERMIND_HINT_CAP, createMastermindGame, parseMastermindGame, serializeMastermindGame,
-  placeMastermindPeg, removeLastMastermindPeg, clearMastermindDraft, canSubmitMastermindGuess,
+  setMastermindPeg, removeLastMastermindPeg, clearMastermindDraft, canSubmitMastermindGuess,
   submitMastermindGuess, canUseMastermindHint, useMastermindHint, mastermindScore,
   mastermindSymbolSet, mastermindVariantById,
   type MastermindDifficulty, type MastermindVariant, type MastermindGameState, type MastermindSymbolDef,
@@ -113,9 +113,10 @@ const PEG_SIZES = {
   sm: "h-8 w-8 text-xs",
   md: "h-10 w-10 text-sm",
   lg: "h-12 w-12 text-base",
+  palette: "h-9 w-9 text-xs sm:h-12 sm:w-12 sm:text-base",
 } as const;
 
-const PEG_ICON_SIZES = { xs: 16, sm: 22, md: 28, lg: 34 } as const;
+const PEG_ICON_SIZES = { xs: 16, sm: 22, md: 28, lg: 34, palette: 26 } as const;
 
 function Peg({
   def,
@@ -220,6 +221,7 @@ export default function MastermindPage() {
   const [hintMessage, setHintMessage] = React.useState<string | null>(null);
   const [runFinished, setRunFinished] = React.useState(false);
   const [started, setStarted] = React.useState(false);
+  const [selectedSlot, setSelectedSlot] = React.useState<number | null>(null);
   useInterstitialAfterGame(Boolean(game && runFinished), Boolean(game && started && !runFinished));
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
@@ -382,12 +384,28 @@ export default function MastermindPage() {
   const placePeg = (value: number) => {
     const current = stateRef.current;
     if (!current || !game || runFinished || paused) return;
-    const next = placeMastermindPeg(current, value);
+    const target = current.draft.length < current.codeLength
+      ? selectedSlot !== null && selectedSlot < current.draft.length
+        ? selectedSlot
+        : current.draft.length
+      : selectedSlot !== null && selectedSlot < current.codeLength
+        ? selectedSlot
+        : current.codeLength - 1;
+    const next = setMastermindPeg(current, target, value);
     if (!next) return;
     if (!started) setStarted(true);
     setHintMessage(null);
+    setSelectedSlot(next.draft.length >= next.codeLength ? target : null);
     sounds.click();
     applyState(next);
+  };
+
+  const selectDraftSlot = (slot: number) => {
+    const current = stateRef.current;
+    if (!current || !game || runFinished || paused || current.status !== "playing") return;
+    if (slot < 0 || slot >= current.draft.length) return;
+    sounds.click();
+    setSelectedSlot(slot);
   };
 
   const removePeg = () => {
@@ -395,6 +413,7 @@ export default function MastermindPage() {
     if (!current || !game || runFinished || paused) return;
     const next = removeLastMastermindPeg(current);
     if (!next) return;
+    setSelectedSlot((slot) => slot !== null && slot >= next.draft.length ? null : slot);
     sounds.click();
     applyState(next);
   };
@@ -404,6 +423,7 @@ export default function MastermindPage() {
     if (!current || !game || runFinished || paused) return;
     const next = clearMastermindDraft(current);
     if (!next) return;
+    setSelectedSlot(null);
     sounds.click();
     applyState(next);
   };
@@ -416,6 +436,7 @@ export default function MastermindPage() {
     if (!next) return;
     if (!started) setStarted(true);
     if (next.status === "won") sounds.note(); else sounds.click();
+    setSelectedSlot(null);
     applyState(next);
     if (next.status !== "playing") scheduleFinish(next);
   };
@@ -467,7 +488,7 @@ export default function MastermindPage() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, runFinished, paused]);
+  }, [game, runFinished, paused, selectedSlot]);
 
   const startGame = (
     level: MastermindDifficulty,
@@ -492,7 +513,7 @@ export default function MastermindPage() {
     finishedRef.current = false;
     setSelectedVariant(variant);
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false);
-    setRunFinished(false); setPaused(false); setStarted(false);
+    setRunFinished(false); setPaused(false); setStarted(false); setSelectedSlot(null);
     setElapsed(0); setHintMessage(null); setChallengeResult(null);
     setLocation(dailyDate
       ? `/mastermind?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}&variant=${variant}`
@@ -606,6 +627,17 @@ export default function MastermindPage() {
     }
   };
   const fmt = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+  const currentRow = game ? game.state.guesses.length : 0;
+
+  React.useEffect(() => {
+    const container = historyScrollRef.current;
+    const row = container?.querySelector<HTMLElement>('[data-current-row="true"]');
+    if (!container || !row) return;
+    const cRect = container.getBoundingClientRect();
+    const rRect = row.getBoundingClientRect();
+    if (rRect.bottom > cRect.bottom) container.scrollTop += rRect.bottom - cRect.bottom + 8;
+    else if (rRect.top < cRect.top) container.scrollTop -= cRect.top - rRect.top + 8;
+  }, [currentRow, game?.state.status, game?.savedAt]);
 
   const finished = Boolean(game && runFinished);
 
@@ -701,19 +733,8 @@ export default function MastermindPage() {
   const variantDef = mastermindVariantById(activeVariant) ?? MASTERMIND_VARIANTS.numbers;
   const symbols = game ? mastermindSymbolSet(activeVariant, game.state.symbolCount) : mastermindSymbolSet(activeVariant, 7);
   const canUseHintNow = Boolean(game && game.state.status === "playing" && !paused && canUseMastermindHint(game.state));
-  const currentRow = game ? game.state.guesses.length : 0;
-
-  React.useEffect(() => {
-    const container = historyScrollRef.current;
-    const row = container?.querySelector<HTMLElement>('[data-current-row="true"]');
-    if (!container || !row) return;
-    const cRect = container.getBoundingClientRect();
-    const rRect = row.getBoundingClientRect();
-    if (rRect.bottom > cRect.bottom) container.scrollTop += rRect.bottom - cRect.bottom + 8;
-    else if (rRect.top < cRect.top) container.scrollTop -= cRect.top - rRect.top + 8;
-  }, [currentRow, game?.state.status, game?.savedAt]);
   const canSubmit = Boolean(game && canSubmitMastermindGuess(game.state));
-  const canPlace = Boolean(game && game.state.status === "playing" && !paused && game.state.draft.length < game.state.codeLength);
+  const canPlace = Boolean(game && game.state.status === "playing" && !paused);
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}
@@ -834,7 +855,7 @@ export default function MastermindPage() {
                     : <span key={i} className="inline-grid h-10 w-10 place-items-center rounded-full border-2 border-dashed border-white/20 text-sm font-bold text-white/35" aria-label="Hidden peg">?</span>;
                 })}
               </div>
-              <div ref={historyScrollRef} className="relative max-h-[248px] space-y-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-none sm:overflow-visible" role="list" aria-label="Guess history">
+              <div ref={historyScrollRef} className="relative max-h-[248px] space-y-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-[398px]" role="list" aria-label="Guess history">
                 {Array.from({ length: game.state.maxGuesses }, (_, rowIndex) => {
                   const entry = game.state.guesses[rowIndex];
                   const isCurrent = rowIndex === currentRow && game.state.status === "playing";
@@ -854,7 +875,26 @@ export default function MastermindPage() {
                           if (value === undefined) {
                             return <span key={slot} className={`inline-block h-8 w-8 rounded-full border-2 border-dashed ${isCurrent && slot === pegs.length ? "border-rose-300/60" : "border-white/12"}`} />;
                           }
-                          return <Peg key={slot} def={symbols[value]} size="sm" label={labelForSymbol(activeVariant, symbols[value])} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />;
+                          const label = labelForSymbol(activeVariant, symbols[value]);
+                          const peg = <Peg def={symbols[value]} size="sm" label={label} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />;
+                          if (!isCurrent || entry) {
+                            return <React.Fragment key={slot}>{peg}</React.Fragment>;
+                          }
+                          const selected = selectedSlot === slot;
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              disabled={paused}
+                              onClick={() => selectDraftSlot(slot)}
+                              aria-label={`Position ${slot + 1}: ${label}. Tap to change this peg`}
+                              aria-pressed={selected}
+                              title="Tap to change this peg"
+                              className={`rounded-full p-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${selected ? "ring-2 ring-amber-300 ring-offset-2 ring-offset-slate-900" : "hover:ring-2 hover:ring-white/40"}`}
+                            >
+                              {peg}
+                            </button>
+                          );
                         })}
                       </div>
                       <div className="flex min-w-12 justify-end">
@@ -872,26 +912,32 @@ export default function MastermindPage() {
 
           <div className="mx-auto mt-3 w-full max-w-[540px] space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-muted-foreground">Pick a peg</span>
-              <span className="text-[11px] text-muted-foreground">{game.state.draft.length}/{game.state.codeLength} placed</span>
+              <span className="font-semibold text-muted-foreground">{selectedSlot !== null ? "Pick a replacement peg" : "Pick a peg"}</span>
+              <span className="text-[11px] text-muted-foreground">{selectedSlot !== null && game.state.draft.length > 0 ? `Editing peg ${selectedSlot + 1}` : `${game.state.draft.length}/${game.state.codeLength} placed`}</span>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 rounded-2xl border bg-background/70 p-2.5">
-              {symbols.map((def) => {
-                const label = labelForSymbol(activeVariant, def);
-                return (
-                  <button
-                    key={def.value}
-                    type="button"
-                    disabled={!canPlace}
-                    onClick={() => placePeg(def.value)}
-                    aria-label={`Place ${label}`}
-                    title={label}
-                    className="rounded-full p-0.5 transition hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                  >
-                    <Peg def={def} size="lg" label={label} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />
-                  </button>
-                );
-              })}
+            <div className="rounded-2xl border bg-background/70 p-1.5 sm:p-2.5">
+              <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-2">
+                {(symbols.length === 7 ? [symbols.slice(0, 4), symbols.slice(4)] : [symbols]).map((group, groupIndex) => (
+                  <div key={groupIndex} className="flex flex-wrap justify-center gap-1.5 sm:contents">
+                    {group.map((def) => {
+                      const label = labelForSymbol(activeVariant, def);
+                      return (
+                        <button
+                          key={def.value}
+                          type="button"
+                          disabled={!canPlace}
+                          onClick={() => placePeg(def.value)}
+                          aria-label={`Place ${label}`}
+                          title={label}
+                          className="rounded-full p-0 transition hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 sm:p-0.5"
+                        >
+                          <Peg def={def} size="palette" label={label} iconThemeId={activeVariant === "icons" ? imageThemeId : undefined} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
             <Button onClick={submitDraft} disabled={!canSubmit || paused} className="w-full gap-2 bg-rose-600 text-white hover:bg-rose-700">
               <Send className="h-4 w-4" /> Submit guess
@@ -902,7 +948,7 @@ export default function MastermindPage() {
                 : game.state.status !== "playing"
                   ? (game.state.status === "won" ? "Code cracked!" : "Out of tries — revealing the secret…")
                   : game.state.draft.length === game.state.codeLength
-                    ? "Guess ready — press Enter or Submit guess"
+                    ? "Guess ready — tap a peg to change it, or submit"
                     : <>
                         <span>Row {currentRow + 1} of {game.state.maxGuesses}</span>
                         <span aria-hidden="true">·</span>

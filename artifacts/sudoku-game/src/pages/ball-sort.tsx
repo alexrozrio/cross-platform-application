@@ -946,7 +946,7 @@ export default function BallSortPage() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
               <div ref={tubesRowRef} className="relative flex flex-wrap items-end justify-center gap-2 pb-2 pt-14 sm:gap-3 sm:pt-16 lg:gap-4 lg:pt-24" role="group" aria-label="Ball tubes">
                 {(displayTubes ?? game.state.tubes).map((tube, index) => {
-                  const uniform = tube.length === 0 || tube.every((c) => c === tube[0]);
+                  const complete = tube.length === capacity && tube.every((c) => c === tube[0]);
                   const isSelected = selectedTube === index;
                   const isHintSrc = hintMove?.src === index;
                   const isHintDst = hintMove?.dst === index;
@@ -959,7 +959,7 @@ export default function BallSortPage() {
                       type="button"
                       disabled={paused || Boolean(game.state.won) || movingRef.current}
                       onClick={() => tapTube(index)}
-                      aria-label={`Tube ${index + 1}${empty ? " (empty)" : `, top color ${tube[tube.length - 1] + 1}`}${uniform && !empty ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
+                      aria-label={`Tube ${index + 1}${empty ? " (empty)" : `, top color ${tube[tube.length - 1] + 1}`}${complete ? ", sorted" : ""}${isSelected ? ", selected" : ""}`}
                       className={`group relative flex w-12 shrink-0 flex-col justify-end overflow-hidden rounded-b-[1.6rem] rounded-t-md border-2 px-[3px] pb-[3px] pt-1.5 transition-all duration-150 sm:w-14 lg:w-16 ${
                         isHintSrc
                           ? "-translate-y-1 border-amber-300 bg-amber-950/60 shadow-[0_0_18px_rgba(251,191,36,0.4),inset_0_0_14px_rgba(251,191,36,0.15)] animate-pulse"
@@ -969,7 +969,7 @@ export default function BallSortPage() {
                           ? "-translate-y-1 border-cyan-300 bg-cyan-950/80 shadow-[0_0_18px_rgba(34,211,238,0.35),inset_0_0_14px_rgba(34,211,238,0.15)]"
                           : canReceive
                             ? "border-cyan-400/70 bg-cyan-950/50"
-                            : uniform && !empty
+                            : complete
                               ? "border-emerald-400/50 bg-cyan-950/40"
                               : "border-slate-600/80 bg-slate-950/60"
                       } shadow-[inset_0_0_14px_rgba(0,0,0,0.45)] ${paused && !winShow ? "opacity-80" : ""}`}
@@ -996,7 +996,7 @@ export default function BallSortPage() {
                       {/* Glass shine */}
                       <span className="pointer-events-none absolute bottom-3 left-[3px] top-5 z-10 w-[5px] rounded-full bg-gradient-to-b from-white/30 via-white/10 to-transparent" aria-hidden="true" />
                       {/* Sorted check */}
-                      {uniform && !empty && !game.state.won && (
+                      {complete && !game.state.won && (
                         <span className="absolute right-0.5 top-4 grid h-4 w-4 place-items-center rounded-full bg-emerald-400/90 text-[9px] font-black text-emerald-950" aria-hidden="true">✓</span>
                       )}
                       {/* Tube number */}

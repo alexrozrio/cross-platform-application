@@ -8,6 +8,7 @@ import {
   generateMastermindCode,
   scoreMastermindGuess,
   placeMastermindPeg,
+  setMastermindPeg,
   removeLastMastermindPeg,
   clearMastermindDraft,
   submitMastermindGuess,
@@ -111,6 +112,25 @@ describe('mastermind gameplay', () => {
     expect(removeLastMastermindPeg(game)).toBeNull();
     expect(clearMastermindDraft(state)?.draft).toEqual([]);
     expect(clearMastermindDraft(game)).toBeNull();
+  });
+
+  it('lets a full or partial draft be edited position by position', () => {
+    const game = createMastermindGame('easy', 7);
+    let state = fillDraft(game, [0, 1, 2, 3]);
+    state = setMastermindPeg(state, 1, 3)!;
+    expect(state.draft).toEqual([0, 3, 2, 3]);
+    state = setMastermindPeg(state, 0, 2)!;
+    expect(state.draft).toEqual([2, 3, 2, 3]);
+    expect(setMastermindPeg(state, 4, 0)).toBeNull();
+    expect(setMastermindPeg(state, -1, 0)).toBeNull();
+    expect(setMastermindPeg(state, 2, game.symbolCount)).toBeNull();
+
+    let partial = placeMastermindPeg(game, 1)!;
+    partial = setMastermindPeg(partial, 1, 2)!;
+    expect(partial.draft).toEqual([1, 2]);
+    expect(setMastermindPeg(partial, 3, 0)).toBeNull();
+    const won = submitMastermindGuess(fillDraft(game, game.secret))!;
+    expect(setMastermindPeg(won, 0, 0)).toBeNull();
   });
 
   it('wins on an exact guess and loses after the last try', () => {

@@ -341,6 +341,42 @@ export function typingRushInputStatus(prompt: string, input: string): TypingRush
   return target.startsWith(typed) ? "prefix" : "mismatch";
 }
 
+function typingRushTokens(value: string): Array<{ ch: string; sourceIndex: number }> {
+  const tokens: Array<{ ch: string; sourceIndex: number }> = [];
+  let pendingSpace: number | null = null;
+  const chars = Array.from(value);
+  for (let i = 0; i < chars.length; i++) {
+    const folded = chars[i].toLowerCase().normalize("NFKD");
+    for (const ch of folded) {
+      if (ch === "’" || ch === "'") continue;
+      if (/[a-z0-9]/.test(ch)) {
+        if (pendingSpace !== null) {
+          tokens.push({ ch: " ", sourceIndex: pendingSpace });
+          pendingSpace = null;
+        }
+        tokens.push({ ch, sourceIndex: i });
+      } else if (tokens.length > 0) {
+        pendingSpace = i;
+      }
+    }
+  }
+  return tokens;
+}
+
+/** Marks prompt characters that match the correctly typed prefix of input. */
+export function highlightTypingRushPrompt(prompt: string, input: string): boolean[] {
+  const chars = Array.from(prompt);
+  const mask = chars.map(() => false);
+  const promptTokens = typingRushTokens(prompt);
+  const inputTokens = typingRushTokens(input);
+  const matched = Math.min(promptTokens.length, inputTokens.length);
+  for (let i = 0; i < matched; i++) {
+    if (promptTokens[i].ch !== inputTokens[i].ch) break;
+    mask[promptTokens[i].sourceIndex] = true;
+  }
+  return mask;
+}
+
 export function typingRushAccuracy(correctChars: number, mistakes: number): number {
   const total = Math.max(0, correctChars) + Math.max(0, mistakes);
   return total === 0 ? 1 : Math.min(1, Math.max(0, correctChars) / total);
