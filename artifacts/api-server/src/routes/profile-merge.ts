@@ -12,16 +12,23 @@ import {
 
 const router: IRouter = Router();
 
-interface AuthedRequest extends Express.Request {
-  user?: {
-    userId: string;
-    profileId: number;
-  };
+interface MergeIdentity {
+  userId: string;
+  profileId: number;
+}
+
+function getMergeIdentity(req: Express.Request): MergeIdentity | null {
+  if (!req.isAuthenticated()) return null;
+  const user: unknown = req.user;
+  if (!user || typeof user !== "object") return null;
+  const candidate = user as Record<string, unknown>;
+  if (typeof candidate.userId !== "string" || typeof candidate.profileId !== "number") return null;
+  return { userId: candidate.userId, profileId: candidate.profileId };
 }
 
 // Require an authenticated session and expose the caller's identity.
 const requireAuth: RequestHandler = (req, res, next) => {
-  if (!req.isAuthenticated() || !(req as AuthedRequest).user?.userId) {
+  if (!getMergeIdentity(req)) {
     res.status(401).json({ error: "You must be signed in to merge guest progress." });
     return;
   }
@@ -31,8 +38,12 @@ const requireAuth: RequestHandler = (req, res, next) => {
 // ─── Preview: show what would be merged ──────────────────────────────────────
 
 router.get("/profiles/merge-preview", requireAuth, async (req, res): Promise<void> => {
-  const authed = req as AuthedRequest;
-  const replitUserId = authed.user!.userId;
+  const identity = getMergeIdentity(req);
+  if (!identity) {
+    res.status(401).json({ error: "You must be signed in to merge guest progress." });
+    return;
+  }
+  const replitUserId = identity.userId;
   const deviceId = typeof req.query.deviceId === "string" ? req.query.deviceId : "";
 
   if (!deviceId || deviceId.length > 200) {
@@ -118,9 +129,13 @@ router.get("/profiles/merge-preview", requireAuth, async (req, res): Promise<voi
 // ─── Merge: transfer guest progress into the signed-in account ──────────────
 
 router.post("/profiles/merge", requireAuth, async (req, res): Promise<void> => {
-  const authed = req as AuthedRequest;
-  const replitUserId = authed.user!.userId;
-  const targetProfileId = authed.user!.profileId;
+  const identity = getMergeIdentity(req);
+  if (!identity) {
+    res.status(401).json({ error: "You must be signed in to merge guest progress." });
+    return;
+  }
+  const replitUserId = identity.userId;
+  const targetProfileId = identity.profileId;
   const deviceId = typeof req.body?.deviceId === "string" ? req.body.deviceId : "";
 
   if (!deviceId || deviceId.length > 200) {

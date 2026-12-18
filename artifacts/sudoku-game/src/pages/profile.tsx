@@ -7,9 +7,12 @@ import { signOut, startGoogleSignIn } from "@/lib/native-auth";
 import { appShareUrlForPath } from "@/lib/app-links";
 import {
   useGetProfile,
+  getGetProfileQueryKey,
   useUpdateProfile,
   useGetProfileBadges,
+  getGetProfileBadgesQueryKey,
   useGetPlayerStats,
+  getGetPlayerStatsQueryKey,
   customFetch,
 } from "@workspace/api-client-react";
 import { useForm } from "react-hook-form";
@@ -854,7 +857,7 @@ function BestTimesMemory({
     averageTime?: number | null;
     averageFlips?: number | null;
     totalWins?: number;
-    winStreak?: number;
+    winStreak?: number | null;
   };
   formatTime: (s: number | null | undefined) => string;
 }) {
@@ -4226,7 +4229,7 @@ export default function Profile() {
 
   const { profileId, isSignedIn, replitUser, restoreGuestProfile } = useAuth();
   const { data: profile, isLoading } = useGetProfile(profileId as number, {
-    query: { refetchOnMount: "always", staleTime: 0 },
+    query: { queryKey: getGetProfileQueryKey(profileId as number), refetchOnMount: "always", staleTime: 0 },
   });
   const updateProfile = useUpdateProfile();
 
@@ -4293,7 +4296,7 @@ export default function Profile() {
   }, [tabParam]);
 
   const { data: stats, isLoading: statsLoading } = useGetPlayerStats(profileId as number, {
-    query: { enabled: !!profileId },
+    query: { queryKey: getGetPlayerStatsQueryKey(profileId as number), enabled: !!profileId },
   });
 
   const statsSectionRef = React.useRef<HTMLDivElement>(null);
@@ -4307,6 +4310,7 @@ export default function Profile() {
       });
       return () => window.cancelAnimationFrame(frame);
     }
+    return undefined;
   }, [isLoading, statsLoading, tabParam, sectionParam, tabGameId]);
 
   const { data: tournamentStreak } = useQuery<TournamentStreakData>({
@@ -4394,7 +4398,7 @@ export default function Profile() {
   };
 
   const { data: badges } = useGetProfileBadges(profileId as number, {
-    query: { enabled: !!profileId },
+    query: { queryKey: getGetProfileBadgesQueryKey(profileId as number), enabled: !!profileId },
   });
 
   const [shareSheetToken, setShareSheetToken] = React.useState<string | null>(null);

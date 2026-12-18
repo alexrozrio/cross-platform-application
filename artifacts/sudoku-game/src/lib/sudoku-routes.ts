@@ -9,6 +9,10 @@ export const GRID_SLUGS: Record<SudokuGridSize, string> = {
   16: 'pro',
 };
 
+function isSudokuGridSize(value: number): value is SudokuGridSize {
+  return Object.prototype.hasOwnProperty.call(GRID_SLUGS, value);
+}
+
 export type SudokuRouteMode = 'number' | 'alpha' | 'image';
 
 const DIFFICULTIES = new Set<SudokuDifficulty>(['easy', 'medium', 'hard', 'expert']);
@@ -41,7 +45,7 @@ export function sudokuSetupPath(
   difficulty: string,
   mode: SudokuRouteMode = 'number',
 ): string {
-  const slug = GRID_SLUGS[gridSize] ?? GRID_SLUGS[9];
+  const slug = GRID_SLUGS[isSudokuGridSize(gridSize) ? gridSize : 9];
   const params = new URLSearchParams();
   if (mode !== 'number') params.set('mode', mode);
   const query = params.toString();
@@ -59,7 +63,7 @@ export function sudokuGamePath(
   mode: SudokuRouteMode = 'number',
   offlineGame?: number | string,
 ): string {
-  const slug = GRID_SLUGS[gridSize] ?? GRID_SLUGS[9];
+  const slug = GRID_SLUGS[isSudokuGridSize(gridSize) ? gridSize : 9];
   const params = new URLSearchParams({ gameId: String(gameId) });
   if (mode !== 'number') params.set('mode', mode);
   if (offlineGame !== undefined) params.set('offlineGame', String(offlineGame));

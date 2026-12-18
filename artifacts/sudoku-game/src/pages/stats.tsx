@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useSearch, Link } from "wouter";
 import {
   useGetPlayerStats,
+  getGetPlayerStatsQueryKey,
   useGetProfile,
   customFetch,
 } from "@workspace/api-client-react";
@@ -488,7 +489,7 @@ export default function Stats() {
     else if (tabParam === "sudoku") setMode("sudoku");
   }, [tabParam]);
   const { data: stats, isLoading } = useGetPlayerStats(profileId as number, {
-    query: { enabled: !!profileId },
+    query: { queryKey: getGetPlayerStatsQueryKey(profileId as number), enabled: !!profileId },
   });
   const { data: profile } = useGetProfile(profileId as number);
 

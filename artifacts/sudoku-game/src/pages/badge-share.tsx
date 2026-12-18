@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams } from 'wouter';
-import { useGetBadgeShare } from '@workspace/api-client-react';
+import { getGetBadgeShareQueryKey, useGetBadgeShare } from '@workspace/api-client-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Share2 } from 'lucide-react';
@@ -21,7 +21,7 @@ export default function BadgeSharePage() {
   const { data: badge, isLoading, isError } = useGetBadgeShare(params.token ?? '', {
     // A 404 is terminal for a share token. Retrying keeps visitors on the
     // loading state for several seconds before the existing error UI appears.
-    query: { enabled: !!params.token, retry: false }
+    query: { queryKey: getGetBadgeShareQueryKey(params.token ?? ''), enabled: !!params.token, retry: false }
   });
 
   const [shareOpen, setShareOpen] = React.useState(false);

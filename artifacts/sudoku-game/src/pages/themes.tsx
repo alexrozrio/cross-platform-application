@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { type ThemeId } from "@/lib/themes";
 import { useAuth } from "@/hooks/use-auth";
-import { useGetProfile, useUpdateProfile } from "@workspace/api-client-react";
+import { getGetProfileQueryKey, useGetProfile, useUpdateProfile } from "@workspace/api-client-react";
 import { applyAppTheme } from "@/components/layout";
 import {
   useFontTheme,
@@ -160,7 +160,7 @@ export default function Themes() {
   });
   const { profileId } = useAuth();
   const { data: profile } = useGetProfile(profileId as number, {
-    query: { refetchOnMount: "always", staleTime: 0 },
+    query: { queryKey: getGetProfileQueryKey(profileId as number), refetchOnMount: "always", staleTime: 0 },
   });
   const updateProfile = useUpdateProfile();
   const { fontId, setFontId } = useFontTheme();

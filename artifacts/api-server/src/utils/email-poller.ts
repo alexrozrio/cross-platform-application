@@ -12,7 +12,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pkg from "pg";
 const { Pool } = pkg;
-import { eq, isNull, and } from "drizzle-orm";
+import { eq, isNull, isNotNull, and } from "drizzle-orm";
 import { challengesTable, profilesTable } from "@workspace/db";
 import { sendChallengeNotification } from "../lib/email";
 
@@ -38,6 +38,7 @@ async function pollAndNotify() {
         and(
           eq(challengesTable.status, "pending"),
           isNull(challengesTable.notifiedAt),
+          isNotNull(challengesTable.challengedId),
         ),
       );
 
@@ -46,6 +47,9 @@ async function pollAndNotify() {
     console.log(`[email-poller] found ${pending.length} unnotified challenge(s)`);
 
     for (const challenge of pending) {
+      // Open/shareable challenges have no invited recipient to notify.
+      if (challenge.challengedId === null) continue;
+
       // Get challenger username
       const [challenger] = await neon
         .select({ username: profilesTable.username })

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { useLocation, useSearch } from "wouter";
 import {
   useGetGame,
+  getGetGameQueryKey,
   useSaveGame,
   useCompleteGame,
   useGetProfile,
@@ -415,7 +416,7 @@ export default function Game({ id }: { id: string }) {
     data: apiGame,
     isLoading: apiLoading,
     error: apiError,
-  } = useGetGame(gameId, { query: { enabled: !isOffline && !!gameId, retry: 1, retryDelay: 500 } });
+  } = useGetGame(gameId, { query: { queryKey: getGetGameQueryKey(gameId), enabled: !isOffline && !!gameId, retry: 1, retryDelay: 500 } });
 
   // If the API hasn't responded within 2 s, stop waiting and fall back to
   // whatever is in localStorage. Home page already waited up to 1.5 s before
@@ -874,7 +875,7 @@ export default function Game({ id }: { id: string }) {
       const solution = game.puzzle?.solution;
       if (solution) {
         const wrong = new Set<number>();
-        loadedGrid.forEach((val, i) => {
+        loadedGrid.forEach((val: string, i: number) => {
           if (val !== "0" && loadedInitial[i] === "0" && val !== solution[i]) {
             wrong.add(i);
           }
@@ -1634,7 +1635,7 @@ export default function Game({ id }: { id: string }) {
   const useThreeRowKeypad =
     gridSize === 9 && (fontSizeId === "large" || fontSizeId === "extra-large");
   const gemsEarned = pointsEarned !== null
-    ? ({ easy: 1, medium: 2, hard: 3, expert: 3 }[diff] ?? 1)
+    ? (({ easy: 1, medium: 2, hard: 3, expert: 3 } as Record<string, number>)[diff] ?? 1)
     : null;
 
   // ── Full-page Game Over result screen ────────────────────────────────────────
