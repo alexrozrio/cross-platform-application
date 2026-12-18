@@ -27,8 +27,8 @@ export interface PipeConnectLevel {
 export const PIPE_CONNECT_LEVELS: Record<PipeConnectDifficulty, PipeConnectLevel> = {
   easy: { id: "easy", label: "Easy", size: 4, mode: "baby", parSeconds: 90, basePoints: 250, xp: 1, gems: 1, density: 0.5, pipeTarget: 0, minPipes: 7 },
   medium: { id: "medium", label: "Medium", size: 5, mode: "baby", parSeconds: 180, basePoints: 450, xp: 2, gems: 2, density: 0.4, pipeTarget: 0, minPipes: 9 },
-  hard: { id: "hard", label: "Hard", size: 7, mode: "adult", parSeconds: 360, basePoints: 800, xp: 3, gems: 3, density: 0.45, pipeTarget: 0.55, minPipes: 15 },
-  expert: { id: "expert", label: "Expert", size: 8, mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5, density: 0.42, pipeTarget: 0.55, minPipes: 20 },
+  hard: { id: "hard", label: "Hard", size: 7, mode: "adult", parSeconds: 360, basePoints: 800, xp: 3, gems: 3, density: 0.45, pipeTarget: 0, minPipes: 15 },
+  expert: { id: "expert", label: "Expert", size: 8, mode: "adult", parSeconds: 600, basePoints: 1600, xp: 4, gems: 5, density: 0.42, pipeTarget: 0, minPipes: 20 },
 };
 
 export const PIPE_CONNECT_DIFFICULTIES = Object.keys(PIPE_CONNECT_LEVELS) as PipeConnectDifficulty[];
@@ -100,8 +100,8 @@ function cellIndex(x: number, y: number, size: number): number {
 
 /**
  * Generate a guaranteed-solvable board: build a random spanning tree over the
- * grid (Kruskal with a seeded edge shuffle), give every cell ports for its
- * tree edges, pick leaf cells on the left/right edges as inlet/outlet, then
+ * grid (Kruskal with a seeded edge shuffle), keep only the inlet-to-outlet
+ * route, pick leaf cells on the left/right edges as inlet/outlet, then
  * randomly rotate every non-terminal tile. The solved orientation reconnects
  * the whole tree, so a solution always exists.
  */
@@ -172,8 +172,8 @@ export function generatePipeConnectPuzzle(difficulty: PipeConnectDifficulty, see
     routeLength++;
     if (routeLength < level.minPipes) continue;
 
-    // Hard/Expert also fill short branches off the route (up to pipeTarget)
-    // so the board has T-junctions and pipes running in varied directions.
+    // Optional branches can increase difficulty, but the configured levels
+    // keep only the pipes needed for the inlet-to-outlet route.
     const keepTarget = Math.max(routeLength, Math.round(total * level.pipeTarget));
     if (keepTarget > routeLength) {
       const frontier: number[] = [];

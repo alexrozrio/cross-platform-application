@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { ThemeIcon } from "@/components/theme-icons";
 import { getSymbol, getTheme } from "@/lib/themes";
 import { useSound } from "@/hooks/use-sound";
@@ -198,7 +199,9 @@ export default function MastermindPage() {
   const search = useSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
-  const { themeId: imageThemeId } = useImageTheme();
+  const { themeId: imageThemeId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some((theme) => theme.id === imageThemeId) ? imageThemeId : imageThemes[0]?.id ?? "shapes";
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
   const queryClient = useQueryClient();
   const sounds = useSound(profile?.soundEnabled);
@@ -785,6 +788,7 @@ export default function MastermindPage() {
                     </button>;
                   })}
                 </div>
+                {selectedVariant === "icons" && <select aria-label="Mastermind icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="mt-2 h-9 w-full rounded-lg border border-rose-200 bg-background px-2 text-xs font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
                 <div className="mt-2 flex items-center justify-center gap-1.5 rounded-lg border border-rose-200/70 bg-white/60 px-2 py-1.5 dark:border-rose-800/50 dark:bg-slate-950/20">
                   {mastermindSymbolSet(selectedVariant, 7).map((def) => <Peg key={def.value} def={def} size="sm" label={labelForSymbol(selectedVariant, def)} iconThemeId={selectedVariant === "icons" ? imageThemeId : undefined} />)}
                 </div>
@@ -979,6 +983,7 @@ export default function MastermindPage() {
             <HintButton used={game.state.hintsUsed} canRequest={hint.canRequest && canUseHintNow} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <GameSoundToggle sounds={sounds} />
+            {game.variant === "icons" && <select aria-label="Mastermind icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-8 max-w-28 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
             {game.state.status === "playing" && (
               <select aria-label="Peg style" title="Changing peg style starts a new game" value={game.variant} onChange={(event) => { const next = event.target.value as MastermindVariant; if (game.dailyDate || game.challengeId) startGame(game.difficulty, next, game.dailyDate, game.seed, game.gameId, game.challengeId); else startGame(game.difficulty, next); }} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {MASTERMIND_VARIANT_IDS.map((id) => <option key={id} value={id}>{MASTERMIND_VARIANTS[id].label}</option>)}

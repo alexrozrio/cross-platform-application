@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Search, Share2, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
@@ -83,7 +84,9 @@ export default function WordSearchPage() {
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
   const queryClient = useQueryClient();
-  const { themeId: iconSetId } = useImageTheme();
+  const { themeId: iconSetId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some((theme) => theme.id === iconSetId) ? iconSetId : imageThemes[0]?.id ?? "shapes";
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
   const availableDifficulties = DIFFICULTIES.filter(({ id }) =>
@@ -591,6 +594,7 @@ export default function WordSearchPage() {
               })}
             </div>
 
+            <label className="block text-xs font-semibold text-violet-700 dark:text-violet-300">Icon set<select aria-label="Word Search icon set" value={availableThemeId} onChange={(event) => { const nextId = event.target.value; setThemeId(nextId); const mapped = wordSearchThemeForIconSet(nextId); if (mapped) { userSelectedThemeRef.current = true; setSelectedTheme(mapped); } }} className="mt-1 h-9 w-full rounded-lg border border-violet-200 bg-background px-2 text-xs font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select></label>
             {/* Word theme options, then samples — below level selection */}
             <div className="relative z-10 mt-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
               <div className="flex items-center justify-between gap-2">
@@ -745,6 +749,7 @@ export default function WordSearchPage() {
           </div>
           <GameActionBar placement="secondary" className="mt-2 mb-0 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
             <GameSoundToggle sounds={sounds} />
+            {!game.dailyDate && !game.challengeId && <select aria-label="Word Search icon set" value={availableThemeId} onChange={(event) => { const nextId = event.target.value; setThemeId(nextId); const mapped = wordSearchThemeForIconSet(nextId); if (mapped) startGame(game.difficulty, mapped); }} className="h-8 max-w-28 shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
             {!game.dailyDate && !game.challengeId ? (
               <>

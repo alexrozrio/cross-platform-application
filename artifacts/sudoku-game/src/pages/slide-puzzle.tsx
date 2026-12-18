@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, MousePointerClick, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
@@ -107,7 +108,9 @@ export default function SlidePuzzlePage() {
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
   const [endConfirm, setEndConfirm] = React.useState(false);
   const [tileStyle, setTileStyle] = React.useState<SlidePuzzleTileStyle>("numbers");
-  const { themeId: imageThemeId } = useImageTheme();
+  const { themeId: imageThemeId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some((theme) => theme.id === imageThemeId) ? imageThemeId : imageThemes[0]?.id ?? "shapes";
   const [iconValue, setIconValue] = React.useState(1);
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
@@ -547,7 +550,7 @@ export default function SlidePuzzlePage() {
               </div>
               {tileStyle === "icons" && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Choose picture · {getTheme(imageThemeId).name}</p>
+                  <label className="block text-[10px] font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Icon set<select aria-label="Slide Puzzle icon set" value={availableThemeId} onChange={(event) => { setThemeId(event.target.value); setIconValue(1); }} className="mt-1 h-9 w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select></label><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-300">Choose picture · {getTheme(imageThemeId).name}</p>
                   <div className="grid max-h-24 grid-cols-8 gap-0.5 overflow-y-auto rounded-xl border border-border/60 bg-white/40 p-1.5 dark:bg-slate-950/30 sm:max-h-32 sm:gap-1">
                     {Array.from({ length: getTheme(imageThemeId).symbols.length }, (_, i) => i + 1).map((v) => (
                       <button key={v} onClick={() => setIconValue(v)} title={`Picture ${v}`} className={`flex aspect-square items-center justify-center rounded-lg transition ${iconValue === v ? "bg-sky-500/20 ring-1 ring-sky-500" : "hover:bg-sky-500/10"}`}>
@@ -717,9 +720,10 @@ export default function SlidePuzzlePage() {
                   {availableDifficulties.map(({ id }) => <option key={id} value={id}>{SLIDE_PUZZLE_LEVELS[id].label}</option>)}
                 </select>
                 {game.tileStyle === "icons" && (
-                  <select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
+                  <><select aria-label="Slide Puzzle icon set" value={game.themeId ?? availableThemeId} onChange={(event) => { setThemeId(event.target.value); startGame(game.difficulty, "icons", event.target.value, undefined, undefined, undefined, undefined, 1); }} className="h-8 max-w-28 shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select><select aria-label="Picture" title="Changing picture starts a new puzzle" value={game.iconValue ?? iconValue} onChange={(event) => switchPicture(Number(event.target.value))} className="h-8 w-[4.75rem] shrink-0 rounded-lg border border-sky-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-sky-400 dark:border-sky-800 sm:w-auto sm:px-2">
                     {Array.from({ length: getTheme(game.themeId ?? imageThemeId).symbols.length }, (_, i) => i + 1).map((value) => <option key={value} value={value}>Pic {value}</option>)}
                   </select>
+                  </>
                 )}
               </>
             )}

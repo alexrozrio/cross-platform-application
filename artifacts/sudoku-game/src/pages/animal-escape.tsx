@@ -742,7 +742,7 @@ export default function AnimalEscapePage() {
               })}
             </div>
             <p className="relative z-10 mb-2 mt-4 text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Choose your animal</p>
-            <div className="relative z-10 grid grid-cols-8 gap-1.5 sm:gap-2">
+            <div className="relative z-10 grid min-w-0 grid-cols-6 gap-1.5 sm:grid-cols-8 sm:gap-2">
               {ANIMAL_ESCAPE_ANIMALS.map((animal, index) => (
                 <button
                   key={animal.id}
@@ -751,9 +751,9 @@ export default function AnimalEscapePage() {
                   aria-label={`Play as ${animal.name}`}
                   aria-pressed={animalChoice === index}
                   title={animal.name}
-                  className={`grid aspect-square place-items-center rounded-xl border-2 p-1 transition ${animalChoice === index ? "border-amber-500 bg-amber-100 shadow-sm dark:bg-amber-950/50" : "border-transparent hover:border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/20"}`}
+                  className={`flex aspect-square min-w-0 w-full items-center justify-center overflow-hidden rounded-xl border-2 p-1 text-center transition ${animalChoice === index ? "border-amber-500 bg-amber-100 shadow-sm dark:bg-amber-950/50" : "border-transparent hover:border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/20"}`}
                 >
-                  <span className="text-2xl leading-none sm:text-3xl">{animal.emoji}</span>
+                  <span className="block max-w-full text-center text-2xl leading-none sm:text-3xl">{animal.emoji}</span>
                 </button>
               ))}
             </div>

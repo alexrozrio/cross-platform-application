@@ -168,31 +168,54 @@ export function applyMazeDrag(
     return { state, anchorX: anchor.anchorX, anchorY: anchor.anchorY, moved: false, won: true };
   }
   const threshold = Math.max(1, anchor.threshold);
-  const dx = clientX - anchor.anchorX;
-  const dy = clientY - anchor.anchorY;
-  const candidates: { direction: MazeDirection; distance: number }[] = [];
-  if (Math.abs(dx) >= threshold) {
-    candidates.push({ direction: dx > 0 ? "east" : "west", distance: Math.abs(dx) });
+  let nextState = state;
+  let anchorX = anchor.anchorX;
+  let anchorY = anchor.anchorY;
+  let moved = false;
+
+  // A browser can deliver a single touch event after the finger has already
+  // crossed several cells. Consume each threshold so fast swipes keep moving
+  // instead of discarding all but the first cell of that distance.
+  while (!nextState.won) {
+    const dx = clientX - anchorX;
+    const dy = clientY - anchorY;
+    const candidates: { direction: MazeDirection; distance: number }[] = [];
+    if (Math.abs(dx) >= threshold) {
+      candidates.push({ direction: dx > 0 ? "east" : "west", distance: Math.abs(dx) });
+    }
+    if (Math.abs(dy) >= threshold) {
+      candidates.push({ direction: dy > 0 ? "south" : "north", distance: Math.abs(dy) });
+    }
+    if (!candidates.length) break;
+
+    candidates.sort((a, b) => b.distance - a.distance);
+    let advanced = false;
+    for (const candidate of candidates) {
+      const attempt = stepMazeWithUndo(nextState, candidate.direction);
+      if (!attempt.moved) continue;
+      nextState = attempt.state;
+      moved = true;
+      advanced = true;
+      if (candidate.direction === "east" || candidate.direction === "west") {
+        anchorX += (candidate.direction === "east" ? 1 : -1) * threshold;
+        anchorY = clientY;
+      } else {
+        anchorY += (candidate.direction === "south" ? 1 : -1) * threshold;
+        anchorX = clientX;
+      }
+      break;
+    }
+
+    // Hitting a wall consumes the attempted swipe so the next gesture can
+    // immediately choose a different direction.
+    if (!advanced) {
+      anchorX = clientX;
+      anchorY = clientY;
+      break;
+    }
   }
-  if (Math.abs(dy) >= threshold) {
-    candidates.push({ direction: dy > 0 ? "south" : "north", distance: Math.abs(dy) });
-  }
-  if (!candidates.length) {
-    return { state, anchorX: anchor.anchorX, anchorY: anchor.anchorY, moved: false, won: false };
-  }
-  candidates.sort((a, b) => b.distance - a.distance);
-  for (const candidate of candidates) {
-    const attempt = stepMazeWithUndo(state, candidate.direction);
-    if (!attempt.moved) continue;
-    return {
-      state: attempt.state,
-      anchorX: clientX,
-      anchorY: clientY,
-      moved: true,
-      won: attempt.state.won,
-    };
-  }
-  return { state, anchorX: clientX, anchorY: clientY, moved: false, won: false };
+
+  return { state: nextState, anchorX, anchorY, moved, won: nextState.won };
 }
 
 export function createMazeGame(difficulty: MazeDifficulty, seed: number): MazeGameState {

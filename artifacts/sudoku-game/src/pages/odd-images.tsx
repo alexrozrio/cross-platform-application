@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { BookOpen, CalendarDays, Check, Clock3, Flame, Home, Images, Keyboard, LayoutGrid, MousePointerClick, RotateCcw, Scroll, Share2, Target, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
 import { Confetti } from "@/components/confetti";
@@ -90,6 +91,11 @@ export default function OddImagesPage() {
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
   const queryClient = useQueryClient();
   const { themeId: imageThemeId, setThemeId } = useImageTheme();
+  const { imageThemes, isLoading: imageThemesLoading } = useUnlockedImageThemes(profileId);
+  const availableImageThemeId = imageThemes.find((theme) => theme.id === imageThemeId)?.id ?? imageThemes[0]?.id ?? "shapes";
+  React.useEffect(() => {
+    if (!imageThemesLoading && imageThemeId !== availableImageThemeId) setThemeId(availableImageThemeId as ThemeId);
+  }, [imageThemesLoading, imageThemeId, availableImageThemeId, setThemeId]);
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
   const levels = ODD_IMAGE_LEVEL_ORDER.filter((level) =>
@@ -472,7 +478,7 @@ export default function OddImagesPage() {
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Theme</span>
           <select value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-teal-200 bg-background px-3 py-2.5 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800">
-            {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+            {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
           </select>
         </label>
         {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/odd-image-games/daily-challenge" hrefFor={(c) => `/odd-images?play=1&dailyDate=${c.date}&level=${c.level}&theme=${encodeURIComponent(c.theme)}&seed=${c.seed}`} />}
@@ -544,8 +550,8 @@ export default function OddImagesPage() {
             <div className="relative z-10 mt-3 space-y-2 rounded-xl border border-teal-200/70 bg-white/65 px-3 py-2.5 dark:border-teal-800/50 dark:bg-slate-950/20">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-300">Image set</p><p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">Applied to your next Odd Images game</p></div>
-                <select value={imageThemeId} onChange={(event) => setThemeId(event.target.value as ThemeId)} aria-label="Choose image set" className="rounded-lg border border-teal-200 bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:text-sm">
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                <select value={availableImageThemeId} onChange={(event) => setThemeId(event.target.value as ThemeId)} aria-label="Choose image set" className="rounded-lg border border-teal-200 bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:text-sm">
+                  {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
                 </select>
               </div>
               <div className="flex items-center justify-center gap-1" aria-hidden="true">
@@ -655,7 +661,7 @@ export default function OddImagesPage() {
                   {levels.map((level) => <option key={level} value={level}>{ODD_IMAGE_LEVELS[level].label}</option>)}
                 </select>
                 <select aria-label="Odd Images theme" title="Changing options starts a new puzzle" value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="h-8 min-w-0 flex-1 rounded-lg border border-teal-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800 sm:flex-none sm:px-2">
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                  {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
                 </select>
               </>
             )}
@@ -691,8 +697,8 @@ export default function OddImagesPage() {
               </div>
               <label className="mt-3 block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Theme</span>
-                <select value={game.themeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-teal-200 bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800">
-                  {IMAGE_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                <select value={imageThemes.some((theme) => theme.id === game.themeId) ? game.themeId : availableImageThemeId} onChange={(event) => startGame(game.level, event.target.value)} className="w-full rounded-lg border border-teal-200 bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-teal-400 dark:border-teal-800">
+                  {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
                 </select>
               </label>
             </div>

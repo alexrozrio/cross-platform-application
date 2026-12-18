@@ -4058,7 +4058,7 @@ function optimalPortalColumns(count: number, max: number): number {
 
 const PORTAL_MOBILE_ROW_ITEM_CLASSES: Record<number, string[]> = {
   1: ["col-span-2 col-start-3"],
-  2: ["col-span-2 col-start-2", "col-span-2 col-start-4"],
+  2: ["col-span-3 col-start-1", "col-span-3 col-start-4"],
   3: ["col-span-2 col-start-1", "col-span-2 col-start-3", "col-span-2 col-start-5"],
 };
 const PORTAL_GRID_COLS_BASE: Record<number, string> = {

@@ -589,10 +589,9 @@ export default function PipeConnectPage() {
               <div>
                 <h2 className="font-serif text-xl font-bold text-foreground">How to play and improve at Pipe Connect</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                  Every tile hides a section of pipe. Rotate tiles one quarter-turn
-                  at a time until the openings form a continuous line from the
-                  blue inlet to the green outlet — dead ends and blocked paths
-                  are the puzzle.
+                  Every pipe tile belongs to the route. Rotate tiles one
+                  quarter-turn at a time until their openings form a continuous
+                  line from the blue inlet to the green outlet.
                 </p>
               </div>
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">

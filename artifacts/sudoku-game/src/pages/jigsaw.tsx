@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BarChart2, BookOpen, CalendarDays, Check, Eye, Flame, Gem, Grip, Hash, Home, Image as ImageIcon, Keyboard, LayoutGrid, Lightbulb, Move, RotateCcw, Scroll, Share2, Sparkles, Timer, Trophy, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { useThemeImageSrc } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
 import { GameStatsBar } from "@/components/game-stats-bar";
@@ -166,7 +167,12 @@ export default function JigsawPage() {
     path: "/jigsaw",
   });
   const { profileId } = useAuth();
-  const { themeId } = useImageTheme();
+  const { themeId, setThemeId } = useImageTheme();
+  const { imageThemes, isLoading: imageThemesLoading } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.find((theme) => theme.id === themeId)?.id ?? imageThemes[0]?.id ?? "shapes";
+  useEffect(() => {
+    if (!imageThemesLoading && themeId !== availableThemeId) setThemeId(availableThemeId);
+  }, [imageThemesLoading, themeId, availableThemeId, setThemeId]);
   const { data: profile } = useGetProfile(profileId as number);
   const sounds = useSound(profile?.soundEnabled);
   const soundsRef = useRef(sounds);
@@ -174,7 +180,6 @@ export default function JigsawPage() {
   const queryClient = useQueryClient();
   const gameMode = profile?.gameMode ?? "4all";
   const availableSizes = SIZES.filter((size) => gameMode === "children" ? size <= 3 : gameMode === "adult" ? size >= 4 : true);
-  const themeLength = getTheme(themeId as never).symbols.length;
   const requestedSize = Number(params.get("gridSize") ?? params.get("size"));
   const requestedImage = Number(params.get("imageKey"));
   const requestedDailyDate = params.get("dailyDate");
@@ -229,7 +234,8 @@ export default function JigsawPage() {
   const revealedPieceNumbersRef = useRef<number[]>([]);
   const referencePeekTimeoutRef = useRef<number | null>(null);
   const pendingCompletion = useRef<{ elapsedSeconds: number; moves: number; tipsUsed: number } | null>(null);
-  const puzzleThemeId = sessionThemeId ?? themeId;
+  const puzzleThemeId = sessionThemeId ?? availableThemeId;
+  const themeLength = getTheme(puzzleThemeId as never).symbols.length;
   const resultImageSrc = useThemeImageSrc(puzzleThemeId, result?.imageKey ?? config.imageKey);
   const tileCount = config.gridSize * config.gridSize;
   const isSolved = board.length > 0 && board.every((piece, index) => piece === index);
@@ -354,6 +360,7 @@ export default function JigsawPage() {
     resetReferencePeeks = true,
     gameConfig: Config = config,
     forceNewGame = false,
+    nextThemeId: string = themeId,
   ) => {
     soundsRef.current.click();
     clearReferencePeekTimer();
@@ -387,7 +394,7 @@ export default function JigsawPage() {
     }
     completedRef.current = false;
     startedAt.current = Date.now();
-    setSessionThemeId(themeId);
+    setSessionThemeId(nextThemeId);
     setPhase("playing");
 
     const nextParams = new URLSearchParams({
@@ -425,7 +432,7 @@ export default function JigsawPage() {
       .catch(() => undefined);
   }, [challengeId, clearReferencePeekTimer, config, profileId, requestedGameId, saveJigsawProgress, setLocation, shareToken, submitCompletion, syncJigsawProgress, themeId]);
 
-  const startNewGameWithOptions = (changes: Partial<Config>) => {
+  const startNewGameWithOptions = (changes: Partial<Config>, nextThemeId: string = themeId) => {
     const nextConfig = { ...config, ...changes, dailyDate: undefined };
     if (
       nextConfig.gridSize === config.gridSize &&
@@ -437,7 +444,7 @@ export default function JigsawPage() {
     }
     setIsOptionsOpen(false);
     syncJigsawProgress(elapsed, moves);
-    startGame(undefined, undefined, true, nextConfig, true);
+    startGame(undefined, undefined, true, nextConfig, true, nextThemeId);
   };
 
   const restoreSession = useCallback((session: SavedJigsawSession) => {
@@ -853,7 +860,12 @@ export default function JigsawPage() {
               </div>
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Picture</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300">Picture</p>
+                <select value={availableThemeId} onChange={(event) => { const nextThemeId = event.target.value; setThemeId(nextThemeId); setConfig((old) => ({ ...old, imageKey: 1 })); }} aria-label="Jigsaw image set" className="h-9 max-w-[60%] rounded-lg border border-amber-200 bg-background px-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
+                  {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                </select>
+              </div>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {Array.from({ length: themeLength }, (_, index) => index + 1).map((key) => (
                   <button
@@ -988,7 +1000,7 @@ export default function JigsawPage() {
   }
 
   if (phase === "complete" && result) {
-    const startWithResultOptions = (changes: Partial<Config> = {}) => {
+    const startWithResultOptions = (changes: Partial<Config> = {}, nextThemeId: string = themeId) => {
       const nextConfig: Config = {
         ...config,
         gridSize: result.gridSize,
@@ -997,7 +1009,7 @@ export default function JigsawPage() {
         dailyDate: undefined,
         ...changes,
       };
-      startGame(undefined, undefined, true, nextConfig, true);
+      startGame(undefined, undefined, true, nextConfig, true, nextThemeId);
     };
 
     return (
@@ -1041,7 +1053,7 @@ export default function JigsawPage() {
             </div>
             <fieldset className="min-w-0">
               <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Board size</legend>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {availableSizes.map((size) => (
                   <button
                     key={size}
@@ -1050,12 +1062,20 @@ export default function JigsawPage() {
                     aria-label={`Start a ${jigsawSizeLabel(size)} Jigsaw`}
                     aria-pressed={result.gridSize === size}
                     data-testid={`result-select-grid-${size}`}
-                    className={`min-h-11 rounded-lg border-2 px-2 py-2 text-sm font-bold transition ${result.gridSize === size ? "border-amber-600 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border hover:border-amber-400"}`}
+                    className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${result.gridSize === size ? "border-amber-500 bg-amber-50 dark:bg-amber-950/30" : "border-border hover:border-amber-300 hover:bg-amber-50/60 dark:hover:bg-amber-950/20"}`}
                   >
-                    {JIGSAW_SIZE_NAMES[size]}
+                    <span className="block text-sm font-bold">{JIGSAW_SIZE_NAMES[size]}{result.gridSize === size ? " · Current" : ""}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{size}×{size} · {size * size} pieces</span>
                   </button>
                 ))}
               </div>
+            </fieldset>
+
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Image set</legend>
+              <select value={availableThemeId} onChange={(event) => { const nextThemeId = event.target.value; setThemeId(nextThemeId); startWithResultOptions({ imageKey: 1 }, nextThemeId); }} aria-label="Jigsaw image set" className="h-10 w-full rounded-lg border border-amber-200 bg-background px-3 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
+                {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+              </select>
             </fieldset>
 
             <fieldset className="min-w-0">
@@ -1086,6 +1106,12 @@ export default function JigsawPage() {
             </div>
           </div>
           {!config.dailyDate && !hasLinkedChallenge && <Link href="/jigsaw-challenge" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:border-primary"><CalendarDays size={16} /> Try today&apos;s daily challenge</Link>}
+          <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 sm:grid-cols-4">
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation("/jigsaw")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation("/leaderboard/jigsaw")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation("/profile?tab=jigsaw")}><BarChart2 className="h-4 w-4" /> My stats</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
+          </div>
         </section>
 
         {hasLinkedChallenge && <section className="mt-3 rounded-xl border border-primary/25 bg-card p-4 text-center" aria-live="polite">
@@ -1118,12 +1144,6 @@ export default function JigsawPage() {
           <div className="flex items-center gap-2"><Gem className="h-5 w-5 text-cyan-500" /><span className="font-black text-lg">+{result.gemsEarned} 💎</span></div>
         </section>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/jigsaw")}><LayoutGrid className="h-4 w-4" /> Game home</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/leaderboard/jigsaw")}><Trophy className="h-4 w-4" /> Leaderboard</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/profile?tab=jigsaw")}><BarChart2 className="h-4 w-4" /> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
-        </div>
             {infoDialogs}
       </main>
     );
@@ -1330,6 +1350,12 @@ export default function JigsawPage() {
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1rem))] space-y-4 p-3">
+                <section>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="jigsaw-image-set">Image set</label>
+                  <select id="jigsaw-image-set" value={availableThemeId} onChange={(event) => { const nextThemeId = event.target.value; setThemeId(nextThemeId); startNewGameWithOptions({ imageKey: 1 }, nextThemeId); }} aria-label="Jigsaw image set" className="h-9 w-full rounded-lg border border-amber-200 bg-background px-2 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400 dark:border-amber-800">
+                    {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                  </select>
+                </section>
                 <section>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Picture</p>
                   <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto">

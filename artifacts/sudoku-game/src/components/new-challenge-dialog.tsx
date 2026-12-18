@@ -78,7 +78,7 @@ import { MEMORY_ORDER_LEVELS, MEMORY_ORDER_LEVEL_ORDER, type MemoryOrderLevel } 
 import { MAHJONG_LEVELS, MAHJONG_LEVEL_ORDER, type MahjongLevel } from "@/lib/mahjong";
 import { RUBIKS_LEVELS, RUBIKS_VISIBLE, isRubiksPuzzle, levelForPuzzle, type RubiksPuzzle } from "@/lib/rubiks";
 import { QUIZ_LEVELS, QUIZ_SUBJECTS, quizGameId, quizSubjectForGameId, isQuizSubject, type QuizGameId, type QuizLevel, type QuizSubject } from "@/lib/quiz";
-import { IMAGE_THEMES } from "@/lib/themes";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { GAME_CATEGORY_LABELS, categoryRank, gameCategoryFor } from "@/lib/game-categories";
 import { Avatar } from "@/components/user-avatar";
@@ -178,6 +178,10 @@ export function NewChallengeDialog({
   lockGameType?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { imageThemes, isLoading: imageThemesLoading } = useUnlockedImageThemes(myProfileId);
+  const imageThemeIds = imageThemes.map((theme) => theme.id);
+  const imageThemeIdsKey = imageThemeIds.join("|");
+  const defaultImageThemeId = imageThemeIds[0] ?? "shapes";
   const [, setLocation] = useLocation();
   const [dialogMode, setDialogMode] = useState<"player" | "open">("player");
   const [search, setSearch] = useState("");
@@ -337,6 +341,13 @@ export function NewChallengeDialog({
   const [mahjongLevel, setMahjongLevel] = useState<MahjongLevel>(defaultMahjongLevel);
   const [quizLevel, setQuizLevel] = useState<QuizLevel>(defaultQuizLevel);
   const [rubiksPuzzle, setRubiksPuzzle] = useState<RubiksPuzzle>("3x3");
+
+  React.useEffect(() => {
+    if (imageThemesLoading) return;
+    if (!imageThemeIds.includes(slidePuzzleThemeId ?? defaultImageThemeId)) setSlidePuzzleThemeId(defaultImageThemeId);
+    if (!imageThemeIds.includes(oddImageTheme)) setOddImageTheme(defaultImageThemeId);
+    if (!imageThemeIds.includes(memoryOrderTheme)) setMemoryOrderTheme(defaultImageThemeId);
+  }, [imageThemesLoading, imageThemeIdsKey, defaultImageThemeId, slidePuzzleThemeId, oddImageTheme, memoryOrderTheme]);
 
   // Reset sizes/difficulty to valid options whenever gameMode or dialog open state changes
   React.useEffect(() => {
@@ -1192,7 +1203,7 @@ export function NewChallengeDialog({
       createMinesweeperMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: minesweeperDifficulty });
     } else if (gameType === "slide-puzzle") {
       const validDifficulty = slidePuzzleLevels.includes(slidePuzzleDifficulty) ? slidePuzzleDifficulty : (slidePuzzleLevels[0] ?? "3x3");
-      createSlidePuzzleMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty, tileStyle: slidePuzzleTileStyle, themeId: slidePuzzleTileStyle === "icons" ? slidePuzzleThemeId ?? "shapes" : null });
+      createSlidePuzzleMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty, tileStyle: slidePuzzleTileStyle, themeId: slidePuzzleTileStyle === "icons" ? (imageThemeIds.includes(slidePuzzleThemeId ?? "") ? slidePuzzleThemeId : defaultImageThemeId) : null });
     } else if (gameType === "game-2048") {
       const validDifficulty = game2048Levels.includes(game2048Difficulty) ? game2048Difficulty : (game2048Levels[0] ?? "4x4");
       createGame2048Mutation.mutate({ challengerId: myProfileId, challengedId: selected.id, difficulty: validDifficulty });
@@ -1309,10 +1320,10 @@ export function NewChallengeDialog({
       createMahjongMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel });
     } else if (gameType === "odd-images") {
       const validLevel = oddImageLevels.includes(oddImageLevel) ? oddImageLevel : (oddImageLevels[0] ?? "easy");
-      createOddImageMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: oddImageTheme });
+      createOddImageMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: imageThemeIds.includes(oddImageTheme) ? oddImageTheme : defaultImageThemeId });
     } else if (gameType === "memory-order") {
       const validLevel = memoryOrderLevels.includes(memoryOrderLevel) ? memoryOrderLevel : (memoryOrderLevels[0] ?? "easy");
-      createMemoryOrderMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: memoryOrderTheme });
+      createMemoryOrderMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, level: validLevel, theme: imageThemeIds.includes(memoryOrderTheme) ? memoryOrderTheme : defaultImageThemeId });
     } else if (gameType === "rubiks") {
       createRubiksMutation.mutate({ challengerId: myProfileId, challengedId: selected.id, puzzle: rubiksPuzzle });
     } else if (quizGameSubject) {
@@ -1348,7 +1359,7 @@ export function NewChallengeDialog({
     } else if (gameType === "slide-puzzle") {
       const validDifficulty = slidePuzzleLevels.includes(slidePuzzleDifficulty) ? slidePuzzleDifficulty : (slidePuzzleLevels[0] ?? "3x3");
       endpoint = "/api/slide-puzzle-challenges"; queryKey = "slide-puzzle-challenges";
-      data = { ...data, difficulty: validDifficulty, tileStyle: slidePuzzleTileStyle, themeId: slidePuzzleTileStyle === "icons" ? slidePuzzleThemeId ?? "shapes" : null };
+      data = { ...data, difficulty: validDifficulty, tileStyle: slidePuzzleTileStyle, themeId: slidePuzzleTileStyle === "icons" ? (imageThemeIds.includes(slidePuzzleThemeId ?? "") ? slidePuzzleThemeId : defaultImageThemeId) : null };
     } else if (gameType === "game-2048") {
       const validDifficulty = game2048Levels.includes(game2048Difficulty) ? game2048Difficulty : (game2048Levels[0] ?? "4x4");
       endpoint = "/api/game-2048-challenges"; queryKey = "game-2048-challenges";
@@ -1504,11 +1515,11 @@ export function NewChallengeDialog({
     } else if (gameType === "odd-images") {
       const validLevel = oddImageLevels.includes(oddImageLevel) ? oddImageLevel : (oddImageLevels[0] ?? "easy");
       endpoint = "/api/odd-image-challenges"; queryKey = "odd-image-challenges";
-      data = { ...data, level: validLevel, theme: oddImageTheme };
+      data = { ...data, level: validLevel, theme: imageThemeIds.includes(oddImageTheme) ? oddImageTheme : defaultImageThemeId };
     } else if (gameType === "memory-order") {
       const validLevel = memoryOrderLevels.includes(memoryOrderLevel) ? memoryOrderLevel : (memoryOrderLevels[0] ?? "easy");
       endpoint = "/api/memory-order-challenges"; queryKey = "memory-order-challenges";
-      data = { ...data, level: validLevel, theme: memoryOrderTheme };
+      data = { ...data, level: validLevel, theme: imageThemeIds.includes(memoryOrderTheme) ? memoryOrderTheme : defaultImageThemeId };
     } else if (gameType === "rubiks") {
       endpoint = "/api/rubiks-challenges"; queryKey = "rubiks-challenges";
       data = { ...data, puzzle: rubiksPuzzle };
@@ -1711,7 +1722,7 @@ export function NewChallengeDialog({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5"><label className="text-sm font-medium">Tile style</label><Select value={slidePuzzleTileStyle} onValueChange={(value) => setSlidePuzzleTileStyle(value as SlidePuzzleTileStyle)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{SLIDE_PUZZLE_TILE_STYLES.map((style) => <SelectItem key={style.id} value={style.id}>{style.label}</SelectItem>)}</SelectContent></Select></div>
-                    {slidePuzzleTileStyle === "icons" && <div className="space-y-1.5"><label className="text-sm font-medium">Picture set</label><Select value={slidePuzzleThemeId ?? "shapes"} onValueChange={(value) => setSlidePuzzleThemeId(value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent></Select></div>}
+                    {slidePuzzleTileStyle === "icons" && <div className="space-y-1.5"><label className="text-sm font-medium">Picture set</label><Select value={imageThemeIds.includes(slidePuzzleThemeId ?? "") ? slidePuzzleThemeId! : defaultImageThemeId} onValueChange={(value) => setSlidePuzzleThemeId(value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{imageThemes.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent></Select></div>}
                   </div>
                 </div>
               )}
@@ -2109,7 +2120,7 @@ export function NewChallengeDialog({
                     <label className="text-sm font-medium">Image set</label>
                     <Select value={oddImageTheme} onValueChange={(value) => setOddImageTheme(value)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
+                      <SelectContent>{imageThemes.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
@@ -2128,7 +2139,7 @@ export function NewChallengeDialog({
                     <label className="text-sm font-medium">Image set</label>
                     <Select value={memoryOrderTheme} onValueChange={(value) => setMemoryOrderTheme(value)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{IMAGE_THEMES.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
+                      <SelectContent>{imageThemes.map((theme) => <SelectItem key={theme.id} value={theme.id}>{theme.name}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>

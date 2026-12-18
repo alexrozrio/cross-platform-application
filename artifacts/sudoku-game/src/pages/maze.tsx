@@ -28,6 +28,7 @@ import { applyMazeDrag, createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, m
 import { recordMazeCompletion } from "@/lib/maze-stats";
 import type { MazeChallengeDetail } from "@/lib/challenge-shared";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { getTheme } from "@/lib/themes";
 import { ThemeIcon } from "@/components/theme-icons";
 
@@ -101,8 +102,10 @@ export default function MazePage() {
   const queryClient = useQueryClient();
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
-  const { themeId } = useImageTheme();
-  const imageTheme = getTheme(themeId);
+  const { themeId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some((theme) => theme.id === themeId) ? themeId : imageThemes[0]?.id ?? "shapes";
+  const imageTheme = getTheme(availableThemeId);
   const [playerIconValue, setPlayerIconValue] = React.useState(() => {
     try {
       const saved = Number(localStorage.getItem(PLAYER_ICON_KEY));
@@ -534,11 +537,14 @@ export default function MazePage() {
               </button>;
             })}
           </div>
-          <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose maze player icon">
+          <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="mt-3 h-9 w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold text-foreground">
+            {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+          </select>
+          <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="mt-4 h-9 w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select><div className="mt-2 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose maze player icon">
             {imageTheme.symbols.slice(0, 8).map((_, index) => {
               const value = index + 1;
               const selected = playerIconValue === value;
-              return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-white transition dark:bg-slate-900 ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={30} /></button>;
+              return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-white transition dark:bg-slate-900 ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={availableThemeId} value={value} size={30} /></button>;
             })}
           </div>
         </section>
@@ -601,7 +607,7 @@ export default function MazePage() {
           {imageTheme.symbols.slice(0, 8).map((_, index) => {
             const value = index + 1;
             const selected = playerIconValue === value;
-            return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value} and start ${cfg?.label ?? "selected level"} maze`} aria-pressed={selected} onClick={() => { choosePlayerIcon(value); startGame(session.difficulty); }} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={30} /></button>;
+            return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value} and start ${cfg?.label ?? "selected level"} maze`} aria-pressed={selected} onClick={() => { choosePlayerIcon(value); startGame(session.difficulty); }} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={availableThemeId} value={value} size={30} /></button>;
           })}
         </div>
         {session.dailyDate && <DailyChallengePlayNav dailyDate={session.dailyDate} endpoint="/api/maze-daily-challenge" hrefFor={(item) => `/maze?start=1&dailyDate=${item.date}&difficulty=${item.difficulty}&seed=${item.seed}`} />}
@@ -673,7 +679,7 @@ export default function MazePage() {
                 borderLeft: walls & WALLS.west ? "2px solid #cbd5e1" : "0",
               }}
             >
-              {isPlayer ? <span aria-hidden="true" className="grid h-full w-full place-items-center overflow-hidden"><ThemeIcon themeId={themeId} value={playerIconValue} size={Math.max(10, Math.min(36, Math.floor(mazeBoardWidth / state.puzzle.size * 0.72)))} /></span> : isStart ? <ArrowRight aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={3} /> : isExit ? <Home aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={2.75} /> : null}
+              {isPlayer ? <span aria-hidden="true" className="grid h-full w-full place-items-center overflow-hidden"><ThemeIcon themeId={availableThemeId} value={playerIconValue} size={Math.max(10, Math.min(36, Math.floor(mazeBoardWidth / state.puzzle.size * 0.72)))} /></span> : isStart ? <ArrowRight aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={3} /> : isExit ? <Home aria-hidden="true" className="h-[70%] w-[70%]" strokeWidth={2.75} /> : null}
             </div>;
           })}
         </div>
@@ -699,12 +705,13 @@ export default function MazePage() {
         </select>}
         <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-rose-700" onClick={() => setShowEndConfirm(true)} aria-label="End run"><X className="h-4 w-4" /> <span className="hidden sm:inline">End run</span></Button>
       </GameStatsBar>
-      <div className="w-full max-w-full overflow-x-auto rounded-xl border border-teal-200/70 bg-teal-50/70 px-2 py-1.5 dark:border-teal-800/50 dark:bg-teal-950/25" role="group" aria-label="Change maze player icon" style={{ scrollbarWidth: "thin", touchAction: "pan-x" }}>
+      <div className="w-full max-w-full space-y-1 overflow-x-auto rounded-xl border border-teal-200/70 bg-teal-50/70 px-2 py-1.5 dark:border-teal-800/50 dark:bg-teal-950/25" role="group" aria-label="Change maze player icon" style={{ scrollbarWidth: "thin", touchAction: "pan-x" }}>
+        <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-8 max-w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>
         <div className="flex w-max min-w-full flex-nowrap justify-start gap-2 sm:justify-center">
           {imageTheme.symbols.slice(0, 8).map((_, index) => {
             const value = index + 1;
             const selected = playerIconValue === value;
-            return <button key={value} type="button" aria-label={`Change player to ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-1 ring-teal-300/60" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={themeId} value={value} size={28} /></button>;
+            return <button key={value} type="button" aria-label={`Change player to ${imageTheme.name} icon ${value}`} aria-pressed={selected} onClick={() => choosePlayerIcon(value)} className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-1 ring-teal-300/60" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={availableThemeId} value={value} size={28} /></button>;
           })}
         </div>
       </div>

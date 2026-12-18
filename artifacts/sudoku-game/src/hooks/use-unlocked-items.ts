@@ -1,12 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
 import { type ItemType, isFreeItem } from "@/lib/item-catalog";
+import { IMAGE_THEMES } from "@/lib/themes";
 
 interface UnlockedRow { itemType: string; itemId: string }
 interface UnlockResult { gemsRemaining: number }
 
 export function useUnlockedItems(profileId: number | null) {
-  const { data = [] } = useQuery<UnlockedRow[]>({
+  const { data = [], isLoading } = useQuery<UnlockedRow[]>({
     queryKey: ["unlocks", profileId],
     queryFn: () => customFetch<UnlockedRow[]>(`/api/unlocks/${profileId}`),
     enabled: !!profileId,
@@ -21,7 +22,15 @@ export function useUnlockedItems(profileId: number | null) {
     return unlockedSet.has(`${type}:${id}`);
   }
 
-  return { isUnlocked };
+  return { isUnlocked, isLoading };
+}
+
+export function useUnlockedImageThemes(profileId: number | null) {
+  const { isUnlocked, isLoading } = useUnlockedItems(profileId);
+  return {
+    imageThemes: IMAGE_THEMES.filter((theme) => isUnlocked("icon_set", theme.id)),
+    isLoading,
+  };
 }
 
 export function useUnlockItem(profileId: number | null) {

@@ -145,9 +145,9 @@ function BallRollTileSvg({ tile }: { tile: BallRollTile }) {
       >
         {path && (
           <>
-            <path d={path} fill="none" stroke="#0c4a6e" strokeWidth={58} strokeLinecap="round" />
-            <path d={path} fill="none" stroke="#38bdf8" strokeWidth={42} strokeLinecap="round" />
-            <path d={path} fill="none" stroke="#e0f2fe" strokeWidth={16} strokeLinecap="round" opacity={0.85} />
+            <path d={path} fill="none" stroke="#0c4a6e" strokeWidth={64} strokeLinecap="round" />
+            <path d={path} fill="none" stroke="#38bdf8" strokeWidth={48} strokeLinecap="round" />
+            <path d={path} fill="none" stroke="#e0f2fe" strokeWidth={18} strokeLinecap="round" opacity={0.85} />
           </>
         )}
       </g>
@@ -837,10 +837,10 @@ export default function BallRollPage() {
                         style={{
                           left: `${(ballDisplayPos.x / puzzle.width) * 100}%`,
                           top: `${(ballDisplayPos.y / puzzle.height) * 100}%`,
-                          // ~30 units inside the 100-unit tile channel, so the
+                          // ~34 units inside the 100-unit tile channel, so the
                           // ball fits the pipe on every board size.
-                          width: `${30 / puzzle.cols}%`,
-                          height: `${30 / puzzle.rows}%`,
+                          width: `${34 / puzzle.cols}%`,
+                          height: `${34 / puzzle.rows}%`,
                         }}
                       />
                     )}

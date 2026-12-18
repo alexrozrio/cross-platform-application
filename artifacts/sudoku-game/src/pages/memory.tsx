@@ -3,9 +3,10 @@ import { Link, useLocation, useSearch } from 'wouter';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/hooks/use-auth';
 import { useImageTheme } from '@/hooks/use-image-theme';
+import { useUnlockedImageThemes } from '@/hooks/use-unlocked-items';
 import { usePageMeta } from '@/components/page-meta';
 import { MobileContentDisclosure } from '@/components/mobile-content-disclosure';
-import { GameActionBar, GameStatsBar } from '@/components/game-stats-bar';
+import { GameStatsBar } from '@/components/game-stats-bar';
 import { getTheme } from '@/lib/themes';
 import { useThemeImageSrc } from '@/components/theme-icons';
 import { customFetch, useGetProfile } from '@workspace/api-client-react';
@@ -272,7 +273,12 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   } = useRewardedInterstitialTip();
   const search = useSearch();
   const { profileId } = useAuth();
-  const { themeId } = useImageTheme();
+  const { themeId, setThemeId } = useImageTheme();
+  const { imageThemes, isLoading: imageThemesLoading } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.find(theme => theme.id === themeId)?.id ?? imageThemes[0]?.id ?? 'shapes';
+  useEffect(() => {
+    if (!imageThemesLoading && themeId !== availableThemeId) setThemeId(availableThemeId);
+  }, [imageThemesLoading, themeId, availableThemeId, setThemeId]);
   const queryClient = useQueryClient();
 
   const { data: profile } = useGetProfile(profileId as number);
@@ -827,7 +833,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
   }, [gridSize, profile, winMessage, elapsed, flips, winResult]);
 
   const totalPairs = getPairs(gridSize);
-  const theme = getTheme(themeId as any);
+  const theme = getTheme(availableThemeId as any);
 
   const infoDialogs = (
     <>
@@ -1004,6 +1010,14 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
                 </button>
               ))}
             </div>
+            {displayMode === 'image' && (
+              <label className="flex w-full max-w-md items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <span className="shrink-0">Image set</span>
+                <select value={availableThemeId} onChange={event => setThemeId(event.target.value)} aria-label="Memory Match image set" className="h-9 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                  {imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+                </select>
+              </label>
+            )}
             <div className="memory-symbol-preview flex flex-wrap items-center justify-center gap-1.5">
               {displayMode === 'image'
                 ? theme.symbols.slice(0, 5).map((sym, i) => (
@@ -1256,6 +1270,38 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
               ))}
             </div>
           </div>
+          <div className="space-y-2 rounded-xl border border-border bg-background/60 p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Game style · starts a new game</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {([
+                { id: 'image' as DisplayMode, label: '🃏 Images' },
+                { id: 'number' as DisplayMode, label: '123 Numbers' },
+                { id: 'alpha' as DisplayMode, label: 'ABC Letters' },
+                { id: 'word' as DisplayMode, label: 'Words' },
+                { id: 'word-image' as DisplayMode, label: 'Word + Picture' },
+              ] as const).map((option) => (
+                <button key={option.id} type="button" aria-pressed={displayMode === option.id}
+                  onClick={() => { setDisplayMode(option.id); void startGame(gridSize); }}
+                  className={`min-h-10 rounded-lg border px-2 py-2 text-xs font-semibold transition ${displayMode === option.id ? 'border-violet-500 bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-200' : 'border-border bg-card text-muted-foreground hover:border-violet-300'}`}>
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {displayMode === 'image' && (
+            <label className="flex items-center gap-2 rounded-xl border border-violet-200 bg-background px-3 py-2 text-xs font-semibold text-muted-foreground dark:border-violet-800">
+              <span>Image set</span>
+              <select value={availableThemeId} onChange={event => setThemeId(event.target.value)} aria-label="Memory Match image set" className="h-8 min-w-0 flex-1 rounded-lg border border-violet-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+                {imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+              </select>
+            </label>
+          )}
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation('/memory')}><LayoutGrid className="w-4 h-4" /> Game home</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation('/leaderboard/memory')}><Trophy className="w-4 h-4" /> Leaderboard</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation('/profile?tab=memory')}><BarChart2 className="w-4 h-4" /> My stats</Button>
+            <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation('/')}><Home className="w-4 h-4" /> Home</Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
@@ -1366,12 +1412,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/memory')}><LayoutGrid className="w-4 h-4" /> Game home</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/leaderboard/memory')}><Trophy className="w-4 h-4" /> Leaderboard</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/profile?tab=memory')}><BarChart2 className="w-4 h-4" /> My stats</Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation('/')}><Home className="w-4 h-4" /> Home</Button>
-        </div>
         {infoDialogs}
       </div>
     );
@@ -1403,37 +1443,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         onHelp={() => setInfoModal('rules')}
         className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
       />
-      {/* Top controls — display mode switch */}
-      <GameActionBar placement="primary" className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 px-1.5 text-xs sm:px-2">
-        <div className="grid w-full grid-cols-5 gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5 sm:mx-auto sm:max-w-md">
-          {([
-            { id: 'image'      as DisplayMode, label: '\u{1F3B4}', tooltip: 'Image mode' },
-            { id: 'number'     as DisplayMode, label: '123'    , tooltip: 'Number mode' },
-            { id: 'alpha'      as DisplayMode, label: 'ABC'    , tooltip: 'Alpha mode' },
-            { id: 'word'       as DisplayMode, label: 'Word'   , tooltip: 'Word mode' },
-            { id: 'word-image' as DisplayMode, label: 'Word+Pic', tooltip: 'Word ↔ Image mode' },
-          ] as const).map(m => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setDisplayMode(m.id)}
-              aria-label={m.tooltip}
-              aria-pressed={displayMode === m.id}
-              style={{ minWidth: 0 }}
-              className={[
-                'min-w-0 w-full px-0.5 py-1.5 rounded-md text-[10px] font-bold leading-none whitespace-nowrap transition-all sm:text-xs',
-                displayMode === m.id
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
-              ].join(' ')}
-              title={m.tooltip}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      </GameActionBar>
-
       {/* Abandon game confirmation */}
       <Dialog open={showAbandonConfirm} onOpenChange={setShowAbandonConfirm}>
         <DialogContent className="max-w-sm">
@@ -1526,6 +1535,27 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           { key: "pairs", icon: Trophy, value: `${matchedCount}/${totalPairs}`, suffix: "matched" },
         ]}
       >
+        <div className="w-full basis-full rounded-lg border border-border bg-muted/40 p-1">
+          <div className="grid w-full grid-cols-5 gap-0.5">
+            {([
+              { id: 'image' as DisplayMode, label: '\u{1F3B4}', tooltip: 'Image mode' },
+              { id: 'number' as DisplayMode, label: '123', tooltip: 'Number mode' },
+              { id: 'alpha' as DisplayMode, label: 'ABC', tooltip: 'Alpha mode' },
+              { id: 'word' as DisplayMode, label: 'Word', tooltip: 'Word mode' },
+              { id: 'word-image' as DisplayMode, label: 'Word+Pic', tooltip: 'Word ↔ Image mode' },
+            ] as const).map(m => (
+              <button key={m.id} type="button" onClick={() => setDisplayMode(m.id)} aria-label={m.tooltip} aria-pressed={displayMode === m.id} title={m.tooltip}
+                className={`min-w-0 w-full rounded-md px-0.5 py-2 text-[10px] font-bold leading-none whitespace-nowrap transition-all sm:text-xs ${displayMode === m.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {displayMode === 'image' && imageThemes.length > 1 && (
+          <select aria-label="Memory Match image set" title="Change image set" value={availableThemeId} onChange={event => setThemeId(event.target.value)} className="h-9 max-w-full shrink-0 rounded-lg border border-violet-200 bg-background px-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
+            {imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+          </select>
+        )}
         <HintButton
           used={tipsUsed}
           canRequest={!lockBoard && (tipsUsed < MAX_TIPS || canEarnExtraTip)}

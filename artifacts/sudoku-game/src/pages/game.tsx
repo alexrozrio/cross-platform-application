@@ -16,6 +16,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useGameTimer } from "@/hooks/use-game-logic";
 import { useImageTheme } from "@/hooks/use-image-theme";
+import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { useFontSize } from "@/hooks/use-font-size";
 import { ThemeIcon } from "@/components/theme-icons";
 import { Button } from "@/components/ui/button";
@@ -406,7 +407,9 @@ export default function Game({ id }: { id: string }) {
   };
 
   const { profileId } = useAuth();
-  const { themeId } = useImageTheme();
+  const { themeId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some((theme) => theme.id === themeId) ? themeId : imageThemes[0]?.id ?? "shapes";
   const { fontSizeId } = useFontSize();
 
   const { data: profile } = useGetProfile(profileId as number);
@@ -2087,6 +2090,7 @@ export default function Game({ id }: { id: string }) {
       />
       {/* Top controls — single line */}
       <GameActionBar placement="primary" className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60 text-xs">
+        {mode === "image" && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-8 max-w-32 shrink-0 rounded-lg border border-sky-200 bg-background px-2 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
 
         <Button
           variant="ghost"
