@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { useImageTheme } from '@/hooks/use-image-theme';
+import { useUnlockedImageThemes } from '@/hooks/use-unlocked-items';
 import { usePageMeta } from '@/components/page-meta';
 import { useCreateGame, useGetProfile, customFetch, generatePuzzle } from '@workspace/api-client-react';
 import { generateOfflinePuzzle } from '@/lib/sudoku-generator';
@@ -106,7 +107,9 @@ export default function SudokuHome({
   ) as GridSize;
   const [difficulty, setDifficulty] = useState<Difficulty>(bookmarkedDifficulty ?? getLastPlayedDifficulty);
   const [gridSize, setGridSize] = useState<GridSize>(initialSize);
-  const { themeId } = useImageTheme();
+  const { themeId, setThemeId } = useImageTheme();
+  const { imageThemes } = useUnlockedImageThemes(profileId);
+  const availableThemeId = imageThemes.some(theme => theme.id === themeId) ? themeId : imageThemes[0]?.id ?? 'shapes';
   const [infoModal, setInfoModal] = useState<InfoModal>(null);
 
   const { data: profile } = useGetProfile(profileId as number);
@@ -359,7 +362,7 @@ export default function SudokuHome({
     updateBookmarkUrl(gridSize, value, mode);
   };
 
-  const activeTheme = IMAGE_THEMES.find(t => t.id === themeId) ?? IMAGE_THEMES[0];
+  const activeTheme = IMAGE_THEMES.find(t => t.id === availableThemeId) ?? IMAGE_THEMES[0];
 
   // Determine grid column layout based on number of options
   const getGridCols = () => {
@@ -553,7 +556,7 @@ export default function SudokuHome({
                      selectedMode === 'image' ? 'border-primary bg-primary text-primary-foreground' : 'border-sky-200/80 bg-white/50 hover:border-sky-400 dark:border-sky-800/60 dark:bg-slate-950/20',
                   ].join(' ')}
                 >
-                  <ThemeIcon themeId={themeId} value={1} size={12} /> {activeTheme.name}
+                  <ThemeIcon themeId={availableThemeId} value={1} size={12} /> {activeTheme.name}
                 </button>
               )}
               {availableModes.includes('image') && (
@@ -563,10 +566,11 @@ export default function SudokuHome({
               )}
             </div>
             {selectedMode === 'image' && availableModes.includes('image') && (
-              <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-2 dark:border-sky-800/50 dark:bg-slate-950/20" aria-hidden="true">
-                {[1, 2, 3, 4, 5, 6].map((value) => (
-                  <ThemeIcon key={value} themeId={themeId} value={value} size={22} />
-                ))}
+              <div className="mt-2 space-y-2">
+                <div className="flex items-center justify-center gap-1.5 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-2 dark:border-sky-800/50 dark:bg-slate-950/20" aria-hidden="true">
+                  {[1, 2, 3, 4, 5, 6].map((value) => <ThemeIcon key={value} themeId={availableThemeId} value={value} size={22} />)}
+                </div>
+                {imageThemes.length > 1 && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={event => setThemeId(event.target.value)} className="h-9 w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold text-foreground dark:border-sky-800">{imageThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
               </div>
             )}
           </div>

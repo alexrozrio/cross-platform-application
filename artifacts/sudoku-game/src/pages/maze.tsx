@@ -24,7 +24,7 @@ import { appShareUrlForPath } from "@/lib/app-links";
 import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import { toast } from "sonner";
-import { applyMazeDrag, createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, mazeSolutionPath, moveMazePlayer, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
+import { createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, mazeSolutionPath, moveMazePlayer, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
 import { recordMazeCompletion } from "@/lib/maze-stats";
 import type { MazeChallengeDetail } from "@/lib/challenge-shared";
 import { useImageTheme } from "@/hooks/use-image-theme";
@@ -58,6 +58,34 @@ type MazeReward = { points: number; xpEarned: number; gemsEarned: number; score:
 
 function isDifficulty(value: unknown): value is MazeDifficulty {
   return typeof value === "string" && MAZE_DIFFICULTIES.includes(value as MazeDifficulty);
+}
+
+function cellsAlongTrace(from: number, to: number, size: number): number[] {
+  let col = from % size;
+  let row = Math.floor(from / size);
+  const targetCol = to % size;
+  const targetRow = Math.floor(to / size);
+  const deltaCol = Math.abs(targetCol - col);
+  const deltaRow = Math.abs(targetRow - row);
+  const stepCol = col < targetCol ? 1 : -1;
+  const stepRow = row < targetRow ? 1 : -1;
+  let error = deltaCol - deltaRow;
+  const path: number[] = [];
+
+  while (col !== targetCol || row !== targetRow) {
+    const twiceError = 2 * error;
+    if (twiceError > -deltaRow && col !== targetCol) {
+      error -= deltaRow;
+      col += stepCol;
+      path.push(row * size + col);
+    }
+    if (twiceError < deltaCol && row !== targetRow) {
+      error += deltaCol;
+      row += stepRow;
+      path.push(row * size + col);
+    }
+  }
+  return path;
 }
 
 function loadSaved(): MazeSession | null {
@@ -144,7 +172,7 @@ export default function MazePage() {
   activeSessionRef.current = session;
   const mazeBoardRef = React.useRef<HTMLDivElement | null>(null);
   const [mazeBoardWidth, setMazeBoardWidth] = React.useState(320);
-  const dragRef = React.useRef<{ anchorX: number; anchorY: number; threshold: number } | null>(null);
+  const dragRef = React.useRef<{ lastX: number; lastY: number } | null>(null);
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
   useInterstitialAfterGame(Boolean(session && runFinished), Boolean(session && started && !runFinished));
 
@@ -386,22 +414,40 @@ export default function MazePage() {
     }
   }, [runFinished, paused, sounds, profileId, elapsed, finishRound]);
 
-  const applyDrag = (clientX: number, clientY: number) => {
+  const applyTrace = (clientX: number, clientY: number) => {
     const drag = dragRef.current;
     const current = activeSessionRef.current;
-    if (!drag || !current || finishedRef.current || paused) return;
-    const result = applyMazeDrag(current.state, drag, clientX, clientY);
-    drag.anchorX = result.anchorX;
-    drag.anchorY = result.anchorY;
-    if (!result.moved) return;
-    sounds.click();
-    setStarted(true);
-    const nextSession = { ...current, state: result.state };
-    activeSessionRef.current = nextSession;
-    setSession(nextSession);
-    if (result.won) {
-      sounds.note();
-      finishRound(nextSession, true);
+    const board = mazeBoardRef.current;
+    if (!drag || !current || !board || finishedRef.current || paused) return;
+    const rect = board.getBoundingClientRect();
+    const size = current.state.puzzle.size;
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const cellAt = (x: number, y: number) => {
+      const col = Math.max(0, Math.min(size - 1, Math.floor(((x - rect.left) / rect.width) * size)));
+      const row = Math.max(0, Math.min(size - 1, Math.floor(((y - rect.top) / rect.height) * size)));
+      return row * size + col;
+    };
+    const fromCell = cellAt(drag.lastX, drag.lastY);
+    const toCell = cellAt(clientX, clientY);
+    drag.lastX = clientX;
+    drag.lastY = clientY;
+
+    for (const target of cellsAlongTrace(fromCell, toCell, size)) {
+      const active = activeSessionRef.current;
+      if (!active || active.state.won || finishedRef.current) break;
+      const path = active.state.path;
+      if (path.length > 1 && path[path.length - 2] === target) {
+        undo();
+        continue;
+      }
+      const delta = target - active.state.player;
+      const direction: MazeDirection | null = delta === -size ? "north"
+        : delta === size ? "south"
+          : delta === 1 && Math.floor(target / size) === Math.floor(active.state.player / size) ? "east"
+            : delta === -1 && Math.floor(target / size) === Math.floor(active.state.player / size) ? "west" : null;
+      if (!direction) continue;
+      if (!mazeCanMove(active.state.puzzle, active.state.player, direction)) break;
+      move(direction);
     }
   };
   const handleBoardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -412,17 +458,18 @@ export default function MazePage() {
     const rect = board.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     const size = current.state.puzzle.size;
-    const cellSize = Math.min(rect.width, rect.height) / size;
-    const threshold = Math.max(18, Math.min(32, cellSize * 0.65));
-    dragRef.current = { anchorX: t.clientX, anchorY: t.clientY, threshold };
+    const col = Math.max(0, Math.min(size - 1, Math.floor(((t.clientX - rect.left) / rect.width) * size)));
+    const row = Math.max(0, Math.min(size - 1, Math.floor(((t.clientY - rect.top) / rect.height) * size)));
+    if (row * size + col !== current.state.player) return;
+    dragRef.current = { lastX: t.clientX, lastY: t.clientY };
   };
   const handleBoardTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
-    if (t) applyDrag(t.clientX, t.clientY);
+    if (t) applyTrace(t.clientX, t.clientY);
   };
   const handleBoardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.changedTouches[0];
-    if (t) applyDrag(t.clientX, t.clientY);
+    if (t) applyTrace(t.clientX, t.clientY);
     dragRef.current = null;
   };
   const handleBoardTouchCancel = () => {
@@ -540,7 +587,7 @@ export default function MazePage() {
           <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="mt-3 h-9 w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold text-foreground">
             {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
           </select>
-          <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="mt-4 h-9 w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select><div className="mt-2 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose maze player icon">
+          <div className="mt-2 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose maze player icon">
             {imageTheme.symbols.slice(0, 8).map((_, index) => {
               const value = index + 1;
               const selected = playerIconValue === value;
@@ -568,7 +615,7 @@ export default function MazePage() {
           </div>
           <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
             <h3 className="mb-2 font-semibold text-foreground">How to play</h3>
-            <p>Move through open passages from the green start to the red exit. Swipe or drag in a direction to keep moving through open corridors, slide back to undo a wrong turn, or use the arrow keys, WASD, or the on-screen controls. Find the shortest route for a better score.</p>
+            <p>Move from the green start to the red exit. On a touch screen, press the animal and trace through open passages; it follows your finger and stops when you lift. Trace backward along your route to erase it and move back. You can also use the arrow keys, WASD, or the direction pad.</p>
           </div>
         </aside>
       </div>
@@ -603,6 +650,9 @@ export default function MazePage() {
             </button>;
           })}
         </div>
+        <select aria-label="Maze icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-9 w-full rounded-lg border border-teal-200 bg-background px-2 text-xs font-semibold text-foreground">
+          {imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+        </select>
         <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Choose an animal and start a new maze">
           {imageTheme.symbols.slice(0, 8).map((_, index) => {
             const value = index + 1;
@@ -661,6 +711,7 @@ export default function MazePage() {
             const isStart = index === state.puzzle.start;
             const isExit = index === state.puzzle.exit;
             const isPlayer = index === state.player;
+            const isTraveled = state.path.includes(index);
             const isHint = hintPath?.has(index);
             return <div
               key={index}
@@ -669,7 +720,8 @@ export default function MazePage() {
               className={`grid aspect-square min-h-0 min-w-0 place-items-center text-[10px] sm:text-sm ${
                 isPlayer ? "bg-slate-900" :
                   isStart ? "bg-emerald-400 text-emerald-950" :
-                    isExit ? "bg-rose-400 text-rose-950" :
+                      isExit ? "bg-rose-400 text-rose-950" :
+                      isTraveled ? "bg-teal-800/75" :
                       isHint ? "bg-amber-200/70 dark:bg-amber-500/50" : "bg-slate-900"
               }`}
               style={{
@@ -715,7 +767,7 @@ export default function MazePage() {
           })}
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Swipe or drag in a direction to keep moving through open corridors (slide back to undo), or use arrow keys, WASD, or the direction pad."}</p>
+      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Touch the animal and trace your route; lift to stop, or trace backward to erase and return. Use arrow keys, WASD, or the direction pad on desktop."}</p>
     </section>}
 
     <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>
@@ -731,7 +783,7 @@ export default function MazePage() {
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle className="flex items-center gap-2"><Keyboard className="h-5 w-5 text-teal-600" /> Controls</DialogTitle></DialogHeader>
         <div className="space-y-3 text-sm text-muted-foreground">
-          <p><Keyboard className="mr-1 inline h-4 w-4" /> Swipe or drag in a direction to keep moving through open passages; slide back along your route to undo a wrong turn. You can also use the arrow keys, WASD, or the on-screen direction pad.</p>
+          <p><Keyboard className="mr-1 inline h-4 w-4" /> On touch screens, press the animal and trace along open passages. It follows your finger, stops when you lift, and retraces backward when you move back over your route. You can also use the arrow keys, WASD, or the on-screen direction pad.</p>
           <p>Undo reverses your last step; reset restarts the same maze. Pause freezes the timer, and hints briefly highlight the solution route.</p>
         </div>
       </DialogContent>

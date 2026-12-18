@@ -1754,6 +1754,7 @@ export default function Game({ id }: { id: string }) {
                       )}
                     </button>
                   ))}
+                  {newMode === "image" && imageThemes.length > 1 && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-9 max-w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold text-foreground dark:border-sky-800">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
                 </div>
               </div>
             )}
@@ -1894,6 +1895,7 @@ export default function Game({ id }: { id: string }) {
                       )}
                     </button>
                   ))}
+                  {newMode === "image" && imageThemes.length > 1 && <select aria-label="Sudoku icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-9 max-w-full rounded-lg border border-sky-200 bg-background px-2 text-xs font-semibold text-foreground dark:border-sky-800">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
                 </div>
               </div>
             )}

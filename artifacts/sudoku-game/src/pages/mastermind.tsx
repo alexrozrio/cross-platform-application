@@ -919,7 +919,7 @@ export default function MastermindPage() {
               <span className="font-semibold text-muted-foreground">{selectedSlot !== null ? "Pick a replacement peg" : "Pick a peg"}</span>
               <span className="text-[11px] text-muted-foreground">{selectedSlot !== null && game.state.draft.length > 0 ? `Editing peg ${selectedSlot + 1}` : `${game.state.draft.length}/${game.state.codeLength} placed`}</span>
             </div>
-            <div className="mx-auto w-full overflow-x-auto overscroll-x-contain rounded-2xl border bg-background/70 p-1.5 sm:max-w-[462px] sm:p-2.5">
+            <div className="mx-auto w-full overflow-x-auto overscroll-x-contain rounded-2xl border bg-background/70 p-1.5 sm:max-w-[414px] sm:p-2.5">
               <div className="flex w-max flex-nowrap gap-1.5 sm:gap-2">
                 {symbols.map((def) => {
                   const label = labelForSymbol(activeVariant, def);
@@ -983,12 +983,12 @@ export default function MastermindPage() {
             <HintButton used={game.state.hintsUsed} canRequest={hint.canRequest && canUseHintNow} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
             <GameSoundToggle sounds={sounds} />
-            {game.variant === "icons" && <select aria-label="Mastermind icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-8 max-w-28 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
             {game.state.status === "playing" && (
               <select aria-label="Peg style" title="Changing peg style starts a new game" value={game.variant} onChange={(event) => { const next = event.target.value as MastermindVariant; if (game.dailyDate || game.challengeId) startGame(game.difficulty, next, game.dailyDate, game.seed, game.gameId, game.challengeId); else startGame(game.difficulty, next); }} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {MASTERMIND_VARIANT_IDS.map((id) => <option key={id} value={id}>{MASTERMIND_VARIANTS[id].label}</option>)}
               </select>
             )}
+            {game.variant === "icons" && <select aria-label="Mastermind icon set" value={availableThemeId} onChange={(event) => setThemeId(event.target.value)} className="h-8 max-w-28 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Level" title="Changing level starts a new game" value={game.difficulty} onChange={(event) => startGame(event.target.value as MastermindDifficulty, game.variant)} className="h-8 shrink-0 rounded-lg border border-rose-200 bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-rose-400 dark:border-rose-800">
                 {availableDifficulties.map((id) => <option key={id} value={id}>{MASTERMIND_LEVELS[id].label}</option>)}

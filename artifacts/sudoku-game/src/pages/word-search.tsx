@@ -87,6 +87,7 @@ export default function WordSearchPage() {
   const { themeId: iconSetId, setThemeId } = useImageTheme();
   const { imageThemes } = useUnlockedImageThemes(profileId);
   const availableThemeId = imageThemes.some((theme) => theme.id === iconSetId) ? iconSetId : imageThemes[0]?.id ?? "shapes";
+  const availableWordThemes = WORD_SEARCH_THEMES.filter((theme) => !theme.id.startsWith("icon-") || imageThemes.some((imageTheme) => imageTheme.id === theme.id.slice("icon-".length)));
   const sounds = useSound(profile?.soundEnabled);
   const gameMode = profile?.gameMode ?? "4all";
   const availableDifficulties = DIFFICULTIES.filter(({ id }) =>
@@ -98,7 +99,7 @@ export default function WordSearchPage() {
     Boolean(game && game.found.length === game.puzzle.words.length),
     Boolean(game && game.found.length < game.puzzle.words.length),
   );
-  const [selectedTheme, setSelectedTheme] = React.useState<WordSearchTheme>(() => wordSearchThemeForIconSet(iconSetId) ?? "animals");
+  const [selectedTheme, setSelectedTheme] = React.useState<WordSearchTheme>(() => wordSearchThemeForIconSet(availableThemeId) ?? "animals");
   const [selected, setSelected] = React.useState<number[]>([]);
   const [dragStart, setDragStart] = React.useState<number | null>(null);
   const [elapsed, setElapsed] = React.useState(0);
@@ -138,8 +139,14 @@ export default function WordSearchPage() {
 
   React.useEffect(() => {
     if (game || userSelectedThemeRef.current) return;
-    setSelectedTheme(wordSearchThemeForIconSet(iconSetId) ?? "animals");
-  }, [iconSetId, game]);
+    setSelectedTheme(wordSearchThemeForIconSet(availableThemeId) ?? "animals");
+  }, [availableThemeId, game]);
+
+  React.useEffect(() => {
+    if (availableWordThemes.some((theme) => theme.id === selectedTheme)) return;
+    const preferred = wordSearchThemeForIconSet(availableThemeId);
+    setSelectedTheme(preferred && availableWordThemes.some((theme) => theme.id === preferred) ? preferred : "animals");
+  }, [availableWordThemes, availableThemeId, selectedTheme]);
 
   React.useEffect(() => {
     if (!game || game.found.length === game.puzzle.words.length) return;
@@ -488,7 +495,7 @@ export default function WordSearchPage() {
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Theme</span>
             <select value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="w-full rounded-lg border border-violet-200 bg-background px-3 py-2.5 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-              {WORD_SEARCH_THEMES.map((option) => <option key={option.id} value={option.id}>{option.emoji} {option.label}</option>)}
+              {availableWordThemes.map((option) => <option key={option.id} value={option.id}>{option.emoji} {option.label}</option>)}
             </select>
           </label>
           <fieldset>
@@ -594,13 +601,12 @@ export default function WordSearchPage() {
               })}
             </div>
 
-            <label className="block text-xs font-semibold text-violet-700 dark:text-violet-300">Icon set<select aria-label="Word Search icon set" value={availableThemeId} onChange={(event) => { const nextId = event.target.value; setThemeId(nextId); const mapped = wordSearchThemeForIconSet(nextId); if (mapped) { userSelectedThemeRef.current = true; setSelectedTheme(mapped); } }} className="mt-1 h-9 w-full rounded-lg border border-violet-200 bg-background px-2 text-xs font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select></label>
             {/* Word theme options, then samples — below level selection */}
             <div className="relative z-10 mt-3 space-y-2 rounded-xl border border-violet-200/70 bg-white/65 px-3 py-2.5 dark:border-violet-800/50 dark:bg-slate-950/20">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0"><label htmlFor="word-search-home-theme" className="block text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">Word theme</label><p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">Each theme has its own word list</p></div>
                 <select id="word-search-home-theme" value={selectedTheme} onChange={(event) => { userSelectedThemeRef.current = true; setSelectedTheme(event.target.value as WordSearchTheme); }} className="max-w-[11rem] rounded-lg border border-violet-200 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800 sm:px-3 sm:py-2 sm:text-sm">
-                  {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
+                  {availableWordThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
                 </select>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-1" aria-hidden="true">
@@ -754,7 +760,7 @@ export default function WordSearchPage() {
             {!game.dailyDate && !game.challengeId ? (
               <>
                 <select aria-label="Word theme" title="Changing options starts a new puzzle" value={game.theme} onChange={(event) => startGame(game.difficulty, event.target.value as WordSearchTheme)} className="h-8 max-w-[7rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
-                  {WORD_SEARCH_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
+                  {availableWordThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.emoji} {theme.label}</option>)}
                 </select>
                 <select aria-label="Difficulty" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as WordSearchDifficulty, game.theme)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-violet-400 dark:border-violet-800">
                   {availableDifficulties.map(({ id }) => <option key={id} value={id}>{WORD_SEARCH_LEVELS[id].label}</option>)}
