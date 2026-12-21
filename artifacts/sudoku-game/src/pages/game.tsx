@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { pickCompletionMessage } from "@/lib/completion-messages";
+import { pickCompletionMessage, type CompletionMessage } from "@/lib/completion-messages";
 import { getLevelFromXp } from "@/lib/levels";
 import gameFeatures from "@/config/game-features.json";
 import { sudokuGamePath, sudokuSetupPath } from "@/lib/sudoku-routes";
@@ -567,9 +567,12 @@ export default function Game({ id }: { id: string }) {
   // Ref holds a fresh snapshot fn every render — lets useCallback handlers call it
   // without stale-closure issues and without adding snapshot state to their deps.
   const pushHistoryRef = useRef<() => void>(() => {});
-  const [completionMessage, setCompletionMessage] = useState(() =>
-    pickCompletionMessage(game?.puzzle?.difficulty, game?.puzzle?.gridSize),
-  );
+  // Chosen exactly once at the moment of completion; refetches and revisits
+  // must never re-randomize it or the celebration text changes on screen.
+  const [completionMessage, setCompletionMessage] = useState<CompletionMessage>({
+    headline: "Well done!",
+    emoji: "🎉",
+  });
 
   const MAX_MISTAKES = 3;
   const MAX_HINTS = 2;
@@ -830,6 +833,7 @@ export default function Game({ id }: { id: string }) {
       if (game.status === "completed") {
         setGameResultVisible(true);
         setIsCompleted(true);
+        setCompletionMessage(pickCompletionMessage(game.puzzle?.difficulty, game.puzzle?.gridSize));
         setPointsEarned(game.points ?? null);
         setXpEarned(game.xpEarned ?? null);
         localStorage.removeItem(storageKeyGrid);
@@ -958,12 +962,11 @@ export default function Game({ id }: { id: string }) {
         sounds.complete();
         setGameResultVisible(true);
         setIsCompleted(true);
+        setCompletionMessage(pickCompletionMessage(game?.puzzle?.difficulty, game?.puzzle?.gridSize));
         if (offlineMode) {
           localStorage.removeItem(storageKeyGrid);
           localStorage.removeItem(storageKeyNotes);
           localStorage.removeItem(storageKeyElapsed);
-          const msg = pickCompletionMessage(game?.puzzle?.difficulty, game?.puzzle?.gridSize);
-          setCompletionMessage(msg);
           setPointsEarned(null);
 
           // An offline route has no server game ID. If the connection came
@@ -1090,8 +1093,6 @@ export default function Game({ id }: { id: string }) {
               setPointsEarned(pts);
               setXpEarned((data as { xpEarned?: number }).xpEarned ?? null);
               setIsPersonalBest((data as any).isPersonalBest === true);
-              const msg = pickCompletionMessage(game?.puzzle?.difficulty, game?.puzzle?.gridSize);
-              setCompletionMessage(msg);
               // Resolve the local score first, then keep the result current while the opponent plays.
               const refreshChallengeResult = async () => {
                 try {
