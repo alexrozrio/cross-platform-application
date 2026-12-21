@@ -2,33 +2,32 @@
 
 ## Product intent & audience
 
-- App involves Google account sign-in and a "play as guest" mode; likely a consumer-facing web app/game where sign-in is optional but encouraged.
-- Goal: reduce friction for returning users by detecting prior sign-in on the same device and prompting them to re-authenticate.
+- Consumer-facing game hub with multiple games (Sudoku, Memory Match, Jigsaw Puzzle are the first three).
+- Google account sign-in optional; guest mode ("play as guest") available. Returning users get a gentle re-auth prompt (see `.bolt/prompt` for details).
 
 ## Brand personality & voice
 
-- Tone is helpful and non-intrusive; prompts framed as a gentle "welcome back" nudge, not a gate.
+- Helpful, non-intrusive; prompts framed as gentle nudges, not gates.
 
 ## Visual design & UX direction
 
-- Uses a dialog/modal for the returning-user sign-in prompt (not a full-page interstitial).
-- Two clear options: "Sign in" (primary) and "Continue without signing in" (dismiss/secondary).
-- Prompt appears once per session to avoid nagging.
-- Modal pattern is the preferred approach for confirmation-style interactions.
+- Confirmation dialogs should be used sparingly; preferred pattern is immediate action without friction unless destructive.
+- Returning-user sign-in prompt uses a modal (not full-page interstitial), shown once per session, with primary "Sign in" and secondary "Continue without signing in".
+- UX principle established by user: behavior should be uniform across games — shared interactions (e.g. back button) should behave identically everywhere.
 
 ## Decisions, constraints & rationale
 
-- Existing auth infra: `useAuth` hook for sign-in state; `native-auth.ts` contains the Google sign-in mechanism.
-- App entry point includes a portal page used for sign-in routing/flow.
-- Returning-user detection via `localStorage` flag set on successful Google sign-in.
-- Prompt triggers when: flag exists in `localStorage` AND user is NOT currently signed in at app open.
-- Choosing "Sign in" reuses the existing Google sign-in flow (no new auth code path).
-- Choosing "Continue without signing in" dismisses modal and proceeds as guest.
-- Prompt suppressed after first show in a session (session-scoped guard prevents repeat prompts).
+- **Back-button confirmations removed from all games** (user decision for uniformity): Sudoku and Memory Match previously had back-button confirmation dialogs; Jigsaw never did. All now navigate back immediately.
+  - Sudoku: still marks game as abandoned in background (preserves resume-suppression behavior).
+  - Memory Match: back clears saved session (same as prior "Abandon Game" action).
+- In-game reset/new-game confirmations (e.g. rotate button in Sudoku) were deliberately left intact — user only requested back-button changes.
+- Auth infra: `useAuth` hook for sign-in state; `native-auth.ts` contains Google sign-in; portal page handles sign-in routing.
+- Returning-user detection: `localStorage` flag set on successful Google sign-in; prompt shows when flag exists AND user not signed in at app open; session-scoped guard prevents repeats.
+- Build noise: esbuild sourcemap notices from the component library appear on every build and are pre-existing/harmless; builds complete successfully (~194 pages).
 
 ## Open questions & assumptions
 
-- Assumption: `localStorage` is the correct persistence layer (no server-side device tracking required).
-- Assumption: "signed in earlier on this device" is satisfied by a local flag rather than per-device account binding.
-- Unverified: whether the app has other sign-in methods beyond Google that should also be tracked.
-- Unverified: exact modal component library/styling conventions (build passed but visual details not confirmed).
+- Assumption: `localStorage` is sufficient for returning-user detection (no server-side device tracking).
+- Unverified: whether other sign-in methods beyond Google exist and should be tracked.
+- Unverified: exact modal component library/styling conventions.
+- Unverified: whether future games should follow the "no back-button confirmation" pattern by default (likely yes, per uniformity decision).

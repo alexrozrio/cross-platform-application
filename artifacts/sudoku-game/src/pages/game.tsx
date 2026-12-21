@@ -552,7 +552,6 @@ export default function Game({ id }: { id: string }) {
     challengerUsername: string; challengedUsername: string;
     challengerPoints: number | null; challengedPoints: number | null;
   }>(null);
-  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const [showNewGameDialog, setShowNewGameDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [showHelpDialog, setShowHelpDialog] = useState(false);
@@ -2086,7 +2085,13 @@ export default function Game({ id }: { id: string }) {
         title="Sudoku"
         subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Fill the grid using logic"}
         backLabel="Back"
-        onBack={() => setShowLeaveDialog(true)}
+        onBack={() => {
+          try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
+          if (!offlineMode && gameId > 0) {
+            customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+          }
+          setLocation("/sudoku");
+        }}
         gameId="sudoku"
         onHelp={() => setShowHelpDialog(true)}
         className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
@@ -2106,34 +2111,6 @@ export default function Game({ id }: { id: string }) {
           {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </Button>
       </GameActionBar>
-
-      {/* Leave-game confirmation dialog */}
-      <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Leave this game?</DialogTitle>
-            <DialogDescription>
-               Leaving abandons this game. You won’t be able to resume it from the game screen.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-            <Button variant="outline" className="flex-1" onClick={() => setShowLeaveDialog(false)}>
-              Keep Playing
-            </Button>
-            <Button className="flex-1" onClick={() => {
-              // Mark locally as abandoned so the home screen suppresses
-              // the resume banner even if the API call hasn't landed yet.
-              try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
-              // Fire abandon in the background — don't await so navigation
-              // is instant on mobile. Home screen will retry if it fails.
-              if (!offlineMode) customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
-              setLocation("/sudoku");
-            }}>
-              Leave Game
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Reset confirmation dialog */}
       <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>

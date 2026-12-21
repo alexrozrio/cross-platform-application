@@ -388,7 +388,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     elapsed: number;
     flips: number;
   }>({ gameId: null, elapsed: 0, flips: 0 });
-  const [showAbandonConfirm, setShowAbandonConfirm] = useState(false);
   const restoredRef = useRef(false);
 
   const STORAGE_KEY = 'brain-games-memory-session';
@@ -1443,35 +1442,14 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         title="Memory Match"
         subtitle={profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
         backLabel="Back"
-        onBack={() => setShowAbandonConfirm(true)}
+        onBack={() => {
+          if (!hasSpecialGameQuery) localStorage.removeItem('brain-games-memory-session');
+          setPhase('setup');
+        }}
         gameId="memory"
         onHelp={() => setInfoModal('rules')}
         className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
       />
-      {/* Abandon game confirmation */}
-      <Dialog open={showAbandonConfirm} onOpenChange={setShowAbandonConfirm}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Abandon this game?</DialogTitle>
-            <DialogDescription>
-              You have {matchedCount} of {totalPairs} pairs matched. Your progress will be lost if you go back to setup.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
-            <Button variant="outline" className="flex-1" onClick={() => setShowAbandonConfirm(false)}>
-              Keep Playing
-            </Button>
-            <Button variant="destructive" className="flex-1" onClick={() => {
-              if (!hasSpecialGameQuery) localStorage.removeItem('brain-games-memory-session');
-              setShowAbandonConfirm(false);
-              setPhase('setup');
-            }}>
-              Abandon Game
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       {/* Reset / new-game confirmation */}
       <AlertDialog open={!!pendingAction} onOpenChange={(open) => { if (!open) setPendingAction(null); }}>
         <AlertDialogContent className="max-w-sm">
