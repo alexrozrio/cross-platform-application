@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Shuffle, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -20,7 +20,7 @@ import {
   createColorBallsBoard,
   colorBallsGroupAt, clearColorBallsGroup, colorBallsFallOffsets, colorBallsHasMoves,
   colorBallsRemaining, colorBallsTotal, colorBallsProgress,
-  colorBallsGroupScore, colorBallsFindHint, colorBallsPoints,
+  colorBallsGroupScore, colorBallsFindHint, colorBallsPoints, shuffleColorBallsBoard,
   COLOR_BALLS_LEVELS, COLOR_BALLS_DIFFICULTIES, COLOR_BALLS_PALETTE, COLOR_BALLS_COMPLETION_BONUS,
   COLOR_BALLS_PAR_MOVES,
   type ColorBallsDifficulty, type ColorBallsBoard,
@@ -39,6 +39,7 @@ import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 
 const SAVE_KEY = "brain-games-color-balls-session";
+const SHUFFLE_LIMIT = 2;
 const MOVE_PREVIEW_MS = 400;
 const MOVE_FADE_MS = 180;
 const FALL_ANIMATION_MS = 540;
@@ -46,7 +47,7 @@ const FALL_ANIMATION_MS = 540;
 type ColorBallsReward = { points: number; xpEarned: number; gemsEarned: number; moves: number; score: number; won?: boolean; isPersonalBest?: boolean; offline?: boolean };
 type ColorBallsChallengeResult = { id: number; status: string; challengerId: number; challengedId: number; winnerId: number | null; challengerUsername: string; challengedUsername: string; challengerPoints: number | null; challengedPoints: number | null; challengerScore: number | null; challengedScore: number | null; challengerWon: boolean | null; challengedWon: boolean | null; challengerElapsedSeconds: number | null; challengedElapsedSeconds: number | null };
 
-type Snapshot = { cells: number[]; moves: number; clearedBalls: number; baseScore: number };
+type Snapshot = { cells: number[]; moves: number; clearedBalls: number; baseScore: number; shufflesUsed: number };
 
 type SavedGame = {
   difficulty: ColorBallsDifficulty;
@@ -62,6 +63,7 @@ type SavedGame = {
   dailyDate?: string;
   challengeId?: number;
   hintsUsed?: number;
+  shufflesUsed?: number;
 };
 
 function cleanCells(cells: unknown, count: number): number[] | null {
@@ -96,6 +98,7 @@ function loadSaved(): SavedGame | null {
               moves: Number.isFinite(snap.moves) ? Math.max(0, Math.floor(snap.moves as number)) : 0,
               clearedBalls: Number.isFinite(snap.clearedBalls) ? Math.max(0, Math.floor(snap.clearedBalls as number)) : 0,
               baseScore: Number.isFinite(snap.baseScore) ? Math.max(0, Math.floor(snap.baseScore as number)) : 0,
+              shufflesUsed: Number.isFinite(snap.shufflesUsed) ? Math.max(0, Math.floor(snap.shufflesUsed as number)) : 0,
             };
           })
           .filter((s): s is Snapshot => Boolean(s))
@@ -115,6 +118,7 @@ function loadSaved(): SavedGame | null {
       ...(typeof raw.dailyDate === "string" ? { dailyDate: raw.dailyDate } : {}),
       ...(typeof raw.challengeId === "number" ? { challengeId: raw.challengeId } : {}),
       hintsUsed: Number.isFinite(raw.hintsUsed) ? Math.max(0, Math.floor(raw.hintsUsed as number)) : 0,
+      shufflesUsed: Number.isFinite(raw.shufflesUsed) ? Math.max(0, Math.floor(raw.shufflesUsed as number)) : 0,
     };
   } catch { return null; }
 }
@@ -375,6 +379,7 @@ export default function ColorBallsPage() {
       moves: sourceGame.moves,
       clearedBalls: sourceGame.clearedBalls,
       baseScore: sourceGame.baseScore,
+      shufflesUsed: sourceGame.shufflesUsed ?? 0,
     };
     const gained = colorBallsGroupScore(result.cleared);
     const next: SavedGame = {
@@ -399,14 +404,18 @@ export default function ColorBallsPage() {
     setStarted(true);
     setGame(next);
     const finishDelay = hasMotion ? FALL_ANIMATION_MS + 220 : MOVE_FADE_MS + 180;
-    if (colorBallsRemaining(result.board) === 0) {
+    const remainingCount = colorBallsRemaining(result.board);
+    const movesLeft = colorBallsHasMoves(result.board);
+    if (remainingCount === 0) {
       sounds.note();
       if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
       winTimerRef.current = window.setTimeout(() => finishRound(next, true), finishDelay);
-    } else if (!colorBallsHasMoves(result.board)) {
+    } else if (!movesLeft && ((next.shufflesUsed ?? 0) >= SHUFFLE_LIMIT || remainingCount < 2)) {
       sounds.click();
       if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
       winTimerRef.current = window.setTimeout(() => finishRound(next, false), finishDelay);
+    } else if (!movesLeft) {
+      toast.info(`No moves left — ${SHUFFLE_LIMIT - (next.shufflesUsed ?? 0)} shuffle${SHUFFLE_LIMIT - (next.shufflesUsed ?? 0) === 1 ? "" : "s"} left. Use Shuffle or End run.`, { duration: 3200 });
     }
   };
 
@@ -448,6 +457,7 @@ export default function ColorBallsPage() {
       moves: last.moves,
       clearedBalls: last.clearedBalls,
       baseScore: last.baseScore,
+      shufflesUsed: last.shufflesUsed,
       history: current.history.slice(0, -1),
     });
     setHintCells([]);
@@ -462,6 +472,30 @@ export default function ColorBallsPage() {
     const fresh = createColorBallsBoard(current.difficulty, current.seed);
     setGame({ ...current, board: fresh, moves: 0, clearedBalls: 0, baseScore: 0, history: [] });
     setHintCells([]);
+  };
+
+  const shuffleBalls = () => {
+    const current = game;
+    if (!current || runFinished || paused || moveBusyRef.current) return;
+    if ((current.shufflesUsed ?? 0) >= SHUFFLE_LIMIT) {
+      toast.info(`No shuffles left — ${SHUFFLE_LIMIT} per game.`);
+      return;
+    }
+    cancelPendingMove();
+    clearFallAnimation();
+    sounds.click();
+    const shuffled = shuffleColorBallsBoard(current.board);
+    if (shuffled === current.board) return;
+    const snapshot: Snapshot = {
+      cells: current.board.cells.slice(),
+      moves: current.moves,
+      clearedBalls: current.clearedBalls,
+      baseScore: current.baseScore,
+      shufflesUsed: current.shufflesUsed ?? 0,
+    };
+    setGame({ ...current, board: shuffled, shufflesUsed: (current.shufflesUsed ?? 0) + 1, history: [...current.history.slice(-199), snapshot] });
+    setHintCells([]);
+    toast.success("Board shuffled — find new matches!", { duration: 2200 });
   };
 
   const togglePause = () => {
@@ -487,12 +521,28 @@ export default function ColorBallsPage() {
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
   React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
+  // Safety net for resumed saves: a deadlocked board with no shuffles left
+  // (or too few balls to shuffle) ends the run even without a fresh move.
+  React.useEffect(() => {
+    const current = game;
+    if (!current || runFinished || paused || fallFrom) return;
+    const remainingCount = colorBallsRemaining(current.board);
+    if (remainingCount === 0 || colorBallsHasMoves(current.board)) return;
+    if ((current.shufflesUsed ?? 0) < SHUFFLE_LIMIT && remainingCount >= 2) return;
+    const timer = window.setTimeout(() => {
+      const latest = activeGameRef.current;
+      if (latest && !finishedRef.current) finishRound(latest, false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [game, runFinished, paused, fallFrom, finishRound]);
+
   React.useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!game || runFinished) return;
       const key = event.key.toLowerCase();
       if (key === "z" || key === "u") undoMove();
       else if (key === "r") resetBoard();
+      else if (key === "s") shuffleBalls();
       else if (key === "p") togglePause();
     };
     window.addEventListener("keydown", handler);
@@ -510,7 +560,7 @@ export default function ColorBallsPage() {
     const board = createColorBallsBoard(level, boardSeed);
     const nextGame: SavedGame = {
       difficulty: level, seed: boardSeed, board,
-      moves: 0, clearedBalls: 0, baseScore: 0, history: [],
+      moves: 0, clearedBalls: 0, baseScore: 0, history: [], shufflesUsed: 0,
       elapsed: 0, savedAt,
       ...(dailyDate ? { dailyDate } : {}), ...(existingGameId ? { gameId: existingGameId } : {}), ...(challengeId ? { challengeId } : {}),
     };
@@ -628,7 +678,6 @@ export default function ColorBallsPage() {
     const cfg = COLOR_BALLS_LEVELS[game.difficulty];
     const won = colorBallsRemaining(game.board) === 0;
     const bonus = won ? COLOR_BALLS_COMPLETION_BONUS[game.difficulty] : 0;
-    const finalScore = game.baseScore + bonus;
     const total = colorBallsTotal(game.board);
     const parMoves = COLOR_BALLS_PAR_MOVES[game.difficulty];
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
@@ -640,7 +689,7 @@ export default function ColorBallsPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔴"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Color Balls" : "Color Balls"} {won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Board cleared!" : "No more moves"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.moves.toLocaleString()} moves · {game.clearedBalls}/{total} balls cleared · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.moves.toLocaleString()} moves · {game.clearedBalls}/{total} balls cleared</p>
           {bonus > 0 && <p className="text-sm font-semibold text-primary-foreground/90">✨ Full-clear bonus +{bonus.toLocaleString()}</p>}
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily board</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
@@ -674,11 +723,10 @@ export default function ColorBallsPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Move, label: "Moves", value: `${game.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Par moves", value: `${parMoves}` },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-rose-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
@@ -897,6 +945,7 @@ export default function ColorBallsPage() {
             ]}
           >
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={shuffleBalls} disabled={paused || remaining < 2 || (game.shufflesUsed ?? 0) >= SHUFFLE_LIMIT} aria-label={`Shuffle remaining balls, ${SHUFFLE_LIMIT - (game.shufflesUsed ?? 0)} left`} title={`Shuffle remaining balls (${SHUFFLE_LIMIT - (game.shufflesUsed ?? 0)} left)`}><Shuffle className="h-4 w-4" /><span className="hidden sm:inline">Shuffle{(game.shufflesUsed ?? 0) > 0 ? ` ${SHUFFLE_LIMIT - (game.shufflesUsed ?? 0)}` : ""}</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2.5 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.hintsUsed ?? 0} canRequest={hint.canRequest} isShowingRewardedTip={hint.isShowingRewardedTip} canShowRewardedTip={hint.canShowRewardedTip} onClick={hint.requestHint} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={togglePause} aria-label={paused ? "Resume" : "Pause"}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}<span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></Button>
@@ -917,7 +966,7 @@ export default function ColorBallsPage() {
               ? "Game paused — resume when ready"
               : selectedCells.length >= 2
                 ? `Selected ${selectedCells.length} balls — popping for +${colorBallsGroupScore(selectedCells.length)} points`
-                : `Tap a group of 2+ same-color balls to pop it · ${remaining} balls left · Z undo · R reset`}
+                : `Tap a group of 2+ same-color balls to pop it · ${remaining} balls left · Z undo · S shuffle · R reset`}
           </p>
         </section>}
       </section>
@@ -946,8 +995,8 @@ export default function ColorBallsPage() {
               "Tap any connected group of two or more same-color balls (up, down, left, right) to clear it.",
               "After a pop, balls above fall down and empty columns slide left — leaving gaps only in the bottom-left packing.",
               "A group of n balls scores n × (n − 1) points. Clear every ball for a big completion bonus.",
-              "When no adjacent same-color pair remains, the round ends automatically. Lone balls can stay behind — they just can't be cleared.",
-              "Undo (Z) and reset (R) are always available while the board is live.",
+              "When no adjacent same-color pair remains, shuffle the remaining balls (2 per game) or end the run. If you're out of shuffles, the run ends automatically.",
+              "Undo (Z), shuffle (S), and reset (R) are always available while the board is live.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/10 text-xs font-bold text-rose-700 dark:text-rose-300">{index + 1}</span>
@@ -973,6 +1022,7 @@ export default function ColorBallsPage() {
                 ["Tap a ball", "Clears its connected same-color group (2+ balls)"],
                 ["Undo button", "Reverses the last pop"],
                 ["Hint button", "Highlights the largest available group"],
+                ["Shuffle button", "Re-deals remaining balls (2 per game)"],
                 ["Reset button", "Restarts the same seeded board"],
                 ["Pause button", "Freezes the timer while you think"],
               ].map(([action, result]) => (
@@ -988,6 +1038,7 @@ export default function ColorBallsPage() {
             <div className="space-y-1.5 text-muted-foreground">
               {[
                 ["Z or U", "Undo the last pop"],
+                ["S", "Shuffle the remaining balls (2 per game)"],
                 ["R", "Reset the board"],
                 ["P", "Pause or resume"],
               ].map(([key, result]) => (

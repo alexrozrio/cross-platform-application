@@ -1,6 +1,6 @@
 import React from "react";
 import { Confetti } from "@/components/confetti";
-import { Gem } from "lucide-react";
+import { Gem, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 
@@ -65,8 +65,8 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
       {/* Modal backdrop */}
       <div className={[
         nonBlocking
-          ? "tournament-win-backdrop tournament-win-backdrop-nonblocking fixed inset-x-2 bottom-[calc(5.5rem+max(env(safe-area-inset-bottom,0px),var(--native-safe-area-inset-bottom,0px)))] z-[60] flex justify-center p-0 pointer-events-none sm:inset-x-auto sm:left-auto sm:right-6 sm:bottom-6 sm:w-96"
-          : "tournament-win-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300",
+          ? "tournament-win-backdrop tournament-win-backdrop-nonblocking fixed inset-x-2 bottom-[calc(5.5rem+max(env(safe-area-inset-bottom,0px),var(--native-safe-area-inset-bottom,0px)))] z-[90] flex justify-center p-0 pointer-events-none sm:inset-x-auto sm:left-auto sm:right-6 sm:bottom-6 sm:w-96"
+          : "tournament-win-backdrop fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300",
       ].join(" ")}>
         <div className={[
           "tournament-win-card relative flex w-full max-w-sm max-h-[calc(100dvh-2rem)] flex-col bg-card border-2 border-primary/30 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300",
@@ -75,6 +75,15 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
 
           {/* Top decorative band */}
           <div className="h-2 w-full shrink-0 bg-gradient-to-r from-amber-400 via-primary to-violet-500" />
+
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => onDismiss(badge.id)}
+            className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/10 text-foreground/70 transition-colors hover:bg-black/20 hover:text-foreground dark:bg-white/10 dark:hover:bg-white/20"
+          >
+            <X className="h-4 w-4" />
+          </button>
 
           <div className="tournament-win-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 text-center sm:p-6 sm:space-y-5">
 

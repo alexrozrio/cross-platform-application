@@ -17,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  createLightConnectGame, parseLightConnectGame, lightConnectScore,
+  alignLightTile, createLightConnectGame, parseLightConnectGame, lightConnectScore,
   lightReachableIndices, rotateLightTile, serializeLightConnectGame, litBulbCount, tileMask,
   LIGHT_CONNECT_LEVELS, type LightConnectDifficulty, type LightConnectGameState, type LightTile,
   lightConnectProgress,
@@ -242,19 +242,26 @@ export default function LightConnectPage() {
     }
   };
 
-  // Hint: pulse-highlight one tile whose rotation doesn't match the solved
-  // orientation — the player still has to rotate it into place.
+  // Hint: rotate one misaligned wire straight into its solved orientation —
+  // the fewest clockwise turns that display the correct port mask.
   const applyHint = React.useCallback(() => {
     const current = stateRef.current;
-    if (!current || current.connected) return;
+    if (!current || !game || runFinished || paused || current.connected) return;
     const idx = current.puzzle.tiles.findIndex((t) => !t.empty && !t.terminal && tileMask(t) !== t.mask);
     if (idx === -1) { toast.info("Every wire is already aligned."); return; }
+    const next = alignLightTile(current, idx);
+    if (next === current) { toast.info("Every wire is already aligned."); return; }
+    stateRef.current = next;
+    setStarted(true);
+    sounds.click();
+    setGame((g) => (g ? { ...g, state: next, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
     setHintTile(idx);
     window.setTimeout(() => setHintTile((h) => (h === idx ? null : h)), 2600);
-    sounds.click();
-    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (next.connected) {
+      sounds.note();
+      winTimerRef.current = window.setTimeout(() => finishRound(next), 700);
+    }
+  }, [game, runFinished, paused, finishRound, sounds]);
 
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
 
@@ -455,7 +462,6 @@ export default function LightConnectPage() {
   if (finished && game) {
     const cfg = LIGHT_CONNECT_LEVELS[game.difficulty];
     const won = game.state.connected;
-    const finalScore = lightConnectScore(game.difficulty, elapsed, game.state.moves);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -465,7 +471,7 @@ export default function LightConnectPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔧"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Light Connect" : "Light Connect"} {won ? "solved" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "All lights on!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} turns · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} turns</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -498,11 +504,10 @@ export default function LightConnectPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Check, label: "Turns", value: `${game.state.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Result", value: won ? "All lit" : "Open" },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>

@@ -382,6 +382,45 @@ export function rotateBallRollTile(state: BallRollGameState, index: number): Bal
   };
 }
 
+/**
+ * Rotate tile `index` straight into a solved orientation — the fewest
+ * clockwise quarter-turns whose displayed port mask matches the solved mask.
+ * Each turn counts as a move and pushes undo history entries, so Undo can
+ * step the tile back one quarter-turn at a time. Returns the unchanged state
+ * for terminals, empties, connected boards, and tiles already aligned.
+ */
+export function alignBallRollTile(state: BallRollGameState, index: number): BallRollGameState {
+  const tile = state.puzzle.tiles[index];
+  if (!tile || tile.terminal || tile.empty || state.connected) return state;
+  const solved = tile.mask & 0b1111;
+  let bestRot = -1;
+  let bestSteps = 4;
+  for (let rot = 0; rot < 4; rot++) {
+    let mask = solved;
+    for (let turn = 0; turn < rot; turn++) mask = ((mask << 1) & 0b1110) | (mask >> 3);
+    if (mask !== solved) continue;
+    const steps = (rot - tile.rot + 4) % 4;
+    if (steps > 0 && steps < bestSteps) {
+      bestRot = rot;
+      bestSteps = steps;
+    }
+  }
+  if (bestRot < 0) return state;
+  const tiles = state.puzzle.tiles.slice();
+  tiles[index] = { ...tile, rot: bestRot };
+  const puzzle = { ...state.puzzle, tiles };
+  const history = Array.from({ length: bestSteps }, (_, k) => ({
+    index,
+    rotation: (tile.rot + k) % 4,
+  }));
+  return {
+    puzzle,
+    moves: state.moves + bestSteps,
+    connected: isBallRollConnected(puzzle),
+    history: [...state.history, ...history],
+  };
+}
+
 export function undoBallRollMove(state: BallRollGameState): BallRollGameState {
   const last = state.history[state.history.length - 1];
   if (!last || state.connected) return state;

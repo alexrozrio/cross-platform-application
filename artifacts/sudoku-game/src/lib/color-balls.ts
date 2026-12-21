@@ -284,6 +284,35 @@ export function colorBallsFindHint(board: ColorBallsBoard): number[] {
   return best.length >= 2 ? best : [];
 }
 
+/**
+ * Re-deal the remaining balls: permutes colors across occupied cells so the
+ * per-color counts (and therefore progress/score) stay identical. Retries
+ * until the shuffled board has at least one move when possible.
+ */
+export function shuffleColorBallsBoard(
+  board: ColorBallsBoard,
+  rng: () => number = Math.random,
+): ColorBallsBoard {
+  const occupied: number[] = [];
+  for (let i = 0; i < board.cells.length; i++) if (board.cells[i] >= 0) occupied.push(i);
+  if (occupied.length < 2) return board;
+  const values = occupied.map((i) => board.cells[i]);
+  let next = board;
+  for (let attempt = 0; attempt < 80; attempt++) {
+    for (let i = values.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = values[i];
+      values[i] = values[j];
+      values[j] = tmp;
+    }
+    const cells = board.cells.slice();
+    for (let k = 0; k < occupied.length; k++) cells[occupied[k]] = values[k];
+    next = { cols: board.cols, rows: board.rows, cells };
+    if (colorBallsHasMoves(next)) return next;
+  }
+  return next;
+}
+
 // ─── Points formula (mirrors artifacts/api-server/src/routes/color-balls-games.ts) ──
 
 const BASE_POINTS: Record<ColorBallsDifficulty, number> = { easy: 250, medium: 450, hard: 800, expert: 1600 };

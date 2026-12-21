@@ -29,7 +29,7 @@ import {
   MASTERMIND_LEVELS, MASTERMIND_DIFFICULTIES, MASTERMIND_VARIANTS, MASTERMIND_VARIANT_IDS,
   MASTERMIND_HINT_CAP, createMastermindGame, parseMastermindGame, serializeMastermindGame,
   setMastermindPeg, removeLastMastermindPeg, clearMastermindDraft, canSubmitMastermindGuess,
-  submitMastermindGuess, canUseMastermindHint, useMastermindHint, mastermindScore,
+  submitMastermindGuess, canUseMastermindHint, useMastermindHint,
   mastermindSymbolSet, mastermindVariantById,
   type MastermindDifficulty, type MastermindVariant, type MastermindGameState, type MastermindSymbolDef,
 } from "@/lib/mastermind";
@@ -649,7 +649,6 @@ export default function MastermindPage() {
     const won = game.state.status === "won";
     const variantDef = mastermindVariantById(game.variant) ?? MASTERMIND_VARIANTS.numbers;
     const symbols = mastermindSymbolSet(game.variant, game.state.symbolCount);
-    const finalScore = mastermindScore(game.difficulty, elapsed, game.state.guesses.length, game.state.hintsUsed, won);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className={`relative isolate overflow-hidden rounded-2xl p-5 text-center shadow-lg sm:p-6 ${won ? "bg-primary text-primary-foreground" : "bg-slate-800 text-white"}`}>
@@ -706,12 +705,11 @@ export default function MastermindPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Hash, label: "Tries", value: `${game.state.guesses.length}/${cfg.maxGuesses}` },
           { icon: Sparkles, label: "Hints used", value: `${game.state.hintsUsed}/${MASTERMIND_HINT_CAP}` },
-          { icon: Zap, label: "Score", value: finalScore.toLocaleString() },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-rose-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 

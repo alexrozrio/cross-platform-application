@@ -289,6 +289,35 @@ export function rotateLightTile(state: LightConnectGameState, index: number): Li
   return { puzzle, moves: state.moves + 1, connected: areAllLightsLit(puzzle) };
 }
 
+/**
+ * Rotate tile `index` straight into a solved orientation — the fewest
+ * clockwise quarter-turns whose displayed port mask matches the solved mask.
+ * Each turn counts as a move. Returns the unchanged state for terminals,
+ * empties, connected boards, and tiles already aligned.
+ */
+export function alignLightTile(state: LightConnectGameState, index: number): LightConnectGameState {
+  const tile = state.puzzle.tiles[index];
+  if (!tile || tile.empty || tile.terminal || state.connected) return state;
+  const solved = tile.mask & 0b1111;
+  let bestRot = -1;
+  let bestSteps = 4;
+  for (let rot = 0; rot < 4; rot++) {
+    let mask = solved;
+    for (let turn = 0; turn < rot; turn++) mask = rotateMaskClockwise(mask);
+    if (mask !== solved) continue;
+    const steps = (rot - tile.rot + 4) % 4;
+    if (steps > 0 && steps < bestSteps) {
+      bestRot = rot;
+      bestSteps = steps;
+    }
+  }
+  if (bestRot < 0) return state;
+  const tiles = state.puzzle.tiles.slice();
+  tiles[index] = { ...tile, rot: bestRot };
+  const puzzle = { ...state.puzzle, tiles };
+  return { puzzle, moves: state.moves + bestSteps, connected: areAllLightsLit(puzzle) };
+}
+
 /** Fraction of rotatable tiles back at their solved orientation (0–1), used for partial-run rewards. */
 export function lightConnectProgress(state: LightConnectGameState): number {
   const rotatable = state.puzzle.tiles.filter((t) => !t.empty && !t.terminal);

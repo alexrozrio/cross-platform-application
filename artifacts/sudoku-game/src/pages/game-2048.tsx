@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, ArrowDown, ArrowLeft as ArrowLeftIcon, ArrowRight, ArrowUp, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, Layers, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowLeft as ArrowLeftIcon, ArrowRight, ArrowUp, BookOpen, Clock3, Flame, Grid3x3, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -510,7 +510,7 @@ export default function Game2048Page() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔢"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily 2048" : "2048"} {won ? "target reached" : "run finished"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? `You made ${cfg.targetTile}!` : "No moves left"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {game.state.size}×{game.state.size} · Score {game.state.score.toLocaleString()} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {game.state.size}×{game.state.size} · Best tile {game.state.maxTile} · {game.state.moves} moves · {fmt(elapsed)}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily board</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -543,10 +543,9 @@ export default function Game2048Page() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
-          { icon: Layers, label: "Score", value: game.state.score.toLocaleString() },
           { icon: Trophy, label: "Best tile", value: String(game.state.maxTile) },
           { icon: Grid3x3, label: "Moves", value: String(game.state.moves) },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-orange-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
@@ -554,7 +553,7 @@ export default function Game2048Page() {
 
       {game.challengeId && <section className="rounded-xl border border-orange-200 bg-card p-4 text-center dark:border-orange-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
-        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished with {game.state.score.toLocaleString()} points. Waiting for your opponent to finish…</p> : (() => {
+        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished with {game.state.moves} moves. Waiting for your opponent to finish…</p> : (() => {
           const mine = challengeResult.challengerId === profileId ? challengeResult.challengerPoints : challengeResult.challengedPoints;
           const theirs = challengeResult.challengerId === profileId ? challengeResult.challengedPoints : challengeResult.challengerPoints;
           const opponent = challengeResult.challengerId === profileId ? challengeResult.challengedUsername : challengeResult.challengerUsername;

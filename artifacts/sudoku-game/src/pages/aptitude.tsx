@@ -428,7 +428,6 @@ export default function AptitudePage() {
   if (finished && game) {
     const cfg = APTITUDE_LEVELS[game.difficulty];
     const won = game.index >= cfg.questions;
-    const finalScore = aptitudeScore(game.difficulty, elapsed, game.correct, cfg.questions, game.wrongAttempts);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -438,7 +437,7 @@ export default function AptitudePage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🧮"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Aptitude" : "Aptitude"} {won ? "round complete" : "round finished"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{game.correct}/{cfg.questions} correct</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.wrongAttempts} wrong {game.wrongAttempts === 1 ? "answer" : "answers"} · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.wrongAttempts} wrong {game.wrongAttempts === 1 ? "answer" : "answers"}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily round</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -471,11 +470,10 @@ export default function AptitudePage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Check, label: "Correct", value: `${game.correct}/${cfg.questions}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: X, label: "Wrong answers", value: String(game.wrongAttempts) },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-indigo-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>

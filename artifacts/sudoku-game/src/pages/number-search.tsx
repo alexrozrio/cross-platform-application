@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flame, Hash, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Trophy, X } from "lucide-react";
+import { BookOpen, Check, Clock3, Flame, Hash, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Shuffle, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -376,6 +376,21 @@ export default function NumberSearchPage() {
     if (!canEarnExtraTip) return;
     void showAdForExtraTip(() => issueHint(true));
   };
+  const shuffleBoard = () => {
+    if (!game || finished) return;
+    sounds.click();
+    dragCellRef.current = null;
+    lastDragCellRef.current = null;
+    setDragStart(null);
+    setSelected([]);
+    setHintSequence(null);
+    try {
+      const puzzle = createNumberSearch(game.difficulty, Math.floor(Math.random() * 2_147_483_647) + 1, game.puzzle.sequences);
+      setGame({ ...game, puzzle });
+    } catch {
+      toast.error("Couldn't reshuffle this puzzle — try again.");
+    }
+  };
   const shareCardFallback = async (lines: string[]) => {
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
@@ -695,6 +710,7 @@ export default function NumberSearchPage() {
           <GameActionBar placement="secondary" className="mt-2 mb-0 border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-100 dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/60 text-xs">
             <GameSoundToggle sounds={sounds} />
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={shuffleBoard} disabled={finished} aria-label="Shuffle the digits, keeping the same sequences" title="Shuffle the digits"><Shuffle className="h-4 w-4"/><span className="hidden sm:inline">Shuffle</span></Button>
             {!game.dailyDate && !game.challengeId ? (
               <select aria-label="Difficulty" title="Changing options starts a new puzzle" value={game.difficulty} onChange={(event) => startGame(event.target.value as NumberSearchDifficulty)} className="h-8 w-[4.5rem] shrink-0 rounded-lg border border-emerald-200 bg-background px-1.5 text-[11px] font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-400 dark:border-emerald-800">
                 {availableDifficulties.map(({ id }) => <option key={id} value={id}>{NUMBER_SEARCH_LEVELS[id].label}</option>)}
@@ -764,6 +780,7 @@ export default function NumberSearchPage() {
                 ["Drag across digits", "Extend the selection in a straight line"],
                 ["Release on the last digit", "Submit the selection"],
                 ["Hint button", "Highlight one unfound sequence (2 per game)"],
+                ["Shuffle button", "Rearrange the digits, keeping the same sequences"],
                 ["Difficulty selector", "Start a new puzzle at that level"],
               ].map(([action, result]) => (
                 <div key={action} className="flex justify-between gap-4">

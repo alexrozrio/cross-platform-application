@@ -9,7 +9,7 @@ import { challengeDateFrom } from "../utils/daily-date";
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const SIZES: Record<string, number> = { easy: 4, medium: 5, hard: 6, expert: 7 };
+const SIZES: Record<string, number> = { easy: 4, medium: 5, hard: 7, expert: 8 };
 
 const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 90, medium: 180, hard: 360, expert: 600 } as const;

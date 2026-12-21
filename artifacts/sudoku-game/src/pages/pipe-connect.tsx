@@ -17,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  createPipeConnectGame, parsePipeConnectGame, pipeConnectScore,
+  alignPipeTile, createPipeConnectGame, parsePipeConnectGame, pipeConnectFlowPath, pipeConnectScore,
   pipeReachableIndices, rotatePipeTile, serializePipeConnectGame, tileMask,
   PIPE_CONNECT_LEVELS, type PipeConnectDifficulty, type PipeConnectGameState,
   pipeConnectProgress,
@@ -152,6 +152,12 @@ export default function PipeConnectPage() {
   const [runFinished, setRunFinished] = React.useState(false);
   const [started, setStarted] = React.useState(false);
   const [hintTile, setHintTile] = React.useState<number | null>(null);
+  const [flowing, setFlowing] = React.useState(false);
+  const [flowTrail, setFlowTrail] = React.useState<Array<{ x: number; y: number }>>([]);
+  const [flowPath, setFlowPath] = React.useState<Array<{ x: number; y: number }> | null>(null);
+  const [flowFill, setFlowFill] = React.useState(1);
+  const flowRafRef = React.useRef<number | null>(null);
+  const flowActiveRef = React.useRef(false);
   useInterstitialAfterGame(Boolean(game && runFinished), Boolean(game && started && !runFinished));
   const activeGameRef = React.useRef(game);
   activeGameRef.current = game;
@@ -200,7 +206,10 @@ export default function PipeConnectPage() {
     }
   }, [game, elapsed, runFinished]);
 
-  React.useEffect(() => () => { if (winTimerRef.current) window.clearTimeout(winTimerRef.current); }, []);
+  React.useEffect(() => () => {
+    if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
+    if (flowRafRef.current) cancelAnimationFrame(flowRafRef.current);
+  }, []);
 
   const finishRound = React.useCallback((finalState: PipeConnectGameState) => {
     const current = activeGameRef.current;
@@ -211,6 +220,12 @@ export default function PipeConnectPage() {
     const updated: SavedGame = { ...current, state: { ...finalState, connected: won } };
     setGame(updated);
     setRunFinished(true);
+    if (flowRafRef.current) { cancelAnimationFrame(flowRafRef.current); flowRafRef.current = null; }
+    flowActiveRef.current = false;
+    setFlowing(false);
+    setFlowTrail([]);
+    setFlowPath(null);
+    setFlowFill(1);
     if (won) {
       setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
     }
@@ -220,6 +235,67 @@ export default function PipeConnectPage() {
     void completeGame(updated, elapsedRef.current, score, won);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
+
+  /** Animate a water droplet along the inlet→outlet route before results. */
+  const flowWaterToOutlet = React.useCallback((finalState: PipeConnectGameState) => {
+    if (flowActiveRef.current || finishedRef.current) return;
+    const path = pipeConnectFlowPath(finalState.puzzle);
+    if (path.length < 2) {
+      finishRound(finalState);
+      return;
+    }
+    flowActiveRef.current = true;
+    setFlowing(true);
+    const size = finalState.puzzle.size;
+    const points = path.map((index) => ({
+      x: ((index % size) + 0.5) / size,
+      y: (Math.floor(index / size) + 0.5) / size,
+    }));
+    setFlowPath(points);
+    setFlowFill(1);
+    setFlowTrail([]);
+    const total = points.slice(1).reduce((len, p, i) => len + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
+    const duration = Math.min(5200, Math.max(1400, path.length * 170));
+    const start = performance.now();
+    let seg = 0;
+    let segStart = 0;
+    const segLens = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const dist = t * total;
+      while (seg < segLens.length - 1 && dist > segStart + segLens[seg]) {
+        segStart += segLens[seg];
+        seg++;
+      }
+      const segLen = segLens[seg] || 1;
+      const local = Math.max(0, Math.min(1, (dist - segStart) / segLen));
+      const a = points[seg];
+      const b = points[seg + 1] ?? a;
+      const pos = { x: a.x + (b.x - a.x) * local, y: a.y + (b.y - a.y) * local };
+      setFlowTrail((prev) => [...prev.slice(-40), pos]);
+      setFlowFill(1 - t);
+      if (t < 1) {
+        flowRafRef.current = requestAnimationFrame(tick);
+      } else {
+        flowRafRef.current = null;
+        setFlowing(false);
+        sounds.note();
+        winTimerRef.current = window.setTimeout(() => {
+          flowActiveRef.current = false;
+          finishRound(finalState);
+        }, 350);
+      }
+    };
+    flowRafRef.current = requestAnimationFrame(tick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishRound, sounds]);
+
+  // A saved game that already connected (e.g. closed mid-flow) finishes on resume.
+  React.useEffect(() => {
+    if (!game?.state.connected || runFinished || paused) return;
+    flowWaterToOutlet(game.state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game?.state.connected, runFinished, paused]);
 
   const rotateTile = (index: number) => {
     const current = stateRef.current;
@@ -232,7 +308,7 @@ export default function PipeConnectPage() {
     setGame((g) => g ? { ...g, state: next } : g);
     if (next.connected) {
       sounds.note();
-      winTimerRef.current = window.setTimeout(() => finishRound(next), 700);
+      flowWaterToOutlet(next);
     }
   };
 
@@ -303,19 +379,26 @@ export default function PipeConnectPage() {
     }
   };
 
-  // Hint: pulse-highlight one tile whose rotation doesn't match the solved
-  // orientation — the player still has to rotate it into place.
+  // Hint: rotate one misaligned pipe straight into its solved orientation —
+  // the fewest clockwise turns that display the correct port mask.
   const applyHint = React.useCallback(() => {
     const current = stateRef.current;
-    if (!current || current.connected) return;
+    if (!current || !game || runFinished || paused || current.connected) return;
     const idx = current.puzzle.tiles.findIndex((t) => !t.empty && !t.terminal && tileMask(t) !== t.mask);
     if (idx === -1) { toast.info("Every pipe is already aligned."); return; }
+    const next = alignPipeTile(current, idx);
+    if (next === current) { toast.info("Every pipe is already aligned."); return; }
+    stateRef.current = next;
+    setStarted(true);
+    sounds.click();
+    setGame((g) => (g ? { ...g, state: next, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
     setHintTile(idx);
     window.setTimeout(() => setHintTile((h) => (h === idx ? null : h)), 2600);
-    sounds.click();
-    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (next.connected) {
+      sounds.note();
+      flowWaterToOutlet(next);
+    }
+  }, [game, runFinished, paused, flowWaterToOutlet, sounds]);
 
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
 
@@ -339,6 +422,12 @@ export default function PipeConnectPage() {
     };
     stateRef.current = nextGame.state;
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
+    if (flowRafRef.current) { cancelAnimationFrame(flowRafRef.current); flowRafRef.current = null; }
+    flowActiveRef.current = false;
+    setFlowing(false);
+    setFlowTrail([]);
+    setFlowPath(null);
+    setFlowFill(1);
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
     setLocation(dailyDate
@@ -449,7 +538,6 @@ export default function PipeConnectPage() {
   if (finished && game) {
     const cfg = PIPE_CONNECT_LEVELS[game.difficulty];
     const won = game.state.connected;
-    const finalScore = pipeConnectScore(game.difficulty, elapsed, game.state.moves);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -459,7 +547,7 @@ export default function PipeConnectPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔧"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Pipe Connect" : "Pipe Connect"} {won ? "solved" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Flow connected!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} turns · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} turns</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -492,11 +580,10 @@ export default function PipeConnectPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Check, label: "Turns", value: `${game.state.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Result", value: won ? "Connected" : "Open" },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
@@ -628,7 +715,7 @@ export default function PipeConnectPage() {
           <div className="relative mx-auto w-full max-w-[560px] lg:max-w-[min(700px,calc(100dvh_-_15rem))]">
             <div className="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-2 shadow-lg shadow-slate-900/30 sm:p-3">
               <div
-                className="grid w-full gap-[3px] rounded-xl bg-slate-950/60 p-[3px]"
+                className="relative grid w-full gap-[3px] rounded-xl bg-slate-950/60 p-[3px]"
                 style={{ gridTemplateColumns: `repeat(${boardSize}, minmax(0, 1fr))` }}
                 role="grid"
                 aria-label="Pipe board"
@@ -657,6 +744,58 @@ export default function PipeConnectPage() {
                     </button>
                   );
                 })}
+                {flowPath && flowPath.length > 1 && (
+                  <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
+                  >
+                    <polyline
+                      points={flowPath.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
+                      fill="none"
+                      stroke="#7dd3fc"
+                      strokeOpacity={0.35}
+                      strokeWidth={30 / boardSize}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pathLength={1}
+                      strokeDasharray="1"
+                      strokeDashoffset={flowFill}
+                    />
+                    <polyline
+                      points={flowPath.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
+                      fill="none"
+                      stroke="#0284c7"
+                      strokeOpacity={0.9}
+                      strokeWidth={16 / boardSize}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      pathLength={1}
+                      strokeDasharray="1"
+                      strokeDashoffset={flowFill}
+                    />
+                  </svg>
+                )}
+                {flowTrail.map((p, i) => {
+                  const head = i === flowTrail.length - 1;
+                  const fade = (i + 1) / flowTrail.length;
+                  const size = (head ? 34 : 20) / boardSize;
+                  return (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-sky-700 bg-white shadow-md shadow-sky-500/50"
+                      style={{
+                        left: `${p.x * 100}%`,
+                        top: `${p.y * 100}%`,
+                        width: `${size}%`,
+                        height: `${size}%`,
+                        opacity: head ? 1 : 0.15 + 0.6 * fade,
+                      }}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -680,7 +819,7 @@ export default function PipeConnectPage() {
 
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End round"><X className="h-4 w-4" /> <span className="hidden sm:inline">End round</span></Button>
           </GameStatsBar>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Tap tiles to rotate · lit pipes show the live flow from the inlet</p>
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">{flowing ? "Water is flowing through the connected pipeline!" : "Tap tiles to rotate · lit pipes show the live flow from the inlet"}</p>
         </section>}
       </section>
     </div>

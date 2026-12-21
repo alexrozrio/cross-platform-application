@@ -174,6 +174,8 @@ export default function MazePage() {
   const [mazeBoardWidth, setMazeBoardWidth] = React.useState(320);
   const dragRef = React.useRef<{ lastX: number; lastY: number } | null>(null);
   const tracePointerRef = React.useRef<number | null>(null);
+  const pausedRef = React.useRef(paused);
+  pausedRef.current = paused;
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
   useInterstitialAfterGame(Boolean(session && runFinished), Boolean(session && started && !runFinished));
 
@@ -415,6 +417,41 @@ export default function MazePage() {
     }
   }, [runFinished, paused, sounds, profileId, elapsed, finishRound]);
 
+  // Press-and-hold on a direction-pad arrow glides the player until a wall
+  // blocks the path. A quick tap still counts as a single move via onClick.
+  const holdMoveRef = React.useRef<{ delay: number; interval: number | null } | null>(null);
+  const suppressPadClickRef = React.useRef(false);
+  const stopHoldMove = React.useCallback(() => {
+    const hold = holdMoveRef.current;
+    if (!hold) return;
+    holdMoveRef.current = null;
+    window.clearTimeout(hold.delay);
+    if (hold.interval !== null) window.clearInterval(hold.interval);
+  }, []);
+  const startHoldMove = (direction: MazeDirection) => {
+    stopHoldMove();
+    suppressPadClickRef.current = false;
+    const hold = { delay: 0, interval: null as number | null };
+    hold.delay = window.setTimeout(() => {
+      suppressPadClickRef.current = true;
+      const step = () => {
+        const before = activeSessionRef.current;
+        if (!before || finishedRef.current || pausedRef.current) { stopHoldMove(); return; }
+        move(direction);
+        const after = activeSessionRef.current;
+        if (!after || after.state.player === before.state.player || after.state.won) stopHoldMove();
+      };
+      step();
+      hold.interval = window.setInterval(step, 90);
+    }, 280);
+    holdMoveRef.current = hold;
+  };
+  const padClick = (direction: MazeDirection) => {
+    if (suppressPadClickRef.current) { suppressPadClickRef.current = false; return; }
+    move(direction);
+  };
+  React.useEffect(() => stopHoldMove, [stopHoldMove]);
+
   const applyTrace = (clientX: number, clientY: number) => {
     const drag = dragRef.current;
     const current = activeSessionRef.current;
@@ -633,7 +670,7 @@ export default function MazePage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{state?.won ? "🏆" : "🚪"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{session.dailyDate ? "Daily Maze" : "Maze"} {state?.won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{state?.won ? "You found the exit!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg?.label} · {formatTime(elapsed)} · {state?.moves ?? 0} moves · Score {mazeScore(session.difficulty, elapsed, state?.moves ?? 0, shortestMoves, Boolean(state?.won)).toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg?.label} · {formatTime(elapsed)} · {state?.moves ?? 0} moves</p>
           {session.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {session.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -676,11 +713,10 @@ export default function MazePage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Clock3, label: "Time", value: formatTime(elapsed) },
           { icon: Check, label: "Moves", value: `${(state?.moves ?? 0).toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: mazeScore(session.difficulty, elapsed, state?.moves ?? 0, shortestMoves, Boolean(state?.won)).toLocaleString() },
           { icon: Flag, label: "Par", value: `${shortestMoves}` },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-teal-600" /><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
@@ -746,11 +782,11 @@ export default function MazePage() {
 
       <div className="mx-auto grid w-fit grid-cols-3 gap-1" aria-label="Maze movement controls">
         <span />
-        <Button variant="outline" size="icon" aria-label="Move up" onClick={() => move("north")} disabled={paused}><ArrowUp className="h-5 w-5" /></Button>
+        <Button variant="outline" size="icon" aria-label="Move up" title="Tap to step, hold to glide" disabled={paused} onPointerDown={(e) => { if (e.button === 0) startHoldMove("north"); }} onPointerUp={stopHoldMove} onPointerLeave={stopHoldMove} onPointerCancel={stopHoldMove} onContextMenu={(e) => e.preventDefault()} onClick={() => padClick("north")}><ArrowUp className="h-5 w-5" /></Button>
         <span />
-        <Button variant="outline" size="icon" aria-label="Move left" onClick={() => move("west")} disabled={paused}><ArrowLeft className="h-5 w-5" /></Button>
-        <Button variant="outline" size="icon" aria-label="Move down" onClick={() => move("south")} disabled={paused}><ArrowDown className="h-5 w-5" /></Button>
-        <Button variant="outline" size="icon" aria-label="Move right" onClick={() => move("east")} disabled={paused}><ArrowRight className="h-5 w-5" /></Button>
+        <Button variant="outline" size="icon" aria-label="Move left" title="Tap to step, hold to glide" disabled={paused} onPointerDown={(e) => { if (e.button === 0) startHoldMove("west"); }} onPointerUp={stopHoldMove} onPointerLeave={stopHoldMove} onPointerCancel={stopHoldMove} onContextMenu={(e) => e.preventDefault()} onClick={() => padClick("west")}><ArrowLeft className="h-5 w-5" /></Button>
+        <Button variant="outline" size="icon" aria-label="Move down" title="Tap to step, hold to glide" disabled={paused} onPointerDown={(e) => { if (e.button === 0) startHoldMove("south"); }} onPointerUp={stopHoldMove} onPointerLeave={stopHoldMove} onPointerCancel={stopHoldMove} onContextMenu={(e) => e.preventDefault()} onClick={() => padClick("south")}><ArrowDown className="h-5 w-5" /></Button>
+        <Button variant="outline" size="icon" aria-label="Move right" title="Tap to step, hold to glide" disabled={paused} onPointerDown={(e) => { if (e.button === 0) startHoldMove("east"); }} onPointerUp={stopHoldMove} onPointerLeave={stopHoldMove} onPointerCancel={stopHoldMove} onContextMenu={(e) => e.preventDefault()} onClick={() => padClick("east")}><ArrowRight className="h-5 w-5" /></Button>
       </div>
       <GameStatsBar accent="teal" className="flex-wrap justify-center" stats={[
         ...(session.dailyDate || session.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
@@ -774,7 +810,7 @@ export default function MazePage() {
           })}
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Touch the animal and trace your route; lift to stop, or trace backward to erase and return. Use arrow keys, WASD, or the direction pad on desktop."}</p>
+      <p className="text-center text-xs text-muted-foreground">{paused ? "Paused — resume when ready." : "Touch the animal and trace your route; lift to stop, or trace backward to erase and return. Tap a direction-pad arrow to step, or hold it to glide to the next wall. Arrow keys and WASD work too."}</p>
     </section>}
 
     <Dialog open={infoModal === "rules"} onOpenChange={(open) => !open && setInfoModal(null)}>

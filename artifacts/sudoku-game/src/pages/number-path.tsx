@@ -19,7 +19,7 @@ import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   createNumberPathGame, parseNumberPathGame, serializeNumberPathGame,
   extendNumberPath, extendNumberPathToward, truncateNumberPath,
-  undoNumberPath, resetNumberPathGame, numberPathScore, numberPathSolutionPrefix,
+  undoNumberPath, resetNumberPathGame, numberPathSolutionPrefix,
   nextNumberPathCheckpoint, numberPathCheckpointProgress,
   NUMBER_PATH_LEVELS, NUMBER_PATH_DIFFICULTIES,
   type NumberPathDifficulty, type NumberPathGameState,
@@ -547,7 +547,6 @@ export default function NumberPathPage() {
 
   if (finished && game) {
     const cfg = NUMBER_PATH_LEVELS[game.difficulty];
-    const finalScore = numberPathScore(game.difficulty, elapsed, game.state.tries, game.state.hintsUsed);
     const total = game.state.size * game.state.size;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
@@ -600,12 +599,11 @@ export default function NumberPathPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Hash, label: "Numbers", value: `${cfg.checkpoints}/${cfg.checkpoints}` },
           { icon: LayoutGrid, label: "Cells covered", value: `${total}/${total}` },
-          { icon: Zap, label: "Score", value: finalScore.toLocaleString() },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-indigo-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 

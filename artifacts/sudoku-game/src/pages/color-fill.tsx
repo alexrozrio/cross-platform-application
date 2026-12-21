@@ -125,8 +125,7 @@ export default function ColorFillPage() {
   const [challengeResult, setChallengeResult] = React.useState<ColorFillChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
   const [endConfirm, setEndConfirm] = React.useState(false);
-  const [hintCells, setHintCells] = React.useState<number[]>([]);
-  const hintTimerRef = React.useRef<number | null>(null);
+  const [hintMarks, setHintMarks] = React.useState<{ region: number; cells: number[] } | null>(null);
   const [selectedRegion, setSelectedRegion] = React.useState<number | null>(null);
 
   const [runFinished, setRunFinished] = React.useState(false);
@@ -246,6 +245,7 @@ export default function ColorFillPage() {
     const state = boardToPlayState(board, current.puzzle);
     if (!canColorFillClaim(state, region, cell)) return null;
     const next = claimColorFillCell(state, region, cell);
+    setHintMarks(null);
     return { ...board, cellRegion: next.cellRegion };
   };
 
@@ -393,6 +393,7 @@ export default function ColorFillPage() {
       history: board.history.slice(0, -1),
     };
     boardStateRef.current = next;
+    setHintMarks(null);
     setGame((g) => g ? { ...g, board: next } : g);
   };
 
@@ -406,11 +407,13 @@ export default function ColorFillPage() {
     strokeRef.current = null;
     setSelectedRegion(0);
     selectedRegionRef.current = 0;
+    setHintMarks(null);
     setGame((g) => g ? { ...g, board: next } : g);
   };
 
-  // Hint: regenerate the puzzle from its seed, find the next cells each
-  // incomplete region needs (per the generated solution), and pulse them.
+  // Hint: regenerate the puzzle from its seed, find the first incomplete
+  // region, select it, and mark the cells it can claim right now. The marks
+  // stay until the player fills a cell, undoes, or resets.
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
     const current = activeGameRef.current;
@@ -418,26 +421,26 @@ export default function ColorFillPage() {
     if (!current || !board || runFinished || paused) return;
     const puzzle = colorFillPuzzleFromSeed(current.difficulty, current.seed);
     const counts = colorFillCounts(boardToPlayState(board, current.puzzle));
-    const cells: number[] = [];
-    for (let r = 0; r < puzzle.regions.length && cells.length < 3; r++) {
+    for (let r = 0; r < puzzle.regions.length; r++) {
       if (counts[r] >= puzzle.regions[r].target) continue;
-      for (let cell = 0; cell < puzzle.solution.length && cells.length < 3; cell++) {
+      const cells: number[] = [];
+      for (let cell = 0; cell < puzzle.solution.length && cells.length < 8; cell++) {
         if (puzzle.solution[cell] !== r || board.cellRegion[cell] !== -1) continue;
         // Only hint cells reachable right now (adjacent to the region).
         if (colorFillNeighbors(cell, puzzle.size).some((n) => board.cellRegion[n] === r)) {
           cells.push(cell);
         }
       }
+      if (!cells.length) continue;
+      sounds.click();
+      setHintMarks({ region: r, cells });
+      setSelectedRegion(r);
+      selectedRegionRef.current = r;
+      setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
+      return;
     }
-    if (!cells.length) return;
-    sounds.click();
-    setHintCells(cells);
-    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
-    hintTimerRef.current = window.setTimeout(() => setHintCells([]), 3500);
-    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
   }, [runFinished, paused, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
-  React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
   // Keyboard controls: Z/U undo, R reset, digits select a color region.
   React.useEffect(() => {
@@ -547,6 +550,7 @@ export default function ColorFillPage() {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
     setSelectedRegion(0); selectedRegionRef.current = 0;
+    setHintMarks(null);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
     setLocation(dailyDate
       ? `/color-fill?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
@@ -656,7 +660,6 @@ export default function ColorFillPage() {
   if (finished && game) {
     const cfg = COLOR_FILL_LEVELS[game.difficulty];
     const won = isColorFillComplete(boardToPlayState(game.board, game.puzzle));
-    const finalScore = colorFillScore(game.difficulty, elapsed, game.board.moves, game.puzzle);
     const filledCount = game.board.cellRegion.filter((v) => v >= 0).length;
     const parMoves = colorFillParMoves(game.puzzle);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
@@ -668,7 +671,7 @@ export default function ColorFillPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🎨"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Color Fill" : "Color Fill"} {won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Grid completely flooded!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.moves.toLocaleString()} moves · {filledCount}/{game.puzzle.size * game.puzzle.size} cells filled · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.moves.toLocaleString()} moves · {filledCount}/{game.puzzle.size * game.puzzle.size} cells filled</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -701,11 +704,10 @@ export default function ColorFillPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           {icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Move, label: "Moves", value: `${game.board.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Par", value: `${parMoves}` },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-violet-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
@@ -865,6 +867,8 @@ export default function ColorFillPage() {
                   7: "max-w-[448px] lg:max-w-[545px]",
                   8: "max-w-[512px] lg:max-w-[620px]",
                 };
+                const hintRegion = hintMarks ? game.puzzle.regions[hintMarks.region] : null;
+                const hintColor = hintRegion ? COLOR_FILL_PALETTE[hintRegion.color % COLOR_FILL_PALETTE.length] : null;
                 return (
                   <div
                     ref={boardRef}
@@ -880,7 +884,7 @@ export default function ColorFillPage() {
                         const region = regionIdx >= 0 ? game.puzzle.regions[regionIdx] : null;
                         const color = region ? COLOR_FILL_PALETTE[region.color % COLOR_FILL_PALETTE.length] : null;
                         const isSeed = region && game.puzzle.regions[regionIdx].seed === i;
-                        const isHint = hintCells.includes(i);
+                        const isHint = hintMarks?.cells.includes(i) ?? false;
                         const selectable = selectedRegion === regionIdx && regionIdx >= 0;
                         return (
                           <div
@@ -899,8 +903,8 @@ export default function ColorFillPage() {
                             {selectable && !isSeed && (
                               <span className="absolute inset-0 rounded-[2px] ring-1 ring-inset ring-white/40" />
                             )}
-                            {isHint && (
-                              <span className="absolute inset-0 animate-ping rounded-[2px] bg-amber-300/60" />
+                            {isHint && hintColor && (
+                              <span className="absolute inset-0 animate-pulse rounded-[2px]" style={{ backgroundColor: `${hintColor.hex}59`, boxShadow: `inset 0 0 0 2px ${hintColor.hex}` }} />
                             )}
                           </div>
                         );

@@ -497,7 +497,6 @@ export default function TypingRushPage() {
   if (finished && game) {
     const cfg = TYPING_RUSH_LEVELS[game.difficulty];
     const state = game.state;
-    const finalScore = typingRushGameScore(state);
     const wpm = typingRushWpm(state.elapsedSeconds, state.correctChars);
     const accuracy = Math.round(typingRushAccuracy(state.correctChars, state.mistakes) * 100);
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
@@ -552,18 +551,17 @@ export default function TypingRushPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(state.elapsedSeconds) },
           { icon: ListChecks, label: "Prompts", value: `${state.completedPrompts}/${cfg.targetPrompts}` },
           { icon: Gauge, label: "WPM", value: `${wpm}` },
-          { icon: Zap, label: "Score", value: finalScore.toLocaleString() },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 
       {game.challengeId && <section className="rounded-xl border border-sky-200 bg-card p-4 text-center dark:border-sky-800" aria-live="polite">
         <h2 className="font-bold">Challenge result</h2>
-        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You scored {finalScore.toLocaleString()} points. Waiting for your opponent to finish…</p> : (() => {
+        {!challengeResult || challengeResult.status !== "completed" ? <p className="mt-1 text-sm text-muted-foreground">You finished with {state.completedPrompts}/{cfg.targetPrompts} prompts. Waiting for your opponent to finish…</p> : (() => {
           const mine = challengeResult.challengerId === profileId ? challengeResult.challengerPoints : challengeResult.challengedPoints;
           const theirs = challengeResult.challengerId === profileId ? challengeResult.challengedPoints : challengeResult.challengerPoints;
           const opponent = challengeResult.challengerId === profileId ? challengeResult.challengedUsername : challengeResult.challengerUsername;

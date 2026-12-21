@@ -17,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  ballRollScore, ballRollParMoves, ballRollProgress,
+  alignBallRollTile, ballRollScore, ballRollParMoves, ballRollProgress,
   ballRollRoutePoints, ballRollTileMask, createBallRollGame, parseBallRollGame,
   rotateBallRollTile, undoBallRollMove,
   BALL_ROLL_LEVELS, BALL_ROLL_DIFFICULTIES, type BallRollDifficulty,
@@ -367,21 +367,29 @@ export default function BallRollPage() {
     setHintTile(null);
   };
 
-  // Highlight a pipe that is not in its solved orientation.
+  // Hint: rotate one misaligned pipe straight into its solved orientation —
+  // the fewest clockwise turns that display the correct port mask.
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
-    const current = activeGameRef.current;
-    const pz = puzzle;
-    if (!current || !pz || runFinished || paused || rolling) return;
+    const board = boardStateRef.current;
+    if (!board || !activeGameRef.current || runFinished || paused || rolling || board.connected) return;
+    const index = board.puzzle.tiles.findIndex((tile) => !tile.terminal && !tile.empty && ballRollTileMask(tile) !== tile.mask);
+    if (index < 0) { toast.info("Every pipe is already aligned."); return; }
+    const next = alignBallRollTile(board, index);
+    if (next === board) { toast.info("Every pipe is already aligned."); return; }
     sounds.click();
-    const index = pz.tiles.findIndex((tile) => !tile.terminal && !tile.empty && ballRollTileMask(tile) !== tile.mask);
-    if (index < 0) return;
+    boardStateRef.current = next;
+    setStarted(true);
+    setGame((g) => (g ? { ...g, board: next, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
     setHintTile(index);
     if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
     hintTimerRef.current = window.setTimeout(() => setHintTile(null), 2600);
-    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [puzzle, runFinished, paused, rolling, sounds]);
+    if (next.connected) {
+      sounds.note();
+      setRolling(true);
+      rollBallToGoal(ballRollRoutePoints(next.puzzle));
+    }
+  }, [runFinished, paused, rolling, rollBallToGoal, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
   React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
@@ -602,14 +610,6 @@ export default function BallRollPage() {
     const cfg = BALL_ROLL_LEVELS[game.difficulty];
     const won = game.board.connected;
     const parMoves = puzzle ? ballRollParMoves(puzzle) : 1;
-    const finalScore = ballRollScore({
-      difficulty: game.difficulty,
-      elapsedSeconds: elapsed,
-      moves: game.board.moves,
-      won,
-      parMoves,
-      progress: progress01,
-    });
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -619,7 +619,7 @@ export default function BallRollPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔴"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Ball Roll" : "Ball Roll"} {won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Ball reached the goal!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.moves} rotations · {Math.round(progress01 * 100)}% of tiles aligned · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.board.moves} rotations · {Math.round(progress01 * 100)}% of tiles aligned</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -652,11 +652,10 @@ export default function BallRollPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           {icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Check, label: "Rotations", value: `${game.board.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Par", value: `${parMoves}` },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-sky-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>

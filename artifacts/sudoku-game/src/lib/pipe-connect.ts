@@ -264,6 +264,35 @@ export function rotatePipeTile(state: PipeConnectGameState, index: number): Pipe
   return { puzzle, moves: state.moves + 1, connected: isPipeConnected(puzzle) };
 }
 
+/**
+ * Rotate tile `index` straight into a solved orientation — the fewest
+ * clockwise quarter-turns whose displayed port mask matches the solved mask.
+ * Each turn counts as a move. Returns the unchanged state for terminals,
+ * empties, connected boards, and tiles already aligned.
+ */
+export function alignPipeTile(state: PipeConnectGameState, index: number): PipeConnectGameState {
+  const tile = state.puzzle.tiles[index];
+  if (!tile || tile.empty || tile.terminal || state.connected) return state;
+  const solved = tile.mask & 0b1111;
+  let bestRot = -1;
+  let bestSteps = 4;
+  for (let rot = 0; rot < 4; rot++) {
+    let mask = solved;
+    for (let turn = 0; turn < rot; turn++) mask = rotateMaskClockwise(mask);
+    if (mask !== solved) continue;
+    const steps = (rot - tile.rot + 4) % 4;
+    if (steps > 0 && steps < bestSteps) {
+      bestRot = rot;
+      bestSteps = steps;
+    }
+  }
+  if (bestRot < 0) return state;
+  const tiles = state.puzzle.tiles.slice();
+  tiles[index] = { ...tile, rot: bestRot };
+  const puzzle = { ...state.puzzle, tiles };
+  return { puzzle, moves: state.moves + bestSteps, connected: isPipeConnected(puzzle) };
+}
+
 /** Fraction of rotatable tiles back at their solved orientation (0–1), used for partial-run rewards. */
 export function pipeConnectProgress(state: PipeConnectGameState): number {
   const rotatable = state.puzzle.tiles.filter((t) => !t.empty && !t.terminal);
@@ -299,6 +328,39 @@ export function pipeReachableIndices(puzzle: PipeConnectPuzzle): Set<number> {
 
 export function isPipeConnected(puzzle: PipeConnectPuzzle): boolean {
   return pipeReachableIndices(puzzle).has(puzzle.outletIndex);
+}
+
+/**
+ * BFS path of tile indexes from the inlet to the outlet through currently
+ * matching pipe openings — used to animate the water flow on a win.
+ * Returns an empty array when the outlet is not reachable.
+ */
+export function pipeConnectFlowPath(puzzle: PipeConnectPuzzle): number[] {
+  const { size, tiles, inletIndex, outletIndex } = puzzle;
+  const prev = new Array<number>(tiles.length).fill(-1);
+  prev[inletIndex] = inletIndex;
+  const queue = [inletIndex];
+  for (let head = 0; head < queue.length && prev[outletIndex] === -1; head++) {
+    const i = queue[head];
+    const x = i % size;
+    const y = Math.floor(i / size);
+    const mask = tileMask(tiles[i]);
+    for (const dir of DIRS) {
+      if (!(mask & dir.bit)) continue;
+      const nx = x + dir.dx;
+      const ny = y + dir.dy;
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+      const j = ny * size + nx;
+      if (prev[j] !== -1 || !(tileMask(tiles[j]) & dir.opposite)) continue;
+      prev[j] = i;
+      queue.push(j);
+    }
+  }
+  if (prev[outletIndex] === -1) return [];
+  const path: number[] = [];
+  for (let i = outletIndex; i !== inletIndex; i = prev[i]) path.push(i);
+  path.push(inletIndex);
+  return path.reverse();
 }
 
 /** Client-side score — fewer rotations and faster solves earn more. */

@@ -19,7 +19,7 @@ import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
   createColorConnectGame, parseColorConnectGame, serializeColorConnectGame,
   commitColorConnectStroke, colorConnectSegmentBlocked, findColorConnectEndpoint,
-  resetColorConnectGame, colorConnectScore, findColorConnectHint, generateColorConnectPuzzle,
+  resetColorConnectGame, findColorConnectHint, generateColorConnectPuzzle,
   isColorConnectPathComplete, colorConnectConnectedCount, colorConnectOrientationLabel,
   COLOR_CONNECT_ENDPOINT_HIT_RADIUS,
   COLOR_CONNECT_LEVELS, COLOR_CONNECT_DIFFICULTIES, COLOR_CONNECT_COLORS,
@@ -133,7 +133,6 @@ export default function ColorConnectPage() {
   const directStartHandledRef = React.useRef(false);
   const finishedRef = React.useRef(false);
   const winTimerRef = React.useRef<number | null>(null);
-  const hintTimerRef = React.useRef<number | null>(null);
   const messageTimerRef = React.useRef<number | null>(null);
   const stateRef = React.useRef<ColorConnectGameState | null>(null);
   const drawingRef = React.useRef<DrawingSession | null>(null);
@@ -190,7 +189,6 @@ export default function ColorConnectPage() {
 
   React.useEffect(() => () => {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
-    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
     if (messageTimerRef.current) window.clearTimeout(messageTimerRef.current);
   }, []);
 
@@ -437,8 +435,6 @@ export default function ColorConnectPage() {
     setPathMessage(found.pathMatchesSolution
       ? `Hint: the ${pair?.name ?? "color"} line already follows a valid route.`
       : `Hint: follow the highlighted line for ${pair?.name ?? "this color"}.`);
-    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
-    hintTimerRef.current = window.setTimeout(() => { setHint(null); setPathMessage(null); }, 3500);
     applyState({ ...state, hintsUsed: state.hintsUsed + 1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runFinished, paused, sounds]);
@@ -470,7 +466,6 @@ export default function ColorConnectPage() {
       ...(dailyDate ? { dailyDate } : {}), ...(existingGameId ? { gameId: existingGameId } : {}), ...(challengeId ? { challengeId } : {}),
     };
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
-    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
     stateRef.current = nextState;
     clearDrawing();
     finishedRef.current = false;
@@ -588,7 +583,6 @@ export default function ColorConnectPage() {
 
   if (finished && game) {
     const cfg = COLOR_CONNECT_LEVELS[game.difficulty];
-    const finalScore = colorConnectScore(game.difficulty, elapsed, game.state.resets, game.state.hintsUsed);
     const layoutShort = game.state.orientation === "vertical" ? "Top–Bottom" : "Left–Right";
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
@@ -641,12 +635,11 @@ export default function ColorConnectPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Palette, label: "Color pairs", value: `${cfg.pairs}/${cfg.pairs}` },
           { icon: LayoutGrid, label: "Layout", value: layoutShort },
-          { icon: Zap, label: "Score", value: finalScore.toLocaleString() },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-purple-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
 

@@ -399,7 +399,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     const isBareMemoryHome =
       !bookmarkedSize &&
       window.location.pathname.replace(/\/+$/, "") === "/memory" &&
-      !["size", "gridSize", "start", "challenge", "duelGameId"].some((key) => urlParams.has(key));
+      !["size", "gridSize", "start", "challenge", "duelGameId", "resume"].some((key) => urlParams.has(key));
     if (isBareMemoryHome) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1443,7 +1443,6 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
         subtitle={profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
         backLabel="Back"
         onBack={() => {
-          if (!hasSpecialGameQuery) localStorage.removeItem('brain-games-memory-session');
           setPhase('setup');
         }}
         gameId="memory"

@@ -95,7 +95,7 @@ function generateSequences(
   return sequences;
 }
 
-function tryCreateNumberSearch(difficulty: NumberSearchDifficulty, seed: number): NumberSearchPuzzle | null {
+function tryCreateNumberSearch(difficulty: NumberSearchDifficulty, seed: number, fixedSequences?: string[]): NumberSearchPuzzle | null {
   const random = (() => {
     let n = seed >>> 0;
     return () => ((n = (n * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -103,7 +103,7 @@ function tryCreateNumberSearch(difficulty: NumberSearchDifficulty, seed: number)
   const level = NUMBER_SEARCH_LEVELS[difficulty];
   const { size } = level;
   const grid = Array.from({ length: size }, () => Array<string>(size).fill(""));
-  const sequences = generateSequences(random, level);
+  const sequences = fixedSequences ?? generateSequences(random, level);
   const babyLevel = level.mode === "baby";
   const directions = babyLevel ? BABY_DIRECTIONS : DIRECTIONS;
   const placements: Record<string, number[]> = {};
@@ -136,10 +136,10 @@ function tryCreateNumberSearch(difficulty: NumberSearchDifficulty, seed: number)
   return { grid, sequences, placements };
 }
 
-export function createNumberSearch(difficulty: NumberSearchDifficulty, seed = Date.now()): NumberSearchPuzzle {
+export function createNumberSearch(difficulty: NumberSearchDifficulty, seed = Date.now(), sequences?: string[]): NumberSearchPuzzle {
   let currentSeed = seed >>> 0;
   for (let retry = 0; retry < 200; retry++) {
-    const puzzle = tryCreateNumberSearch(difficulty, currentSeed);
+    const puzzle = tryCreateNumberSearch(difficulty, currentSeed, sequences);
     if (puzzle) return puzzle;
     currentSeed = (currentSeed + 1) >>> 0;
   }

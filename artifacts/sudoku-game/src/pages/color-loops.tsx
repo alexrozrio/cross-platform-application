@@ -121,8 +121,7 @@ export default function ColorLoopsPage() {
   const [challengeResult, setChallengeResult] = React.useState<ColorLoopsChallengeResult | null>(null);
   const [infoModal, setInfoModal] = React.useState<"rules" | "controls" | "backstory" | null>(null);
   const [endConfirm, setEndConfirm] = React.useState(false);
-  const [hintCells, setHintCells] = React.useState<number[]>([]);
-  const hintTimerRef = React.useRef<number | null>(null);
+  const [hintMarks, setHintMarks] = React.useState<{ pair: number; color: number; cells: number[] } | null>(null);
 
   const [runFinished, setRunFinished] = React.useState(false);
   const [started, setStarted] = React.useState(false);
@@ -241,6 +240,7 @@ export default function ColorLoopsPage() {
     sounds.click();
     setStarted(true);
     stateRef.current = next;
+    setHintMarks(null);
     setGame((g) => g ? { ...g, state: next } : g);
     if (next.won) {
       sounds.note();
@@ -340,6 +340,7 @@ export default function ColorLoopsPage() {
     const next = undoColorLoops(current);
     if (!next) return;
     stateRef.current = next;
+    setHintMarks(null);
     setGame((g) => g ? { ...g, state: next } : g);
   };
 
@@ -350,11 +351,14 @@ export default function ColorLoopsPage() {
     const fresh = resetColorLoopsGame(current.state);
     stateRef.current = fresh;
     setStrokePair(null); setStroke([]); strokeRef.current = null;
+    setHintMarks(null);
     setGame((g) => g ? { ...g, state: fresh } : g);
   };
 
   // Hint: regenerate the puzzle from its seed, find the first pair whose
-  // solution path isn't fully painted, and pulse the next cells it needs.
+  // solution path isn't fully painted, and mark the next cells it needs in
+  // that pair's color. The marks stay until the player commits a stroke,
+  // undoes, or resets.
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
     void earnedViaAd;
     const current = activeGameRef.current;
@@ -363,23 +367,19 @@ export default function ColorLoopsPage() {
     const puzzle = generateColorLoopsPuzzle(current.difficulty, current.seed);
     const solution = puzzle.solution;
     if (!solution) return;
-    let cells: number[] = [];
-    for (let i = 0; i < state.pairs.length && !cells.length; i++) {
+    for (let i = 0; i < state.pairs.length; i++) {
       const pair = state.pairs[i];
       const path = solution[i];
       if (!path) continue;
       const missing = path.filter((cell) => state.grid[cell] !== pair.color);
-      if (missing.length > 0) cells = missing.slice(0, 3);
+      if (!missing.length) continue;
+      sounds.click();
+      setHintMarks({ pair: i, color: pair.color, cells: missing.slice(0, 4) });
+      setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
+      return;
     }
-    if (!cells.length) return;
-    sounds.click();
-    setHintCells(cells);
-    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
-    hintTimerRef.current = window.setTimeout(() => setHintCells([]), 3500);
-    setGame((g) => (g ? { ...g, hintsUsed: (g.hintsUsed ?? 0) + 1 } : g));
   }, [runFinished, paused, sounds]);
   const hint = useGameHint(game?.hintsUsed ?? 0, applyHint);
-  React.useEffect(() => () => { if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current); }, []);
 
   // Keyboard controls: Z or U undo, R reset, digits pick a color to start.
   React.useEffect(() => {
@@ -481,6 +481,7 @@ export default function ColorLoopsPage() {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
     setStrokePair(null); setStroke([]); strokeRef.current = null; setStrokeError(null);
+    setHintMarks(null);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
     setLocation(dailyDate
       ? `/color-loops?play=1&dailyDate=${dailyDate}&difficulty=${level}&seed=${boardSeed}`
@@ -603,7 +604,6 @@ export default function ColorLoopsPage() {
   if (finished && game) {
     const cfg = COLOR_LOOPS_LEVELS[game.difficulty];
     const won = game.state.won;
-    const finalScore = colorLoopsScore(game.difficulty, elapsed, game.state.moves);
     const connectedCount = game.state.pairs.filter((_, i) => colorIsConnected(game.state, i)).length;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
@@ -614,7 +614,7 @@ export default function ColorLoopsPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🎨"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Color Loops" : "Color Loops"} {won ? "complete" : "ended"}</p>
           <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Every loop connected!" : "Run ended"}</h1>
-          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} strokes · {connectedCount}/{game.state.pairs.length} colors linked · Score {finalScore.toLocaleString()}</p>
+          <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} strokes · {connectedCount}/{game.state.pairs.length} colors linked</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}
@@ -647,11 +647,10 @@ export default function ColorLoopsPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
           {icon: Timer, label: "Time", value: fmt(elapsed) },
           { icon: Check, label: "Strokes", value: `${game.state.moves.toLocaleString()}` },
-          { icon: LayoutGrid, label: "Score", value: finalScore.toLocaleString() },
           { icon: Zap, label: "Result", value: won ? "Complete" : "Open" },
         ].map(({ icon: Icon, label, value }) => <div key={label} className="space-y-1 rounded-xl border bg-card p-3 text-center sm:p-4"><Icon className="mx-auto h-4 w-4 text-rose-600"/><p className="text-base font-black tabular-nums sm:text-lg">{value}</p><p className="text-[11px] text-muted-foreground">{label}</p></div>)}
       </div>
@@ -871,20 +870,22 @@ export default function ColorLoopsPage() {
                         );
                       });
                     })}
-                    {/* Hint markers: pulse the next cells a color needs */}
-                    {hintCells.map((cell) => {
+                    {/* Hint markers: the next cells the hinted color needs */}
+                    {hintMarks?.cells.map((cell) => {
                       const x = (cell % size) + 0.5;
                       const y = Math.floor(cell / size) + 0.5;
+                      const hex = COLOR_LOOPS_COLORS[hintMarks.color % COLOR_LOOPS_COLORS.length].hex;
                       return (
                         <div
                           key={`hint-${cell}`}
-                          className="pointer-events-none absolute rounded-full bg-amber-300/80 ring-2 ring-amber-400 animate-ping"
+                          className="pointer-events-none absolute rounded-full ring-2 ring-white/80 animate-pulse"
                           style={{
                             left: `${(x / size) * 100}%`,
                             top: `${(y / size) * 100}%`,
                             width: `${100 / size * 0.5}%`,
                             height: `${100 / size * 0.5}%`,
                             transform: "translate(-50%, -50%)",
+                            backgroundColor: hex,
                           }}
                           aria-hidden="true"
                         />
@@ -921,7 +922,9 @@ export default function ColorLoopsPage() {
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
             {strokePair !== null
               ? `Drawing ${COLOR_LOOPS_COLORS[game.state.pairs[strokePair].color].name} — reach its twin dot to commit (Esc to cancel)`
-              : "Drag from a dot to its twin · fill every cell · Z undo · R reset"}
+              : hintMarks
+                ? `Hint: continue the ${COLOR_LOOPS_COLORS[hintMarks.color % COLOR_LOOPS_COLORS.length].name} path — marked cells`
+                : "Drag from a dot to its twin · fill every cell · Z undo · R reset"}
           </p>
         </section>}
       </section>
