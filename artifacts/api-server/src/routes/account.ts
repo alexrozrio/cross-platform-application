@@ -4,7 +4,7 @@ import {
   badgesTable,
   challengesTable,
   db,
-  gamesTable,
+  sudokuGamesTable,
   guestProfileTransferCodesTable,
   memoryChallengeCompletionsTable,
   memoryDuelsTable,
@@ -37,9 +37,9 @@ router.delete("/account", isAuthenticated, async (req, res, next): Promise<void>
 
       if (profileIds.length > 0) {
         const sudokuGames = await tx
-          .select({ id: gamesTable.id })
-          .from(gamesTable)
-          .where(inArray(gamesTable.profileId, profileIds));
+          .select({ id: sudokuGamesTable.id })
+          .from(sudokuGamesTable)
+          .where(inArray(sudokuGamesTable.profileId, profileIds));
         const sudokuGameIds = sudokuGames.map(({ id }) => id);
 
         const memoryGames = await tx
@@ -84,7 +84,7 @@ router.delete("/account", isAuthenticated, async (req, res, next): Promise<void>
         await tx
           .delete(guestProfileTransferCodesTable)
           .where(inArray(guestProfileTransferCodesTable.profileId, profileIds));
-        await tx.delete(gamesTable).where(inArray(gamesTable.profileId, profileIds));
+        await tx.delete(sudokuGamesTable).where(inArray(sudokuGamesTable.profileId, profileIds));
         await tx
           .delete(memoryGamesTable)
           .where(inArray(memoryGamesTable.profileId, profileIds));

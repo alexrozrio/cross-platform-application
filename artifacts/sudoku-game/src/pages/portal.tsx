@@ -934,7 +934,7 @@ export default function Portal() {
 
   useEffect(() => {
     if (!profileId || !isReady) return;
-    customFetch<ActiveGame>(`/api/games/active/${profileId}`)
+    customFetch<ActiveGame>(`/api/sudoku-games/active/${profileId}`)
       .then((g) => setActiveGame(g))
       .catch(() => setActiveGame(null));
   }, [profileId, isReady]);
@@ -1016,9 +1016,9 @@ export default function Portal() {
 
     try {
       const puzzle = await customFetch<{ id: number; difficulty: string }>(
-        `/api/puzzles/new?difficulty=${difficulty}&gridSize=${size}`,
+        `/api/sudoku-puzzles/new?difficulty=${difficulty}&gridSize=${size}`,
       );
-      const game = await customFetch<{ id: number }>("/api/games", {
+      const game = await customFetch<{ id: number }>("/api/sudoku-games", {
         method: "POST",
         body: JSON.stringify({ profileId, puzzleId: puzzle.id, difficulty }),
       });

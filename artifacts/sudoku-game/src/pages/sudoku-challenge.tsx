@@ -129,20 +129,20 @@ export default function DailyChallenge() {
 
   const { data: challenge, isLoading: challengeLoading } = useQuery<DailyChallenge>({
     queryKey: ['daily-challenge', challengeDate],
-    queryFn: () => customFetch<DailyChallenge>(`/api/daily-challenge${dateQuery}`),
+    queryFn: () => customFetch<DailyChallenge>(`/api/sudoku-daily-challenge${dateQuery}`),
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: rawLeaderboard, isLoading: lbLoading } = useQuery<LeaderboardEntry[]>({
     queryKey: ['daily-challenge-leaderboard', challengeDate],
-    queryFn: () => customFetch<LeaderboardEntry[]>(`/api/daily-challenge/leaderboard${dateQuery}`),
+    queryFn: () => customFetch<LeaderboardEntry[]>(`/api/sudoku-daily-challenge/leaderboard${dateQuery}`),
     refetchInterval: 30_000,
   });
   const leaderboard: LeaderboardEntry[] = Array.isArray(rawLeaderboard) ? rawLeaderboard : [];
 
   const { data: streak, isLoading: streakLoading } = useQuery<StreakData>({
     queryKey: ['daily-challenge-streak', profileId],
-    queryFn: () => customFetch<StreakData>(`/api/daily-challenge/streak/${profileId}`),
+    queryFn: () => customFetch<StreakData>(`/api/sudoku-daily-challenge/streak/${profileId}`),
     enabled: !!profileId,
     refetchInterval: 30_000,
   });
@@ -156,7 +156,7 @@ export default function DailyChallenge() {
     best: { elapsedSeconds: number; mistakeCount: number; completedAt: string | null } | null;
   }>({
     queryKey: ['daily-challenge-status', profileId, challengeDate],
-    queryFn: () => customFetch(`/api/daily-challenge/status/${profileId}${dateQuery}`),
+    queryFn: () => customFetch(`/api/sudoku-daily-challenge/status/${profileId}${dateQuery}`),
     enabled: !!profileId,
   });
 

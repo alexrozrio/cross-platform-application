@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc, asc, and, count, isNotNull, sql, sum } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable } from "@workspace/db";
+import { db, sudokuGamesTable, sudokuPuzzlesTable, profilesTable } from "@workspace/db";
 import { XP_PER_DIFFICULTY } from "../utils/levels";
 
 const router: IRouter = Router();
@@ -17,27 +17,27 @@ router.get("/leaderboard", async (req, res): Promise<void> => {
 
   if (gridSize === undefined) {
     // ── "All" tab: one aggregated row per player ──────────────────────────────
-    const xpFallback = sql`case ${puzzlesTable.difficulty} ${sql.join(
+    const xpFallback = sql`case ${sudokuPuzzlesTable.difficulty} ${sql.join(
       Object.entries(XP_PER_DIFFICULTY).map(([d, v]) => sql`when ${d} then ${v}`),
       sql` `,
     )} else 0 end`;
 
     const rows = await db
       .select({
-        profileId: gamesTable.profileId,
+        profileId: sudokuGamesTable.profileId,
         username: profilesTable.username,
         avatar: profilesTable.avatar,
         xp: profilesTable.xp,
-        totalPoints: sum(gamesTable.points),
+        totalPoints: sum(sudokuGamesTable.points),
         gamesPlayed: count(),
-        totalXpEarned: sum(sql`coalesce(${gamesTable.xpEarned}, ${xpFallback})`),
+        totalXpEarned: sum(sql`coalesce(${sudokuGamesTable.xpEarned}, ${xpFallback})`),
       })
-      .from(gamesTable)
-      .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-      .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
-      .where(and(eq(gamesTable.status, "completed"), isNotNull(gamesTable.profileId)))
-      .groupBy(gamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
-      .orderBy(desc(sum(gamesTable.points)))
+      .from(sudokuGamesTable)
+      .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
+      .innerJoin(profilesTable, and(eq(sudokuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
+      .where(and(eq(sudokuGamesTable.status, "completed"), isNotNull(sudokuGamesTable.profileId)))
+      .groupBy(sudokuGamesTable.profileId, profilesTable.username, profilesTable.avatar, profilesTable.xp)
+      .orderBy(desc(sum(sudokuGamesTable.points)))
       .limit(limit);
 
     const sorted = rows.map((row, i) => ({
@@ -65,24 +65,24 @@ router.get("/leaderboard", async (req, res): Promise<void> => {
   // ── Single grid size: fastest time per game ───────────────────────────────
   const rows = await db
     .select({
-      gameId: gamesTable.id,
-      profileId: gamesTable.profileId,
-      points: gamesTable.points,
-      elapsedSeconds: gamesTable.elapsedSeconds,
-      mistakeCount: gamesTable.mistakeCount,
-      completedAt: gamesTable.completedAt,
-      difficulty: puzzlesTable.difficulty,
-      gridSize: puzzlesTable.gridSize,
+      gameId: sudokuGamesTable.id,
+      profileId: sudokuGamesTable.profileId,
+      points: sudokuGamesTable.points,
+      elapsedSeconds: sudokuGamesTable.elapsedSeconds,
+      mistakeCount: sudokuGamesTable.mistakeCount,
+      completedAt: sudokuGamesTable.completedAt,
+      difficulty: sudokuPuzzlesTable.difficulty,
+      gridSize: sudokuPuzzlesTable.gridSize,
       username: profilesTable.username,
       avatar: profilesTable.avatar,
       xp: profilesTable.xp,
-      xpEarned: gamesTable.xpEarned,
+      xpEarned: sudokuGamesTable.xpEarned,
     })
-    .from(gamesTable)
-    .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
-    .where(and(eq(gamesTable.status, "completed"), eq(puzzlesTable.gridSize, gridSize)))
-    .orderBy(asc(gamesTable.elapsedSeconds))
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
+    .innerJoin(profilesTable, and(eq(sudokuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
+    .where(and(eq(sudokuGamesTable.status, "completed"), eq(sudokuPuzzlesTable.gridSize, gridSize)))
+    .orderBy(asc(sudokuGamesTable.elapsedSeconds))
     .limit(limit);
 
   res.json(rows.map((g, i) => ({

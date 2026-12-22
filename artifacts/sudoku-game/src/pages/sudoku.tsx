@@ -141,7 +141,7 @@ export default function SudokuHome({
 
   useEffect(() => {
     if (!profileId || !isReady) return;
-    customFetch<ActiveGame>(`/api/games/active/${profileId}`)
+    customFetch<ActiveGame>(`/api/sudoku-games/active/${profileId}`)
       .then(g => {
         // Check if this game was locally marked as abandoned (e.g. the API
         // call in game.tsx failed on a slow mobile network).
@@ -149,7 +149,7 @@ export default function SudokuHome({
           const abandonedId = Number(sessionStorage.getItem('sudoku-abandoned-game-id'));
           if (abandonedId && g.id === abandonedId) {
             // Suppress the resume banner and retry the abandon API call.
-            customFetch(`/api/games/${g.id}/abandon`, { method: 'POST' }).catch(() => {});
+            customFetch(`/api/sudoku-games/${g.id}/abandon`, { method: 'POST' }).catch(() => {});
             sessionStorage.removeItem('sudoku-abandoned-game-id');
             setActiveGame(null);
             return;
@@ -214,7 +214,7 @@ export default function SudokuHome({
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 1500);
     try {
-      await customFetch(`/api/games/${game.id}/abandon`, {
+      await customFetch(`/api/sudoku-games/${game.id}/abandon`, {
         method: 'POST',
         signal: controller.signal,
       });

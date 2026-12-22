@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, desc } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, memoryGamesTable, jigsawGamesTable, profilesTable } from "@workspace/db";
+import { db, sudokuGamesTable, sudokuPuzzlesTable, memoryGamesTable, jigsawGamesTable, profilesTable } from "@workspace/db";
 import { GetPlayerStatsParams, GetPlayerStatsResponse } from "@workspace/api-zod";
 import { hasMeaningfulMemoryActivity, hasMeaningfulSudokuActivity } from "../utils/game-activity";
 import { isJigsawGamePlayed } from "../utils/jigsaw-game-progress";
@@ -19,19 +19,19 @@ router.get("/stats/:profileId", async (req, res): Promise<void> => {
   // ── Sudoku stats ──────────────────────────────────────────────────────────
   const allGames = await db
     .select({
-      status: gamesTable.status,
-      elapsedSeconds: gamesTable.elapsedSeconds,
-      mistakeCount: gamesTable.mistakeCount,
-      currentGrid: gamesTable.currentGrid,
-      initialGrid: puzzlesTable.grid,
-      completedAt: gamesTable.completedAt,
-      difficulty: puzzlesTable.difficulty,
-      gridSize: puzzlesTable.gridSize,
+      status: sudokuGamesTable.status,
+      elapsedSeconds: sudokuGamesTable.elapsedSeconds,
+      mistakeCount: sudokuGamesTable.mistakeCount,
+      currentGrid: sudokuGamesTable.currentGrid,
+      initialGrid: sudokuPuzzlesTable.grid,
+      completedAt: sudokuGamesTable.completedAt,
+      difficulty: sudokuPuzzlesTable.difficulty,
+      gridSize: sudokuPuzzlesTable.gridSize,
     })
-    .from(gamesTable)
-    .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .where(eq(gamesTable.profileId, profileId))
-    .orderBy(desc(gamesTable.createdAt));
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
+    .where(eq(sudokuGamesTable.profileId, profileId))
+    .orderBy(desc(sudokuGamesTable.createdAt));
 
   // Creating a row is not enough to count as a played game: setup auto-starts
   // and difficulty changes can create and immediately abandon a row. Count

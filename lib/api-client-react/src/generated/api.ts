@@ -578,7 +578,7 @@ export const getGeneratePuzzleUrl = (params?: GeneratePuzzleParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/puzzles/new?${stringifiedParams}` : `/api/puzzles/new`
+  return stringifiedParams.length > 0 ? `/api/sudoku-puzzles/new?${stringifiedParams}` : `/api/sudoku-puzzles/new`
 }
 
 /**
@@ -601,7 +601,7 @@ export const generatePuzzle = async (params?: GeneratePuzzleParams, options?: Pa
 
 export const getGeneratePuzzleQueryKey = (params?: GeneratePuzzleParams,) => {
     return [
-    `/api/puzzles/new`, ...(params ? [params] : [])
+    `/api/sudoku-puzzles/new`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -655,7 +655,7 @@ export const getGetPuzzleUrl = (id: number,) => {
 
 
 
-  return `/api/puzzles/${id}`
+  return `/api/sudoku-puzzles/${id}`
 }
 
 /**
@@ -678,7 +678,7 @@ export const getPuzzle = async (id: number, options?: Parameters<typeof customFe
 
 export const getGetPuzzleQueryKey = (id: number,) => {
     return [
-    `/api/puzzles/${id}`
+    `/api/sudoku-puzzles/${id}`
     ] as const;
     }
 
@@ -732,7 +732,7 @@ export const getCreateGameUrl = () => {
 
 
 
-  return `/api/games`
+  return `/api/sudoku-games`
 }
 
 /**
@@ -820,7 +820,7 @@ export const getGetGameUrl = (id: number,) => {
 
 
 
-  return `/api/games/${id}`
+  return `/api/sudoku-games/${id}`
 }
 
 /**
@@ -843,7 +843,7 @@ export const getGame = async (id: number, options?: Parameters<typeof customFetc
 
 export const getGetGameQueryKey = (id: number,) => {
     return [
-    `/api/games/${id}`
+    `/api/sudoku-games/${id}`
     ] as const;
     }
 
@@ -897,7 +897,7 @@ export const getSaveGameUrl = (id: number,) => {
 
 
 
-  return `/api/games/${id}`
+  return `/api/sudoku-games/${id}`
 }
 
 /**
@@ -986,7 +986,7 @@ export const getCompleteGameUrl = (id: number,) => {
 
 
 
-  return `/api/games/${id}/complete`
+  return `/api/sudoku-games/${id}/complete`
 }
 
 /**

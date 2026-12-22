@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lt, inArray } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
+import { db, sudokuGamesTable, sudokuPuzzlesTable, profilesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, badgesTable } from "@workspace/db";
 import {
   getWeekPeriod,
   getMonthPeriod,
@@ -43,24 +43,24 @@ router.get("/tournaments/leaderboard", async (req, res): Promise<void> => {
   // ── Sudoku games ──────────────────────────────────────────────────────────
   const sudokuRows = await db
     .select({
-      profileId: gamesTable.profileId,
+      profileId: sudokuGamesTable.profileId,
       username: profilesTable.username,
       avatar: profilesTable.avatar,
       xp: profilesTable.xp,
-      points: gamesTable.points,
-      gridSizeVal: puzzlesTable.gridSize,
+      points: sudokuGamesTable.points,
+      gridSizeVal: sudokuPuzzlesTable.gridSize,
     })
-    .from(gamesTable)
-    .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
+    .innerJoin(profilesTable, and(eq(sudokuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
     .where(
       range
         ? and(
-            eq(gamesTable.status, "completed"),
-            gte(gamesTable.completedAt, range.start),
-            lt(gamesTable.completedAt, range.end),
+            eq(sudokuGamesTable.status, "completed"),
+            gte(sudokuGamesTable.completedAt, range.start),
+            lt(sudokuGamesTable.completedAt, range.end),
           )
-        : eq(gamesTable.status, "completed"),
+        : eq(sudokuGamesTable.status, "completed"),
     );
 
   // ── Memory Match games (only included in "All" view, i.e. no gridSize filter) ──
@@ -992,22 +992,22 @@ router.get("/tournaments/breakdown", async (req, res): Promise<void> => {
   // Sudoku breakdown by grid size
   const sudokuRows = await db
     .select({
-      gridSizeVal: puzzlesTable.gridSize,
-      points: gamesTable.points,
+      gridSizeVal: sudokuPuzzlesTable.gridSize,
+      points: sudokuGamesTable.points,
     })
-    .from(gamesTable)
-    .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
     .where(
       range
         ? and(
-            eq(gamesTable.status, "completed"),
-            eq(gamesTable.profileId, profileId),
-            gte(gamesTable.completedAt, range.start),
-            lt(gamesTable.completedAt, range.end),
+            eq(sudokuGamesTable.status, "completed"),
+            eq(sudokuGamesTable.profileId, profileId),
+            gte(sudokuGamesTable.completedAt, range.start),
+            lt(sudokuGamesTable.completedAt, range.end),
           )
         : and(
-            eq(gamesTable.status, "completed"),
-            eq(gamesTable.profileId, profileId),
+            eq(sudokuGamesTable.status, "completed"),
+            eq(sudokuGamesTable.profileId, profileId),
           ),
     );
 

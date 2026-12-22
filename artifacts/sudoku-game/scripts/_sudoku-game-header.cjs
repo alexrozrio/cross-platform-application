@@ -115,7 +115,7 @@ const replacement = `      {/* Top controls — single line */}
               try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
               // Fire abandon in the background — don't await so navigation
               // is instant on mobile. Home screen will retry if it fails.
-              if (!offlineMode) customFetch(\`/api/games/\${gameId}/abandon\`, { method: "POST" }).catch(() => {});
+              if (!offlineMode) customFetch(\`/api/sudoku-games/\${gameId}/abandon\`, { method: "POST" }).catch(() => {});
               setLocation("/sudoku");
             }}>
               Leave Game

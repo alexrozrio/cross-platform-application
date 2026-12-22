@@ -480,7 +480,7 @@ export default function Game({ id }: { id: string }) {
   const gamePuzzleId = game?.puzzle?.id;
   const { data: dailyChallengeLookup } = useQuery<DailyChallengeLookup>({
     queryKey: ["daily-challenge-for-puzzle", gamePuzzleId],
-    queryFn: () => customFetch<DailyChallengeLookup>(`/api/daily-challenge/for-puzzle/${gamePuzzleId}`),
+    queryFn: () => customFetch<DailyChallengeLookup>(`/api/sudoku-daily-challenge/for-puzzle/${gamePuzzleId}`),
     enabled: Boolean(gamePuzzleId && gamePuzzleId > 0),
     staleTime: 5 * 60 * 1000,
   });
@@ -700,7 +700,7 @@ export default function Game({ id }: { id: string }) {
     try {
       sessionStorage.setItem("sudoku-abandoned-game-id", String(gameId));
     } catch {}
-    void customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+    void customFetch(`/api/sudoku-games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
   };
 
   // Accepts explicit overrides so callers don't have to wait for state to flush
@@ -891,7 +891,7 @@ export default function Game({ id }: { id: string }) {
       }
       if (loadedMistakes >= MAX_MISTAKES) {
         setIsGameOver(true);
-        if (!offlineMode) customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+        if (!offlineMode) customFetch(`/api/sudoku-games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
       }
     }
   }, [game, isCompleted, isGameOver, totalCells, storageKeyGrid, storageKeyNotes, storageKeyHints]);
@@ -997,7 +997,7 @@ export default function Game({ id }: { id: string }) {
                   );
                   if (!puzzle) throw new Error("No puzzle returned");
 
-                  const createdGame = await customFetch<{ id: number }>("/api/games", {
+                  const createdGame = await customFetch<{ id: number }>("/api/sudoku-games", {
                     method: "POST",
                     body: JSON.stringify({
                       profileId,
@@ -1017,7 +1017,7 @@ export default function Game({ id }: { id: string }) {
               let data: { points?: number; xpEarned?: number; isPersonalBest?: boolean };
               try {
                 data = await customFetch<{ points?: number; xpEarned?: number; isPersonalBest?: boolean }>(
-                  `/api/games/${completionGameId}/complete`,
+                  `/api/sudoku-games/${completionGameId}/complete`,
                   {
                     method: "POST",
                     body: JSON.stringify({
@@ -1106,7 +1106,7 @@ export default function Game({ id }: { id: string }) {
               if (isDailyChallengeGame) {
                 try {
                   const streak = await customFetch<StreakData>(
-                    `/api/daily-challenge/streak/${profileId}`,
+                    `/api/sudoku-daily-challenge/streak/${profileId}`,
                   );
                   queryClient.setQueryData(
                     ["daily-challenge-streak", profileId],
@@ -1178,7 +1178,7 @@ export default function Game({ id }: { id: string }) {
         if (newMistakes >= MAX_MISTAKES) {
           sounds.gameover();
           setIsGameOver(true);
-          if (!offlineMode) customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+          if (!offlineMode) customFetch(`/api/sudoku-games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
           toast.error("Game Over! 3 mistakes reached.", { duration: 5000 });
         } else {
           toast.error(`Wrong! ${MAX_MISTAKES - newMistakes} mistake${MAX_MISTAKES - newMistakes !== 1 ? "s" : ""} left.`, { duration: 1200 });
@@ -2019,7 +2019,7 @@ export default function Game({ id }: { id: string }) {
             {dailyChallengeDate && (
               <DailyChallengePlayNav
                 dailyDate={dailyChallengeDate}
-                endpoint="/api/daily-challenge"
+                endpoint="/api/sudoku-daily-challenge"
                 hrefFor={(c, d) => `/daily-challenge?date=${d}`}
               />
             )}
@@ -2091,7 +2091,7 @@ export default function Game({ id }: { id: string }) {
         onBack={() => {
           try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
           if (!offlineMode && gameId > 0) {
-            customFetch(`/api/games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
+            customFetch(`/api/sudoku-games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
           }
           setLocation("/sudoku");
         }}

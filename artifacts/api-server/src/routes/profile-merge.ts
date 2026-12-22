@@ -3,7 +3,7 @@ import { eq, sql, and, isNull } from "drizzle-orm";
 import {
   db,
   profilesTable,
-  gamesTable,
+  sudokuGamesTable,
   memoryGamesTable,
   jigsawGamesTable,
   profileMergesTable,
@@ -93,8 +93,8 @@ router.get("/profiles/merge-preview", requireAuth, async (req, res): Promise<voi
   // Count completed games on the guest profile.
   const [sudokuCount] = await db
     .select({ count: sql<number>`count(*)::int` })
-    .from(gamesTable)
-    .where(eq(gamesTable.profileId, guest.id));
+    .from(sudokuGamesTable)
+    .where(eq(sudokuGamesTable.profileId, guest.id));
   const [memoryCount] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(memoryGamesTable)
@@ -191,8 +191,8 @@ router.post("/profiles/merge", requireAuth, async (req, res): Promise<void> => {
   // Count games before reassigning (for the audit record).
   const [sudokuCount] = await db
     .select({ count: sql<number>`count(*)::int` })
-    .from(gamesTable)
-    .where(eq(gamesTable.profileId, guest.id));
+    .from(sudokuGamesTable)
+    .where(eq(sudokuGamesTable.profileId, guest.id));
   const [memoryCount] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(memoryGamesTable)
@@ -212,7 +212,7 @@ router.post("/profiles/merge", requireAuth, async (req, res): Promise<void> => {
   const gemsTransferred = guest.gems;
 
   // Reassign all game records from the guest to the signed-in profile.
-  await db.update(gamesTable).set({ profileId: targetProfileId }).where(eq(gamesTable.profileId, guest.id));
+  await db.update(sudokuGamesTable).set({ profileId: targetProfileId }).where(eq(sudokuGamesTable.profileId, guest.id));
   await db.update(memoryGamesTable).set({ profileId: targetProfileId }).where(eq(memoryGamesTable.profileId, guest.id));
   await db.update(jigsawGamesTable).set({ profileId: targetProfileId }).where(eq(jigsawGamesTable.profileId, guest.id));
   await db.update(wordSearchGamesTable).set({ profileId: targetProfileId }).where(eq(wordSearchGamesTable.profileId, guest.id));

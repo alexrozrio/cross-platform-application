@@ -15,8 +15,8 @@ import {
   challengesTable,
   memoryDuelsTable,
   profilesTable,
-  gamesTable,
-  puzzlesTable,
+  sudokuGamesTable,
+  sudokuPuzzlesTable,
   memoryGamesTable,
 } from "@workspace/db";
 import { CHALLENGE_TABLES, type ChallengeInviteType } from "../utils/challenge-expiry";
@@ -73,8 +73,8 @@ router.get("/invite/:token", async (req, res): Promise<void> => {
     const c = record as typeof challengesTable.$inferSelect;
     const [puzzle] = await db
       .select()
-      .from(puzzlesTable)
-      .where(eq(puzzlesTable.id, c.puzzleId));
+      .from(sudokuPuzzlesTable)
+      .where(eq(sudokuPuzzlesTable.id, c.puzzleId));
     res.json({ ...base, difficulty: puzzle?.difficulty ?? "medium", gridSize: puzzle?.gridSize ?? 9 });
   } else if (type === "memory") {
     const d = record as typeof memoryDuelsTable.$inferSelect;
@@ -125,11 +125,11 @@ router.post("/invite/:token/accept", async (req, res): Promise<void> => {
 
   if (type === "sudoku") {
     const c = record as typeof challengesTable.$inferSelect;
-    const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, c.puzzleId));
+    const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, c.puzzleId));
     if (!puzzle) { res.status(404).json({ error: "Puzzle not found" }); return; }
 
     const [game] = await db
-      .insert(gamesTable)
+      .insert(sudokuGamesTable)
       .values({
         profileId,
         puzzleId: c.puzzleId,

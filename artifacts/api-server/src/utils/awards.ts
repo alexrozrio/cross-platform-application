@@ -1,7 +1,7 @@
 import { eq, and, gte, lt, sql, inArray } from "drizzle-orm";
 import {
   db,
-  gamesTable,
+  sudokuGamesTable,
   memoryGamesTable,
   jigsawGamesTable,
   wordSearchGamesTable,
@@ -65,12 +65,12 @@ async function awardBadgesForPeriod(
   const gemRewards = type === "weekly" ? WEEKLY_GEMS : MONTHLY_GEMS;
 
   const rowsByGame = await Promise.all([
-    db.select({ profileId: gamesTable.profileId, points: gamesTable.points })
-      .from(gamesTable)
+    db.select({ profileId: sudokuGamesTable.profileId, points: sudokuGamesTable.points })
+      .from(sudokuGamesTable)
       .where(and(
-        eq(gamesTable.status, "completed"),
-        gte(gamesTable.completedAt, range.start),
-        lt(gamesTable.completedAt, range.end),
+        eq(sudokuGamesTable.status, "completed"),
+        gte(sudokuGamesTable.completedAt, range.start),
+        lt(sudokuGamesTable.completedAt, range.end),
       )),
     db.select({ profileId: memoryGamesTable.profileId, points: memoryGamesTable.points })
       .from(memoryGamesTable)

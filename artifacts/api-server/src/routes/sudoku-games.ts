@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc, and, asc, gte } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, profilesTable, dailyChallengesTable } from "@workspace/db";
+import { db, sudokuGamesTable, sudokuPuzzlesTable, profilesTable, sudokuDailyChallengesTable } from "@workspace/db";
 import {
   CreateGameBody,
   GetGameParams,
@@ -21,9 +21,9 @@ import { sql } from "drizzle-orm";
 async function updateStreakIfDailyChallenge(profileId: number, puzzleId: number): Promise<void> {
   // The puzzle may belong to any past daily challenge, not just today's.
   const [challenge] = await db
-    .select({ date: dailyChallengesTable.date })
-    .from(dailyChallengesTable)
-    .where(eq(dailyChallengesTable.puzzleId, puzzleId));
+    .select({ date: sudokuDailyChallengesTable.date })
+    .from(sudokuDailyChallengesTable)
+    .where(eq(sudokuDailyChallengesTable.puzzleId, puzzleId));
 
   if (!challenge) return;
 
@@ -33,10 +33,10 @@ async function updateStreakIfDailyChallenge(profileId: number, puzzleId: number)
   // Recompute the streak from every completed daily-challenge date so that
   // replaying a past challenge extends the run correctly.
   const rows = await db
-    .select({ date: dailyChallengesTable.date })
-    .from(gamesTable)
-    .innerJoin(dailyChallengesTable, eq(gamesTable.puzzleId, dailyChallengesTable.puzzleId))
-    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed")));
+    .select({ date: sudokuDailyChallengesTable.date })
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuDailyChallengesTable, eq(sudokuGamesTable.puzzleId, sudokuDailyChallengesTable.puzzleId))
+    .where(and(eq(sudokuGamesTable.profileId, profileId), eq(sudokuGamesTable.status, "completed")));
 
   const dates = [...new Set(rows.map((r) => r.date))].sort().reverse();
   if (dates.length === 0) return;
@@ -64,7 +64,7 @@ async function updateStreakIfDailyChallenge(profileId: number, puzzleId: number)
 
 const router: IRouter = Router();
 
-function formatGame(game: typeof gamesTable.$inferSelect, puzzle?: typeof puzzlesTable.$inferSelect) {
+function formatGame(game: typeof sudokuGamesTable.$inferSelect, puzzle?: typeof sudokuPuzzlesTable.$inferSelect) {
   return {
     ...game,
     puzzle: puzzle ? {
@@ -76,14 +76,14 @@ function formatGame(game: typeof gamesTable.$inferSelect, puzzle?: typeof puzzle
   };
 }
 
-router.post("/games", async (req, res): Promise<void> => {
+router.post(["/sudoku-games", "/games"], async (req, res): Promise<void> => {
   const parsed = CreateGameBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, parsed.data.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, parsed.data.puzzleId));
   if (!puzzle) {
     res.status(404).json({ error: "Puzzle not found" });
     return;
@@ -94,15 +94,15 @@ router.post("/games", async (req, res): Promise<void> => {
   // Resume Game card behind it.
   if (parsed.data.profileId != null) {
     await db
-      .update(gamesTable)
+      .update(sudokuGamesTable)
       .set({ status: "failed" })
       .where(and(
-        eq(gamesTable.profileId, parsed.data.profileId),
-        eq(gamesTable.status, "active"),
+        eq(sudokuGamesTable.profileId, parsed.data.profileId),
+        eq(sudokuGamesTable.status, "active"),
       ));
   }
 
-  const [game] = await db.insert(gamesTable).values({
+  const [game] = await db.insert(sudokuGamesTable).values({
     profileId: parsed.data.profileId ?? null,
     puzzleId: parsed.data.puzzleId,
     status: "active",
@@ -115,8 +115,8 @@ router.post("/games", async (req, res): Promise<void> => {
   res.status(201).json(GetGameResponse.parse(formatGame(game, puzzle)));
 });
 
-router.get("/games/active/:profileId", async (req, res): Promise<void> => {
-  const profileId = parseInt(req.params.profileId, 10);
+router.get(["/sudoku-games/active/:profileId", "/games/active/:profileId"], async (req, res): Promise<void> => {
+  const profileId = parseInt(String(req.params.profileId), 10);
   if (isNaN(profileId)) {
     res.status(400).json({ error: "Invalid profileId" });
     return;
@@ -125,46 +125,46 @@ router.get("/games/active/:profileId", async (req, res): Promise<void> => {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const [game] = await db
     .select()
-    .from(gamesTable)
+    .from(sudokuGamesTable)
     .where(and(
-      eq(gamesTable.profileId, profileId),
-      eq(gamesTable.status, "active"),
-      gte(gamesTable.createdAt, sevenDaysAgo),
+      eq(sudokuGamesTable.profileId, profileId),
+      eq(sudokuGamesTable.status, "active"),
+      gte(sudokuGamesTable.createdAt, sevenDaysAgo),
     ))
-    .orderBy(desc(gamesTable.createdAt))
+    .orderBy(desc(sudokuGamesTable.createdAt))
     .limit(1);
   if (!game) {
     // Also clean up any lingering stale active games for this profile
     await db
-      .update(gamesTable)
+      .update(sudokuGamesTable)
       .set({ status: "failed" })
-      .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "active")));
+      .where(and(eq(sudokuGamesTable.profileId, profileId), eq(sudokuGamesTable.status, "active")));
     res.status(404).json({ error: "No active game" });
     return;
   }
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, game.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, game.puzzleId));
   res.json(formatGame(game, puzzle ?? undefined));
 });
 
-router.get("/games/:id", async (req, res): Promise<void> => {
+router.get(["/sudoku-games/:id", "/games/:id"], async (req, res): Promise<void> => {
   const params = GetGameParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [game] = await db.select().from(gamesTable).where(eq(gamesTable.id, params.data.id));
+  const [game] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, params.data.id));
   if (!game) {
     res.status(404).json({ error: "Game not found" });
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, game.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, game.puzzleId));
 
   res.json(GetGameResponse.parse(formatGame(game, puzzle)));
 });
 
-router.patch("/games/:id", async (req, res): Promise<void> => {
+router.patch(["/sudoku-games/:id", "/games/:id"], async (req, res): Promise<void> => {
   const params = SaveGameParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -183,27 +183,27 @@ router.patch("/games/:id", async (req, res): Promise<void> => {
   if (parsed.data.mistakeCount !== undefined) updateData.mistakeCount = parsed.data.mistakeCount;
   if (parsed.data.hintsUsed !== undefined) updateData.hintsUsed = parsed.data.hintsUsed;
 
-  const [game] = await db.update(gamesTable).set(updateData).where(eq(gamesTable.id, params.data.id)).returning();
+  const [game] = await db.update(sudokuGamesTable).set(updateData).where(eq(sudokuGamesTable.id, params.data.id)).returning();
   if (!game) {
     res.status(404).json({ error: "Game not found" });
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, game.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, game.puzzleId));
 
   res.json(SaveGameResponse.parse(formatGame(game, puzzle)));
 });
 
-router.post("/games/:id/abandon", async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+router.post(["/sudoku-games/:id/abandon", "/games/:id/abandon"], async (req, res): Promise<void> => {
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid game id" });
     return;
   }
   const [game] = await db
-    .update(gamesTable)
+    .update(sudokuGamesTable)
     .set({ status: "failed" })
-    .where(and(eq(gamesTable.id, id), eq(gamesTable.status, "active")))
+    .where(and(eq(sudokuGamesTable.id, id), eq(sudokuGamesTable.status, "active")))
     .returning();
   if (!game) {
     res.status(404).json({ error: "Game not found or already finished" });
@@ -212,7 +212,7 @@ router.post("/games/:id/abandon", async (req, res): Promise<void> => {
   res.json({ ok: true });
 });
 
-router.post("/games/:id/complete", async (req, res): Promise<void> => {
+router.post(["/sudoku-games/:id/complete", "/games/:id/complete"], async (req, res): Promise<void> => {
   const params = CompleteGameParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -225,13 +225,13 @@ router.post("/games/:id/complete", async (req, res): Promise<void> => {
     return;
   }
 
-  const [existing] = await db.select().from(gamesTable).where(eq(gamesTable.id, params.data.id));
+  const [existing] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, params.data.id));
   if (!existing) {
     res.status(404).json({ error: "Game not found" });
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, existing.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, existing.puzzleId));
 
   // Completion requests can be retried after a lost network response. Do not
   // award XP, gems, or stats a second time for an already completed game.
@@ -244,16 +244,16 @@ router.post("/games/:id/complete", async (req, res): Promise<void> => {
   let isPersonalBest = false;
   if (existing.profileId && puzzle) {
     const [prevBest] = await db
-      .select({ elapsedSeconds: gamesTable.elapsedSeconds })
-      .from(gamesTable)
-      .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
+      .select({ elapsedSeconds: sudokuGamesTable.elapsedSeconds })
+      .from(sudokuGamesTable)
+      .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
       .where(and(
-        eq(gamesTable.profileId, existing.profileId),
-        eq(gamesTable.status, "completed"),
-        eq(puzzlesTable.gridSize, puzzle.gridSize),
-        eq(puzzlesTable.difficulty, puzzle.difficulty),
+        eq(sudokuGamesTable.profileId, existing.profileId),
+        eq(sudokuGamesTable.status, "completed"),
+        eq(sudokuPuzzlesTable.gridSize, puzzle.gridSize),
+        eq(sudokuPuzzlesTable.difficulty, puzzle.difficulty),
       ))
-      .orderBy(asc(gamesTable.elapsedSeconds))
+      .orderBy(asc(sudokuGamesTable.elapsedSeconds))
       .limit(1);
     isPersonalBest = !prevBest || parsed.data.elapsedSeconds < (prevBest.elapsedSeconds ?? Infinity);
   }
@@ -268,7 +268,7 @@ router.post("/games/:id/complete", async (req, res): Promise<void> => {
   const xpEarned = puzzle ? (XP_PER_DIFFICULTY[puzzle.difficulty] ?? 1) : 1;
 
   const [game] = await db
-    .update(gamesTable)
+    .update(sudokuGamesTable)
     .set({
       status: "completed",
       elapsedSeconds: elapsed,
@@ -278,10 +278,10 @@ router.post("/games/:id/complete", async (req, res): Promise<void> => {
       xpEarned,
       completedAt: new Date(),
     })
-    .where(and(eq(gamesTable.id, params.data.id), eq(gamesTable.status, "active")))
+    .where(and(eq(sudokuGamesTable.id, params.data.id), eq(sudokuGamesTable.status, "active")))
     .returning();
   if (!game) {
-    const [completedGame] = await db.select().from(gamesTable).where(eq(gamesTable.id, params.data.id));
+    const [completedGame] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, params.data.id));
     if (completedGame?.status === "completed") {
       res.json({ ...CompleteGameResponse.parse(formatGame(completedGame, puzzle)), isPersonalBest: false });
       return;

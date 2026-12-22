@@ -11,9 +11,9 @@ tags:
     description: Health operations
   - name: profiles
     description: User profile operations
-  - name: puzzles
+  - name: sudoku-puzzles
     description: Puzzle generation and retrieval
-  - name: games
+  - name: sudoku-games
     description: Game session management
   - name: leaderboard
     description: Leaderboard and scores
@@ -135,10 +135,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/Profile"
 
-  /puzzles/new:
+  /sudoku-puzzles/new:
     get:
       operationId: generatePuzzle
-      tags: [puzzles]
+      tags: [sudoku-puzzles]
       summary: Generate a new Sudoku puzzle
       parameters:
         - name: difficulty
@@ -163,10 +163,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/Puzzle"
 
-  /puzzles/{id}:
+  /sudoku-puzzles/{id}:
     get:
       operationId: getPuzzle
-      tags: [puzzles]
+      tags: [sudoku-puzzles]
       summary: Get a specific puzzle
       parameters:
         - name: id
@@ -184,10 +184,10 @@ paths:
         "404":
           description: Not found
 
-  /games:
+  /sudoku-games:
     post:
       operationId: createGame
-      tags: [games]
+      tags: [sudoku-games]
       summary: Start a new game session
       requestBody:
         required: true
@@ -203,10 +203,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/Game"
 
-  /games/{id}:
+  /sudoku-games/{id}:
     get:
       operationId: getGame
-      tags: [games]
+      tags: [sudoku-games]
       summary: Get a game session
       parameters:
         - name: id
@@ -225,7 +225,7 @@ paths:
           description: Not found
     patch:
       operationId: saveGame
-      tags: [games]
+      tags: [sudoku-games]
       summary: Save game progress
       parameters:
         - name: id
@@ -247,10 +247,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/Game"
 
-  /games/{id}/complete:
+  /sudoku-games/{id}/complete:
     post:
       operationId: completeGame
-      tags: [games]
+      tags: [sudoku-games]
       summary: Mark a game as completed
       parameters:
         - name: id

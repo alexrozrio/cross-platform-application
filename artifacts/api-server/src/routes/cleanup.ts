@@ -3,7 +3,7 @@ import { and, eq, inArray, lt } from "drizzle-orm";
 import { getTableName } from "drizzle-orm";
 import {
   db,
-  gamesTable,
+  sudokuGamesTable,
   animalEscapeGamesTable,
   aptitudeGamesTable,
   ballSortGamesTable,
@@ -87,7 +87,7 @@ import {
 const router: IRouter = Router();
 
 const GAME_TABLES = [
-  gamesTable, animalEscapeGamesTable, aptitudeGamesTable, ballSortGamesTable, ballRollGamesTable, boltSortGamesTable,
+  sudokuGamesTable, animalEscapeGamesTable, aptitudeGamesTable, ballSortGamesTable, ballRollGamesTable, boltSortGamesTable,
   boxPushGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, game2048GamesTable, jigsawGamesTable,
   jumbleGamesTable, lightConnectGamesTable, liquidTubeGamesTable, mahjongGamesTable,
   mathsOperatorGamesTable, memoryGamesTable, memoryOrderGamesTable, minesweeperGamesTable,

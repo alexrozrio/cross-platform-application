@@ -10,6 +10,24 @@ import { pool } from "./index";
  */
 export async function ensureDatabaseSchema(): Promise<void> {
   const statements = [
+    // One-time table renames aligning Sudoku tables with the per-game
+    // `<game>_games` convention. Guarded so they only run while the legacy
+    // name still exists and the new name does not — safe on every boot.
+    `DO $$ BEGIN
+      IF to_regclass('games') IS NOT NULL AND to_regclass('sudoku_games') IS NULL THEN
+        ALTER TABLE games RENAME TO sudoku_games;
+      END IF;
+    END $$`,
+    `DO $$ BEGIN
+      IF to_regclass('puzzles') IS NOT NULL AND to_regclass('sudoku_puzzles') IS NULL THEN
+        ALTER TABLE puzzles RENAME TO sudoku_puzzles;
+      END IF;
+    END $$`,
+    `DO $$ BEGIN
+      IF to_regclass('daily_challenges') IS NOT NULL AND to_regclass('sudoku_daily_challenges') IS NULL THEN
+        ALTER TABLE daily_challenges RENAME TO sudoku_daily_challenges;
+      END IF;
+    END $$`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_tester boolean NOT NULL DEFAULT false`,
     `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS image_theme text NOT NULL DEFAULT 'shapes'`,

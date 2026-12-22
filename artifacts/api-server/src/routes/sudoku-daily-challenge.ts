@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and, asc, gte, lt } from "drizzle-orm";
-import { db, puzzlesTable, gamesTable, profilesTable, dailyChallengesTable } from "@workspace/db";
+import { db, sudokuPuzzlesTable, sudokuGamesTable, profilesTable, sudokuDailyChallengesTable } from "@workspace/db";
 import { generatePuzzle } from "../lib/sudoku";
 import { challengeDateFrom } from "../utils/daily-date";
 
@@ -15,7 +15,7 @@ function resolveChallengeDate(req: { query: Record<string, unknown> }): string |
   return parsed === null ? null : parsed ?? todayDateString();
 }
 
-let dailyChallengeCache: { date: string; value: Promise<{ challenge: typeof dailyChallengesTable.$inferSelect; puzzle: typeof puzzlesTable.$inferSelect }> } | null = null;
+let dailyChallengeCache: { date: string; value: Promise<{ challenge: typeof sudokuDailyChallengesTable.$inferSelect; puzzle: typeof sudokuPuzzlesTable.$inferSelect }> } | null = null;
 
 function getOrCreateChallenge(date: string) {
   if (dailyChallengeCache?.date === date) {
@@ -25,22 +25,22 @@ function getOrCreateChallenge(date: string) {
   const value = (async () => {
     const [existing] = await db
       .select()
-      .from(dailyChallengesTable)
-      .where(eq(dailyChallengesTable.date, date));
+      .from(sudokuDailyChallengesTable)
+      .where(eq(sudokuDailyChallengesTable.date, date));
 
     if (existing) {
-      const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, existing.puzzleId));
+      const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, existing.puzzleId));
       return { challenge: existing, puzzle };
     }
 
     const { grid, solution } = generatePuzzle("medium", 9);
     const [puzzle] = await db
-      .insert(puzzlesTable)
+      .insert(sudokuPuzzlesTable)
       .values({ difficulty: "medium", gridSize: 9, grid, solution })
       .returning();
 
     const [challenge] = await db
-      .insert(dailyChallengesTable)
+      .insert(sudokuDailyChallengesTable)
       .values({ date, puzzleId: puzzle.id })
       .returning();
 
@@ -56,7 +56,7 @@ function getOrCreateChallenge(date: string) {
   return value;
 }
 
-router.get("/daily-challenge", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge", "/daily-challenge"], async (req, res): Promise<void> => {
   try {
     const date = resolveChallengeDate(req);
     if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
@@ -74,7 +74,7 @@ router.get("/daily-challenge", async (req, res): Promise<void> => {
   }
 });
 
-router.get("/daily-challenge/for-puzzle/:puzzleId", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge/for-puzzle/:puzzleId", "/daily-challenge/for-puzzle/:puzzleId"], async (req, res): Promise<void> => {
   try {
     const puzzleId = Number(req.params.puzzleId);
     if (!Number.isInteger(puzzleId) || puzzleId <= 0) {
@@ -82,16 +82,16 @@ router.get("/daily-challenge/for-puzzle/:puzzleId", async (req, res): Promise<vo
       return;
     }
     const [row] = await db
-      .select({ date: dailyChallengesTable.date })
-      .from(dailyChallengesTable)
-      .where(eq(dailyChallengesTable.puzzleId, puzzleId));
+      .select({ date: sudokuDailyChallengesTable.date })
+      .from(sudokuDailyChallengesTable)
+      .where(eq(sudokuDailyChallengesTable.puzzleId, puzzleId));
     res.json({ date: row?.date ?? null });
   } catch (err) {
     res.status(500).json({ error: "Failed to look up daily challenge" });
   }
 });
 
-router.get("/daily-challenge/status/:profileId", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge/status/:profileId", "/daily-challenge/status/:profileId"], async (req, res): Promise<void> => {
   try {
     const profileId = Number(req.params.profileId);
     if (isNaN(profileId)) { res.status(400).json({ error: "Invalid profileId" }); return; }
@@ -99,9 +99,9 @@ router.get("/daily-challenge/status/:profileId", async (req, res): Promise<void>
     if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
 
     const [challenge] = await db
-      .select({ puzzleId: dailyChallengesTable.puzzleId })
-      .from(dailyChallengesTable)
-      .where(eq(dailyChallengesTable.date, date));
+      .select({ puzzleId: sudokuDailyChallengesTable.puzzleId })
+      .from(sudokuDailyChallengesTable)
+      .where(eq(sudokuDailyChallengesTable.date, date));
     if (!challenge) {
       res.json({ date, completed: false, best: null });
       return;
@@ -109,19 +109,19 @@ router.get("/daily-challenge/status/:profileId", async (req, res): Promise<void>
 
     const [best] = await db
       .select({
-        elapsedSeconds: gamesTable.elapsedSeconds,
-        mistakeCount: gamesTable.mistakeCount,
-        completedAt: gamesTable.completedAt,
+        elapsedSeconds: sudokuGamesTable.elapsedSeconds,
+        mistakeCount: sudokuGamesTable.mistakeCount,
+        completedAt: sudokuGamesTable.completedAt,
       })
-      .from(gamesTable)
+      .from(sudokuGamesTable)
       .where(
         and(
-          eq(gamesTable.profileId, profileId),
-          eq(gamesTable.puzzleId, challenge.puzzleId),
-          eq(gamesTable.status, "completed"),
+          eq(sudokuGamesTable.profileId, profileId),
+          eq(sudokuGamesTable.puzzleId, challenge.puzzleId),
+          eq(sudokuGamesTable.status, "completed"),
         ),
       )
-      .orderBy(asc(gamesTable.elapsedSeconds))
+      .orderBy(asc(sudokuGamesTable.elapsedSeconds))
       .limit(1);
 
     res.json({
@@ -140,7 +140,7 @@ router.get("/daily-challenge/status/:profileId", async (req, res): Promise<void>
   }
 });
 
-router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge/leaderboard", "/daily-challenge/leaderboard"], async (req, res): Promise<void> => {
   try {
     const date = resolveChallengeDate(req);
     if (!date) { res.status(400).json({ error: "Invalid challenge date" }); return; }
@@ -148,22 +148,22 @@ router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
 
     const entries = await db
       .select({
-        profileId: gamesTable.profileId,
-        elapsedSeconds: gamesTable.elapsedSeconds,
-        mistakeCount: gamesTable.mistakeCount,
-        completedAt: gamesTable.completedAt,
+        profileId: sudokuGamesTable.profileId,
+        elapsedSeconds: sudokuGamesTable.elapsedSeconds,
+        mistakeCount: sudokuGamesTable.mistakeCount,
+        completedAt: sudokuGamesTable.completedAt,
         username: profilesTable.username,
         avatar: profilesTable.avatar,
       })
-      .from(gamesTable)
-      .innerJoin(profilesTable, and(eq(gamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
+      .from(sudokuGamesTable)
+      .innerJoin(profilesTable, and(eq(sudokuGamesTable.profileId, profilesTable.id), eq(profilesTable.isTester, false)))
       .where(
         and(
-          eq(gamesTable.puzzleId, puzzle.id),
-          eq(gamesTable.status, "completed"),
+          eq(sudokuGamesTable.puzzleId, puzzle.id),
+          eq(sudokuGamesTable.status, "completed"),
         ),
       )
-      .orderBy(asc(gamesTable.elapsedSeconds))
+      .orderBy(asc(sudokuGamesTable.elapsedSeconds))
       .limit(20);
 
     // The puzzle id uniquely identifies the challenge date, so replays of past
@@ -186,7 +186,7 @@ router.get("/daily-challenge/leaderboard", async (req, res): Promise<void> => {
   }
 });
 
-router.get("/daily-challenge/history/:profileId", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge/history/:profileId", "/daily-challenge/history/:profileId"], async (req, res): Promise<void> => {
   const profileId = Number(req.params.profileId);
   if (isNaN(profileId)) { res.status(400).json({ error: "Invalid profileId" }); return; }
 
@@ -201,15 +201,15 @@ router.get("/daily-challenge/history/:profileId", async (req, res): Promise<void
   const monthEnd = `${nextYear}-${String(nextMon).padStart(2, "0")}-01`;
 
   const rows = await db
-    .select({ date: dailyChallengesTable.date })
-    .from(gamesTable)
-    .innerJoin(dailyChallengesTable, eq(gamesTable.puzzleId, dailyChallengesTable.puzzleId))
+    .select({ date: sudokuDailyChallengesTable.date })
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuDailyChallengesTable, eq(sudokuGamesTable.puzzleId, sudokuDailyChallengesTable.puzzleId))
     .where(
       and(
-        eq(gamesTable.profileId, profileId),
-        eq(gamesTable.status, "completed"),
-        gte(dailyChallengesTable.date, monthStart),
-        lt(dailyChallengesTable.date, monthEnd),
+        eq(sudokuGamesTable.profileId, profileId),
+        eq(sudokuGamesTable.status, "completed"),
+        gte(sudokuDailyChallengesTable.date, monthStart),
+        lt(sudokuDailyChallengesTable.date, monthEnd),
       )
     );
 
@@ -217,7 +217,7 @@ router.get("/daily-challenge/history/:profileId", async (req, res): Promise<void
   res.json({ month: monthParam, completedDates: dates });
 });
 
-router.get("/daily-challenge/streak/:profileId", async (req, res): Promise<void> => {
+router.get(["/sudoku-daily-challenge/streak/:profileId", "/daily-challenge/streak/:profileId"], async (req, res): Promise<void> => {
   const profileId = Number(req.params.profileId);
   if (isNaN(profileId)) { res.status(400).json({ error: "Invalid profileId" }); return; }
 

@@ -2,12 +2,12 @@ import { pgTable, serial, integer, text, timestamp, index } from "drizzle-orm/pg
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { profilesTable } from "./profiles";
-import { puzzlesTable } from "./puzzles";
+import { sudokuPuzzlesTable } from "./sudoku-puzzles";
 
-export const gamesTable = pgTable("games", {
+export const sudokuGamesTable = pgTable("sudoku_games", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id").references(() => profilesTable.id),
-  puzzleId: integer("puzzle_id").notNull().references(() => puzzlesTable.id),
+  puzzleId: integer("puzzle_id").notNull().references(() => sudokuPuzzlesTable.id),
   status: text("status").notNull().default("active"),
   currentGrid: text("current_grid").notNull(),
   elapsedSeconds: integer("elapsed_seconds").notNull().default(0),
@@ -25,6 +25,6 @@ export const gamesTable = pgTable("games", {
   index("games_profile_id_idx").on(table.profileId),
 ]);
 
-export const insertGameSchema = createInsertSchema(gamesTable).omit({ id: true, createdAt: true });
-export type InsertGame = z.infer<typeof insertGameSchema>;
-export type Game = typeof gamesTable.$inferSelect;
+export const insertSudokuGameSchema = createInsertSchema(sudokuGamesTable).omit({ id: true, createdAt: true });
+export type InsertSudokuGame = z.infer<typeof insertSudokuGameSchema>;
+export type SudokuGame = typeof sudokuGamesTable.$inferSelect;

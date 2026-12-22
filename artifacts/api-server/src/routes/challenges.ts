@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { and, eq, or } from "drizzle-orm";
-import { db, challengesTable, profilesTable, puzzlesTable, gamesTable } from "@workspace/db";
+import { db, challengesTable, profilesTable, sudokuPuzzlesTable, sudokuGamesTable } from "@workspace/db";
 import { generatePuzzle } from "../lib/sudoku";
 import { sql } from "drizzle-orm";
 import { sendChallengeNotification } from "../lib/email";
@@ -40,17 +40,17 @@ async function formatChallenge(challenge: typeof challengesTable.$inferSelect) {
       : Promise.resolve(undefined),
   ]);
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, challenge.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, challenge.puzzleId));
 
   let challengerPoints: number | null = null;
   let challengedPoints: number | null = null;
 
   if (challenge.challengerGameId) {
-    const [g] = await db.select().from(gamesTable).where(eq(gamesTable.id, challenge.challengerGameId));
+    const [g] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, challenge.challengerGameId));
     if (g) challengerPoints = g.points ?? null;
   }
   if (challenge.challengedGameId) {
-    const [g] = await db.select().from(gamesTable).where(eq(gamesTable.id, challenge.challengedGameId));
+    const [g] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, challenge.challengedGameId));
     if (g) challengedPoints = g.points ?? null;
   }
 
@@ -105,12 +105,12 @@ router.post("/challenges", async (req, res): Promise<void> => {
 
   const puzzleData = generatePuzzle(difficulty, gridSize);
   const [puzzle] = await db
-    .insert(puzzlesTable)
+    .insert(sudokuPuzzlesTable)
     .values({ difficulty, gridSize, grid: puzzleData.grid, solution: puzzleData.solution })
     .returning();
 
   const [challengerGame] = await db
-    .insert(gamesTable)
+    .insert(sudokuGamesTable)
     .values({
       profileId: challengerId,
       puzzleId: puzzle.id,
@@ -259,14 +259,14 @@ router.patch("/challenges/:id/respond", async (req, res): Promise<void> => {
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, challenge.puzzleId));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, challenge.puzzleId));
   if (!puzzle) {
     res.status(404).json({ error: "Puzzle not found" });
     return;
   }
 
   const [challengedGame] = await db
-    .insert(gamesTable)
+    .insert(sudokuGamesTable)
     .values({
       profileId: challenge.challengedId,
       puzzleId: puzzle.id,
@@ -301,8 +301,8 @@ export async function resolveChallengeForGame(gameId: number): Promise<void> {
   for (const challenge of challenges) {
     if (!challenge.challengerGameId || !challenge.challengedGameId) continue;
 
-    const [cGame] = await db.select().from(gamesTable).where(eq(gamesTable.id, challenge.challengerGameId));
-    const [dGame] = await db.select().from(gamesTable).where(eq(gamesTable.id, challenge.challengedGameId));
+    const [cGame] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, challenge.challengerGameId));
+    const [dGame] = await db.select().from(sudokuGamesTable).where(eq(sudokuGamesTable.id, challenge.challengedGameId));
 
     if (!cGame || !dGame) continue;
     if (cGame.status !== "completed" || dGame.status !== "completed") continue;

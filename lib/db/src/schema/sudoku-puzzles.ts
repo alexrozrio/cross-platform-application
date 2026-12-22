@@ -2,7 +2,7 @@ import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const puzzlesTable = pgTable("puzzles", {
+export const sudokuPuzzlesTable = pgTable("sudoku_puzzles", {
   id: serial("id").primaryKey(),
   difficulty: text("difficulty").notNull(),
   gridSize: integer("grid_size").notNull().default(9),
@@ -11,6 +11,6 @@ export const puzzlesTable = pgTable("puzzles", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const insertPuzzleSchema = createInsertSchema(puzzlesTable).omit({ id: true, createdAt: true });
-export type InsertPuzzle = z.infer<typeof insertPuzzleSchema>;
-export type Puzzle = typeof puzzlesTable.$inferSelect;
+export const insertSudokuPuzzleSchema = createInsertSchema(sudokuPuzzlesTable).omit({ id: true, createdAt: true });
+export type InsertSudokuPuzzle = z.infer<typeof insertSudokuPuzzleSchema>;
+export type SudokuPuzzle = typeof sudokuPuzzlesTable.$inferSelect;

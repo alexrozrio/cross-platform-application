@@ -36,6 +36,21 @@ if (process.env.SKIP_DB_PUSH === 'true') {
   process.exit(0);
 }
 
+// The Drizzle schema now declares sudoku_games / sudoku_puzzles /
+// sudoku_daily_challenges while existing databases still have the legacy
+// games / puzzles / daily_challenges tables. Rename them BEFORE push runs —
+// otherwise push treats the new names as empty tables to create and the old
+// ones as orphans to drop, destroying all Sudoku data. The renames are
+// guarded and idempotent; the API startup check repeats them as a fallback.
+const renameResult = spawnSync(
+  process.execPath,
+  [resolve(__dirname, 'rename-sudoku-tables.mjs')],
+  { stdio: 'inherit', cwd: resolve(__dirname, '../..') }
+);
+if (renameResult.status !== 0) {
+  console.warn('[db-push] ⚠️  Sudoku table rename script exited non-zero; continuing to push.');
+}
+
 console.log('[db-push] Running drizzle-kit push...');
 
 const result = spawnSync(

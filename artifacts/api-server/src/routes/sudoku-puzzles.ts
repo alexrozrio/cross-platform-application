@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, puzzlesTable } from "@workspace/db";
+import { db, sudokuPuzzlesTable } from "@workspace/db";
 import {
   GeneratePuzzleQueryParams,
   GetPuzzleParams,
@@ -11,7 +11,7 @@ import { generatePuzzle } from "../lib/sudoku";
 
 const router: IRouter = Router();
 
-router.get("/puzzles/new", async (req, res): Promise<void> => {
+router.get(["/sudoku-puzzles/new", "/puzzles/new"], async (req, res): Promise<void> => {
   // Coerce gridSize to number before Zod validation — query params arrive as strings
   const query = GeneratePuzzleQueryParams.safeParse({
     ...req.query,
@@ -26,7 +26,7 @@ router.get("/puzzles/new", async (req, res): Promise<void> => {
   const gridSize = query.data.gridSize ?? 9;
   const { grid, solution } = generatePuzzle(difficulty, gridSize);
 
-  const [puzzle] = await db.insert(puzzlesTable).values({
+  const [puzzle] = await db.insert(sudokuPuzzlesTable).values({
     difficulty,
     gridSize,
     grid,
@@ -39,14 +39,14 @@ router.get("/puzzles/new", async (req, res): Promise<void> => {
   }));
 });
 
-router.get("/puzzles/:id", async (req, res): Promise<void> => {
+router.get(["/sudoku-puzzles/:id", "/puzzles/:id"], async (req, res): Promise<void> => {
   const params = GetPuzzleParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [puzzle] = await db.select().from(puzzlesTable).where(eq(puzzlesTable.id, params.data.id));
+  const [puzzle] = await db.select().from(sudokuPuzzlesTable).where(eq(sudokuPuzzlesTable.id, params.data.id));
   if (!puzzle) {
     res.status(404).json({ error: "Puzzle not found" });
     return;

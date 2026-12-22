@@ -39,12 +39,12 @@ import { toast } from "sonner";
 // Pages — lazy-loaded so each route only ships the JS it needs, instead of
 // one large bundle that has to load before the app becomes interactive.
 const Portal = lazy(() => import("@/pages/portal"));
-const SudokuHome = lazy(() => import("@/pages/home"));
+const SudokuHome = lazy(() => import("@/pages/sudoku"));
 const Guides = lazy(() => import("@/pages/guides"));
 const Articles = lazy(() => import("@/pages/articles"));
 const ArticlePage = lazy(() => import("@/pages/article"));
 const Contact = lazy(() => import("@/pages/contact"));
-const Game = lazy(() => import("@/pages/game"));
+const Game = lazy(() => import("@/pages/sudoku-game"));
 function ArticleRoute({ params }: { params: { slug: string } }) {
   return <ArticlePage slug={params.slug} />;
 }
@@ -110,7 +110,7 @@ function SudokuGameRoute({ params }: { params: { id: string } }) {
 
 const Themes = lazy(() => import("@/pages/themes"));
 const BadgeSharePage = lazy(() => import("@/pages/badge-share"));
-const DailyChallenge = lazy(() => import("@/pages/daily-challenge"));
+const DailyChallenge = lazy(() => import("@/pages/sudoku-challenge"));
 const Challenges = lazy(() => import("@/pages/challenges"));
 const About = lazy(() => import("@/pages/about"));
 const PrivacyPolicy = lazy(() => import("@/pages/privacy-policy"));

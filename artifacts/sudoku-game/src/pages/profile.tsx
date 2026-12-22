@@ -261,19 +261,19 @@ function StreakCalendar({ profileId }: { profileId: number }) {
   const month = `${viewDate.getFullYear()}-${String(viewDate.getMonth() + 1).padStart(2, "0")}`;
 
   const { data: streakInfo } = useQuery({
-    queryKey: [`/api/daily-challenge/streak/${profileId}`],
+    queryKey: [`/api/sudoku-daily-challenge/streak/${profileId}`],
     queryFn: () =>
       customFetch<{ currentStreak: number; longestStreak: number; completedToday: boolean }>(
-        `/api/daily-challenge/streak/${profileId}`,
+        `/api/sudoku-daily-challenge/streak/${profileId}`,
       ),
     enabled: !!profileId,
   });
 
   const { data: historyData } = useQuery({
-    queryKey: [`/api/daily-challenge/history/${profileId}`, month],
+    queryKey: [`/api/sudoku-daily-challenge/history/${profileId}`, month],
     queryFn: () =>
       customFetch<{ month: string; completedDates: string[] }>(
-        `/api/daily-challenge/history/${profileId}?month=${month}`,
+        `/api/sudoku-daily-challenge/history/${profileId}?month=${month}`,
       ),
     enabled: !!profileId,
   });

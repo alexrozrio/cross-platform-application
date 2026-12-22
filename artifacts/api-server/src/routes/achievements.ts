@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, gamesTable, puzzlesTable, dailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
+import { db, sudokuGamesTable, sudokuPuzzlesTable, sudokuDailyChallengesTable, memoryGamesTable, jigsawGamesTable, wordSearchGamesTable, minesweeperGamesTable, slidePuzzleGamesTable, quizGamesTable, oddImageGamesTable, memoryOrderGamesTable, mahjongGamesTable, game2048GamesTable, jumbleGamesTable, snakeGamesTable, pipeConnectGamesTable, ballRollGamesTable, mazeGamesTable, mathsOperatorGamesTable, lightConnectGamesTable, aptitudeGamesTable, boxPushGamesTable, liquidTubeGamesTable, ballSortGamesTable, numberSumsGamesTable, nonogramGamesTable, findNumberGamesTable, solitaireGamesTable, spiderGamesTable, freecellGamesTable, pyramidGamesTable, tripeaksGamesTable, crescentGamesTable, colorLoopsGamesTable, colorFillGamesTable, colorBallsGamesTable, tensGamesTable, crosswordGamesTable, numberSearchGamesTable, numberPathGamesTable, colorConnectGamesTable, mastermindGamesTable, typingRushGamesTable, shikakuGamesTable, ringSortGamesTable, boltSortGamesTable, trafficJamGamesTable, parkingLotGamesTable, animalEscapeGamesTable, profilesTable } from "@workspace/db";
 import {
   countAchievementProgress,
   getJigsawAchievementProgress,
@@ -83,20 +83,20 @@ router.get("/achievements/:profileId", async (req, res): Promise<void> => {
   ] = await Promise.all([
     db
     .select({
-      difficulty: puzzlesTable.difficulty,
-      gridSize:   puzzlesTable.gridSize,
-      elapsedSeconds: gamesTable.elapsedSeconds,
-      mistakeCount:   gamesTable.mistakeCount,
-      hintsUsed:      gamesTable.hintsUsed,
+      difficulty: sudokuPuzzlesTable.difficulty,
+      gridSize:   sudokuPuzzlesTable.gridSize,
+      elapsedSeconds: sudokuGamesTable.elapsedSeconds,
+      mistakeCount:   sudokuGamesTable.mistakeCount,
+      hintsUsed:      sudokuGamesTable.hintsUsed,
     })
-    .from(gamesTable)
-    .innerJoin(puzzlesTable, eq(gamesTable.puzzleId, puzzlesTable.id))
-    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed"))),
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuPuzzlesTable, eq(sudokuGamesTable.puzzleId, sudokuPuzzlesTable.id))
+    .where(and(eq(sudokuGamesTable.profileId, profileId), eq(sudokuGamesTable.status, "completed"))),
     db
-    .select({ puzzleId: gamesTable.puzzleId })
-    .from(gamesTable)
-    .innerJoin(dailyChallengesTable, eq(gamesTable.puzzleId, dailyChallengesTable.puzzleId))
-    .where(and(eq(gamesTable.profileId, profileId), eq(gamesTable.status, "completed"))),
+    .select({ puzzleId: sudokuGamesTable.puzzleId })
+    .from(sudokuGamesTable)
+    .innerJoin(sudokuDailyChallengesTable, eq(sudokuGamesTable.puzzleId, sudokuDailyChallengesTable.puzzleId))
+    .where(and(eq(sudokuGamesTable.profileId, profileId), eq(sudokuGamesTable.status, "completed"))),
     db.select().from(profilesTable).where(eq(profilesTable.id, profileId)),
     db
     .select({
