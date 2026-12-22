@@ -113,8 +113,10 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       className={`relative shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
-          : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
-      } ${selected ? "-translate-y-1 ring-2 ring-emerald-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-emerald-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : dimmed ? "opacity-80" : ""}`}
+          : dimmed === "soft"
+            ? `bg-slate-200 shadow-sm ${red ? "text-red-400" : "text-slate-500"}`
+            : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+      } ${selected ? "-translate-y-1 ring-2 ring-emerald-400 shadow-lg z-10" : ""} ${hinted ? "ring-2 ring-emerald-300 animate-pulse z-10" : ""} ${dimmed === true ? "brightness-[0.72] saturate-[0.85]" : ""} ${dimmed === "soft" ? "brightness-[0.85]" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
