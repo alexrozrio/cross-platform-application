@@ -114,13 +114,13 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
           : dimmed === "soft"
-            ? `bg-slate-200 shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
+            ? `bg-slate-200 shadow-sm ${red ? "text-red-400" : "text-slate-500"}`
             : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
-      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed === true ? "opacity-60" : ""}`}
+      } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg z-10" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse z-10" : ""} ${dimmed === true ? "brightness-[0.72] saturate-[0.85]" : ""} ${dimmed === "soft" ? "brightness-[0.85]" : ""}`}
       style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
     >
       {!faceDown && (
-        <span className={`absolute inset-0 ${dimmed === "soft" ? "opacity-60" : ""}`}>
+        <span className="absolute inset-0">
           <span className="absolute left-[6%] top-[4%] flex flex-col items-center leading-none">
             <span className="text-[clamp(9px,2.6vw,13px)] font-black">{RANK_LABELS[cardRank(card)]}</span>
             <span className="text-[clamp(8px,2.2vw,11px)]">{SUIT_SYMBOLS[cardSuit(card)]}</span>
