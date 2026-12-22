@@ -66,11 +66,10 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
       <div className={[
         nonBlocking
           ? "tournament-win-backdrop tournament-win-backdrop-nonblocking fixed inset-x-2 bottom-[calc(5.5rem+max(env(safe-area-inset-bottom,0px),var(--native-safe-area-inset-bottom,0px)))] z-[90] flex justify-center p-0 pointer-events-none sm:inset-x-auto sm:left-auto sm:right-6 sm:bottom-6 sm:w-96"
-          : "tournament-win-backdrop fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300",
+          : "tournament-win-backdrop fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300 pointer-events-auto",
       ].join(" ")}>
         <div className={[
-          "tournament-win-card relative flex w-full max-w-sm max-h-[calc(100dvh-2rem)] flex-col bg-card border-2 border-primary/30 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300",
-          nonBlocking ? "pointer-events-auto" : "",
+          "tournament-win-card pointer-events-auto relative flex w-full max-w-sm max-h-[calc(100dvh-2rem)] flex-col bg-card border-2 border-primary/30 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300",
         ].join(" ")}>
 
           {/* Top decorative band */}

@@ -22,7 +22,7 @@ import {
   tensRemaining, tensTotal, tensProgress,
   tensSelectionScore, tensFindHint, tensPoints,
   shuffleTensBoard, tensRng,
-  TENS_LEVELS, TENS_DIFFICULTIES, TENS_DIGIT_COLORS, TENS_COMPLETION_BONUS, TENS_PAR_MOVES, TENS_SHUFFLES_PER_GAME,
+  TENS_LEVELS, TENS_DIFFICULTIES, TENS_DIGIT_COLORS, TENS_COMPLETION_BONUS, TENS_WIN_MAX_REMAINING, TENS_PAR_MOVES, TENS_SHUFFLES_PER_GAME,
   type TensDifficulty, type TensBoard,
 } from "@/lib/tens";
 import { recordTensCompletion } from "@/lib/tens-stats";
@@ -176,6 +176,7 @@ export default function TensPage() {
   const pendingGameRef = React.useRef<{ savedAt: number; promise: Promise<number | null> } | null>(null);
   const directStartHandledRef = React.useRef(false);
   const finishedRef = React.useRef(false);
+  const shuffleLockRef = React.useRef(false);
   const winTimerRef = React.useRef<number | null>(null);
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
@@ -213,6 +214,10 @@ export default function TensPage() {
       } catch { /* Storage is optional. */ }
     }
   }, [game, elapsed, runFinished]);
+
+  React.useEffect(() => {
+    shuffleLockRef.current = false;
+  }, [game]);
 
   React.useEffect(() => () => {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
@@ -340,21 +345,24 @@ export default function TensPage() {
     cancelPendingMove();
     clearFallAnimation();
     finishedRef.current = true;
-    const bonus = won ? TENS_COMPLETION_BONUS[current.difficulty] : 0;
+    // A run that ends stuck (or via End run) at or below the per-difficulty
+    // remaining threshold still counts as a win — full rewards, like a clear.
+    const effectiveWon = won || tensRemaining(finalGame.board) <= TENS_WIN_MAX_REMAINING[current.difficulty];
+    const bonus = effectiveWon ? TENS_COMPLETION_BONUS[current.difficulty] : 0;
     const finalScore = finalGame.baseScore + bonus;
     setGame(finalGame);
     setRunFinished(true);
     setHintCells([]);
-    if (won) {
+    if (effectiveWon) {
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
       sounds.gameover();
     }
-    recordTensCompletion(profileId, current.difficulty, finalGame.clearedNumbers, tensTotal(finalGame.board), finalGame.moves, elapsedRef.current, finalScore, won);
+    recordTensCompletion(profileId, current.difficulty, finalGame.clearedNumbers, tensTotal(finalGame.board), finalGame.moves, elapsedRef.current, finalScore, effectiveWon);
     localStorage.removeItem(SAVE_KEY);
     setHasSavedGame(false);
-    void completeGame(finalGame, elapsedRef.current, finalScore, won);
+    void completeGame(finalGame, elapsedRef.current, finalScore, effectiveWon);
   }, [cancelPendingMove, clearFallAnimation, completeGame, profileId]);
 
   const endRunEarly = () => {
@@ -485,8 +493,9 @@ export default function TensPage() {
 
   const shuffleBoard = () => {
     const current = activeGameRef.current;
-    if (!current || runFinished || pausedRef.current || moveBusyRef.current) return;
+    if (!current || runFinished || pausedRef.current || moveBusyRef.current || shuffleLockRef.current) return;
     if ((current.shufflesLeft ?? 0) <= 0 || tensRemaining(current.board) < 2) return;
+    shuffleLockRef.current = true;
     cancelPendingMove();
     clearFallAnimation();
     sounds.click();
@@ -627,13 +636,15 @@ export default function TensPage() {
     const url = appShareUrlForPath("/tens");
     const cfg = TENS_LEVELS[game.difficulty];
     const rank = profile ? getLevelFromXp(profile.xp ?? 0).name : null;
-    const won = tensRemaining(game.board) === 0;
+    const remaining = tensRemaining(game.board);
+    const perfectClear = remaining === 0;
+    const won = remaining <= TENS_WIN_MAX_REMAINING[game.difficulty];
     const finalScore = game.baseScore + (won ? TENS_COMPLETION_BONUS[game.difficulty] : 0);
     const rewardLine = reward && !reward.offline
       ? `+${reward.points.toLocaleString()} pts · +${reward.xpEarned} XP · +${reward.gemsEarned} 💎`
       : null;
     const lines = [
-      `🔢 ${cfg.label} Tens: ${won ? "board cleared!" : `${game.clearedNumbers}/${tensTotal(game.board)} numbers cleared`} in ${fmt(elapsed)} with ${game.moves} moves · Score ${finalScore.toLocaleString()}`,
+      `🔢 ${cfg.label} Tens: ${won ? (perfectClear ? "board cleared!" : "won!") : `${game.clearedNumbers}/${tensTotal(game.board)} numbers cleared`} in ${fmt(elapsed)} with ${game.moves} moves · Score ${finalScore.toLocaleString()}`,
       rewardLine,
       rank ? `🏅 ${rank} · Play Brain Games . Online` : "🧠 Play Brain Games . Online",
       `🔗 ${url}`,
@@ -660,7 +671,9 @@ export default function TensPage() {
 
   if (finished && game) {
     const cfg = TENS_LEVELS[game.difficulty];
-    const won = tensRemaining(game.board) === 0;
+    const remaining = tensRemaining(game.board);
+    const perfectClear = remaining === 0;
+    const won = remaining <= TENS_WIN_MAX_REMAINING[game.difficulty];
     const bonus = won ? TENS_COMPLETION_BONUS[game.difficulty] : 0;
     const total = tensTotal(game.board);
     const parMoves = TENS_PAR_MOVES[game.difficulty];
@@ -672,9 +685,9 @@ export default function TensPage() {
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔢"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Tens" : "Tens"} {won ? "complete" : "ended"}</p>
-          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Board cleared!" : "No more moves"}</h1>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? (perfectClear ? "Board cleared!" : "Victory!") : "No more moves"}</h1>
           <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.moves.toLocaleString()} moves · {game.clearedNumbers}/{total} numbers cleared</p>
-          {bonus > 0 && <p className="text-sm font-semibold text-primary-foreground/90">✨ Full-clear bonus +{bonus.toLocaleString()}</p>}
+          {bonus > 0 && <p className="text-sm font-semibold text-primary-foreground/90">✨ {perfectClear ? "Full-clear" : "Clear"} bonus +{bonus.toLocaleString()}</p>}
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily board</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
           {game.challengeId && <p className="pt-1 text-sm font-bold text-primary-foreground">⚔️ Challenge score submitted</p>}

@@ -86,6 +86,19 @@ export const TENS_COMPLETION_BONUS: Record<TensDifficulty, number> = {
   expert: 3000,
 };
 
+/**
+ * Max numbers left on the board for an ended run to still count as a win.
+ * A 100% clear is very hard on the bigger boards, so a run that ends with
+ * no moves/shuffles left (or via End run) at or below this remaining count
+ * earns the full win rewards — points, XP, gems, and the completion bonus.
+ */
+export const TENS_WIN_MAX_REMAINING: Record<TensDifficulty, number> = {
+  easy: 4,
+  medium: 6,
+  hard: 8,
+  expert: 10,
+};
+
 // Deterministic PRNG so daily challenges and friend challenges reproduce.
 export function tensRng(seed: number): () => number {
   let a = seed >>> 0;

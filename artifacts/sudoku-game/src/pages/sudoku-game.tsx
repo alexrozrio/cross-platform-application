@@ -2089,10 +2089,9 @@ export default function Game({ id }: { id: string }) {
         subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Fill the grid using logic"}
         backLabel="Back"
         onBack={() => {
-          try { sessionStorage.setItem('sudoku-abandoned-game-id', String(gameId)); } catch {}
-          if (!offlineMode && gameId > 0) {
-            customFetch(`/api/sudoku-games/${gameId}/abandon`, { method: "POST" }).catch(() => {});
-          }
+          // Keep the server game active — progress auto-saves every 2s, so
+          // the home screen's Resume Game banner picks it back up. Only an
+          // explicit "new game" or game-over abandons the record.
           setLocation("/sudoku");
         }}
         gameId="sudoku"
