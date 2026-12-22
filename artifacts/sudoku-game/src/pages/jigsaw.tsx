@@ -44,6 +44,7 @@ import { GameCover } from "@/components/game-cover";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 type GridSize = 2 | 3 | 4 | 5;
 type Phase = "setup" | "playing" | "complete";
@@ -1045,6 +1046,7 @@ export default function JigsawPage() {
           <button type="button" onClick={() => startWithResultOptions()} data-testid="button-play-again" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:opacity-90">
             <RotateCcw size={16} /> Play again ({jigsawSizeLabel(result.gridSize)})
           </button>
+          <AchievementUnlockInline />
           {config.dailyDate && <DailyChallengePlayNav dailyDate={config.dailyDate} endpoint="/api/jigsaw-daily-challenge" hrefFor={(c) => `/jigsaw?gridSize=${c.gridSize}&level=${c.level}&imageKey=${c.imageKey}&dailyDate=${c.date}&start=1`} />}
           <div className="min-w-0 space-y-4 rounded-xl border border-border bg-background p-3 sm:p-4">
             <div>

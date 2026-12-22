@@ -20,6 +20,7 @@ import { AndroidAppUpdatePrompt } from "@/components/android-app-update-prompt";
 import { SignInPromptModal } from "@/components/sign-in-prompt-modal";
 import { modeFromQuery } from "@/lib/sudoku-routes";
 import { shouldNoindexPath } from "@/lib/seo-indexing";
+import { GAME_BOOKMARK_GAMES, QUIZ_BOOKMARK_LEVELS, bookmarkUrlFor } from "@/lib/game-bookmarks";
 import {
   appOpenPathFromUrl,
   appPathFromAppUrl,
@@ -74,6 +75,27 @@ function StatsRedirect() {
     setLocation(`/profile${search ? `?${search}` : ""}`);
   }, [search, setLocation]);
   return null;
+}
+
+// /<game>/<level> bookmarks redirect into the query-param auto-start flow
+// each game page already implements (?start=1&difficulty=…, ?level=…,
+// ?gridSize=…, ?puzzle=…). Invalid level slugs land on the game page.
+function GameBookmarkRedirect({ game, level }: { game: string; level: string }) {
+  const [, setLocation] = useLocation();
+  const target = bookmarkUrlFor(game, level);
+  React.useEffect(() => {
+    setLocation(target);
+  }, [target, setLocation]);
+  return <PageLoader />;
+}
+
+function QuizLevelBookmarkRoute({ params }: { params: { subject: string; level: string } }) {
+  const [, setLocation] = useLocation();
+  const level = QUIZ_BOOKMARK_LEVELS[params.level.toLowerCase()];
+  React.useEffect(() => {
+    setLocation(level ? `/quiz/${params.subject}?start=1&level=${level}` : `/quiz/${params.subject}`);
+  }, [level, params.subject, setLocation]);
+  return <PageLoader />;
 }
 
 function SudokuGameRoute({ params }: { params: { id: string } }) {
@@ -654,6 +676,12 @@ function Router() {
               <Route path="/privacy" component={PrivacyPolicy} />
               <Route path="/account-deletion" component={AccountDeletion} />
               <Route path="/terms" component={TermsOfService} />
+              <Route path="/quiz/:subject/:level" component={QuizLevelBookmarkRoute} />
+              {Object.keys(GAME_BOOKMARK_GAMES).map((game) => (
+                <Route key={game} path={`/${game}/:level`}>
+                  {(params) => <GameBookmarkRedirect game={game} level={params.level} />}
+                </Route>
+              ))}
               <Route component={NotFound} />
             </Switch>
             {/* Mounted inside Suspense so the guide does not flash before a lazy game page loads. */}

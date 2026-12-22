@@ -44,6 +44,7 @@ import { useGameHint } from "@/lib/game-hints";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-mastermind-session";
 const ACCENT = "#e11d48";
@@ -695,6 +696,7 @@ export default function MastermindPage() {
             </div>
           </fieldset>
         </div>
+        <AchievementUnlockInline />
         {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/mastermind-daily-challenge" hrefFor={(c) => `/mastermind?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}&variant=${game.variant}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/mastermind-challenge")}><Flag className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">

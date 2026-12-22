@@ -33,6 +33,7 @@ import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-memory-order-session";
 const DISPLAY_MODE_KEY = "brain-games-memory-order-display";
@@ -661,6 +662,7 @@ export default function MemoryOrderPage() {
             <MemoryOrderThemeChips value={imageThemes.some((theme) => theme.id === game.themeId) ? game.themeId : availableImageThemeId} themes={imageThemes} onChange={(themeId) => startGame(game.level, themeId)} />
           )}
         </div>
+        <AchievementUnlockInline />
         {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/memory-order-games/daily-challenge" hrefFor={(c) => `/memory-order?play=1&dailyDate=${c.date}&level=${c.level}&theme=${encodeURIComponent(c.theme)}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/memory-order-challenge")}><Flame className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">

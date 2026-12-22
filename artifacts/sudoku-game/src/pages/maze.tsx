@@ -31,6 +31,7 @@ import { useImageTheme } from "@/hooks/use-image-theme";
 import { useUnlockedImageThemes } from "@/hooks/use-unlocked-items";
 import { getTheme } from "@/lib/themes";
 import { ThemeIcon } from "@/components/theme-icons";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-maze-session";
 const PLAYER_ICON_KEY = "brain-games-maze-player-icon";
@@ -703,6 +704,7 @@ export default function MazePage() {
             return <button key={value} type="button" aria-label={`Choose ${imageTheme.name} icon ${value} and start ${cfg?.label ?? "selected level"} maze`} aria-pressed={selected} onClick={() => { choosePlayerIcon(value); startGame(session.difficulty); }} className={`grid h-11 w-11 place-items-center rounded-lg border-2 bg-background transition ${selected ? "border-teal-500 ring-2 ring-teal-300/50" : "border-border hover:border-teal-300"}`}><ThemeIcon themeId={availableThemeId} value={value} size={30} /></button>;
           })}
         </div>
+        <AchievementUnlockInline />
         {session.dailyDate && <DailyChallengePlayNav dailyDate={session.dailyDate} endpoint="/api/maze-daily-challenge" hrefFor={(item) => `/maze?start=1&dailyDate=${item.date}&difficulty=${item.difficulty}&seed=${item.seed}`} />}
         {!session.dailyDate && !session.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/maze-challenge")}><Flag className="h-4 w-4" /> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">

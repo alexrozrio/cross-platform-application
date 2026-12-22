@@ -32,6 +32,7 @@ import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-bolt-sort-session";
 
@@ -490,6 +491,7 @@ export default function BoltSortPage() {
             </button>;
           })}
         </div>
+        <AchievementUnlockInline />
         {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/bolt-sort-daily-challenge" hrefFor={(c) => `/bolt-sort?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/bolt-sort-challenge")}><Flag className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">

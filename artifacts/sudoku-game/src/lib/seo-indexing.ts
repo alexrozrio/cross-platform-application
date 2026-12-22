@@ -1,3 +1,5 @@
+import { BOOKMARK_GAME_SLUGS } from "./game-bookmarks";
+
 const NOINDEX_EXACT = new Set([
   "/leaderboard",
   "/daily-challenge",
@@ -21,5 +23,9 @@ export function shouldNoindexPath(rawPath: string): boolean {
   if (/\/[^/]*-challenge(?:\/|$)/.test(pathname)) return true;
   if (/^\/sudoku\/[^/]+\/[^/]+$/.test(pathname)) return true;
   if (/^\/memory\/[^/]+$/.test(pathname)) return true;
+  // Bookmarkable /<game>/<level> play URLs and /quiz/<subject>/<level>.
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length === 2 && BOOKMARK_GAME_SLUGS.has(segments[0])) return true;
+  if (/^\/quiz\/[^/]+\/[^/]+$/.test(pathname)) return true;
   return false;
 }

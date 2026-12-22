@@ -102,6 +102,7 @@ import {
   Type,
   Accessibility,
   Keyboard,
+  Bell,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
@@ -239,7 +240,8 @@ import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { GAME_CATEGORY_LABELS, categoryRank, gameCategoryFor } from "@/lib/game-categories";
 import { getQuizHistory, summarizeQuizStats, QUIZ_STATS_UPDATED } from "@/lib/quiz-stats";
 import { FONT_SIZE_OPTIONS, useFontSize } from "@/hooks/use-font-size";
-import { getPortalView, getReduceMotion, setPortalView, setReduceMotion, type PortalGameView } from "@/lib/device-preferences";
+import { getPortalView, getReduceMotion, setPortalView, setReduceMotion, type PortalGameView, type AchievementDisplayMode } from "@/lib/device-preferences";
+import { useAchievementDisplayMode } from "@/hooks/use-achievement-display";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -4335,6 +4337,7 @@ export default function Profile() {
   const { fontSizeId, setFontSize } = useFontSize();
   const [deviceView, setDeviceView] = useState<PortalGameView>(() => getPortalView(profileId));
   const [reduceMotion, setReduceMotionState] = useState<boolean>(() => getReduceMotion());
+  const [achievementDisplay, setAchievementDisplay] = useAchievementDisplayMode(profileId);
 
   useEffect(() => {
     setDeviceView(getPortalView(profileId));
@@ -4644,6 +4647,33 @@ export default function Profile() {
               <ToggleGroupItem value="list" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                 <List className="w-4 h-4" />
                 <span className="text-xs font-semibold">List</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <div className="rounded-lg border p-4 space-y-3">
+            <div>
+              <p className="text-base font-medium">Achievements</p>
+              <p className="text-sm text-muted-foreground">How newly unlocked achievements are shown after a game.</p>
+            </div>
+            <ToggleGroup
+              type="single"
+              value={achievementDisplay}
+              onValueChange={(v) => {
+                if (!v) return;
+                setAchievementDisplay(v as AchievementDisplayMode);
+              }}
+              className="grid grid-cols-2 gap-2"
+            >
+              <ToggleGroupItem value="modal" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <Bell className="w-4 h-4" />
+                <span className="text-xs font-semibold">Popup</span>
+                <span className="text-[10px] opacity-70 leading-none">Modal dialog</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="inline" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <List className="w-4 h-4" />
+                <span className="text-xs font-semibold">Inline</span>
+                <span className="text-[10px] opacity-70 leading-none">On result screen</span>
               </ToggleGroupItem>
             </ToggleGroup>
           </div>

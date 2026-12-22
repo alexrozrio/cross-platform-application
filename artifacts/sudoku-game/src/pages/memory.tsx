@@ -41,6 +41,7 @@ import {
   WORD_LABELS, WORD_IMAGE_PICTURES, getWordImagePicture,
 } from '@/lib/memory-utils';
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1307,6 +1308,8 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
             <Button variant="ghost" size="sm" className="justify-start gap-1.5" onClick={() => setLocation('/')}><Home className="w-4 h-4" /> Home</Button>
           </div>
         </div>
+
+        <AchievementUnlockInline />
 
         <div className="grid grid-cols-3 gap-3">
           {[

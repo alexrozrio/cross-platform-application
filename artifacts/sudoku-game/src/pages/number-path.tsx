@@ -35,6 +35,7 @@ import { useGameHint } from "@/lib/game-hints";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-number-path-session";
 const ACCENT = "#4f46e5";
@@ -589,6 +590,7 @@ export default function NumberPathPage() {
             </div>
           </fieldset>
         </div>
+        <AchievementUnlockInline />
         {game.dailyDate && <DailyChallengePlayNav dailyDate={game.dailyDate} endpoint="/api/number-path-daily-challenge" hrefFor={(c) => `/number-path?start=1&dailyDate=${c.date}&difficulty=${c.difficulty}&seed=${c.seed}`} />}
         {!game.dailyDate && !game.challengeId && <Button variant="outline" className="w-full gap-2" onClick={() => setLocation("/number-path-challenge")}><Flag className="h-4 w-4"/> Try today&apos;s daily challenge</Button>}
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">

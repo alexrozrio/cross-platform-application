@@ -54,6 +54,7 @@ import { useInterstitialAfterGame } from "@/lib/interstitial-ads";
 import {
   useRewardedInterstitialTip,
 } from "@/lib/rewarded-interstitial-tips";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 interface DailyChallengeLookup { date: string | null; }
 interface StreakData { currentStreak: number; longestStreak: number; completedToday: boolean; }
@@ -1907,6 +1908,8 @@ export default function Game({ id }: { id: string }) {
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setLocation("/")}><Home className="h-4 w-4" /> Home</Button>
           </div>
         </div>
+
+        <AchievementUnlockInline />
 
         <div className="grid grid-cols-3 gap-3">
           {[

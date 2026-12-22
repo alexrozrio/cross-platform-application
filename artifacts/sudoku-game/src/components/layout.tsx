@@ -13,6 +13,8 @@ import { useLevelUpWatcher } from "@/hooks/use-level-up";
 import { useAchievementNotifier } from "@/hooks/use-achievement-notifier";
 import { useBadgeNotifier } from "@/hooks/use-badge-notifier";
 import { AchievementUnlockModal } from "@/components/achievement-unlock-modal";
+import { AchievementInlineContext } from "@/components/achievement-inline-context";
+import { useAchievementDisplayMode } from "@/hooks/use-achievement-display";
 import { TournamentWinModal } from "@/components/tournament-win-modal";
 import { EventModal } from "@/components/event-modal";
 import { GameResultVisibilityContext } from "@/components/game-result-visibility-context";
@@ -106,6 +108,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   useLevelUpWatcher(profileId);
   const { pendingBadges, dismissBadge } = useBadgeNotifier(profileId);
   const { newlyUnlocked, dismiss } = useAchievementNotifier(profileId);
+  const [achievementDisplayMode] = useAchievementDisplayMode(profileId);
 
   React.useEffect(() => {
     applyAppTheme(profile?.theme ?? "light");
@@ -164,7 +167,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </>
       )}
       <TournamentWinModal badges={pendingBadges} onDismiss={dismissBadge} nonBlocking={isGameResultVisible} />
-      <AchievementUnlockModal achievements={newlyUnlocked} onDismiss={dismiss} profileId={profileId} />
+      {achievementDisplayMode === "modal" && (
+        <AchievementUnlockModal achievements={newlyUnlocked} onDismiss={dismiss} profileId={profileId} />
+      )}
       <EventModal nonBlocking={isGameResultVisible} />
       <header className={[
         "app-header border-b bg-card flex items-center justify-between sticky top-0 z-50 isolate shadow-sm",
@@ -286,7 +291,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           style={{ paddingBottom: "calc(5rem + max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px)))" }}
         >
           <GameResultVisibilityContext.Provider value={setGameResultVisible}>
-            {children}
+            <AchievementInlineContext.Provider
+              value={achievementDisplayMode === "inline" ? { items: newlyUnlocked, dismiss } : null}
+            >
+              {children}
+            </AchievementInlineContext.Provider>
           </GameResultVisibilityContext.Provider>
         </main>
       </div>

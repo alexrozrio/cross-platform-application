@@ -21,6 +21,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
 import { LevelTierIcon } from "@/components/level-tier-icon";
 import { ChallengeFriendButton } from "@/components/challenge-friend-button";
+import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 interface CompleteResult {
   points: number; xpEarned: number; gemsEarned: number;
@@ -497,6 +498,7 @@ export default function RubiksPage() {
                     <p className="flex items-center justify-center gap-1 text-muted-foreground"><Gem className="h-3.5 w-3.5 text-cyan-500" />+{result.gemsEarned} gems · +{result.xpEarned} XP</p>
                   </div>
                 )}
+                <AchievementUnlockInline />
                 {dailyInfo && <DailyChallengePlayNav dailyDate={dailyInfo.date} endpoint="/api/rubiks-daily-challenge" hrefFor={(c) => `/rubiks?daily=${c.date}`} />}
                 {!dailyInfo && !challenge && (
                   <Button variant="outline" className="w-full gap-2" onClick={() => window.location.assign("/rubiks?daily=1")}>

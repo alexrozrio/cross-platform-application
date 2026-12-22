@@ -50,3 +50,28 @@ export function setReduceMotion(on: boolean): void {
 export function initDevicePreferences(): void {
   applyReduceMotion(getReduceMotion());
 }
+
+export type AchievementDisplayMode = "modal" | "inline";
+
+export const ACHIEVEMENT_DISPLAY_EVENT = "brain-games-achievement-display-changed";
+
+export function achievementDisplayStorageKey(profileId: number | null | undefined): string {
+  return `brain-games-achievement-display-${profileId ?? "guest"}`;
+}
+
+export function getAchievementDisplayMode(profileId: number | null | undefined): AchievementDisplayMode {
+  try {
+    return localStorage.getItem(achievementDisplayStorageKey(profileId)) === "modal" ? "modal" : "inline";
+  } catch {
+    return "inline";
+  }
+}
+
+export function setAchievementDisplayMode(profileId: number | null | undefined, mode: AchievementDisplayMode): void {
+  try {
+    localStorage.setItem(achievementDisplayStorageKey(profileId), mode);
+  } catch {
+    // Storage can be unavailable in private or restricted contexts.
+  }
+  window.dispatchEvent(new Event(ACHIEVEMENT_DISPLAY_EVENT));
+}
