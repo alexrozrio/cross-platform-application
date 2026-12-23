@@ -604,6 +604,8 @@ export default function ParkingLotPage() {
     const stretch = h
       ? `scaleX(${isTarget ? -vehicle.length : vehicle.length})`
       : `rotate(90deg) scaleX(${vehicle.length})`;
+    // Clip the stretched emoji and its shadow to the vehicle's exact cell
+    // footprint — without this, a 2-cell car reads as wider than 2 grids.
     return <span className={`pointer-events-none absolute inset-[2%] grid place-items-center rounded-[16%] ${extraClass}`}>
       {isTarget && <>
         <span aria-hidden="true" className="absolute -inset-[3%] rounded-[20%] border-[3px] border-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.8),inset_0_0_10px_rgba(52,211,153,0.35)]" />
@@ -611,18 +613,20 @@ export default function ParkingLotPage() {
           <Star className="h-[62%] w-[62%] fill-current" />
         </span>
       </>}
-      <span
-        className="leading-none"
-        style={{
-          fontSize: fontSize ?? `calc(${96 / game!.state.size}cqw)`,
-          transform: `translateZ(0) ${stretch}`,
-          transformOrigin: "center",
-          filter: isTarget
-            ? "drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 8px rgba(52,211,153,0.85))"
-            : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
-        }}
-        aria-hidden="true"
-      >{emoji}</span>
+      <span className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden rounded-[16%]">
+        <span
+          className="leading-none"
+          style={{
+            fontSize: fontSize ?? `calc(${96 / game!.state.size}cqw)`,
+            transform: `translateZ(0) ${stretch}`,
+            transformOrigin: "center",
+            filter: isTarget
+              ? "drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 8px rgba(52,211,153,0.85))"
+              : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
+          }}
+          aria-hidden="true"
+        >{emoji}</span>
+      </span>
     </span>;
   };
 
