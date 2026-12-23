@@ -686,7 +686,7 @@ export default function TypingRushPage() {
 
           <div className="rounded-2xl bg-gradient-to-br from-sky-950 via-slate-900 to-slate-950 p-3 shadow-lg shadow-slate-900/30 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2 text-white">
-              <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-200/80"><Timer className="h-4 w-4" /> Time left</span>
+              <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-200/80" aria-label={`${completedPrompts} of ${targetPrompts} prompts completed`}><ListChecks className="h-4 w-4" /> {completedPrompts}/{targetPrompts}</span>
               <span className={`font-mono text-2xl font-black tabular-nums sm:text-3xl ${remaining <= 10 && started ? "text-rose-400" : "text-white"}`} aria-live="off">{fmt(remaining)}</span>
             </div>
             <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={duration} aria-valuenow={remaining} aria-label="Time remaining">
