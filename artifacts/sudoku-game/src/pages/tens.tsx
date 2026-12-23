@@ -499,9 +499,12 @@ export default function TensPage() {
     cancelPendingMove();
     clearFallAnimation();
     sounds.click();
-    const shuffleSeed = ((current.seed * 2654435761) ^ Date.now()) >>> 0;
-    const shuffled = shuffleTensBoard(current.board, tensRng(shuffleSeed));
-    setGame({ ...current, board: shuffled, shufflesLeft: (current.shufflesLeft ?? 0) - 1 });
+    setGame((g) => {
+      if (!g || (g.shufflesLeft ?? 0) <= 0) return g;
+      const shuffleSeed = ((g.seed * 2654435761) ^ Date.now()) >>> 0;
+      const shuffled = shuffleTensBoard(g.board, tensRng(shuffleSeed));
+      return { ...g, board: shuffled, shufflesLeft: (g.shufflesLeft ?? 0) - 1 };
+    });
     setHintCells([]);
     toast.success("Board shuffled — find a new sum of 10!", { duration: 2200 });
   };
