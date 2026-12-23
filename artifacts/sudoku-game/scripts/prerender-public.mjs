@@ -774,6 +774,30 @@ const publicPages = [
     schemaType: "CollectionPage",
   },
   {
+    route: "/daily-challenges",
+    title: "Daily Challenges — One Puzzle per Game | Play Brain Games . Online",
+    description:
+      "Play today's shared daily challenge in every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, card games, quizzes, and more. One puzzle per game, refreshed at 00:00 UTC.",
+    heading: "Daily Challenges",
+    intro:
+      "Every game has a shared daily challenge that refreshes at 00:00 UTC — the same puzzle for everyone, so you can compare your score on the leaderboard.",
+    sections: [
+      ["How daily challenges work", "Each day every game deals one shared puzzle, board, or question set. Complete it, check your score on that game's leaderboard, and come back tomorrow for a fresh one."],
+      ["Every game included", "Daily challenges cover the full catalogue — Sudoku, Memory Match, Jigsaw, Word Search, Number Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider, FreeCell, Pyramid, Tripeaks, Crescent, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Bolt Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, Rubik's Cube, and the Science, Maths & GK quizzes."],
+      ["Compare with other players", "Daily scores feed each game's leaderboard, so you can see how your time and accuracy stack up against everyone who played the same puzzle."],
+    ],
+    faq: [
+      ["When do daily challenges refresh?", "Daily challenges refresh at 00:00 UTC — everyone gets the same puzzle for that day."],
+      ["Do I need an account to play daily challenges?", "No — you can play every daily challenge as a guest. Signing in connects your scores and streaks across devices."],
+    ],
+    links: [
+      ["/", "Browse all games"],
+      ["/leaderboard", "View the leaderboards"],
+      ["/challenges", "Challenge a friend"],
+    ],
+    schemaType: "CollectionPage",
+  },
+  {
     route: "/about",
     title: "About Play Brain Games . Online | Free Puzzle & Quiz Games",
     description:
@@ -4166,6 +4190,7 @@ function isIndexableRoute(route) {
   if (
     [
       "/daily-challenge",
+      "/daily-challenges",
       "/themes",
       "/challenges",
       "/jigsaw-challenges",

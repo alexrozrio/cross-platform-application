@@ -709,7 +709,7 @@ export default function TensPage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30" : "border-border hover:border-indigo-300 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.cols}×{level.rows} · numbers 1–9</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.cols}×{level.rows}</span>
             </button>;
           })}
         </div>
@@ -794,7 +794,7 @@ export default function TensPage() {
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-br from-indigo-50 to-violet-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md active:scale-[0.98] dark:border-indigo-800/60 dark:from-indigo-950/45 dark:to-violet-950/40">
                   <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-indigo-500/10 text-indigo-600 group-hover:bg-indigo-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
-                  <span className="text-[10px] leading-tight text-muted-foreground">{level.cols}×{level.rows} · numbers 1–9</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">{level.cols}×{level.rows}</span>
                 </button>;
               })}
             </div>

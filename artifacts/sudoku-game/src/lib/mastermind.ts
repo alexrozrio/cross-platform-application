@@ -26,7 +26,7 @@ export const MASTERMIND_LEVELS: Record<MastermindDifficulty, MastermindLevel> = 
   easy: {
     difficulty: "easy",
     label: "Easy",
-    description: "4 pegs · 4 symbols · 12 tries",
+    description: "4 pegs · 4 symbols",
     codeLength: 4,
     symbolCount: 4,
     maxGuesses: 12,
@@ -39,7 +39,7 @@ export const MASTERMIND_LEVELS: Record<MastermindDifficulty, MastermindLevel> = 
   medium: {
     difficulty: "medium",
     label: "Medium",
-    description: "4 pegs · 5 symbols · 12 tries",
+    description: "4 pegs · 5 symbols",
     codeLength: 4,
     symbolCount: 5,
     maxGuesses: 12,
@@ -52,7 +52,7 @@ export const MASTERMIND_LEVELS: Record<MastermindDifficulty, MastermindLevel> = 
   hard: {
     difficulty: "hard",
     label: "Hard",
-    description: "5 pegs · 6 symbols · 12 tries",
+    description: "5 pegs · 6 symbols",
     codeLength: 5,
     symbolCount: 6,
     maxGuesses: 12,
@@ -65,7 +65,7 @@ export const MASTERMIND_LEVELS: Record<MastermindDifficulty, MastermindLevel> = 
   expert: {
     difficulty: "expert",
     label: "Expert",
-    description: "5 pegs · 7 symbols · 12 tries",
+    description: "5 pegs · 7 symbols",
     codeLength: 5,
     symbolCount: 7,
     maxGuesses: 12,

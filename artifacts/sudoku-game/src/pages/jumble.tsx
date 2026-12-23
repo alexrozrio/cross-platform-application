@@ -17,7 +17,7 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  createJumbleRound, JUMBLE_LEVELS, normalizeJumbleAnswer,
+  createJumbleRound, jumbleWordClue, JUMBLE_LEVELS, normalizeJumbleAnswer,
   type JumbleDifficulty, type JumbleQuestion,
 } from "@/lib/jumble-words";
 import { recordJumbleCompletion } from "@/lib/jumble-stats";
@@ -35,6 +35,26 @@ import { ChallengeFriendButton } from "@/components/challenge-friend-button";
 import { AchievementUnlockInline } from "@/components/achievement-inline-unlock";
 
 const SAVE_KEY = "brain-games-jumble-session";
+
+// Dictionary lookups for words the curated crossword bank doesn't cover.
+const dictionaryClueCache = new Map<string, string | null>();
+
+async function fetchDictionaryClue(word: string, signal: AbortSignal): Promise<string | null> {
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`, { signal });
+    if (!response.ok) return null;
+    const data = await response.json() as { meanings?: { definitions?: { definition?: string }[] }[] }[];
+    for (const entry of Array.isArray(data) ? data : []) {
+      for (const meaning of entry.meanings ?? []) {
+        for (const def of meaning.definitions ?? []) {
+          const text = def.definition?.replace(/\s+/g, " ").trim();
+          if (text) return text.length > 120 ? `${text.slice(0, 117)}…` : text;
+        }
+      }
+    }
+  } catch { /* Offline or API down — no clue for this word. */ }
+  return null;
+}
 
 type SavedGame = {
   difficulty: JumbleDifficulty;
@@ -149,6 +169,25 @@ export default function JumblePage() {
       ? game.questions[game.skipped[game.reviewIndex!]]
       : game.index < game.questions.length ? game.questions[game.index] : null
     : null;
+
+  const [clue, setClue] = React.useState<string | null>(null);
+  const clueWord = currentQuestion?.word ?? null;
+  React.useEffect(() => {
+    if (!clueWord) { setClue(null); return; }
+    const word = clueWord.toUpperCase();
+    const curated = jumbleWordClue(word);
+    if (curated) { setClue(curated); return; }
+    if (dictionaryClueCache.has(word)) { setClue(dictionaryClueCache.get(word) ?? null); return; }
+    setClue(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    let cancelled = false;
+    void fetchDictionaryClue(word, controller.signal).then((result) => {
+      dictionaryClueCache.set(word, result);
+      if (!cancelled) setClue(result);
+    });
+    return () => { cancelled = true; controller.abort(); window.clearTimeout(timeout); };
+  }, [clueWord]);
 
   const submitAnswer = () => {
     if (!game || !currentQuestion || finishedRef.current) return;
@@ -717,6 +756,7 @@ export default function JumblePage() {
             <div className="rounded-xl border border-white/70 bg-white/90 p-4 dark:border-slate-700 dark:bg-slate-950/80 sm:p-6" key={shakeKey} style={shakeKey ? { animation: "jumble-shake .3s" } : undefined}>
               <style>{`@keyframes jumble-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`}</style>
               <p className="text-center text-[10px] font-bold uppercase tracking-[.2em] text-cyan-700 dark:text-cyan-300">{reviewing ? `Skipped word ${game.reviewIndex! + 1} of ${game.skipped.length}` : `Word ${game.index + 1} of ${game.questions.length}`}</p>
+              <p className="mt-1.5 min-h-4 text-center text-[11px] italic leading-snug text-muted-foreground">{clue ? `Clue: ${clue}` : ""}</p>
 
               {/* Answer slots */}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Your answer">

@@ -33,6 +33,7 @@ import { AchievementUnlockInline } from "@/components/achievement-inline-unlock"
 
 const SAVE_KEY = "brain-games-mahjong-session";
 const PENDING_COMPLETION_KEY = "brain-games-mahjong-pending-completion";
+const MAX_SHUFFLES = 2;
 
 type PendingCompletion = {
   gameId?: number;
@@ -537,21 +538,15 @@ export default function MahjongPage() {
     void showAdForExtraTip(() => issueHint(true), "You unlocked one extra hint!");
   };
 
-  // First shuffle is free; further shuffles need a rewarded ad (web has no ads, so they stay free there).
-  const shuffleIsFree = !canShowRewardedTip || (game?.shufflesUsed ?? 0) === 0;
-  const canShuffle = !!game && game.status === "playing" && !!config && remaining > 0 && !isShowingRewardedTip;
+  // Shuffle is limited to MAX_SHUFFLES per game.
+  const shufflesLeft = Math.max(0, MAX_SHUFFLES - (game?.shufflesUsed ?? 0));
+  const canShuffle = !!game && game.status === "playing" && !!config && remaining > 0 && shufflesLeft > 0 && !isShowingRewardedTip;
 
-  const shuffleTiles = (earnedByAd: boolean) => {
-    if (!game || game.status !== "playing") return;
-    if (!earnedByAd && !shuffleIsFree) return;
+  const shuffleTiles = () => {
+    if (!canShuffle || !game) return;
     sounds.click();
     setGame({ ...game, tiles: mahjongShuffle(game.tiles, game.seed + game.shufflesUsed * 7919 + 13), selected: null, shufflesUsed: game.shufflesUsed + 1 });
     setHintIds([]);
-  };
-
-  const handleRewardedShuffle = () => {
-    if (!canShuffle || shuffleIsFree) return;
-    void showAdForExtraTip(() => shuffleTiles(true), "You unlocked a tile shuffle!");
   };
 
   const undoMove = () => {
@@ -779,7 +774,7 @@ export default function MahjongPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Watch for deadlocks</h3>
-                  <p className="mt-1">Removing pairs in the wrong order can leave no legal moves. Shuffle redeals the remaining faces (first one is free), or use Undo to step back — every undo is counted and slightly reduces your efficiency bonus.</p>
+                  <p className="mt-1">Removing pairs in the wrong order can leave no legal moves. Shuffle redeals the remaining faces (2 per game), or use Undo to step back — every undo is counted and slightly reduces your efficiency bonus.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
@@ -808,21 +803,23 @@ export default function MahjongPage() {
               ? `Hint (${freeHintLimit - game.hintsUsed})`
               : canShowRewardedTip ? "Watch ad +1 hint" : "No hints left"}
           </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 px-2"
+            disabled={!canShuffle}
+            onClick={shuffleTiles}
+            aria-label={shufflesLeft > 0 ? `Shuffle tiles, ${shufflesLeft} left` : "No shuffles left"}
+          >
+            <RotateCcw className="h-4 w-4" />
+            {shufflesLeft > 0 ? `Shuffle (${shufflesLeft})` : "No shuffles left"}
+          </Button>
 
           </GameActionBar>
           {deadlocked && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-200" role="alert">
               <Lightbulb className="h-4 w-4 shrink-0" />
               <span className="min-w-0 flex-1">No legal moves — shuffle the tiles or use Undo.</span>
-              <Button
-                size="sm"
-                className="gap-1.5 bg-amber-500 text-white hover:bg-amber-600"
-                disabled={!canShuffle}
-                onClick={() => (shuffleIsFree ? shuffleTiles(false) : handleRewardedShuffle())}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                {shuffleIsFree || !canShowRewardedTip ? "Shuffle" : isShowingRewardedTip ? "Ad..." : "Shuffle · watch ad"}
-              </Button>
             </div>
           )}
 
@@ -907,7 +904,7 @@ export default function MahjongPage() {
               "Choose a level — each stacks more layers and more tiles.",
               "A tile is free when no tile sits on top of it and at least one side is open.",
               "Tap one free tile, then tap a second free tile with the same face to remove both.",
-              "Use Hint to highlight a legal pair (2 per game, then watch an ad), Undo to reverse your last match, or Shuffle when no moves remain.",
+              "Use Hint to highlight a legal pair (2 per game, then watch an ad), Undo to reverse your last match, or Shuffle (2 per game) when no moves remain.",
               "Clear every tile to complete the game and earn points, XP, and gems.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">

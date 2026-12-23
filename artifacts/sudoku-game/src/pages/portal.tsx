@@ -528,62 +528,6 @@ const PORTAL_GAMES: PortalGameEntry[] = [
   }),
 ];
 
-interface DailyChallengeLink {
-  gameId: string;
-  name: string;
-  category: GameCategory;
-  href: string;
-  description: string;
-}
-
-const DAILY_CHALLENGE_LINKS: DailyChallengeLink[] = [
-  { gameId: "sudoku", name: "Sudoku", category: "number", href: "/daily-challenge", description: "One shared puzzle per day" },
-  { gameId: "memory", name: "Memory Match", category: "memory", href: "/memory-challenge/", description: "Daily + weekly challenge" },
-  { gameId: "jigsaw", name: "Jigsaw Puzzle", category: "tiles", href: "/jigsaw-challenge", description: "Daily picture challenge" },
-  { gameId: "word-search", name: "Word Search", category: "word", href: "/word-search-challenge", description: "One shared word puzzle each day" },
-  { gameId: "minesweeper", name: "Minesweeper", category: "arcade", href: "/minesweeper-challenge", description: "One shared minefield each day" },
-  { gameId: "slide-puzzle", name: "Slide Puzzle", category: "sliding", href: "/slide-puzzle-challenge", description: "One shared scramble each day" },
-  { gameId: "game-2048", name: "2048", category: "number", href: "/game-2048-challenge", description: "One shared tile sequence each day" },
-  { gameId: "jumble", name: "Jumble Words", category: "word", href: "/jumble-challenge", description: "One shared word set each day" },
-  { gameId: "snake", name: "Snake", category: "arcade", href: "/snake-challenge", description: "One shared food trail each day" },
-  { gameId: "maze", name: "Maze", category: "arcade", href: "/maze-challenge", description: "One shared maze each day" },
-  { gameId: "pipe-connect", name: "Pipe Connect", category: "connect", href: "/pipe-connect-challenge", description: "One shared pipeline each day" },
-  { gameId: "ball-roll", name: "Ball Roll", category: "connect", href: "/ball-roll-challenge", description: "One shared roll puzzle each day" },
-  { gameId: "maths-operator", name: "Maths Operator", category: "number", href: "/maths-operator-challenge", description: "One shared set of equations each day" },
-  { gameId: "number-sums", name: "Number Sums", category: "number", href: "/number-sums-challenge", description: "One shared sum grid each day" },
-  { gameId: "nonogram", name: "Nonogram", category: "number", href: "/nonogram-challenge", description: "One shared picture puzzle each day" },
-  { gameId: "find-number", name: "Find the Number", category: "number", href: "/find-number-challenge", description: "One shared number board each day" },
-  { gameId: "solitaire", name: "Solitaire", category: "cards", href: "/solitaire-challenge", description: "One shared card deal each day" },
-  { gameId: "spider", name: "Spider Solitaire", category: "cards", href: "/spider-challenge", description: "One shared card deal each day" },
-  { gameId: "freecell", name: "FreeCell Solitaire", category: "cards", href: "/freecell-challenge", description: "One shared card deal each day" },
-  { gameId: "pyramid", name: "Pyramid Solitaire", category: "cards", href: "/pyramid-challenge", description: "One shared pyramid deal each day" },
-  { gameId: "tripeaks", name: "Tripeaks Solitaire", category: "cards", href: "/tripeaks-challenge", description: "One shared tripeaks deal each day" },
-  { gameId: "crescent", name: "Crescent Solitaire", category: "cards", href: "/crescent-challenge", description: "One shared crescent deal each day" },
-  { gameId: "light-connect", name: "Light Connect", category: "connect", href: "/light-connect-challenge", description: "One shared wiring puzzle each day" },
-  { gameId: "aptitude", name: "Aptitude", category: "quiz", href: "/aptitude-challenge", description: "One shared set of questions each day" },
-  { gameId: "box-push", name: "Box Push", category: "sorting", href: "/box-push-challenge", description: "One shared warehouse puzzle each day" },
-  { gameId: "liquid-tube", name: "Liquid Tube", category: "sorting", href: "/liquid-tube-challenge", description: "One shared sorting puzzle each day" },
-  { gameId: "ball-sort", name: "Ball Sort", category: "sorting", href: "/ball-sort-challenge", description: "One shared ball puzzle each day" },
-  { gameId: "color-loops", name: "Color Loops", category: "connect", href: "/color-loops-challenge", description: "One shared connect-the-dots board each day" },
-  { gameId: "color-fill", name: "Color Fill", category: "connect", href: "/color-fill-challenge", description: "One shared flood-fill puzzle each day" },
-  { gameId: "color-balls", name: "Color Balls", category: "connect", href: "/color-balls-challenge", description: "One shared color-ball board each day" },
-  { gameId: "tens", name: "Tens", category: "number", href: "/tens-challenge", description: "One shared sum-of-10 board each day" },
-  { gameId: "crossword", name: "Crossword", category: "word", href: "/crossword-challenge", description: "One shared crossword puzzle each day" },
-  { gameId: "number-search", name: "Number Search", category: "number", href: "/number-search-challenge", description: "One shared number sequence puzzle each day" },
-  { gameId: "number-path", name: "Number Path", category: "connect", href: "/number-path-challenge", description: "One shared number path puzzle each day" },
-  { gameId: "color-connect", name: "Color Connect", category: "connect", href: "/color-connect-challenge", description: "One shared free-style color-connect board each day" },
-  { gameId: "mastermind", name: "Mastermind", category: "number", href: "/mastermind-challenge", description: "One shared secret code to crack each day" },
-  { gameId: "typing-rush", name: "Typing Rush", category: "word", href: "/typing-rush-challenge", description: "One shared set of typing prompts each day" },
-  { gameId: "shikaku", name: "Shikaku", category: "connect", href: "/shikaku-challenge", description: "One shared rectangle puzzle each day" },
-  { gameId: "ring-sort", name: "Ring Sort", category: "sorting", href: "/ring-sort-challenge", description: "One shared ring puzzle each day" },
-  { gameId: "traffic-jam", name: "Traffic Jam", category: "sliding", href: "/traffic-jam-challenge", description: "One shared traffic puzzle each day" },
-  { gameId: "parking-lot", name: "Parking Lot", category: "sliding", href: "/parking-lot-challenge", description: "One shared parking puzzle each day" },
-  { gameId: "animal-escape", name: "Animal Escape", category: "sliding", href: "/animal-escape-challenge", description: "One shared animal puzzle each day" },
-  { gameId: "odd-images", name: "Odd Images", category: "memory", href: "/odd-images-challenge", description: "One shared image grid each day" },
-  { gameId: "memory-order", name: "Memory Order", category: "memory", href: "/memory-order-challenge", description: "One shared image sequence each day" },
-  { gameId: "mahjong", name: "Mahjong Solitaire", category: "tiles", href: "/mahjong-challenge", description: "One shared tile layout each day" },
-];
-
 function IconSetPreview({ themeId, className = "" }: { themeId: string; className?: string }) {
   return (
     <div aria-label="Sample icons from the selected icon set" className={`relative z-10 flex items-center gap-1 ${className}`}>
@@ -887,7 +831,6 @@ export default function Portal() {
     null,
   );
   const [jigsawSession, setJigsawSession] = useState<SavedJigsawSession | null>(null);
-  const [dailyChallengesOpen, setDailyChallengesOpen] = useState(false);
   const [aboutGamesOpen, setAboutGamesOpen] = useState(false);
   const [gameView, setGameViewState] = useState<PortalGameView>(() => getPortalView(profileId));
   const [gameSearch, setGameSearch] = useState("");
@@ -1582,7 +1525,7 @@ export default function Portal() {
           <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="ball-sort" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Ball Sort</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-pink-700 shadow-sm dark:bg-slate-950/30 dark:text-pink-300">Ball-sort puzzle</span></div></div><FavoriteButton gameId="ball-sort" className="shrink-0" /><FavoriteButton gameId="ball-sort" className="shrink-0" /><button onClick={() => setLocation("/ball-sort")} className="rounded-full bg-pink-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-pink-700">All options</button></div>
           <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Move balls between tubes — sort every color into one tube.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visibleBallSortLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
-            {visibleBallSortLevels.map((level) => <button key={level} onClick={() => launchBallSort(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-pink-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-pink-700 dark:text-pink-300">{BALL_SORT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{BALL_SORT_LEVELS[level].colors} colors · {BALL_SORT_LEVELS[level].tubes} tubes</span></button>)}
+            {visibleBallSortLevels.map((level) => <button key={level} onClick={() => launchBallSort(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-pink-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-pink-700 dark:text-pink-300">{BALL_SORT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{BALL_SORT_LEVELS[level].colors} colors</span></button>)}
           </div>
         </section>
 
@@ -1846,38 +1789,19 @@ export default function Portal() {
           </>
         )}
 
-        {/* Daily Challenges */}
-        <Collapsible
-          open={dailyChallengesOpen}
-          onOpenChange={setDailyChallengesOpen}
-          className="rounded-2xl border-2 border-orange-200/70 bg-card p-4 dark:border-orange-800/30"
+        {/* Daily Challenges — links to the dedicated daily challenges page */}
+        <button
+          type="button"
+          onClick={() => setLocation("/daily-challenges")}
+          className="flex w-full items-center gap-2 rounded-2xl border-2 border-orange-200/70 bg-card p-4 text-left transition-colors hover:bg-orange-50/60 dark:border-orange-800/30 dark:hover:bg-orange-950/20"
         >
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              aria-expanded={dailyChallengesOpen}
-              className="flex w-full items-center gap-2 text-left"
-            >
-              <Flame className="h-4 w-4 shrink-0 text-orange-500" />
-              <span className="font-bold text-sm">Daily Challenges</span>
-              <span className="ml-auto text-xs text-muted-foreground">
-                Refreshes at 00:00 UTC
-              </span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`h-4 w-4 shrink-0 text-orange-400 transition-transform duration-200 ${
-                  dailyChallengesOpen ? "rotate-180" : ""
-                }`}
-              />
-              <span className="sr-only">
-                {dailyChallengesOpen ? "Collapse" : "Expand"} daily challenges
-              </span>
-            </button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="space-y-2 pt-3">
-            <DailyChallengeLinks compact onOpen={setLocation} />
-          </CollapsibleContent>
-        </Collapsible>
+          <Flame className="h-4 w-4 shrink-0 text-orange-500" />
+          <span className="font-bold text-sm">Daily Challenges</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            Refreshes at 00:00 UTC
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
+        </button>
 
         {/* Level banner (mobile) */}
         {profile &&
@@ -2848,7 +2772,7 @@ export default function Portal() {
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
                 <div className="grid grid-cols-2 gap-2">
-                  {visibleBallSortLevels.map((level) => <button key={level} onClick={() => launchBallSort(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-pink-400/20 bg-pink-500/5 px-1 py-2 text-center transition-all hover:border-pink-400/40 hover:bg-pink-500/15"><span className="text-xs font-bold leading-none text-pink-700 dark:text-pink-300">{BALL_SORT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{BALL_SORT_LEVELS[level].colors} colors · {BALL_SORT_LEVELS[level].tubes} tubes</span></button>)}
+                  {visibleBallSortLevels.map((level) => <button key={level} onClick={() => launchBallSort(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-pink-400/20 bg-pink-500/5 px-1 py-2 text-center transition-all hover:border-pink-400/40 hover:bg-pink-500/15"><span className="text-xs font-bold leading-none text-pink-700 dark:text-pink-300">{BALL_SORT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{BALL_SORT_LEVELS[level].colors} colors</span></button>)}
                 </div>
                 <button onClick={() => setLocation("/ball-sort")} className="mt-3 text-xs font-semibold text-pink-800 underline underline-offset-2 dark:text-pink-200">More options</button>
               </div>
@@ -3270,38 +3194,19 @@ export default function Portal() {
           )}
         </div>
 
-        {/* Daily Challenges (desktop) */}
-        <Collapsible
-          open={dailyChallengesOpen}
-          onOpenChange={setDailyChallengesOpen}
-          className="rounded-2xl border-2 border-orange-200/70 bg-gradient-to-r from-orange-50 to-amber-50 p-5 dark:border-orange-800/30 dark:from-orange-950/20 dark:to-amber-950/20"
+        {/* Daily Challenges (desktop) — links to the dedicated daily challenges page */}
+        <button
+          type="button"
+          onClick={() => setLocation("/daily-challenges")}
+          className="flex w-full items-center gap-2 rounded-2xl border-2 border-orange-200/70 bg-gradient-to-r from-orange-50 to-amber-50 p-5 text-left transition-colors hover:from-orange-100/70 hover:to-amber-100/70 dark:border-orange-800/30 dark:from-orange-950/20 dark:to-amber-950/20 dark:hover:from-orange-950/30 dark:hover:to-amber-950/30"
         >
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              aria-expanded={dailyChallengesOpen}
-              className="flex w-full items-center gap-2 text-left"
-            >
-              <Flame className="h-5 w-5 text-orange-500" />
-              <span className="font-bold text-foreground">Daily Challenges</span>
-              <span className="ml-auto text-xs text-muted-foreground">
-                Same puzzle for everyone · Refreshes at 00:00 UTC
-              </span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`h-4 w-4 shrink-0 text-orange-400 transition-transform duration-200 ${
-                  dailyChallengesOpen ? "rotate-180" : ""
-                }`}
-              />
-              <span className="sr-only">
-                {dailyChallengesOpen ? "Collapse" : "Expand"} daily challenges
-              </span>
-            </button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="pt-4">
-            <DailyChallengeLinks compact={false} onOpen={setLocation} />
-          </CollapsibleContent>
-        </Collapsible>
+          <Flame className="h-5 w-5 shrink-0 text-orange-500" />
+          <span className="font-bold text-foreground">Daily Challenges</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            Same puzzle for everyone · Refreshes at 00:00 UTC
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
+        </button>
 
       </div>
 
@@ -4264,78 +4169,3 @@ function PortalFavoriteGames({
   );
 }
 
-function DailyChallengeLinks({
-  compact,
-  onOpen,
-}: {
-  compact: boolean;
-  onOpen: (href: string) => void;
-}) {
-  const challenges = [
-    ...DAILY_CHALLENGE_LINKS,
-    ...(BOLT_SORT_VISIBLE
-      ? [{
-          gameId: "bolt-sort",
-          name: "Bolt Sort",
-          category: "sorting" as const,
-          href: "/bolt-sort-challenge",
-          description: "One shared bolt puzzle each day",
-        }]
-      : []),
-    ...(RUBIKS_VISIBLE
-      ? [{
-          gameId: "rubiks",
-          name: "Rubik's Cube",
-          category: "arcade" as const,
-          href: "/rubiks?daily=1",
-          description: "One shared scramble each day",
-        }]
-      : []),
-    ...(Object.keys(QUIZ_SUBJECTS) as QuizSubject[]).map((id) => {
-      const subject = QUIZ_SUBJECTS[id];
-      return {
-        gameId: quizGameId(id),
-        name: `${subject.shortName} Quiz`,
-        category: "quiz" as const,
-        href: `/quiz-challenge/${id}`,
-        description: `One shared ${subject.shortName.toLowerCase()} quiz each day`,
-      };
-    }),
-  ];
-  const groups = GAME_CATEGORY_ORDER.map((category) => ({
-    category,
-    label: GAME_CATEGORY_LABELS[category],
-    challenges: challenges.filter((challenge) => challenge.category === category),
-  })).filter((group) => group.challenges.length > 0);
-
-  return (
-    <div className="space-y-4">
-      {groups.map((group) => (
-        <section key={group.category} className="space-y-2">
-          <h3 className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-800 dark:text-orange-200">
-            {group.label}
-          </h3>
-          <div className={compact ? "space-y-2" : "grid grid-cols-2 gap-3 lg:grid-cols-3"}>
-            {group.challenges.map((challenge) => (
-              <button
-                key={challenge.gameId}
-                type="button"
-                onClick={() => onOpen(challenge.href)}
-                className={`flex w-full items-center gap-3 rounded-xl border border-orange-200 bg-white/60 text-left transition-all hover:bg-white/90 dark:border-orange-800/40 dark:bg-orange-950/30 dark:hover:bg-orange-950/50 ${
-                  compact ? "px-3 py-2.5" : "px-4 py-3"
-                }`}
-              >
-                <GameCover game={challenge.gameId} className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{challenge.name}</span>
-                  <span className="block text-xs text-muted-foreground">{challenge.description}</span>
-                </span>
-                <span className="shrink-0 text-sm text-orange-500" aria-hidden="true">→</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
-}

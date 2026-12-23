@@ -60,12 +60,6 @@ interface WinResult {
 // ─── Config ───────────────────────────────────────────────────────────────────
 
 const MAX_TIPS = 2;
-const MEMORY_COMPLETION_REWARDS: Record<GridSize, { xp: number; gems: number }> = {
-  2: { xp: 1, gems: 1 },
-  4: { xp: 1, gems: 2 },
-  6: { xp: 2, gems: 3 },
-  8: { xp: 3, gems: 3 },
-};
 
 const GRID_OPTIONS: { size: GridSize; name: string; label: string; pairs: number; desc: string }[] = [
   { size: 2, name: 'Easy',    label: '2×4', pairs: 4,  desc: '2×4 · 4 pairs' },
@@ -982,7 +976,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
               >
                 <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500/20 sm:h-9 sm:w-9"><LevelTierIcon label={opt.name} /></span>
                 <span className="text-sm font-bold leading-tight">{opt.name}</span>
-                <span className="text-[10px] leading-tight text-muted-foreground">{opt.desc} · +{MEMORY_COMPLETION_REWARDS[opt.size].xp} XP · {MEMORY_COMPLETION_REWARDS[opt.size].gems} 💎</span>
+                <span className="text-[10px] leading-tight text-muted-foreground">{opt.desc}</span>
               </button>
             ))}
           </div>

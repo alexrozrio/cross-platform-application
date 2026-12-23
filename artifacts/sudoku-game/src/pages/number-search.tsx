@@ -42,7 +42,7 @@ const SAVE_KEY = "brain-games-number-search-session";
 const MAX_TIPS = 2;
 const DIFFICULTIES: { id: NumberSearchDifficulty; detail: string }[] = NUMBER_SEARCH_DIFFICULTIES.map((id) => ({
   id,
-  detail: NUMBER_SEARCH_LEVELS[id].description,
+  detail: `${NUMBER_SEARCH_LEVELS[id].size}×${NUMBER_SEARCH_LEVELS[id].size} · ${NUMBER_SEARCH_LEVELS[id].sequenceCount} sequences`,
 }));
 const SEQUENCE_COLORS = [
   "bg-rose-200 text-rose-950 dark:bg-rose-500/45 dark:text-rose-50",

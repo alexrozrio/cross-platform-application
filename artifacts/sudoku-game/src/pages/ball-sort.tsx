@@ -678,7 +678,7 @@ export default function BallSortPage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-cyan-500 bg-cyan-50 dark:bg-cyan-950/30" : "border-border hover:border-cyan-300 hover:bg-cyan-50/60 dark:hover:bg-cyan-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.colors} colors · {level.tubes} tubes</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.colors} colors</span>
             </button>;
           })}
         </div>
@@ -863,7 +863,7 @@ export default function BallSortPage() {
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-cyan-50 to-sky-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-md active:scale-[0.98] dark:border-cyan-800/60 dark:from-cyan-950/45 dark:to-sky-950/40">
                   <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-cyan-500/10 text-cyan-600 group-hover:bg-cyan-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
-                  <span className="text-[10px] leading-tight text-muted-foreground">{level.colors} colors · {level.tubes} tubes</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">{level.colors} colors</span>
                 </button>;
               })}
             </div>

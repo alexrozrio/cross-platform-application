@@ -3,6 +3,7 @@ import { BOOKMARK_GAME_SLUGS } from "./game-bookmarks";
 const NOINDEX_EXACT = new Set([
   "/leaderboard",
   "/daily-challenge",
+  "/daily-challenges",
   "/themes",
   "/challenges",
   "/jigsaw-challenges",

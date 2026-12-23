@@ -85,7 +85,7 @@ export default function WordSearchPage() {
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
   const queryClient = useQueryClient();
-  const { themeId: iconSetId, setThemeId } = useImageTheme();
+  const { themeId: iconSetId } = useImageTheme();
   const { imageThemes } = useUnlockedImageThemes(profileId);
   const availableThemeId = imageThemes.some((theme) => theme.id === iconSetId) ? iconSetId : imageThemes[0]?.id ?? "shapes";
   const availableWordThemes = WORD_SEARCH_THEMES.filter((theme) => !theme.id.startsWith("icon-") || imageThemes.some((imageTheme) => imageTheme.id === theme.id.slice("icon-".length)));
@@ -573,8 +573,8 @@ export default function WordSearchPage() {
     <GamePageHeader
       title={"Word Search"}
       subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Find every hidden word"}
-      backLabel={"Home"}
-      onBack={() => setLocation("/")}
+      backLabel={game ? "Back" : "Home"}
+      onBack={() => (game ? (setGame(null), setSelected([])) : setLocation("/"))}
       gameId={"word-search"}
       className="border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 shadow-violet-500/10 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60"
       onHelp={() => setInfoModal("rules")}
@@ -757,7 +757,6 @@ export default function WordSearchPage() {
           </div>
           <GameActionBar placement="secondary" className="mt-2 mb-0 border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-fuchsia-100 dark:border-violet-800/60 dark:from-violet-950/60 dark:via-card dark:to-fuchsia-950/60 text-xs">
             <GameSoundToggle sounds={sounds} />
-            {!game.dailyDate && !game.challengeId && <select aria-label="Word Search icon set" value={availableThemeId} onChange={(event) => { const nextId = event.target.value; setThemeId(nextId); const mapped = wordSearchThemeForIconSet(nextId); if (mapped) startGame(game.difficulty, mapped); }} className="h-8 max-w-28 shrink-0 rounded-lg border border-violet-200 bg-background px-1.5 text-[11px] font-semibold text-foreground">{imageThemes.map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select>}
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" onClick={game.tipsUsed < MAX_TIPS ? () => issueHint() : handleRewardedHint} disabled={isShowingRewardedTip || (game.tipsUsed >= MAX_TIPS && !canEarnExtraTip)} aria-label={canEarnExtraTip ? "Watch an ad for one extra tip" : `Hint, ${Math.max(0, MAX_TIPS - game.tipsUsed)} left`}><Lightbulb className="h-4 w-4"/><span className="hidden sm:inline">{game.tipsUsed < MAX_TIPS ? "Hint" : !canShowRewardedTip ? "Hint (0)" : isShowingRewardedTip ? "Ad..." : "Watch ad +1"}</span></Button>
             {!game.dailyDate && !game.challengeId ? (
               <>

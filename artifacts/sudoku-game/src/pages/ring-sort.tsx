@@ -995,7 +995,7 @@ export default function RingSortPage() {
                   <path d={d} fill="none" stroke={hex} strokeWidth="7" strokeLinecap="round" opacity="0.55" />
                   <path d={d} fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
                   <g key={moveAnim.ringIdx}>
-                    <animateMotion dur={`${MOVE_MS}ms`} repeatCount="1" path={d} />
+                    <animateMotion dur={`${MOVE_MS}ms`} repeatCount="1" fill="freeze" path={d} />
                     <RingDonut hex={hex} x={-23} y={-16.5} width={46} height={33} />
                   </g>
                 </svg>

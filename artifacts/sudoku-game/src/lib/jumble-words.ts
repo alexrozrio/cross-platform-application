@@ -3,6 +3,7 @@
 // difficulty) so daily challenges and duels produce identical puzzles.
 
 import { WORD_BANKS, type WordSearchDifficulty } from "@/lib/word-search";
+import { CROSSWORD_WORD_BANK } from "@/lib/crossword";
 
 export type JumbleDifficulty = "easy" | "medium" | "hard" | "expert";
 
@@ -93,6 +94,13 @@ export function createJumbleRound(difficulty: JumbleDifficulty, seed: number): J
     questions.push({ word, jumble: scrambleWord(word, seed, i) });
   }
   return questions;
+}
+
+const JUMBLE_CLUE_MAP = new Map(CROSSWORD_WORD_BANK.map((entry) => [entry.answer, entry.clue]));
+
+/** Short kid-friendly clue for a jumble word, when the crossword bank covers it. */
+export function jumbleWordClue(word: string): string | null {
+  return JUMBLE_CLUE_MAP.get(word.toUpperCase()) ?? null;
 }
 
 /** Normalize a player's answer: uppercase A-Z only. */

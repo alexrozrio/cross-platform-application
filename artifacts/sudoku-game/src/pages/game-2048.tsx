@@ -621,7 +621,7 @@ export default function Game2048Page() {
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-orange-200/80 bg-gradient-to-br from-orange-50 to-amber-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-md active:scale-[0.98] dark:border-orange-800/60 dark:from-orange-950/45 dark:to-amber-950/40">
                   <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-orange-500/10 text-orange-600 group-hover:bg-orange-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
-                  <span className="text-[10px] leading-tight text-muted-foreground">{level.size}×{level.size} · target {level.targetTile} · {level.mode === "baby" ? "Kids" : "Adult"}</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">{level.size}×{level.size} · target {level.targetTile}</span>
                 </button>;
               })}
             </div>
