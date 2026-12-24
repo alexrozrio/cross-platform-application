@@ -70,7 +70,7 @@ export const TENS_DIGIT_COLORS = [
 ] as const;
 
 export const TENS_TARGET = 10;
-export const TENS_SHUFFLES_PER_GAME = 1;
+export const TENS_SHUFFLES_PER_GAME = 3;
 
 export interface TensBoard {
   cols: number;

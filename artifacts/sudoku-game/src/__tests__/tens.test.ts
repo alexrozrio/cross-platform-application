@@ -42,7 +42,7 @@ describe('tens levels', () => {
     }
     expect(TENS_COMPLETION_BONUS.expert).toBeGreaterThan(TENS_COMPLETION_BONUS.easy);
     expect(TENS_DIGIT_COLORS).toHaveLength(9);
-    expect(TENS_SHUFFLES_PER_GAME).toBe(1);
+    expect(TENS_SHUFFLES_PER_GAME).toBe(3);
   });
 });
 
