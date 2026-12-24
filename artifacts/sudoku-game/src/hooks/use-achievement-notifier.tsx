@@ -49,6 +49,9 @@ export function useAchievementNotifier(profileId: number | null) {
       // resolves. Keep this flag so that response is treated as the
       // post-completion state rather than silently becoming the baseline.
       completionPendingRef.current = true;
+      // Only the just-finished game's unlocks should be shown: drop anything
+      // still pending from an earlier game so it can't linger on this result.
+      setNewlyUnlocked([]);
       void refetch();
     };
 
@@ -94,7 +97,7 @@ export function useAchievementNotifier(profileId: number | null) {
         .map((id) => ACHIEVEMENT_META.find((a) => a.id === id))
         .filter((m): m is AchievementMeta => Boolean(m));
 
-      if (metas.length > 0) {
+      if (metas.length > 0 && completionPending) {
         setNewlyUnlocked(metas);
       }
     }
