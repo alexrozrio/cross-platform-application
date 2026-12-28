@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, X, Zap } from "lucide-react";
+import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Waypoints, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -17,9 +17,9 @@ import { getLevelFromXp } from "@/lib/levels";
 import { toast } from "sonner";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import {
-  alignPipeTile, createPipeConnectGame, parsePipeConnectGame, pipeConnectFlowPath, pipeConnectScore,
-  pipeReachableIndices, rotatePipeTile, serializePipeConnectGame, tileMask,
-  PIPE_CONNECT_LEVELS, type PipeConnectDifficulty, type PipeConnectGameState,
+  alignPipeTile, createPipeConnectGame, parsePipeConnectGame, pipeConnectFlowPaths, pipeConnectScore,
+  pipeReachablePairs, rotatePipeTile, serializePipeConnectGame, tileMask,
+  PIPE_CONNECT_LEVELS, PIPE_PAIR_COLORS, type PipeConnectDifficulty, type PipeConnectGameState,
   pipeConnectProgress,
 } from "@/lib/pipe-connect";
 import { recordPipeConnectCompletion } from "@/lib/pipe-connect-stats";
@@ -86,7 +86,7 @@ const PORT_EDGES: Record<number, Array<[number, number, number, number]>> = {
   8: [[50, 50, 10, 50]],   // W
 };
 
-function PipeTileSvg({ tile, lit }: { tile: { mask: number; rot: number; terminal: "inlet" | "outlet" | null }; lit: boolean }) {
+function PipeTileSvg({ tile, lit, color }: { tile: { mask: number; rot: number; terminal: "inlet" | "outlet" | null }; lit: boolean; color: string }) {
   const segments: Array<[number, number, number, number]> = [];
   for (const [bit, seg] of Object.entries(PORT_EDGES)) {
     if (tile.mask & Number(bit)) segments.push(...(seg as Array<[number, number, number, number]>));
@@ -104,7 +104,7 @@ function PipeTileSvg({ tile, lit }: { tile: { mask: number; rot: number; termina
           <line
             key={i}
             x1={x1} y1={y1} x2={x2} y2={y2}
-            stroke={lit ? "#7dd3fc" : "#64748b"}
+            stroke={lit ? color : "#64748b"}
             strokeWidth={26}
             strokeLinecap="round"
           />
@@ -112,13 +112,13 @@ function PipeTileSvg({ tile, lit }: { tile: { mask: number; rot: number; termina
       </g>
       {tile.terminal === "inlet" && (
         <g>
-          <circle cx={50} cy={50} r={17} fill="#0284c7" />
+          <circle cx={50} cy={50} r={17} fill={color} />
           <path d="M43 50h10m0 0-4-4m4 4-4 4" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       )}
       {tile.terminal === "outlet" && (
         <g>
-          <circle cx={50} cy={50} r={17} fill="#059669" />
+          <circle cx={50} cy={50} r={17} fill={color} />
           <path d="M44 50l4 4 8-8" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       )}
@@ -154,8 +154,8 @@ export default function PipeConnectPage() {
   const [started, setStarted] = React.useState(false);
   const [hintTile, setHintTile] = React.useState<number | null>(null);
   const [flowing, setFlowing] = React.useState(false);
-  const [flowTrail, setFlowTrail] = React.useState<Array<{ x: number; y: number }>>([]);
-  const [flowPath, setFlowPath] = React.useState<Array<{ x: number; y: number }> | null>(null);
+  const [flowTrail, setFlowTrail] = React.useState<Array<{ x: number; y: number; color: string }>>([]);
+  const [flowPaths, setFlowPaths] = React.useState<Array<{ color: string; points: Array<{ x: number; y: number }> }> | null>(null);
   const [flowFill, setFlowFill] = React.useState(1);
   const flowRafRef = React.useRef<number | null>(null);
   const flowActiveRef = React.useRef(false);
@@ -172,7 +172,7 @@ export default function PipeConnectPage() {
 
   usePageMeta({
     title: "Pipe Connect Game | Play Brain Games",
-    description: "Rotate pipe tiles to reconnect the flow from inlet to outlet across four board sizes. Faster solves with fewer turns score more — beat the clock and climb the leaderboard.",
+    description: "Rotate pipe tiles to reconnect every colored flow from inlet to outlet across four board sizes. Faster solves with fewer turns score more — beat the clock and climb the leaderboard.",
     path: "/pipe-connect",
   });
 
@@ -225,7 +225,7 @@ export default function PipeConnectPage() {
     flowActiveRef.current = false;
     setFlowing(false);
     setFlowTrail([]);
-    setFlowPath(null);
+    setFlowPaths(null);
     setFlowFill(1);
     if (won) {
       setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3200);
@@ -237,43 +237,55 @@ export default function PipeConnectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
 
-  /** Animate a water droplet along the inlet→outlet route before results. */
+  /** Animate water droplets along every connected inlet→outlet route before results. */
   const flowWaterToOutlet = React.useCallback((finalState: PipeConnectGameState) => {
     if (flowActiveRef.current || finishedRef.current) return;
-    const path = pipeConnectFlowPath(finalState.puzzle);
-    if (path.length < 2) {
+    const puzzle = finalState.puzzle;
+    const size = puzzle.size;
+    const runners = pipeConnectFlowPaths(puzzle)
+      .map((path, i) => {
+        if (path.length < 2) return null;
+        const pair = puzzle.pairs[i];
+        const color = PIPE_PAIR_COLORS[(pair?.colorIndex ?? i) % PIPE_PAIR_COLORS.length];
+        const points = path.map((index) => ({
+          x: ((index % size) + 0.5) / size,
+          y: (Math.floor(index / size) + 0.5) / size,
+        }));
+        const segLens = points.slice(1).map((p, j) => Math.hypot(p.x - points[j].x, p.y - points[j].y));
+        const total = segLens.reduce((sum, len) => sum + len, 0);
+        return total > 0 ? { color, points, segLens, total } : null;
+      })
+      .filter((runner): runner is NonNullable<typeof runner> => runner !== null);
+    if (!runners.length) {
       finishRound(finalState);
       return;
     }
     flowActiveRef.current = true;
     setFlowing(true);
-    const size = finalState.puzzle.size;
-    const points = path.map((index) => ({
-      x: ((index % size) + 0.5) / size,
-      y: (Math.floor(index / size) + 0.5) / size,
-    }));
-    setFlowPath(points);
+    setFlowPaths(runners.map(({ color, points }) => ({ color, points })));
     setFlowFill(1);
     setFlowTrail([]);
-    const total = points.slice(1).reduce((len, p, i) => len + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
-    const duration = Math.min(5200, Math.max(1400, path.length * 170));
+    const maxPoints = Math.max(...runners.map((runner) => runner.points.length));
+    const duration = Math.min(5200, Math.max(1400, maxPoints * 170));
     const start = performance.now();
-    let seg = 0;
-    let segStart = 0;
-    const segLens = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const dist = t * total;
-      while (seg < segLens.length - 1 && dist > segStart + segLens[seg]) {
-        segStart += segLens[seg];
-        seg++;
+      const heads: Array<{ x: number; y: number; color: string }> = [];
+      for (const runner of runners) {
+        const dist = t * runner.total;
+        let acc = 0;
+        let seg = 0;
+        while (seg < runner.segLens.length - 1 && dist > acc + runner.segLens[seg]) {
+          acc += runner.segLens[seg];
+          seg++;
+        }
+        const segLen = runner.segLens[seg] || 1;
+        const local = Math.max(0, Math.min(1, (dist - acc) / segLen));
+        const a = runner.points[seg];
+        const b = runner.points[seg + 1] ?? a;
+        heads.push({ x: a.x + (b.x - a.x) * local, y: a.y + (b.y - a.y) * local, color: runner.color });
       }
-      const segLen = segLens[seg] || 1;
-      const local = Math.max(0, Math.min(1, (dist - segStart) / segLen));
-      const a = points[seg];
-      const b = points[seg + 1] ?? a;
-      const pos = { x: a.x + (b.x - a.x) * local, y: a.y + (b.y - a.y) * local };
-      setFlowTrail((prev) => [...prev.slice(-40), pos]);
+      setFlowTrail((prev) => [...prev.slice(-60), ...heads]);
       setFlowFill(1 - t);
       if (t < 1) {
         flowRafRef.current = requestAnimationFrame(tick);
@@ -427,7 +439,7 @@ export default function PipeConnectPage() {
     flowActiveRef.current = false;
     setFlowing(false);
     setFlowTrail([]);
-    setFlowPath(null);
+    setFlowPaths(null);
     setFlowFill(1);
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false); setRunFinished(false); setPaused(false); setStarted(false);
     setElapsed(0); setChallengeResult(null); finishedRef.current = false;
@@ -510,7 +522,7 @@ export default function PipeConnectPage() {
       ? `+${reward.points.toLocaleString()} pts · +${reward.xpEarned} XP · +${reward.gemsEarned} 💎`
       : null;
     const lines = [
-      `🔧 ${cfg.label} Pipe Connect: ${game.state.connected ? "connected!" : "gave up"} in ${fmt(elapsed)} with ${game.state.moves} turns!`,
+      `🔧 ${cfg.label} Pipe Connect (${cfg.pairs} flow${cfg.pairs > 1 ? "s" : ""}): ${game.state.connected ? "all connected!" : "gave up"} in ${fmt(elapsed)} with ${game.state.moves} turns!`,
       rewardLine,
       rank ? `🏅 ${rank} · Play Brain Games . Online` : "🧠 Play Brain Games . Online",
       `🔗 ${url}`,
@@ -547,7 +559,7 @@ export default function PipeConnectPage() {
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl">{won ? "🏆" : "🔧"}</div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Pipe Connect" : "Pipe Connect"} {won ? "solved" : "ended"}</p>
-          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? "Flow connected!" : "Run ended"}</h1>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{won ? (cfg.pairs > 1 ? `All ${cfg.pairs} flows connected!` : "Flow connected!") : "Run ended"}</h1>
           <p className="text-sm text-primary-foreground/85">{cfg.label} · {fmt(elapsed)} · {game.state.moves.toLocaleString()} turns</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best score!</p>}
@@ -567,7 +579,7 @@ export default function PipeConnectPage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-sky-500 bg-sky-50 dark:bg-sky-950/30" : "border-border hover:border-sky-300 hover:bg-sky-50/60 dark:hover:bg-sky-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.size}×{level.size} pipes</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.size}×{level.size} · {level.pairs} flow{level.pairs > 1 ? "s" : ""}</span>
             </button>;
           })}
         </div>
@@ -604,7 +616,14 @@ export default function PipeConnectPage() {
   }
 
   const cfg = game ? PIPE_CONNECT_LEVELS[game.difficulty] : null;
-  const reachable = game ? pipeReachableIndices(game.state.puzzle) : new Set<number>();
+  const reachSets = game ? pipeReachablePairs(game.state.puzzle) : [];
+  const litPairOf = new Map<number, number>();
+  reachSets.forEach((set, pairIdx) => {
+    for (const i of set) if (!litPairOf.has(i)) litPairOf.set(i, pairIdx);
+  });
+  const pairsConnectedCount = game
+    ? reachSets.filter((set, i) => set.has(game.state.puzzle.pairs[i]?.outletIndex ?? -1)).length
+    : 0;
   const boardSize = game ? game.state.puzzle.size : 0;
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
@@ -627,7 +646,7 @@ export default function PipeConnectPage() {
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />
             <div className="relative z-10 mb-4 hidden items-center gap-3 rounded-xl border border-sky-200/70 bg-white/65 px-3 py-3 dark:border-sky-800/50 dark:bg-slate-950/20 sm:flex">
               <GameCover game="pipe-connect" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10" />
-              <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to connect?</h2><p className="text-xs leading-relaxed text-muted-foreground">Rotate the pipe tiles until water flows from the inlet to the outlet. Every puzzle is solvable — think ahead.</p></div>
+              <div className="min-w-0 flex-1"><h2 className="font-serif text-lg font-bold">Ready to connect?</h2><p className="text-xs leading-relaxed text-muted-foreground">Rotate the pipe tiles until water flows from every colored inlet to its outlet. Every puzzle is solvable — think ahead.</p></div>
               <div className="hidden grid-cols-3 gap-1 rounded-lg border border-sky-200/70 bg-white/70 p-1 sm:grid dark:border-sky-800/50 dark:bg-slate-950/30">
                 {[0, 1, 2].map((i) => <span key={i} className="grid h-3 w-3 place-items-center"><span className="h-2.5 w-2.5 rounded-sm bg-sky-400" /></span>)}
               </div>
@@ -639,7 +658,7 @@ export default function PipeConnectPage() {
                 return <button key={id} onClick={() => startGame(id)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-200/80 bg-gradient-to-br from-sky-50 to-blue-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md active:scale-[0.98] dark:border-sky-800/60 dark:from-sky-950/45 dark:to-blue-950/40">
                   <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-sky-500/10 text-sky-600 group-hover:bg-sky-500/20"><LevelTierIcon label={level.label} /></span>
                   <span className="text-sm font-bold leading-tight">{level.label}</span>
-                  <span className="text-[10px] leading-tight text-muted-foreground">{level.size}×{level.size} pipes</span>
+                  <span className="text-[10px] leading-tight text-muted-foreground">{level.size}×{level.size} · {level.pairs} flow{level.pairs > 1 ? "s" : ""}</span>
                 </button>;
               })}
             </div>
@@ -678,15 +697,16 @@ export default function PipeConnectPage() {
               <div>
                 <h2 className="font-serif text-xl font-bold text-foreground">How to play and improve at Pipe Connect</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                  Every pipe tile belongs to the route. Rotate tiles one
+                  Every pipe tile belongs to a flow. Rotate tiles one
                   quarter-turn at a time until their openings form a continuous
-                  line from the blue inlet to the green outlet.
+                  line from each colored inlet to its matching outlet — every
+                  flow must connect to win.
                 </p>
               </div>
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
                 <article>
-                  <h3 className="font-semibold text-foreground">Work backwards from the outlet</h3>
-                  <p className="mt-1">The lit path shows what already flows from the inlet. Build the missing middle by tracing what the outlet needs — often easier than starting at the source.</p>
+                  <h3 className="font-semibold text-foreground">Work backwards from an outlet</h3>
+                  <p className="mt-1">The lit path shows what already flows from each inlet. Build the missing middle by tracing what an outlet needs — often easier than starting at the source.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Corners first, straights last</h3>
@@ -726,74 +746,84 @@ export default function PipeConnectPage() {
                   if (tile.empty) {
                     return <div key={index} className="aspect-square w-full rounded-md bg-slate-900/60" aria-hidden="true" />;
                   }
-                  const lit = reachable.has(index);
+                  const pairIdx = litPairOf.get(index) ?? tile.pair ?? 0;
+                  const pair = game.state.puzzle.pairs[pairIdx];
+                  const pairColor = PIPE_PAIR_COLORS[(pair?.colorIndex ?? pairIdx) % PIPE_PAIR_COLORS.length];
+                  const lit = litPairOf.has(index);
                   const isTerminal = tile.terminal !== null;
                   return (
                     <button
                       key={index}
                       type="button"
                       role="gridcell"
-                      aria-label={isTerminal ? (tile.terminal === "inlet" ? "Inlet" : "Outlet") : `Pipe tile ${index + 1}`}
+                      aria-label={isTerminal ? `${tile.terminal === "inlet" ? "Inlet" : "Outlet"} ${pairIdx + 1}` : `Pipe tile ${index + 1}`}
                       disabled={isTerminal || game.state.connected}
                       onClick={() => rotateTile(index)}
                       className={`relative aspect-square w-full overflow-hidden rounded-md transition-colors ${
-                        isTerminal
-                          ? tile.terminal === "inlet" ? "bg-sky-950/80 ring-1 ring-sky-400/50" : "bg-emerald-950/80 ring-1 ring-emerald-400/50"
-                          : lit ? "bg-sky-950/50" : "bg-slate-800/90 hover:bg-slate-700/80"
+                        isTerminal ? "" : lit ? "" : "bg-slate-800/90 hover:bg-slate-700/80"
                       } ${hintTile === index ? "ring-2 ring-amber-400 animate-pulse" : ""} ${paused ? "pointer-events-none opacity-80" : ""}`}
+                      style={isTerminal
+                        ? { backgroundColor: `${pairColor}26`, boxShadow: `inset 0 0 0 1px ${pairColor}88` }
+                        : lit ? { backgroundColor: `${pairColor}1f` } : undefined}
                     >
-                      <PipeTileSvg tile={tile} lit={lit && !isTerminal} />
+                      <PipeTileSvg tile={tile} lit={lit && !isTerminal} color={pairColor} />
                     </button>
                   );
                 })}
-                {flowPath && flowPath.length > 1 && (
+                {flowPaths && flowPaths.length > 0 && (
                   <svg
                     viewBox="0 0 100 100"
                     preserveAspectRatio="none"
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
                   >
-                    <polyline
-                      points={flowPath.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
-                      fill="none"
-                      stroke="#7dd3fc"
-                      strokeOpacity={0.35}
-                      strokeWidth={30 / boardSize}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      pathLength={1}
-                      strokeDasharray="1"
-                      strokeDashoffset={flowFill}
-                    />
-                    <polyline
-                      points={flowPath.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
-                      fill="none"
-                      stroke="#0284c7"
-                      strokeOpacity={0.9}
-                      strokeWidth={16 / boardSize}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      pathLength={1}
-                      strokeDasharray="1"
-                      strokeDashoffset={flowFill}
-                    />
+                    {flowPaths.map((flow, fi) => (
+                      <g key={fi}>
+                        <polyline
+                          points={flow.points.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
+                          fill="none"
+                          stroke={flow.color}
+                          strokeOpacity={0.35}
+                          strokeWidth={30 / boardSize}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          pathLength={1}
+                          strokeDasharray="1"
+                          strokeDashoffset={flowFill}
+                        />
+                        <polyline
+                          points={flow.points.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
+                          fill="none"
+                          stroke={flow.color}
+                          strokeOpacity={0.9}
+                          strokeWidth={16 / boardSize}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          pathLength={1}
+                          strokeDasharray="1"
+                          strokeDashoffset={flowFill}
+                        />
+                      </g>
+                    ))}
                   </svg>
                 )}
                 {flowTrail.map((p, i) => {
-                  const head = i === flowTrail.length - 1;
+                  const head = i >= flowTrail.length - (game.state.puzzle.pairs.length || 1);
                   const fade = (i + 1) / flowTrail.length;
                   const size = (head ? 34 : 20) / boardSize;
                   return (
                     <span
                       key={i}
                       aria-hidden="true"
-                      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-sky-700 bg-white shadow-md shadow-sky-500/50"
+                      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-white shadow-md"
                       style={{
                         left: `${p.x * 100}%`,
                         top: `${p.y * 100}%`,
                         width: `${size}%`,
                         height: `${size}%`,
                         opacity: head ? 1 : 0.15 + 0.6 * fade,
+                        borderColor: p.color,
+                        boxShadow: `0 0 6px ${p.color}88`,
                       }}
                     />
                   );
@@ -806,6 +836,7 @@ export default function PipeConnectPage() {
             className="mt-2 flex-wrap justify-center"
             stats={[
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
+              { key: "flows", icon: Waypoints, value: `${pairsConnectedCount}/${game.state.puzzle.pairs.length}`, suffix: "flows" },
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "turns", icon: RotateCcw, value: game.state.moves, suffix: "turns" },
             ]}
@@ -821,7 +852,7 @@ export default function PipeConnectPage() {
 
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2 text-red-600" onClick={() => setEndConfirm(true)} aria-label="End round"><X className="h-4 w-4" /> <span className="hidden sm:inline">End round</span></Button>
           </GameStatsBar>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">{flowing ? "Water is flowing through the connected pipeline!" : "Tap tiles to rotate · lit pipes show the live flow from the inlet"}</p>
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">{flowing ? "Water is flowing through every connected pipeline!" : "Tap tiles to rotate · each color is one flow — lit pipes glow in its color"}</p>
         </section>}
       </section>
     </div>
@@ -842,14 +873,14 @@ export default function PipeConnectPage() {
           <DialogTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-sky-600" /> Rules</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-          <p>Reconnect the pipeline — rotate every pipe tile until the flow reaches the outlet.</p>
+          <p>Reconnect every pipeline — rotate pipe tiles until each colored inlet reaches its outlet.</p>
           <ul className="list-none space-y-2">
             {[
-              "Choose a difficulty — Easy, Medium, Hard, or Expert.",
-              "Tap any tile to rotate it 90° clockwise. The inlet and outlet are fixed.",
-              "Pipes connect only when both sides have matching openings.",
-              "The round ends the moment water reaches the outlet — or when you give up.",
-              "Every puzzle is solvable; the lit tiles show the flow from the inlet.",
+              "Choose a difficulty — Easy has one flow; Medium 2, Hard 3, Expert 4.",
+              "Tap any tile to rotate it 90° clockwise. Inlets and outlets are fixed.",
+              "Each color is an independent network — pipes connect only when both sides have matching openings.",
+              "The round ends the moment every flow reaches its outlet — or when you give up.",
+              "Every puzzle is solvable; lit tiles glow in each flow's color.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/10 text-xs font-bold text-sky-700 dark:text-sky-300">{index + 1}</span>
@@ -919,9 +950,10 @@ export default function PipeConnectPage() {
             side of the board. Players learn to think in flows, not tiles.
           </p>
           <p>
-            This version deals four board sizes from a tidy 4×4 to a
-            sprawling 7×7 expert grid, a daily challenge with a shared
-            pipeline seed, head-to-head duels, and persistent stats.
+            This version deals four board sizes from a tidy 4×4 up to a
+            sprawling 8×8 expert grid — with up to four simultaneous colored
+            flows to untangle — plus a daily challenge with a shared pipeline
+            seed, head-to-head duels, and persistent stats.
           </p>
         </div>
       </DialogContent>

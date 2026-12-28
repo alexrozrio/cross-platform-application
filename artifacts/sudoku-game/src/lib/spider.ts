@@ -19,6 +19,10 @@
 //   hard   — 4 suits, 54-card tableau, 5 stock deals
 //   expert — 4 suits, 64-card tableau, 4 stock deals
 //
+// Deals are generated as same-suit King→Ace run chunks (seeded order) and
+// verified with an auto-play probe, so easy/medium/hard deals are practically
+// always finishable; expert falls back to the best-progress structured deal.
+//
 // Scoring: tableau move +5 · completed run +500 · win bonus +700.
 // The in-game score can go negative mid-game; the platform score clamps
 // it at 0.
@@ -161,10 +165,37 @@ export function spiderTableauSizes(tableauCards: number): number[] {
   return Array.from({ length: 10 }, (_, i) => (i < 4 ? Math.ceil(per) : Math.floor(per)));
 }
 
-/** Deal a new game across the level's tableau size and stock deal count. */
-export function createSpiderGame(difficulty: SpiderDifficulty, seed: number): SpiderGameState {
-  const level = SPIDER_LEVELS[difficulty];
-  const deck = shuffledSpiderDeck(seed, level.suitCount);
+/**
+ * Structured deck for winnable deals: each suit contributes `copies`
+ * consecutive King→Ace runs (one copy of each rank per run). Suit order and
+ * run order are shuffled by seed for variety while preserving the
+ * descending-same-suit chunks that make deals finishable.
+ */
+export function structuredSpiderDeck(seed: number, suitCount: number): number[] {
+  const rand = mulberry32(seed >>> 0);
+  const pool = [...spiderSuitPool(suitCount)];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const copies = spiderCopiesPer(suitCount);
+  const runs: number[][] = [];
+  for (const suit of pool) {
+    for (let run = 0; run < copies; run++) {
+      const seq: number[] = [];
+      for (let rank = 12; rank >= 0; rank--) seq.push(suit * 13 + rank);
+      runs.push(seq);
+    }
+  }
+  for (let i = runs.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [runs[i], runs[j]] = [runs[j], runs[i]];
+  }
+  return runs.flat();
+}
+
+/** Deal a prepared 104-card deck into tableau + stock for a level. */
+function dealSpiderDeck(deck: number[], level: SpiderLevel): SpiderGameState {
   const tableau: number[][] = [];
   const tableauHidden: number[] = [];
   let idx = 0;
@@ -174,7 +205,7 @@ export function createSpiderGame(difficulty: SpiderDifficulty, seed: number): Sp
     idx += count;
   }
   return {
-    difficulty,
+    difficulty: level.id,
     suitCount: level.suitCount,
     // Only stockDeals packets enter play; the rest of the deck is unused.
     stock: deck.slice(idx, idx + level.stockDeals * 10),
@@ -188,6 +219,183 @@ export function createSpiderGame(difficulty: SpiderDifficulty, seed: number): Sp
     finishedAt: null,
     won: false,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Deal winnability probe — a greedy auto-player used at deal time to prefer
+// deals that can actually be finished. Not used during play.
+// ---------------------------------------------------------------------------
+
+interface SpiderAutoMove {
+  from: number;
+  to: number;
+  startIdx: number;
+  score: number;
+}
+
+const SPIDER_AUTO_W = {
+  uncover: 100,
+  suitMatch: 150,
+  emptyCol: -20,
+  kingEmpty: 20,
+  splitRun: -300,
+  stackSize: -2,
+};
+// Deal the stock instead of making a move weaker than this.
+const SPIDER_AUTO_DEAL_THRESHOLD = 60;
+const SPIDER_AUTO_MAX_MOVES = 4000;
+
+/** Longest same-suit consecutive-descending face-up suffix ending at top. */
+function spiderTailSequence(state: SpiderGameState, col: number): { suit: number; length: number } {
+  const pile = state.tableau[col];
+  const start = state.tableauHidden[col];
+  if (pile.length <= start) return { suit: -1, length: 0 };
+  const top = pile[pile.length - 1];
+  const suit = cardSuit(top);
+  let length = 1;
+  for (let i = pile.length - 2; i >= start; i--) {
+    if (cardSuit(pile[i]) === suit && cardRank(pile[i]) === cardRank(pile[i + 1]) + 1) length++;
+    else break;
+  }
+  return { suit, length };
+}
+
+function spiderAutoMoves(state: SpiderGameState): SpiderAutoMove[] {
+  const moves: SpiderAutoMove[] = [];
+  for (let from = 0; from < 10; from++) {
+    const hidden = state.tableauHidden[from];
+    const pile = state.tableau[from];
+    for (let startIdx = hidden; startIdx < pile.length; startIdx++) {
+      const moving = pile.slice(startIdx);
+      if (!isMovableSpiderStack(moving)) continue;
+      const bottomCard = moving[0];
+      for (let to = 0; to < 10; to++) {
+        if (to === from) continue;
+        const targetTop = tableauTop(state, to);
+        if (!canPlaceOnTableau(bottomCard, targetTop)) continue;
+        let score = 0;
+        if (startIdx === hidden && hidden > 0) score += SPIDER_AUTO_W.uncover;
+        if (targetTop !== null) {
+          if (cardSuit(bottomCard) === cardSuit(targetTop)) score += SPIDER_AUTO_W.suitMatch;
+          const tail = spiderTailSequence(state, to);
+          if (tail.suit === cardSuit(bottomCard) && tail.length > 1) score += SPIDER_AUTO_W.suitMatch;
+          if (tail.suit !== cardSuit(bottomCard) && tail.length > 1) score -= SPIDER_AUTO_W.suitMatch;
+        } else {
+          score += SPIDER_AUTO_W.emptyCol;
+          if (cardRank(bottomCard) === 12) score += SPIDER_AUTO_W.kingEmpty;
+        }
+        if (startIdx > hidden) {
+          const below = pile[startIdx - 1];
+          if (
+            cardSuit(below) === cardSuit(moving[0]) &&
+            cardRank(below) === cardRank(moving[0]) + 1
+          ) {
+            score += SPIDER_AUTO_W.splitRun;
+          }
+        }
+        score += SPIDER_AUTO_W.stackSize * moving.length;
+        moves.push({ from, to, startIdx, score });
+      }
+    }
+  }
+  return moves;
+}
+
+function spiderAutoKey(state: SpiderGameState): string {
+  return JSON.stringify([state.tableau, state.tableauHidden, state.stock, state.foundationsCleared]);
+}
+
+function spiderAutoApply(state: SpiderGameState, m: SpiderAutoMove): SpiderGameState | null {
+  const next = moveSpiderTableauToTableau(state, m.from, m.to, m.startIdx, { collect: false });
+  return next ? collectSpiderRuns(next) : null;
+}
+
+function spiderAutoPlayOnce(state: SpiderGameState, rand: () => number, topK: number): SpiderGameState {
+  let s = state;
+  const seen = new Set<string>([spiderAutoKey(s)]);
+  let guard = 0;
+  while (!s.won && guard++ < SPIDER_AUTO_MAX_MOVES) {
+    const canDeal = s.stock.length >= 10 && s.tableau.every((c) => c.length > 0);
+    const moves = spiderAutoMoves(s).sort((a, b) => b.score - a.score);
+    if (canDeal && (moves.length === 0 || moves[0].score < SPIDER_AUTO_DEAL_THRESHOLD)) {
+      const dealt = dealSpiderStock(s, { collect: false });
+      if (!dealt) break;
+      const next = collectSpiderRuns(dealt);
+      const key = spiderAutoKey(next);
+      if (seen.has(key)) break;
+      seen.add(key);
+      s = next;
+      continue;
+    }
+    const pool = moves.slice(0, Math.min(topK, moves.length));
+    const order = pool.map((m) => ({ m, r: rand() })).sort((a, b) => a.r - b.r);
+    let advanced = false;
+    for (const { m } of order) {
+      const next = spiderAutoApply(s, m);
+      if (!next) continue;
+      const key = spiderAutoKey(next);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      s = next;
+      advanced = true;
+      break;
+    }
+    if (advanced) continue;
+    if (canDeal) {
+      const dealt = dealSpiderStock(s, { collect: false });
+      if (!dealt) break;
+      const next = collectSpiderRuns(dealt);
+      const key = spiderAutoKey(next);
+      if (seen.has(key)) break;
+      seen.add(key);
+      s = next;
+      continue;
+    }
+    break;
+  }
+  return s;
+}
+
+/**
+ * Probe a deal with several randomized greedy playthroughs.
+ * Returns the best outcome: `won` if any attempt finished, otherwise the
+ * highest number of foundation runs cleared.
+ */
+export function spiderAutoPlayProbe(
+  state: SpiderGameState,
+  attempts: number,
+): { won: boolean; cleared: number } {
+  let best = state.foundationsCleared;
+  for (let i = 0; i < attempts; i++) {
+    const rand = mulberry32((0x9e3779b9 + i * 2654435761) >>> 0);
+    const end = spiderAutoPlayOnce(state, rand, 6);
+    if (end.won) return { won: true, cleared: 8 };
+    if (end.foundationsCleared > best) best = end.foundationsCleared;
+  }
+  return { won: best >= 8, cleared: best };
+}
+
+/** Deal a new game across the level's tableau size and stock deal count. */
+export function createSpiderGame(difficulty: SpiderDifficulty, seed: number): SpiderGameState {
+  const level = SPIDER_LEVELS[difficulty];
+  // Candidate decks: structured run-chunk deals (usually winnable) with
+  // deterministic per-attempt seed variation; verify with the auto-player
+  // and keep the first deal it can finish, else the best-progress deal.
+  const maxCandidates = difficulty === "expert" ? 8 : 12;
+  const attempts = difficulty === "expert" ? 8 : 12;
+  let best: SpiderGameState | null = null;
+  let bestCleared = -1;
+  for (let attempt = 0; attempt < maxCandidates; attempt++) {
+    const deck = structuredSpiderDeck((seed + attempt * 7919) >>> 0, level.suitCount);
+    const candidate = dealSpiderDeck(deck, level);
+    const probe = spiderAutoPlayProbe(candidate, attempts);
+    if (probe.won) return candidate;
+    if (probe.cleared > bestCleared) {
+      bestCleared = probe.cleared;
+      best = candidate;
+    }
+  }
+  return best ?? dealSpiderDeck(shuffledSpiderDeck(seed, level.suitCount), level);
 }
 
 function snapshot(state: SpiderGameState): SpiderSnapshot {

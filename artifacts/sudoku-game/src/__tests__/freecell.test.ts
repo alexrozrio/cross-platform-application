@@ -90,30 +90,33 @@ describe("tableau placement rules", () => {
 describe("supermove rule", () => {
   it("computes max run from free cells and empty columns", () => {
     const full = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n]);
-    // 4 free cells, 0 empty cols → (4+1)*1 = 5
-    expect(freecellMaxRun(baseState({ tableau: full }))).toBe(5);
-    // 1 empty col → (4+1)*2 = 10
-    expect(freecellMaxRun(baseState({ tableau: [[1], [], [3], [4], [5], [6], [7], [8]] }))).toBe(10);
-    // expert: 3 free cells, 0 empty cols → (3+1)*1 = 4
-    expect(freecellMaxRun(baseState({ difficulty: "expert", freeCellCount: 3, freeCells: [null, null, null], tableau: full }))).toBe(4);
+    // 4 free cells, 0 empty cols → (4+1)*1 + 4 = 9
+    expect(freecellMaxRun(baseState({ tableau: full }))).toBe(9);
+    // 1 empty col → (4+1)*2 + 4 = 14
+    expect(freecellMaxRun(baseState({ tableau: [[1], [], [3], [4], [5], [6], [7], [8]] }))).toBe(14);
+    // expert: 3 free cells, 0 empty cols → (3+1)*1 + 4 = 8
+    expect(freecellMaxRun(baseState({ difficulty: "expert", freeCellCount: 3, freeCells: [null, null, null], tableau: full }))).toBe(8);
   });
 
   it("rejects runs longer than the supermove limit", () => {
-    // All 4 free cells occupied, no empty columns → max run = (0+1)*1 = 1.
+    // All 4 free cells occupied, no empty columns → max run = (0+1)*1 + 4 = 5.
     const state = baseState({
       freeCells: [1, 2, 3, 4],
       tableau: [
-        [clubs(10), hearts(9), spades(8), diamonds(7)],
-        [clubs(8)], [clubs(4)], [clubs(4)], [clubs(4)], [clubs(4)], [clubs(4)], [clubs(4)],
+        // 6-card valid run: ♣10 ♥9 ♠8 ♦7 ♣6 ♥5 (bottom→top)
+        [clubs(10), hearts(9), spades(8), diamonds(7), clubs(6), hearts(5)],
+        [hearts(11)], // red J — rank 11 accepts the 10♣ run bottom (opposite color)
+        [spades(10)], // black 10 — rank 10 accepts a 9♥ bottom (opposite color)
+        [clubs(4)], [clubs(4)], [clubs(4)], [clubs(4)], [clubs(4)],
       ],
     });
-    // 3-card run exceeds the limit of 1 → rejected even though target fits.
-    expect(moveFreecellTableauToTableau(state, 0, 1, 3)).toBeNull();
-    // single-card move (7♦ onto 8♣) is allowed.
-    const next = moveFreecellTableauToTableau(state, 0, 1, 1);
+    // 6-card run exceeds the limit of 5 → rejected even though col1 fits.
+    expect(moveFreecellTableauToTableau(state, 0, 1, 6)).toBeNull();
+    // 5-card run is within the limit and fits col2 → allowed.
+    const next = moveFreecellTableauToTableau(state, 0, 2, 5);
     expect(next).not.toBeNull();
-    expect(next!.tableau[0]).toEqual([clubs(10), hearts(9), spades(8)]);
-    expect(next!.tableau[1]).toEqual([clubs(8), diamonds(7)]);
+    expect(next!.tableau[0]).toEqual([clubs(10)]);
+    expect(next!.tableau[2]).toEqual([spades(10), hearts(9), spades(8), diamonds(7), clubs(6), hearts(5)]);
   });
 });
 

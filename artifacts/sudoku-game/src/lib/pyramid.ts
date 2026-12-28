@@ -149,25 +149,144 @@ export function shuffledDeck(seed: number): number[] {
   return deck;
 }
 
+// ---------------------------------------------------------------------------
+// Deal winnability solver — a depth-first search over the deal's real move
+// space, used at deal time to prefer deals that can actually be finished.
+// ---------------------------------------------------------------------------
+
+const PYRAMID_SOLVER_BUDGET = 60_000;
+const PYRAMID_MAX_CANDIDATES = 24;
+
+function pyramidRowOf(index: number): { row: number; pos: number } {
+  let row = 0;
+  while (pyramidIndex(row + 1, 0) <= index) row += 1;
+  return { row, pos: index - pyramidIndex(row, 0) };
+}
+
+/** Exposed check against a removed bitmask (index < 28). */
+function pyramidMaskExposed(mask: number, index: number): boolean {
+  if (mask & (1 << index)) return false;
+  const { row, pos } = pyramidRowOf(index);
+  if (row === PYRAMID_ROWS - 1) return true;
+  const belowLeft = pyramidIndex(row + 1, pos);
+  return (mask & (1 << belowLeft)) !== 0 && (mask & (1 << (belowLeft + 1))) !== 0;
+}
+
+interface PyramidSolver {
+  pyramid: number[];
+  memo: Set<string>;
+  budget: number;
+}
+
+/**
+ * DFS over (removed mask, draw queue, waste stack, passes left).
+ * queue[0] is the next card drawn; waste is bottom→top. Returns true when a
+ * winning line exists within the node budget.
+ */
+function pyramidSolveRec(
+  s: PyramidSolver,
+  mask: number,
+  queue: number[],
+  waste: number[],
+  passesLeft: number,
+): boolean {
+  if (mask === (1 << PYRAMID_CARDS) - 1) return true;
+  if (s.budget-- <= 0) return false;
+  const key = `${mask}|${passesLeft}|${queue.join(",")}|${waste.join(",")}`;
+  if (s.memo.has(key)) return false;
+  s.memo.add(key);
+
+  const exposed: number[] = [];
+  for (let i = 0; i < PYRAMID_CARDS; i++) {
+    if (pyramidMaskExposed(mask, i)) exposed.push(i);
+  }
+
+  // Waste top: pair with an exposed card, or discard a lone King.
+  if (waste.length) {
+    const wc = waste[waste.length - 1];
+    const wv = waste.slice(0, -1);
+    if (pyramidCardSolo(wc)) {
+      if (pyramidSolveRec(s, mask, queue, wv, passesLeft)) return true;
+    } else {
+      for (const i of exposed) {
+        if (wastePairsWith(wc, s.pyramid[i])) {
+          if (pyramidSolveRec(s, mask | (1 << i), queue, wv, passesLeft)) return true;
+        }
+      }
+    }
+  }
+  // Exposed pyramid pairs and lone Kings.
+  for (let x = 0; x < exposed.length; x++) {
+    for (let y = x + 1; y < exposed.length; y++) {
+      const a = exposed[x];
+      const b = exposed[y];
+      if (pyramidCardsPair(s.pyramid[a], s.pyramid[b])) {
+        if (pyramidSolveRec(s, mask | (1 << a) | (1 << b), queue, waste, passesLeft)) return true;
+      }
+    }
+  }
+  for (const i of exposed) {
+    if (pyramidCardSolo(s.pyramid[i])) {
+      if (pyramidSolveRec(s, mask | (1 << i), queue, waste, passesLeft)) return true;
+    }
+  }
+  // Draw the next stock card onto the waste.
+  if (queue.length) {
+    if (pyramidSolveRec(s, mask, queue.slice(1), [...waste, queue[0]], passesLeft)) return true;
+  }
+  // Recycle the waste back into the stock when passes remain.
+  if (!queue.length && waste.length && passesLeft !== 0) {
+    const next = passesLeft === -1 ? -1 : passesLeft - 1;
+    if (pyramidSolveRec(s, mask, waste.slice(), [], next)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when the deal can be won with perfect play (within the node budget).
+ * Used only at deal-generation time.
+ */
+export function pyramidDealWinnable(state: PyramidGameState, budget = PYRAMID_SOLVER_BUDGET): boolean {
+  const queue = [...state.stock].reverse(); // stock top (last) draws first
+  const solver: PyramidSolver = { pyramid: state.pyramid, memo: new Set(), budget };
+  return pyramidSolveRec(solver, 0, queue, [], state.passesLeft);
+}
+
 /** Deal a new game: first 28 shuffled cards form the pyramid, rest the stock. */
 export function createPyramidGame(difficulty: PyramidDifficulty, seed: number): PyramidGameState {
   const level = PYRAMID_LEVELS[difficulty];
-  const deck = shuffledDeck(seed);
-  return {
-    difficulty,
-    stock: deck.slice(PYRAMID_CARDS),
-    waste: [],
-    pyramid: deck.slice(0, PYRAMID_CARDS),
-    removed: new Array(PYRAMID_CARDS).fill(false),
-    passesUsed: 0,
-    passesLeft: level.maxPasses,
-    moves: 0,
-    score: 0,
-    history: [],
-    startedAt: Date.now(),
-    finishedAt: null,
-    won: false,
+  const deal = (s: number) => {
+    const deck = shuffledDeck(s);
+    return {
+      difficulty,
+      stock: deck.slice(PYRAMID_CARDS),
+      waste: [] as number[],
+      pyramid: deck.slice(0, PYRAMID_CARDS),
+      removed: new Array(PYRAMID_CARDS).fill(false),
+      passesUsed: 0,
+      passesLeft: level.maxPasses,
+      moves: 0,
+      score: 0,
+      history: [] as PyramidSnapshot[],
+      startedAt: Date.now(),
+      finishedAt: null,
+      won: false,
+    } satisfies PyramidGameState;
   };
+  // Try seed variants until the solver proves the deal winnable; keep the
+  // best-progress deal as fallback (same seed still maps deterministically).
+  let fallback: PyramidGameState | null = null;
+  let fallbackProgress = -1;
+  for (let attempt = 0; attempt < PYRAMID_MAX_CANDIDATES; attempt++) {
+    const candidate = deal((seed + attempt * 7919) >>> 0);
+    if (pyramidDealWinnable(candidate)) return candidate;
+    const progress = pyramidProgress(autoCompletePyramid(candidate));
+    if (progress > fallbackProgress) {
+      fallbackProgress = progress;
+      fallback = candidate;
+    }
+  }
+  return fallback ?? deal(seed);
 }
 
 function withHistory(state: PyramidGameState, patch: Partial<PyramidGameState>): PyramidGameState {

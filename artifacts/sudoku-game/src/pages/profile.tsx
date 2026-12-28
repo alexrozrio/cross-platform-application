@@ -1456,7 +1456,7 @@ function PipeConnectStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(PIPE_CONNECT_LEVELS) as (keyof typeof PIPE_CONNECT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PIPE_CONNECT_LEVELS[difficulty].label} · {PIPE_CONNECT_LEVELS[difficulty].size}×{PIPE_CONNECT_LEVELS[difficulty].size} · same pipeline · {PIPE_CONNECT_LEVELS[difficulty].mode === "baby" ? "Kids" : "Adult"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PIPE_CONNECT_LEVELS[difficulty].label} · {PIPE_CONNECT_LEVELS[difficulty].size}×{PIPE_CONNECT_LEVELS[difficulty].size} · {PIPE_CONNECT_LEVELS[difficulty].pairs} flow{PIPE_CONNECT_LEVELS[difficulty].pairs > 1 ? "s" : ""} · {PIPE_CONNECT_LEVELS[difficulty].mode === "baby" ? "Kids" : "Adult"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>

@@ -151,6 +151,8 @@ type SavedGame = {
   elapsed: number;
   savedAt: number;
   status: "playing" | "done";
+  /** True when every question was answered; false when the run ended early. */
+  completedAll?: boolean;
   seed: number;
   gameId?: number;
   dailyDate?: string;
@@ -368,14 +370,16 @@ export default function MemoryOrderPage() {
     }
   };
 
-  const finishRound = React.useCallback((completed: SavedGame, finalElapsed: number) => {
-    const done: SavedGame = { ...completed, status: "done", answers: [...completed.answers] };
+  const finishRound = React.useCallback((completed: SavedGame, finalElapsed: number, completedAll: boolean) => {
+    const done: SavedGame = { ...completed, status: "done", answers: [...completed.answers], completedAll };
     setGame(done);
     setHintTile(null);
     localStorage.removeItem(SAVE_KEY);
     setHasSavedGame(false);
-    setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 3200);
+    if (completedAll) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3200);
+    }
     recordMemoryOrderCompletion(profileId, done.level, finalElapsed, done.correct, done.questions.length, done.themeId);
     void completeGame(done, finalElapsed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -385,7 +389,7 @@ export default function MemoryOrderPage() {
     if (!game || game.status !== "playing") return;
     setEndConfirm(false);
     if (advanceTimerRef.current) { window.clearTimeout(advanceTimerRef.current); advanceTimerRef.current = null; }
-    finishRound(game, elapsed);
+    finishRound(game, elapsed, false);
   };
 
   const advanceQuestion = React.useCallback((current: SavedGame, finalElapsed: number) => {
@@ -404,7 +408,7 @@ export default function MemoryOrderPage() {
     };
     if (current.index + 1 >= current.questions.length) {
       sounds.complete();
-      finishRound(next, finalElapsed);
+      finishRound(next, finalElapsed, true);
     } else {
       setGame({ ...next, index: next.index + 1, phase: "view" });
     }
@@ -614,6 +618,7 @@ export default function MemoryOrderPage() {
   // ---------- Result screen ----------
   if (game && game.status === "done") {
     const doneConfig = MEMORY_ORDER_LEVELS[game.level];
+    const completedAll = game.completedAll !== false;
     const themeLabel = displayModeForTheme(game.themeId) === "images"
       ? getTheme(game.themeId).name
       : displayModeForTheme(game.themeId) === "colors"
@@ -627,8 +632,8 @@ export default function MemoryOrderPage() {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl"><Eye className="h-7 w-7" /></div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Memory Order complete" : "Memory Order complete"}</p>
-          <h1 className="font-serif text-2xl font-bold sm:text-3xl">You recalled {game.correct} sequence{game.correct === 1 ? "" : "s"}!</h1>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Memory Order" : "Memory Order"} {completedAll ? "complete" : "ended early"}</p>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{completedAll ? `You recalled ${game.correct} sequence${game.correct === 1 ? "" : "s"}!` : "Round ended early — try again!"}</h1>
           <p className="text-sm text-primary-foreground/85">{themeLabel} · {doneConfig.label} · {memoryOrderLevelDetail(game.level, displayModeForTheme(game.themeId))} · {fmt(elapsed)}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best!</p>}

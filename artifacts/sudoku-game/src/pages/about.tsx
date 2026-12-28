@@ -104,7 +104,7 @@ const SNAKE_FEATURES = [
 
 const PIPE_CONNECT_FEATURES = [
   { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the calm 4×4 and 5×5 boards; Adult mode steps up to 6×6 and 7×7." },
-  { icon: Puzzle, label: "Rotate to connect", desc: "Every tile hides a section of pipe — tap to turn it until water flows from inlet to outlet." },
+  { icon: Puzzle, label: "Rotate to connect", desc: "Every tile hides a section of pipe — tap to turn it until water flows from every colored inlet to its outlet." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded pipeline each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
 ];
@@ -501,11 +501,11 @@ export default function About() {
         <p>
           In Pipe Connect, every tile on the board hides a section of pipe.
           Tap a tile to rotate it a quarter-turn at a time until the openings
-          form one continuous line from the blue inlet to the green outlet —
-          the classic Netwalk puzzle. Boards run from a tidy 4×4 Easy to a
-          tricky 7×7 Expert, with Kids and Adult modes controlling which
-          sizes are offered. Points reward fast solves and efficient
-          rotations.
+          form continuous lines from each colored inlet to its outlet —
+          the classic Netwalk puzzle, with up to four simultaneous flows on
+          Expert. Boards run from a tidy 4×4 Easy to a tricky 8×8 Expert,
+          with Kids and Adult modes controlling which sizes are offered.
+          Points reward fast solves and efficient rotations.
         </p>
         <p>
           In Maze, start in the green top-left corner and find the route to the

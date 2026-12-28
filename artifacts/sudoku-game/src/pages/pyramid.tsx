@@ -960,7 +960,7 @@ export default function PyramidPage() {
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Move, value: state?.moves ?? 0, suffix: "moves" },
-              { key: "score", icon: Check, value: `${state ? pyramidScore(state) : 0}`, suffix: "pts" },
+
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/28`, suffix: "cleared" },
             ]}
           >

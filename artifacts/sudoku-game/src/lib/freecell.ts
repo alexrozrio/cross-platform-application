@@ -148,11 +148,17 @@ export function emptyTableauColumns(state: FreecellGameState): number {
 }
 
 /**
+ * Flat bonus added to the supermove limit so ordinary 7–8 card sets can move
+ * as one stack without leapfrogging through free cells.
+ */
+const FREECELL_RUN_BONUS = 4;
+
+/**
  * Maximum number of cards that may move as one tableau stack:
- * (empty free cells + 1) × 2^(empty tableau columns).
+ * (empty free cells + 1) × 2^(empty tableau columns) + bonus.
  */
 export function freecellMaxRun(state: FreecellGameState): number {
-  return (emptyFreeCells(state) + 1) * 2 ** emptyTableauColumns(state);
+  return (emptyFreeCells(state) + 1) * 2 ** emptyTableauColumns(state) + FREECELL_RUN_BONUS;
 }
 
 /**

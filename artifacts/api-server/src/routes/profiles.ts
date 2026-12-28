@@ -13,6 +13,7 @@ import {
 } from "@workspace/api-zod";
 import { generateGuestUsername } from "../utils/guest-username";
 import { buildExistingProfileSyncUpdates } from "../utils/profile-sync";
+import { getProfileDefaults } from "../utils/profile-defaults";
 
 const router: IRouter = Router();
 
@@ -58,7 +59,9 @@ router.post("/profiles/sync", async (req, res): Promise<void> => {
   // Give anonymous profiles a memorable name while retaining a random suffix.
   const autoUsername = username ?? generateGuestUsername();
 
+  const defaults = await getProfileDefaults();
   const [newProfile] = await db.insert(profilesTable).values({
+    ...defaults,
     username: autoUsername,
     isAdmin: false,
     isTester: false,
@@ -203,14 +206,16 @@ router.post("/profiles", async (req, res): Promise<void> => {
     return;
   }
 
+  const defaults = await getProfileDefaults();
   const [profile] = await db.insert(profilesTable).values({
+    ...defaults,
     username: parsed.data.username,
     isAdmin: false,
     isTester: false,
     avatar: parsed.data.avatar ?? null,
-    theme: parsed.data.theme ?? "light",
+    theme: parsed.data.theme ?? (defaults.theme as string | undefined) ?? "light",
     highlightErrors: parsed.data.highlightErrors ?? true,
-    showTimer: parsed.data.showTimer ?? true,
+    showTimer: parsed.data.showTimer ?? (defaults.showTimer as boolean | undefined) ?? true,
   }).returning();
 
   res.status(201).json(GetProfileResponse.parse({ ...profile, createdAt: profile.createdAt.toISOString() }));

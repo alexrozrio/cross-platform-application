@@ -10,6 +10,7 @@ import {
   getAllowedAuthReturnOrigin,
   getSafeAuthReturnUrl,
 } from "../lib/origin-policy";
+import { getProfileDefaults } from "../utils/profile-defaults";
 
 // Secure cookies when running on Replit or in production
 const isSecure =
@@ -185,7 +186,14 @@ async function syncGoogleProfile(
 
   const [profile] = await db
     .insert(profilesTable)
-    .values({ username: displayName, avatar: photo || null, replitUserId: userId, isAdmin: false, isTester: false })
+    .values({
+      ...(await getProfileDefaults()),
+      username: displayName,
+      avatar: photo || null,
+      replitUserId: userId,
+      isAdmin: false,
+      isTester: false,
+    })
     .returning();
 
   return profile;
@@ -247,7 +255,14 @@ async function getOrCreateDevUser(): Promise<{
     (
       await db
         .insert(profilesTable)
-        .values({ username: firstName, avatar: null, replitUserId: userId, isAdmin: false, isTester: false })
+        .values({
+          ...(await getProfileDefaults()),
+          username: firstName,
+          avatar: null,
+          replitUserId: userId,
+          isAdmin: false,
+          isTester: false,
+        })
         .returning()
     )[0];
 

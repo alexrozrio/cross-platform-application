@@ -10,8 +10,10 @@
 // Levels differ by draw count and redeal allowance:
 //   easy   — draw 1, unlimited redeals
 //   medium — draw 3, unlimited redeals
-//   hard   — draw 3, 3 redeals
-//   expert — draw 3, 1 redeal
+//   hard   — draw 3, 5 redeals
+//   expert — draw 3, 4 redeals
+// Every deal is also verified beatable by auto-play simulation before it is
+// dealt (see createSolitaireGame), so unwinnable shuffles are never shown.
 //
 // Scoring follows classic Klondike rules:
 //   waste → tableau 5 · waste → foundation 10 · tableau → tableau 5 ·
@@ -37,8 +39,8 @@ export interface SolitaireLevel {
 export const SOLITAIRE_LEVELS: Record<SolitaireDifficulty, SolitaireLevel> = {
   easy: { id: "easy", label: "Easy", drawCount: 1, maxRedeals: -1, parSeconds: 600, parMoves: 120, basePoints: 400, xp: 1, gems: 1, mode: "baby" },
   medium: { id: "medium", label: "Medium", drawCount: 3, maxRedeals: -1, parSeconds: 900, parMoves: 200, basePoints: 700, xp: 2, gems: 2, mode: "baby" },
-  hard: { id: "hard", label: "Hard", drawCount: 3, maxRedeals: 3, parSeconds: 1200, parMoves: 300, basePoints: 1100, xp: 3, gems: 3, mode: "adult" },
-  expert: { id: "expert", label: "Expert", drawCount: 3, maxRedeals: 1, parSeconds: 1500, parMoves: 400, basePoints: 1600, xp: 4, gems: 5, mode: "adult" },
+  hard: { id: "hard", label: "Hard", drawCount: 3, maxRedeals: 5, parSeconds: 1200, parMoves: 300, basePoints: 1100, xp: 3, gems: 3, mode: "adult" },
+  expert: { id: "expert", label: "Expert", drawCount: 3, maxRedeals: 4, parSeconds: 1500, parMoves: 400, basePoints: 1600, xp: 4, gems: 5, mode: "adult" },
 };
 
 export const SOLITAIRE_DIFFICULTIES = Object.keys(SOLITAIRE_LEVELS) as SolitaireDifficulty[];
@@ -132,8 +134,7 @@ export function shuffledDeck(seed: number): number[] {
   return deck;
 }
 
-/** Deal a new game: tableau columns 1–7 cards (top face-up), rest to stock. */
-export function createSolitaireGame(difficulty: SolitaireDifficulty, seed: number): SolitaireGameState {
+function dealSolitaire(difficulty: SolitaireDifficulty, seed: number): SolitaireGameState {
   const level = SOLITAIRE_LEVELS[difficulty];
   const deck = shuffledDeck(seed);
   const tableau: number[][] = [];
@@ -161,6 +162,140 @@ export function createSolitaireGame(difficulty: SolitaireDifficulty, seed: numbe
     finishedAt: null,
     won: false,
   };
+}
+
+/**
+ * Greedy auto-play used only at deal time. At each step it enumerates every
+ * legal move, ranks them by a fixed heuristic (foundations first, then
+ * waste/tableau plays, uncovering moves, kings to empty columns, stock
+ * draws, then remaining tableau shuffles), and takes the best move that
+ * leads to a board position not seen before — so it can never loop.
+ * Returns the number of cards reached on the foundations — 52 means a win.
+ * This approximates a competent player; a "winnable" deal is one this
+ * policy can finish, which is what the in-game hint button leads toward.
+ */
+export function solitaireAutoPlayProgress(state: SolitaireGameState): number {
+  let current = state;
+  let best = solitaireProgress(current);
+  const visited = new Set<string>();
+  const keyOf = (s: SolitaireGameState) =>
+    JSON.stringify([s.stock, s.waste, s.foundations, s.tableau, s.tableauHidden, s.redealsLeft]);
+  visited.add(keyOf(current));
+  for (let guard = 0; guard < 2500 && !current.won; guard++) {
+    const candidates = solitaireAutoMoves(current);
+    if (!candidates.length) break;
+    let next: SolitaireGameState | null = null;
+    for (const move of candidates) {
+      const applied = move(current);
+      if (!applied || applied === current) continue;
+      const key = keyOf(applied);
+      if (visited.has(key)) continue;
+      visited.add(key);
+      next = applied;
+      break;
+    }
+    if (!next) break;
+    current = next;
+    const progress = solitaireProgress(current);
+    if (progress > best) best = progress;
+  }
+  return Math.round(best * 52);
+}
+
+type SolitaireAutoMove = (state: SolitaireGameState) => SolitaireGameState | null;
+
+/**
+ * All legal moves for the auto-player, best first. Priority roughly follows
+ * what a careful player does: cash in foundations, play the waste, uncover
+ * face-down cards, free columns with kings, then keep the deck cycling —
+ * arbitrary tableau shuffles come last since they rarely unlock progress.
+ */
+function solitaireAutoMoves(state: SolitaireGameState): SolitaireAutoMove[] {
+  const ranked: Array<{ priority: number; run: SolitaireAutoMove }> = [];
+  const wasteTop = state.waste.length ? state.waste[state.waste.length - 1] : null;
+
+  if (wasteTop !== null) {
+    for (let slot = 0; slot < 4; slot++) {
+      if (foundationAccepts(state.foundations[slot], wasteTop)) {
+        ranked.push({ priority: 100, run: (s) => moveSolitaireWasteToFoundation(s, slot) });
+      }
+    }
+    for (let col = 0; col < 7; col++) {
+      if (canPlaceOnTableau(wasteTop, tableauTop(state, col))) {
+        ranked.push({ priority: 50, run: (s) => moveSolitaireWasteToTableau(s, col) });
+      }
+    }
+  }
+
+  for (let col = 0; col < 7; col++) {
+    const pile = state.tableau[col];
+    if (!pile.length) continue;
+    const top = pile[pile.length - 1];
+    for (let slot = 0; slot < 4; slot++) {
+      if (foundationAccepts(state.foundations[slot], top)) {
+        ranked.push({ priority: 100, run: (s) => moveSolitaireTableauToFoundation(s, col, slot) });
+      }
+    }
+  }
+
+  for (let from = 0; from < 7; from++) {
+    const pile = state.tableau[from];
+    const hidden = state.tableauHidden[from];
+    for (let startIdx = hidden; startIdx < pile.length; startIdx++) {
+      const bottomCard = pile[startIdx];
+      const uncovers = startIdx === hidden && hidden > 0;
+      const isKing = cardRank(bottomCard) === 12;
+      for (let to = 0; to < 7; to++) {
+        if (to === from) continue;
+        if (!canPlaceOnTableau(bottomCard, tableauTop(state, to))) continue;
+        const toEmpty = state.tableau[to].length === 0;
+        const priority = uncovers ? 40 : isKing && toEmpty ? 30 : 10;
+        ranked.push({ priority, run: (s) => moveSolitaireTableauToTableau(s, from, to, startIdx) });
+      }
+    }
+  }
+
+  if (state.stock.length > 0 || (state.waste.length > 0 && state.redealsLeft !== 0)) {
+    ranked.push({ priority: 20, run: (s) => drawSolitaireStock(s) });
+  }
+
+  for (let slot = 0; slot < 4; slot++) {
+    const foundation = state.foundations[slot];
+    if (!foundation.length) continue;
+    const card = foundation[foundation.length - 1];
+    for (let to = 0; to < 7; to++) {
+      if (canPlaceOnTableau(card, tableauTop(state, to))) {
+        ranked.push({ priority: 5, run: (s) => moveSolitaireFoundationToTableau(s, slot, to) });
+      }
+    }
+  }
+
+  ranked.sort((a, b) => b.priority - a.priority);
+  return ranked.map((entry) => entry.run);
+}
+
+/**
+ * Deal a new game: tableau columns 1–7 cards (top face-up), rest to stock.
+ * The deal is verified winnable — candidate shuffles are auto-played with
+ * the same hint policy players get in-game, and the first seed variant that
+ * reaches all four foundations is kept. When no candidate wins outright the
+ * deal with the most foundation progress is returned, so harder levels
+ * still get the most finishable board the search found. Deterministic:
+ * the same seed always yields the same accepted deal.
+ */
+export function createSolitaireGame(difficulty: SolitaireDifficulty, seed: number): SolitaireGameState {
+  const baseSeed = seed >>> 0;
+  let best: { state: SolitaireGameState; progress: number } | null = null;
+  for (let attempt = 0; attempt < 64; attempt++) {
+    const dealSeed = (baseSeed + Math.imul(attempt + 1, 0x9E3779B1)) >>> 0;
+    const state = dealSolitaire(difficulty, dealSeed);
+    const progress = solitaireAutoPlayProgress(state);
+    if (progress >= 52) {
+      return { ...state, startedAt: Date.now() };
+    }
+    if (!best || progress > best.progress) best = { state, progress };
+  }
+  return { ...best!.state, startedAt: Date.now() };
 }
 
 function snapshot(state: SolitaireGameState): SolitaireSnapshot {

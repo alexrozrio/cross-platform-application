@@ -224,7 +224,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["pipe-connect"], color: gameIconColor("pipe-connect"), chip: "bg-sky-100 dark:bg-sky-950/60",
     gradient: "from-sky-100 via-blue-50 to-indigo-100 dark:from-sky-950/75 dark:via-blue-950/70 dark:to-indigo-950/60",
     tagline: "Rotate & connect",
-    desc: "Rotate pipe tiles until water flows from inlet to outlet — four board sizes from 4×4 to 7×7, Kids and Adult modes, daily challenges and duels.",
+    desc: "Rotate pipe tiles until water flows from every colored inlet to its outlet — up to four simultaneous flows, Kids and Adult modes, daily challenges and duels.",
     keywords: "pipes rotate connect netwalk",
   },
   {
@@ -1351,9 +1351,9 @@ export default function Portal() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-400" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-blue-300/35 blur-2xl dark:bg-blue-400/15" />
           <div className="relative z-10 flex items-center justify-between gap-3"><div className="flex items-center gap-2.5"><GameCover game="pipe-connect" className="h-10 w-10 shrink-0 rounded-xl object-cover" /><div><span className="block text-xl font-black leading-tight text-slate-900 dark:text-white">Pipe Connect</span><span className="mt-1 inline-flex w-fit rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 shadow-sm dark:bg-slate-950/30 dark:text-sky-300">Rotate &amp; connect</span></div></div><FavoriteButton gameId="pipe-connect" className="shrink-0" /><button onClick={() => setLocation("/pipe-connect")} className="rounded-full bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-sky-700">All options</button></div>
-          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Rotate the pipes until water reaches the outlet.</p>
+          <p className="relative z-10 text-[11px] font-medium leading-tight text-foreground/80">Rotate the pipes until every colored flow reaches its outlet.</p>
           <div className={`relative z-10 mt-2 grid gap-1.5 ${visiblePipeConnectLevels.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
-            {visiblePipeConnectLevels.map((level) => <button key={level} onClick={() => launchPipeConnect(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-sky-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-sky-700 dark:text-sky-300">{PIPE_CONNECT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PIPE_CONNECT_LEVELS[level].size}×{PIPE_CONNECT_LEVELS[level].size}</span></button>)}
+            {visiblePipeConnectLevels.map((level) => <button key={level} onClick={() => launchPipeConnect(level)} className="relative z-10 flex min-h-[58px] flex-col items-center justify-center rounded-xl border-2 border-sky-400/35 bg-white/75 px-1 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400/65 hover:bg-white active:translate-y-0 dark:bg-slate-950/35 dark:hover:bg-slate-950/55"><span className="font-black text-sm leading-tight text-sky-700 dark:text-sky-300">{PIPE_CONNECT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PIPE_CONNECT_LEVELS[level].size}×{PIPE_CONNECT_LEVELS[level].size} · {PIPE_CONNECT_LEVELS[level].pairs} flow{PIPE_CONNECT_LEVELS[level].pairs > 1 ? "s" : ""}</span></button>)}
           </div>
         </section>
 
@@ -2445,11 +2445,11 @@ export default function Portal() {
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-blue-300/35 blur-2xl dark:bg-blue-400/15" />
               <button onClick={() => setLocation("/pipe-connect")} className="relative z-10 block w-full space-y-4 p-6 text-left transition-all duration-200 hover:bg-white/20 dark:hover:bg-slate-950/20">
                 <div className="flex items-center gap-3"><GameCover game="pipe-connect" className="h-14 w-14 shrink-0 rounded-xl object-cover" /><div><h2 className="font-serif text-xl font-bold">Pipe Connect</h2><p className="text-xs text-muted-foreground">Rotate pipes, open the flow</p></div></div>
-                <p className="text-sm leading-relaxed text-muted-foreground">The classic Netwalk puzzle — every tile hides a section of pipe. Rotate them one quarter-turn at a time until water runs from the blue inlet to the green outlet. Four boards from a tidy 4×4 up to a tricky 7×7.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">The classic Netwalk puzzle — every tile hides a section of pipe. Rotate them one quarter-turn at a time until water runs from each colored inlet to its outlet. Medium and up deal multiple simultaneous flows, up to four on Expert.</p>
               </button>
               <div className="relative z-10 px-6 pb-5 pt-1">
                 <div className="grid grid-cols-2 gap-2">
-                  {visiblePipeConnectLevels.map((level) => <button key={level} onClick={() => launchPipeConnect(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-sky-400/20 bg-sky-500/5 px-1 py-2 text-center transition-all hover:border-sky-400/40 hover:bg-sky-500/15"><span className="text-xs font-bold leading-none text-sky-700 dark:text-sky-300">{PIPE_CONNECT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PIPE_CONNECT_LEVELS[level].size}×{PIPE_CONNECT_LEVELS[level].size}</span></button>)}
+                  {visiblePipeConnectLevels.map((level) => <button key={level} onClick={() => launchPipeConnect(level)} className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-sky-400/20 bg-sky-500/5 px-1 py-2 text-center transition-all hover:border-sky-400/40 hover:bg-sky-500/15"><span className="text-xs font-bold leading-none text-sky-700 dark:text-sky-300">{PIPE_CONNECT_LEVELS[level].label}</span><span className="mt-1 text-[10px] leading-none text-muted-foreground">{PIPE_CONNECT_LEVELS[level].size}×{PIPE_CONNECT_LEVELS[level].size} · {PIPE_CONNECT_LEVELS[level].pairs} flow{PIPE_CONNECT_LEVELS[level].pairs > 1 ? "s" : ""}</span></button>)}
                 </div>
                 <button onClick={() => setLocation("/pipe-connect")} className="mt-3 text-xs font-semibold text-sky-800 underline underline-offset-2 dark:text-sky-200">More options</button>
               </div>
@@ -3316,7 +3316,8 @@ export default function Portal() {
             back into real words. Snake asks you to guide the classic snake to
             eat apples for as long as you can before you crash. Maze asks you to
             navigate from the start to the exit. Pipe Connect asks you to rotate
-            pipe tiles until water flows from inlet to outlet. Ball Roll asks you
+            pipe tiles until water flows from every colored inlet to its outlet.
+            Ball Roll asks you
             to rotate pipe tiles to connect the top source to the bottom goal
             so the ball can roll. Maths Operator asks you to pick the missing
             +, −, × or ÷ to complete each equation. Number Sums asks you to pick
@@ -3513,11 +3514,11 @@ export default function Portal() {
             <h3 className="font-semibold text-foreground">Rotate the pipes into place</h3>
             <p className="mt-1">
               In Pipe Connect, every tile hides a section of pipe — tap to
-              rotate it 90° until the openings form one continuous line from
-              the blue inlet to the green outlet. Easy and Medium suit Kids
-              mode with 4×4 and 5×5 boards; Hard and Expert grow to 6×6 and
-              7×7 for Adult mode. Fewer turns and faster solves earn more
-              points.
+              rotate it 90° until the openings form continuous lines from each
+              colored inlet to its outlet. Easy deals one flow on a 4×4 board;
+              Medium, Hard, and Expert grow to 5×5, 7×7, and 8×8 with two, three,
+              and four simultaneous flows. Fewer turns and faster solves earn
+              more points.
             </p>
           </div>
           <div>

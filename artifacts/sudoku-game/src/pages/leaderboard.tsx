@@ -2460,7 +2460,7 @@ function PipeConnectScoringGuide() {
               <div className="grid grid-cols-4 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">XP</span><span className="text-center">Gems</span><span className="text-center">Par</span></div>
               {Object.values(PIPE_CONNECT_LEVELS).map((level, index) => (
                 <div key={level.id} className={`grid grid-cols-4 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
-                  <span className="font-semibold">{level.label} · {level.size}×{level.size}</span>
+                  <span className="font-semibold">{level.label} · {level.size}×{level.size} · {level.pairs} flow{level.pairs > 1 ? "s" : ""}</span>
                   <span className="text-center font-semibold text-amber-600">{level.xp} XP</span>
                   <span className="text-center font-mono">{level.gems} 💎</span>
                   <span className="text-center font-mono">{Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</span>
@@ -2471,7 +2471,7 @@ function PipeConnectScoringGuide() {
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
             <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A board only counts once water reaches the outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per tile on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared pipeline seed.</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every colored flow reaches its outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per tile on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared pipeline seed.</p>
           </div>
         </div>
       )}

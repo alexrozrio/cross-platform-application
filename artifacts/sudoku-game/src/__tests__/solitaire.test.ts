@@ -295,8 +295,8 @@ describe("levels", () => {
     expect(SOLITAIRE_LEVELS.medium.drawCount).toBe(3);
     expect(SOLITAIRE_LEVELS.medium.maxRedeals).toBe(-1);
     expect(SOLITAIRE_LEVELS.hard.drawCount).toBe(3);
-    expect(SOLITAIRE_LEVELS.hard.maxRedeals).toBe(3);
+    expect(SOLITAIRE_LEVELS.hard.maxRedeals).toBe(5);
     expect(SOLITAIRE_LEVELS.expert.drawCount).toBe(3);
-    expect(SOLITAIRE_LEVELS.expert.maxRedeals).toBe(1);
+    expect(SOLITAIRE_LEVELS.expert.maxRedeals).toBe(4);
   });
 });

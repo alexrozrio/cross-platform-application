@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useSearch } from "wouter";
-import { BookOpen, Clock3, Flag, Home, Keyboard, LayoutGrid, Palette, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Zap } from "lucide-react";
+import { BookOpen, Clock3, Flag, Home, Keyboard, LayoutGrid, Palette, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
 import { usePageMeta } from "@/components/page-meta";
@@ -125,6 +125,7 @@ export default function ColorConnectPage() {
   const [pathMessage, setPathMessage] = React.useState<string | null>(null);
   const [draggingColor, setDraggingColor] = React.useState<number | null>(null);
   const [draft, setDraft] = React.useState<{ color: number; points: ColorConnectPoint[] } | null>(null);
+  const [undoStack, setUndoStack] = React.useState<ColorConnectGameState[]>([]);
   const [runFinished, setRunFinished] = React.useState(false);
   const [started, setStarted] = React.useState(false);
   useInterstitialAfterGame(Boolean(game && runFinished), Boolean(game && started && !runFinished));
@@ -356,6 +357,7 @@ export default function ColorConnectPage() {
       return;
     }
     clearDrawing();
+    setUndoStack((stack) => [...stack.slice(-49), current]);
     applyState(next);
     if (next.won) scheduleWin(next);
   };
@@ -419,7 +421,20 @@ export default function ColorConnectPage() {
     clearDrawing();
     setHint(null);
     setPathMessage(null);
+    setUndoStack([]);
     applyState(resetColorConnectGame(current));
+  };
+
+  const undoMove = () => {
+    const current = stateRef.current;
+    if (!current || !game || runFinished || paused || current.won || !undoStack.length) return;
+    sounds.click();
+    const previous = undoStack[undoStack.length - 1];
+    setUndoStack((stack) => stack.slice(0, -1));
+    clearDrawing();
+    setHint(null);
+    setPathMessage(null);
+    applyState(previous);
   };
 
   const applyHint = React.useCallback((earnedViaAd: boolean) => {
@@ -446,6 +461,7 @@ export default function ColorConnectPage() {
       if (!game || runFinished) return;
       const key = event.key.toLowerCase();
       if (key === "r") resetBoard();
+      else if (key === "u") undoMove();
       else if (key === "escape") {
         clearDrawing();
       }
@@ -454,7 +470,7 @@ export default function ColorConnectPage() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, runFinished, paused]);
+  }, [game, runFinished, paused, undoStack.length]);
 
   const startGame = (level: ColorConnectDifficulty, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
     sounds.click();
@@ -469,6 +485,7 @@ export default function ColorConnectPage() {
     if (winTimerRef.current) window.clearTimeout(winTimerRef.current);
     stateRef.current = nextState;
     clearDrawing();
+    setUndoStack([]);
     finishedRef.current = false;
     setGame(nextGame); setReward(null); setRewardError(null); setRewardLoading(false);
     setRunFinished(false); setPaused(false); setStarted(false);
@@ -755,6 +772,7 @@ export default function ColorConnectPage() {
           </MobileContentDisclosure>
         </> : <section className="rounded-3xl border border-border bg-card p-2 shadow-sm sm:p-5">
           <GameActionBar placement="primary" className="mb-2 border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-fuchsia-100 text-xs dark:border-purple-800/60 dark:from-purple-950/60 dark:via-card dark:to-fuchsia-950/60">
+            <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={!undoStack.length || game.state.won || paused} onClick={undoMove} aria-label="Undo last line"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={connectedCount === 0 || game.state.won || paused} onClick={resetBoard} aria-label="Reset lines"><RotateCcw className="h-4 w-4" /><span className="hidden sm:inline">Reset</span></Button>
             {paused && <span className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-purple-100 px-2.5 font-bold text-purple-700 dark:bg-purple-950/50 dark:text-purple-300"><Pause className="h-3.5 w-3.5" />Paused</span>}
             <HintButton used={game.state.hintsUsed} canRequest={hintControl.canRequest} isShowingRewardedTip={hintControl.isShowingRewardedTip} canShowRewardedTip={hintControl.canShowRewardedTip} onClick={hintControl.requestHint} />
@@ -879,7 +897,7 @@ export default function ColorConnectPage() {
               "Press a colored dot and drag a freehand line — straight or curved — to the matching dot of the same color.",
               "Lines cannot cross, overlap, or touch another color's line, and cannot pass through another color's dot.",
               "Finish all pairs to win. Starting again from either dot of a completed color redraws that line.",
-              "Reset (R) clears all lines and counts as a reset. Hints highlight a valid connecting line for one color.",
+              "Undo removes the last line you drew — unlimited uses. Reset (R) clears all lines and counts as a reset. Hints highlight a valid connecting line for one color.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-purple-500/10 text-xs font-bold text-purple-700 dark:text-purple-300">{index + 1}</span>
@@ -908,6 +926,7 @@ export default function ColorConnectPage() {
                 ["Drag into another line or dot", "Blocked — route around the obstacle"],
                 ["Release before the matching dot", "Discards the unfinished line"],
                 ["Press a connected color again", "Redraws its line from the dot you chose"],
+                ["Undo button", "Removes the last line you drew (unlimited)"],
                 ["Reset button", "Clears every line (counts as a reset)"],
                 ["Pause button", "Freezes the timer while you think"],
               ].map(([action, result]) => (
@@ -923,6 +942,7 @@ export default function ColorConnectPage() {
             <div className="space-y-1.5 text-muted-foreground">
               {[
                 ["R", "Reset all lines"],
+                ["U", "Undo the last line"],
                 ["Esc", "Stop drawing"],
                 ["Space or P", "Pause / resume the timer"],
               ].map(([key, result]) => (

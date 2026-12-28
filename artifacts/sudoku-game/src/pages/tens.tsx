@@ -941,7 +941,7 @@ export default function TensPage() {
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Move, value: game.moves, suffix: "moves" },
               { key: "cleared", icon: Check, value: `${totalTiles - remaining}/${totalTiles}`, suffix: "numbers" },
-              { key: "score", icon: Zap, value: (game.baseScore).toLocaleString(), suffix: "pts" },
+
             ]}
           >
             <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1 px-2" disabled={game.history.length === 0} onClick={undoMove} aria-label="Undo move"><Undo2 className="h-4 w-4" /><span className="hidden sm:inline">Undo</span></Button>

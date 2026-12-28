@@ -779,7 +779,7 @@ export default function SnakePage() {
             stats={[
               { key: "foods", icon: Check, value: game.state.foodsEaten, suffix: "foods" },
               { key: "time", icon: Clock3, value: fmt(elapsed) },
-              { key: "score", icon: Trophy, value: game.state.score.toLocaleString(), suffix: "pts" },
+
               { key: "level", icon: LayoutGrid, value: cfg?.label },
             ]}
           >

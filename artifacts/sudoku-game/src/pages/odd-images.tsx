@@ -49,6 +49,8 @@ type SavedGame = {
   elapsed: number;
   savedAt: number;
   status: "playing" | "done";
+  /** True when every question was answered; false when the run ended early. */
+  completedAll?: boolean;
   seed: number;
   gameId?: number;
   dailyDate?: string;
@@ -211,14 +213,16 @@ export default function OddImagesPage() {
     }
   };
 
-  const finishRound = React.useCallback((completed: SavedGame, finalElapsed: number) => {
-    const done: SavedGame = { ...completed, status: "done", answers: [...completed.answers] };
+  const finishRound = React.useCallback((completed: SavedGame, finalElapsed: number, completedAll: boolean) => {
+    const done: SavedGame = { ...completed, status: "done", answers: [...completed.answers], completedAll };
     setGame(done);
     setPicked(null);
     localStorage.removeItem(SAVE_KEY);
     setHasSavedGame(false);
-    setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 3200);
+    if (completedAll) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3200);
+    }
     recordOddImageCompletion(profileId, done.level, finalElapsed, done.correct, done.questions.length, done.themeId);
     void completeGame(done, finalElapsed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,7 +231,7 @@ export default function OddImagesPage() {
   const endRunEarly = () => {
     if (!game || game.status !== "playing") return;
     setEndConfirm(false);
-    finishRound({ ...game, answers: Array.from(game.answers, (a) => a ?? -1) }, elapsed);
+    finishRound({ ...game, answers: Array.from(game.answers, (a) => a ?? -1) }, elapsed, false);
   };
 
   const startGame = (level: OddImageLevel, themeId: string = imageThemeId, dailyDate?: string, seed?: number, existingGameId?: number, challengeId?: number) => {
@@ -348,7 +352,7 @@ export default function OddImagesPage() {
       setPicked(null);
       if (game.index + 1 >= game.questions.length) {
         sounds.complete();
-        finishRound(next, elapsed);
+        finishRound(next, elapsed, true);
       } else {
         setGame({ ...next, index: next.index + 1 });
       }
@@ -441,6 +445,7 @@ export default function OddImagesPage() {
   if (game && game.status === "done") {
     const config = ODD_IMAGE_LEVELS[game.level];
     const theme = getTheme(game.themeId);
+    const completedAll = game.completedAll !== false;
     const finished = true;
     void finished;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
@@ -451,8 +456,8 @@ export default function OddImagesPage() {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />
         <div className="relative z-10 space-y-2">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/20 text-3xl"><Images className="h-7 w-7" /></div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Odd Images complete" : "Odd Images complete"}</p>
-          <h1 className="font-serif text-2xl font-bold sm:text-3xl">You found {game.correct} odd image{game.correct === 1 ? "" : "s"}!</h1>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary-foreground/75">{game.dailyDate ? "Daily Odd Images" : "Odd Images"} {completedAll ? "complete" : "ended early"}</p>
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">{completedAll ? `You found ${game.correct} odd image${game.correct === 1 ? "" : "s"}!` : "Round ended early — try again!"}</h1>
           <p className="text-sm text-primary-foreground/85">{theme.name} · {config.label} · {config.detail} · {fmt(elapsed)}</p>
           {game.dailyDate && <p className="text-sm font-semibold text-primary-foreground/90">📅 Today&apos;s shared daily puzzle</p>}
           {reward?.isPersonalBest && <p className="pt-1 text-sm font-bold text-primary-foreground">🏆 New personal best!</p>}

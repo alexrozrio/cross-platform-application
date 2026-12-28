@@ -979,15 +979,15 @@ export default function Guides() {
         themeKey="pipe-connect"
         icon={PipeConnect}
         intro={[
-          "Pipe Connect is the classic Netwalk puzzle. A grid of pipe tiles sits between a fixed inlet and outlet — every tile hides a section of pipe (straight, elbow, or cross), and tapping a tile rotates it a quarter-turn. Rotate them until the openings line up into one continuous path and water reaches the outlet.",
-          "Choose a level — Easy (4×4), Medium (5×5), Hard (6×6), or Expert (7×7). Bigger boards mean more tiles to juggle. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Tap a tile (or click it) to rotate; the tiles already carrying water glow so you can see your progress.",
+          "Pipe Connect is the classic Netwalk puzzle. A grid of pipe tiles sits between fixed inlets and outlets — every tile hides a section of pipe (straight or elbow), and tapping a tile rotates it a quarter-turn. Rotate them until the openings line up into continuous paths and water reaches every outlet. Medium deals two colored flows, Hard three, and Expert four — each color is an independent network that must connect on its own.",
+          "Choose a level — Easy (4×4, one flow), Medium (5×5, two flows), Hard (7×7, three flows), or Expert (8×8, four flows). Bigger boards mean more tiles to juggle. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges. Tap a tile (or click it) to rotate; the tiles already carrying water glow in each flow's color so you can see your progress.",
         ]}
         cards={[
           { title: "Easy / Medium · Kids", detail: "Small boards are the best place to learn the tile shapes — straights, elbows, and crosses each need the right quarter-turn." },
-          { title: "Hard / Expert · Adult", detail: "Six-by-six and seven-by-seven boards add dead ends and loops; plan a route from inlet to outlet before you start turning." },
+          { title: "Hard / Expert · Adult", detail: "Seven-by-seven and eight-by-eight boards juggle three to four colored flows at once; finish one network completely before starting the next." },
         ]}
         details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same pipeline seed, and friend challenges compare points head-to-head."
-        tips="Work from the inlet outward — once water is flowing you can see exactly which tiles are connected, so extend the line one step at a time instead of rotating randomly. Tiles that can't possibly help (dead branches) are often best left alone. On Expert, sketch the path mentally first: inlet → outlet through the middle rows is usually the cleanest route. Try the daily challenge to race the same pipeline as other players."
+        tips="Work one color at a time — once a flow is connected, leave it alone and switch to the next inlet. Tiles that can't possibly help (dead branches) are often best left alone. On Expert, sketch each path mentally first: keeping the four flows in separate regions of the board is usually cleanest. Try the daily challenge to race the same pipeline as other players."
         article={[
           {
             heading: "From Netwalk to Pipe Connect",
@@ -999,7 +999,7 @@ export default function Guides() {
           {
             heading: "Reading pipe tiles like a plumber",
             paragraphs: [
-              "Learn the four shapes first: straight (two opposite openings), elbow (two adjacent openings), cross/T (three openings), and end caps. A tile is 'correct' only when its openings face neighbors that also have matching openings — a pipe opening facing a wall or a closed side is a leak.",
+              "Learn the shapes first: straight (two opposite openings), elbow (two adjacent openings), and end caps. A tile is 'correct' only when its openings face neighbors that also have matching openings — a pipe opening facing a wall or a closed side is a leak.",
               "The efficient solving order is inlet → outlet along the connected frontier. Rotate only tiles adjacent to the live path; everything upstream is already fixed. When you reach a junction, prefer the branch that keeps options open — dead-ending yourself early forces extra rotations later.",
             ],
           },

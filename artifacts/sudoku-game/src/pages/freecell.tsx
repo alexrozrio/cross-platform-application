@@ -857,7 +857,7 @@ export default function FreecellPage() {
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
                 <article>
                   <h3 className="font-semibold text-foreground">Free cells are fuel</h3>
-                  <p className="mt-1">Every empty free cell doubles how many cards you can move as one stack. Keep them open — a full parking lot means no supermoves.</p>
+                  <p className="mt-1">Every empty free cell grows how many cards you can move as one stack — you always get a base allowance, and each open cell adds more. Keep them open for the biggest supermoves.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Empty columns are highways</h3>
@@ -999,7 +999,7 @@ export default function FreecellPage() {
               ...(game.dailyDate || game.challengeId ? [{ key: "level", icon: LayoutGrid, value: cfg?.label }] : []),
               { key: "time", icon: Clock3, value: fmt(elapsed) },
               { key: "moves", icon: Move, value: state?.moves ?? 0, suffix: "moves" },
-              { key: "score", icon: Check, value: `${state ? freecellScore(state) : 0}`, suffix: "pts" },
+
               { key: "found", icon: LayoutGrid, value: `${cardsDown}/52`, suffix: "up" },
             ]}
           >
