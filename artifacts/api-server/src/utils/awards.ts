@@ -51,6 +51,7 @@ import {
   getPreviousMonthPeriod,
 } from "./periods";
 import { logger } from "../lib/logger";
+import { maybeAwardFestiveBadges } from "./festive-event";
 
 const WEEKLY_GEMS = [20, 10, 5];
 const MONTHLY_GEMS = [25, 15, 10];
@@ -504,6 +505,7 @@ export function ensureTournamentAwards(): Promise<void> {
   if (awardsCheckInFlight) return awardsCheckInFlight;
 
   awardsCheckInFlight = awardPreviousPeriodBadges()
+    .then(() => maybeAwardFestiveBadges())
     .then(() => {
       lastAwardsCheckDate = today;
     })

@@ -37,6 +37,8 @@ import {
   TrendingDown,
   Minus,
   Calculator,
+  PartyPopper,
+  Gift,
 } from "lucide-react";
 import { LevelBadge } from "@/components/level-badge";
 import { getLevelFromXp } from "@/lib/levels";
@@ -96,7 +98,39 @@ import { GAME_CATEGORY_LABELS, GAME_CATEGORY_ORDER, gameCategoryFor } from "@/li
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
 import { GameCover } from "@/components/game-cover";
 
-type MainTab = "alltime" | "weekly" | "monthly";
+type MainTab = "alltime" | "weekly" | "monthly" | "festive";
+
+interface FestiveEventInfo {
+  name: string;
+  startDate: string;
+  endDate: string;
+  gems: number[];
+  frameImageUrl: string | null;
+  backgroundImageUrl: string | null;
+}
+
+interface FestiveStatus {
+  configured: boolean;
+  phase: "disabled" | "upcoming" | "active" | "ended";
+  event: FestiveEventInfo | null;
+  serverTime?: string;
+}
+
+interface FestiveLeaderboardData {
+  phase: string;
+  event: FestiveEventInfo | null;
+  periodLabel?: string;
+  endsAt?: string;
+  entries: {
+    rank: number;
+    profileId: number;
+    username: string;
+    avatar: string | null;
+    xp: number;
+    totalPoints: number;
+    games: number;
+  }[];
+}
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -5322,6 +5356,192 @@ const PLAY_LINKS: Record<
   "gk-quiz": { href: "/quiz/gk", label: "GK Quiz", ariaLabel: "Play GK Quiz", icon: GAME_ICONS["gk-quiz"], borderClass: "border-amber-200 dark:border-amber-800", iconClass: "text-amber-600" },
 };
 
+// ─── Festive event leaderboard ────────────────────────────────────────────────
+
+function FestiveBoard({ myProfileId }: { myProfileId?: number }) {
+  const { data: status } = useQuery<FestiveStatus>({
+    queryKey: ["/api/festive/status"],
+    queryFn: () => customFetch<FestiveStatus>("/api/festive/status"),
+    refetchInterval: 60_000,
+  });
+  const { data, isLoading } = useQuery<FestiveLeaderboardData>({
+    queryKey: ["/api/festive/leaderboard"],
+    queryFn: () => customFetch<FestiveLeaderboardData>("/api/festive/leaderboard"),
+    refetchInterval: 30_000,
+    enabled: status?.phase === "active" || status?.phase === "ended",
+  });
+
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const event = data?.event ?? status?.event ?? null;
+  const frameUrl = event?.frameImageUrl ?? null;
+  const bgUrl = event?.backgroundImageUrl ?? null;
+
+  const endsAt = data?.endsAt ? new Date(data.endsAt).getTime() : null;
+  const msLeft = endsAt !== null ? endsAt - now : null;
+  const countdown =
+    msLeft === null
+      ? null
+      : msLeft <= 0
+        ? "Ended"
+        : msLeft >= 86_400_000
+          ? `${Math.floor(msLeft / 86_400_000)}d ${Math.floor((msLeft % 86_400_000) / 3_600_000)}h left`
+          : msLeft >= 3_600_000
+            ? `${Math.floor(msLeft / 3_600_000)}h ${Math.floor((msLeft % 3_600_000) / 60_000)}m left`
+            : `${Math.max(1, Math.floor(msLeft / 60_000))}m left`;
+
+  const dateRange = event
+    ? `${new Date(event.startDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${new Date(event.endDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+    : "";
+
+  const gems = event?.gems ?? [];
+  const placeEmoji = ["🥇", "🥈", "🥉"];
+
+  return (
+    <div className="relative space-y-5">
+      {bgUrl && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 rounded-3xl bg-cover bg-center opacity-30"
+          style={{ backgroundImage: `url(${bgUrl})` }}
+        />
+      )}
+
+      {/* Event banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-fuchsia-50 via-rose-50 to-amber-50 px-4 py-4 text-center dark:border-fuchsia-900 dark:from-fuchsia-950/60 dark:via-rose-950/40 dark:to-amber-950/40">
+        <PartyPopper className="mx-auto mb-1.5 h-7 w-7 text-fuchsia-500" />
+        <h2 className="font-serif text-xl font-bold tracking-tight sm:text-2xl">
+          {event?.name ?? "Festival"} Leaderboard
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+          {dateRange}
+          {countdown && (
+            <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+              <Timer className="h-3 w-3" /> {countdown}
+            </span>
+          )}
+        </p>
+        {gems.length >= 3 && (
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-semibold text-foreground/80">
+            {gems.slice(0, 3).map((g, i) => (
+              <span key={i} className="inline-flex items-center gap-1">
+                <span>{placeEmoji[i]}</span>
+                <span className="tabular-nums">{g.toLocaleString()} gems</span>
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <Gift className="h-3.5 w-3.5" /> + festival badges for top 3
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Board with optional decorative frame */}
+      <div className="relative">
+        {frameUrl && (
+          <img
+            src={frameUrl}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+16px)] w-[calc(100%+16px)] object-fill"
+          />
+        )}
+        <Card className={`shadow-md ${frameUrl ? "border-fuchsia-300 dark:border-fuchsia-800" : "border-primary/10"}`}>
+          <CardHeader className="bg-card pb-4 border-b">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <PartyPopper className="w-5 h-5 text-fuchsia-500" />
+              {event?.name ?? "Festival"} — Total Score Ranking
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {isLoading ? (
+              <div className="p-6 space-y-4">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Skeleton key={i} className="h-14 w-full" />
+                ))}
+              </div>
+            ) : !data || data.entries.length === 0 ? (
+              <div className="p-12 text-center text-muted-foreground">
+                <PartyPopper className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                <p className="font-medium">No festival points yet.</p>
+                <p className="text-sm mt-1">
+                  Play any game during the event window to earn points and climb the festival rankings!
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y">
+                {data.entries.map((entry) => {
+                  const isMe = myProfileId !== undefined && entry.profileId === myProfileId;
+                  return (
+                    <div
+                      key={entry.profileId}
+                      className={`flex items-center justify-between gap-2 px-3 sm:px-5 py-4 transition-colors ${isMe ? "bg-primary/8" : ""}`}
+                    >
+                      <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-4">
+                        <RankNumber rank={entry.rank} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <p
+                              title={entry.username}
+                              className={`min-w-0 flex-1 font-semibold truncate ${isMe ? "text-primary" : ""}`}
+                            >
+                              {entry.username}
+                            </p>
+                            {isMe && (
+                              <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-primary-foreground">You</span>
+                            )}
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <LevelBadge xp={entry.xp} size="xs" />
+                            {typeof entry.xp === "number" && (() => {
+                              const lvl = getLevelFromXp(entry.xp);
+                              return (
+                                <>
+                                  <div className="h-1 w-16 overflow-hidden rounded-full bg-muted sm:w-24">
+                                    <div
+                                      className="h-full rounded-full transition-all"
+                                      style={{ width: `${lvl.progress}%`, backgroundColor: lvl.color }}
+                                    />
+                                  </div>
+                                  <span className="text-[10px] font-medium text-muted-foreground tabular-nums whitespace-nowrap">
+                                    {lvl.name} · {entry.xp.toLocaleString()} XP
+                                  </span>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0 ml-1 sm:ml-4">
+                        <div className="text-right">
+                          <p className="text-lg sm:text-xl font-black text-fuchsia-600 dark:text-fuchsia-400 tabular-nums whitespace-nowrap">
+                            {entry.totalPoints.toLocaleString()}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {entry.games} game{entry.games !== 1 ? "s" : ""}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Top 3 players when the event ends win festival badges and bonus gems.
+      </p>
+    </div>
+  );
+}
+
 export default function Leaderboard({
   gamePage: routeGamePage,
 }: {
@@ -5546,6 +5766,32 @@ export default function Leaderboard({
   const [tab, setTab] = useState<MainTab>(initialTab);
   const { profileId } = useAuth();
   const myProfileId = profileId ?? undefined;
+
+  // Festive event: while active it takes the default tab slot in place of
+  // All-Time (the tab bar only fits three options).
+  const festiveStatusQuery = useQuery<FestiveStatus>({
+    queryKey: ["/api/festive/status"],
+    queryFn: () => customFetch<FestiveStatus>("/api/festive/status"),
+    refetchInterval: 60_000,
+  });
+  const festiveActive = festiveStatusQuery.data?.phase === "active";
+  const festiveEventName = festiveStatusQuery.data?.event?.name ?? "Festival";
+  const tabChosenRef = useRef(false);
+
+  useEffect(() => {
+    if (festiveActive) {
+      const explicitPeriodTab = requestedTab === "weekly" || requestedTab === "monthly";
+      if (!tabChosenRef.current && !explicitPeriodTab) {
+        // No explicit choice yet — the festive board is the default during the event.
+        setTab("festive");
+      } else if (tab === "alltime") {
+        // All-Time is hidden while the event runs.
+        setTab("weekly");
+      }
+    } else if (tab === "festive") {
+      setTab("weekly");
+    }
+  }, [festiveActive, tab, requestedTab]);
   const title =
     gamePage === "sudoku"
       ? "Sudoku Leaderboard"
@@ -5888,10 +6134,22 @@ export default function Leaderboard({
         <>
           <Tabs
             value={tab}
-            onValueChange={(v) => setTab(v as MainTab)}
+            onValueChange={(v) => {
+              tabChosenRef.current = true;
+              setTab(v as MainTab);
+            }}
             className="w-full"
           >
             <TabsList className="leaderboard-tabs grid w-full grid-cols-3 gap-1 h-auto p-0.5 sm:p-1">
+              {festiveActive && (
+                <TabsTrigger value="festive" className="leaderboard-tab-trigger flex flex-row items-center gap-1.5 leading-tight py-2 sm:flex-col sm:gap-0 sm:py-1.5">
+                  <span className="leaderboard-tab-main flex items-center justify-center gap-1">
+                    <PartyPopper className="leaderboard-tab-icon w-3.5 h-3.5 shrink-0 text-fuchsia-500" />
+                    <span className="truncate">{festiveEventName}</span>
+                  </span>
+                  <span className="hidden text-[9px] font-normal opacity-60 sm:block">festival</span>
+                </TabsTrigger>
+              )}
               <TabsTrigger value="weekly" className="leaderboard-tab-trigger flex flex-row items-center gap-1.5 leading-tight py-2 sm:flex-col sm:gap-0 sm:py-1.5">
                 <span className="leaderboard-tab-main flex items-center justify-center gap-1">
                   <CalendarDays className="leaderboard-tab-icon w-3.5 h-3.5 shrink-0" />
@@ -5906,17 +6164,26 @@ export default function Leaderboard({
                 </span>
                 <span className="hidden text-[9px] font-normal opacity-60 sm:block">tournament</span>
               </TabsTrigger>
-              <TabsTrigger value="alltime" className="leaderboard-tab-trigger flex flex-row items-center gap-1.5 leading-tight py-2 sm:flex-col sm:gap-0 sm:py-1.5">
-                <span className="leaderboard-tab-main flex items-center justify-center gap-1">
-                  <Zap className="leaderboard-tab-icon w-3.5 h-3.5 shrink-0" />
-                  <span>All Time</span>
-                </span>
-                <span className="hidden text-[9px] font-normal opacity-60 sm:block">all games</span>
-              </TabsTrigger>
+              {!festiveActive && (
+                <TabsTrigger value="alltime" className="leaderboard-tab-trigger flex flex-row items-center gap-1.5 leading-tight py-2 sm:flex-col sm:gap-0 sm:py-1.5">
+                  <span className="leaderboard-tab-main flex items-center justify-center gap-1">
+                    <Zap className="leaderboard-tab-icon w-3.5 h-3.5 shrink-0" />
+                    <span>All Time</span>
+                  </span>
+                  <span className="hidden text-[9px] font-normal opacity-60 sm:block">all games</span>
+                </TabsTrigger>
+              )}
             </TabsList>
           </Tabs>
 
-          <TournamentBoard type={tab} myProfileId={myProfileId} />
+          {tab === "festive" && festiveActive ? (
+            <FestiveBoard myProfileId={myProfileId} />
+          ) : (
+            <TournamentBoard
+              type={tab === "festive" ? "weekly" : tab}
+              myProfileId={myProfileId}
+            />
+          )}
         </>
       )}
     </div>

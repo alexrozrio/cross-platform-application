@@ -3,6 +3,8 @@ import { Confetti } from "@/components/confetti";
 import { Gem, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { customFetch } from "@workspace/api-client-react";
 
 interface BadgeRow {
   id: number;
@@ -19,6 +21,9 @@ const PLACE_CONFIG: Record<string, { emoji: string; label: string; color: string
   monthly_1st: { emoji: "🥇", label: "1st Place", color: "text-amber-600 dark:text-amber-400",  bg: "bg-amber-50 dark:bg-amber-950/40",  border: "border-amber-300 dark:border-amber-700" },
   monthly_2nd: { emoji: "🥈", label: "2nd Place", color: "text-slate-500 dark:text-slate-300",   bg: "bg-slate-50 dark:bg-slate-900/40",   border: "border-slate-300 dark:border-slate-600" },
   monthly_3rd: { emoji: "🥉", label: "3rd Place", color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-950/40", border: "border-orange-300 dark:border-orange-700" },
+  festive_1st: { emoji: "🎊", label: "Festival Champion", color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-50 dark:bg-fuchsia-950/40", border: "border-fuchsia-300 dark:border-fuchsia-700" },
+  festive_2nd: { emoji: "🎉", label: "2nd Place", color: "text-violet-600 dark:text-violet-400",   bg: "bg-violet-50 dark:bg-violet-950/40",   border: "border-violet-300 dark:border-violet-700" },
+  festive_3rd: { emoji: "✨", label: "3rd Place", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/40", border: "border-amber-300 dark:border-amber-700" },
 };
 
 const GEM_REWARDS: Record<string, number> = {
@@ -27,6 +32,13 @@ const GEM_REWARDS: Record<string, number> = {
 };
 
 function formatPeriod(period: string): string {
+  if (period.startsWith("festive|")) {
+    const endIso = period.split("|")[2];
+    const end = endIso ? new Date(endIso) : null;
+    return end && !isNaN(end.getTime())
+      ? `Festival · ended ${end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+      : "Festival Event";
+  }
   if (period.includes("-W")) {
     const [yearStr, weekStr] = period.split("-W");
     return `Week ${parseInt(weekStr)}, ${yearStr}`;
@@ -45,15 +57,29 @@ interface Props {
 export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: Props) {
   const [, setLocation] = useLocation();
 
+  // Festive gem prizes are configured per-event in admin settings, so they
+  // can't live in the static GEM_REWARDS table — fetch the event config.
+  const isFestiveBadge = badges[0]?.badgeType.startsWith("festive") === true;
+  const { data: festiveStatus } = useQuery<{ event: { gems: number[] } | null }>({
+    queryKey: ["/api/festive/status"],
+    queryFn: () => customFetch<{ event: { gems: number[] } | null }>("/api/festive/status"),
+    enabled: isFestiveBadge,
+    staleTime: 60_000,
+  });
+
   if (badges.length === 0) return null;
 
   const badge = badges[0]; // show one at a time
   const isMonthly = badge.badgeType.startsWith("monthly");
+  const isFestive = badge.badgeType.startsWith("festive");
   const cfg = PLACE_CONFIG[badge.badgeType] ?? {
     emoji: "🏆", label: "Top Finish",
     color: "text-primary", bg: "bg-primary/10", border: "border-primary/30",
   };
-  const gems = GEM_REWARDS[badge.badgeType] ?? 0;
+  const festivePlace = badge.badgeType.endsWith("_1st") ? 0 : badge.badgeType.endsWith("_2nd") ? 1 : 2;
+  const gems = isFestive
+    ? (festiveStatus?.event?.gems?.[festivePlace] ?? 0)
+    : (GEM_REWARDS[badge.badgeType] ?? 0);
   const period = formatPeriod(badge.tournamentPeriod);
   const remaining = badges.length - 1;
 
@@ -96,7 +122,7 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
             {/* Title */}
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                {isMonthly ? "Monthly Tournament" : "Weekly Tournament"}
+                {isMonthly ? "Monthly Tournament" : isFestive ? "Festival Tournament" : "Weekly Tournament"}
               </p>
               <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight">
                 You Won! 🎉

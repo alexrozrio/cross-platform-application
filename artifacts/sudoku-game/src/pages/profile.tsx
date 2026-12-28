@@ -104,7 +104,6 @@ import {
   Accessibility,
   Keyboard,
   Bell,
-  EyeOff,
   ShieldCheck,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
@@ -4570,22 +4569,9 @@ export default function Profile() {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="adFree"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center justify-between rounded-lg border p-4">
-                      <div className="flex items-center gap-3">
-                        <EyeOff className="w-4 h-4 text-muted-foreground" />
-                        <div>
-                          <FormLabel className="text-base">Ad-Free Experience</FormLabel>
-                          <FormDescription>Hide all ads while using the app.</FormDescription>
-                        </div>
-                      </div>
-                      <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
-                    </FormItem>
-                  )}
-                />
+                {/* Ad-Free toggle hidden until payments are integrated — the
+                    adFree value still round-trips through the form so saving
+                    other preferences never resets a granted flag. */}
                 <FormField
                   control={form.control}
                   name="gameMode"

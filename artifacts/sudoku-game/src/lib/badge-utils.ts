@@ -63,9 +63,43 @@ export const BADGE_META: Record<string, BadgeMeta> = {
     barColor: 'bg-rose-400',
     borderColor: 'border-rose-300',
   },
+  festive_1st: {
+    emoji: '🎊',
+    title: 'Festival Champion',
+    subtitle: 'First place — Festival Event',
+    color: 'text-fuchsia-600',
+    bg: 'bg-fuchsia-50',
+    barColor: 'bg-fuchsia-400',
+    borderColor: 'border-fuchsia-300',
+  },
+  festive_2nd: {
+    emoji: '🎉',
+    title: 'Festival Runner-up',
+    subtitle: 'Second place — Festival Event',
+    color: 'text-violet-600',
+    bg: 'bg-violet-50',
+    barColor: 'bg-violet-400',
+    borderColor: 'border-violet-300',
+  },
+  festive_3rd: {
+    emoji: '✨',
+    title: 'Festival Third',
+    subtitle: 'Third place — Festival Event',
+    color: 'text-amber-600',
+    bg: 'bg-amber-50',
+    barColor: 'bg-amber-400',
+    borderColor: 'border-amber-300',
+  },
 };
 
 export function formatPeriodLabel(period: string): string {
+  if (period.startsWith('festive|')) {
+    const endIso = period.split('|')[2];
+    const end = endIso ? new Date(endIso) : null;
+    return end && !isNaN(end.getTime())
+      ? `Festival · ended ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+      : 'Festival Event';
+  }
   if (period.includes('-W')) {
     const [yearStr, weekStr] = period.split('-W');
     return `Week ${parseInt(weekStr)}, ${yearStr}`;
