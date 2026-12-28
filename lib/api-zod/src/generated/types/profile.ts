@@ -11,6 +11,8 @@ import type { ProfileGameMode } from './profileGameMode';
 export interface Profile {
   id: number;
   username: string;
+  /** Whether this profile has admin access */
+  isAdmin?: boolean;
   /** @nullable */
   avatar?: string | null;
   /** Selected colour theme for this user's profile */
@@ -26,6 +28,8 @@ export interface Profile {
   highlightErrors?: boolean;
   showTimer?: boolean;
   soundEnabled?: boolean;
+  /** Whether ads are disabled for this profile (paid ad-free tier) */
+  adFree?: boolean;
   gameMode?: ProfileGameMode;
   /** Accumulated gem balance usable for future in-game features */
   gems?: number;

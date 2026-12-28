@@ -20,6 +20,7 @@ import jigsawChallengesRouter from "./jigsaw-challenges";
 import testEmailRouter from "./test-email";
 import inviteRouter from "./invite";
 import accountRouter from "./account";
+import adminRouter from "./admin";
 import profileMergeRouter from "./profile-merge";
 import wordSearchGamesRouter from "./word-search-games";
 import minesweeperGamesRouter from "./minesweeper-games";
@@ -138,5 +139,6 @@ router.use(cleanupRouter);
 router.use(testEmailRouter);
 router.use(inviteRouter);
 router.use(accountRouter);
+router.use(adminRouter);
 
 export default router;

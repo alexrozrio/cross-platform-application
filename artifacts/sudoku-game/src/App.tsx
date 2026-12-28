@@ -112,6 +112,7 @@ const Themes = lazy(() => import("@/pages/themes"));
 const BadgeSharePage = lazy(() => import("@/pages/badge-share"));
 const DailyChallenge = lazy(() => import("@/pages/sudoku-challenge"));
 const DailyChallengesPage = lazy(() => import("@/pages/daily-challenges"));
+const Admin = lazy(() => import("@/pages/admin"));
 const Challenges = lazy(() => import("@/pages/challenges"));
 const About = lazy(() => import("@/pages/about"));
 const PrivacyPolicy = lazy(() => import("@/pages/privacy-policy"));
@@ -401,6 +402,7 @@ function Router() {
               <Route path="/game/:id" component={SudokuGameRoute} />
               <Route path="/daily-challenge" component={DailyChallenge} />
               <Route path="/daily-challenges" component={DailyChallengesPage} />
+              <Route path="/admin" component={Admin} />
               <Route path="/leaderboard/sudoku">
                 {() => <Leaderboard gamePage="sudoku" />}
               </Route>

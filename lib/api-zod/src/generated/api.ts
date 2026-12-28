@@ -45,6 +45,7 @@ export const CreateProfileBody = zod.object({
 export const CreateProfileResponse = zod.object({
   "id": zod.int(),
   "username": zod.string(),
+  "isAdmin": zod.boolean().optional().describe('Whether this profile has admin access'),
   "avatar": zod.string().nullish(),
   "theme": zod.string().describe('Selected colour theme for this user\'s profile'),
   "imageTheme": zod.string().optional().describe('Selected game icon set for this user\'s profile'),
@@ -54,6 +55,7 @@ export const CreateProfileResponse = zod.object({
   "highlightErrors": zod.boolean().optional(),
   "showTimer": zod.boolean().optional(),
   "soundEnabled": zod.boolean().optional(),
+  "adFree": zod.boolean().optional().describe('Whether ads are disabled for this profile (paid ad-free tier)'),
   "gameMode": zod.enum(['children', 'adult', '4all']).optional(),
   "gems": zod.int().optional().describe('Accumulated gem balance usable for future in-game features'),
   "xp": zod.int().optional().describe('Experience points accumulated from completing games'),
@@ -74,6 +76,7 @@ export const SyncProfileBody = zod.object({
 export const SyncProfileResponse = zod.object({
   "id": zod.int(),
   "username": zod.string(),
+  "isAdmin": zod.boolean().optional().describe('Whether this profile has admin access'),
   "avatar": zod.string().nullish(),
   "theme": zod.string().describe('Selected colour theme for this user\'s profile'),
   "imageTheme": zod.string().optional().describe('Selected game icon set for this user\'s profile'),
@@ -83,6 +86,7 @@ export const SyncProfileResponse = zod.object({
   "highlightErrors": zod.boolean().optional(),
   "showTimer": zod.boolean().optional(),
   "soundEnabled": zod.boolean().optional(),
+  "adFree": zod.boolean().optional().describe('Whether ads are disabled for this profile (paid ad-free tier)'),
   "gameMode": zod.enum(['children', 'adult', '4all']).optional(),
   "gems": zod.int().optional().describe('Accumulated gem balance usable for future in-game features'),
   "xp": zod.int().optional().describe('Experience points accumulated from completing games'),
@@ -100,6 +104,7 @@ export const GetProfileParams = zod.object({
 export const GetProfileResponse = zod.object({
   "id": zod.int(),
   "username": zod.string(),
+  "isAdmin": zod.boolean().optional().describe('Whether this profile has admin access'),
   "avatar": zod.string().nullish(),
   "theme": zod.string().describe('Selected colour theme for this user\'s profile'),
   "imageTheme": zod.string().optional().describe('Selected game icon set for this user\'s profile'),
@@ -109,6 +114,7 @@ export const GetProfileResponse = zod.object({
   "highlightErrors": zod.boolean().optional(),
   "showTimer": zod.boolean().optional(),
   "soundEnabled": zod.boolean().optional(),
+  "adFree": zod.boolean().optional().describe('Whether ads are disabled for this profile (paid ad-free tier)'),
   "gameMode": zod.enum(['children', 'adult', '4all']).optional(),
   "gems": zod.int().optional().describe('Accumulated gem balance usable for future in-game features'),
   "xp": zod.int().optional().describe('Experience points accumulated from completing games'),
@@ -138,12 +144,14 @@ export const UpdateProfileBody = zod.object({
   "highlightErrors": zod.boolean().optional(),
   "showTimer": zod.boolean().optional(),
   "soundEnabled": zod.boolean().optional(),
+  "adFree": zod.boolean().optional().describe('Whether ads are disabled for this profile (paid ad-free tier)'),
   "gameMode": zod.enum(['children', 'adult', '4all']).optional()
 })
 
 export const UpdateProfileResponse = zod.object({
   "id": zod.int(),
   "username": zod.string(),
+  "isAdmin": zod.boolean().optional().describe('Whether this profile has admin access'),
   "avatar": zod.string().nullish(),
   "theme": zod.string().describe('Selected colour theme for this user\'s profile'),
   "imageTheme": zod.string().optional().describe('Selected game icon set for this user\'s profile'),
@@ -153,6 +161,7 @@ export const UpdateProfileResponse = zod.object({
   "highlightErrors": zod.boolean().optional(),
   "showTimer": zod.boolean().optional(),
   "soundEnabled": zod.boolean().optional(),
+  "adFree": zod.boolean().optional().describe('Whether ads are disabled for this profile (paid ad-free tier)'),
   "gameMode": zod.enum(['children', 'adult', '4all']).optional(),
   "gems": zod.int().optional().describe('Accumulated gem balance usable for future in-game features'),
   "xp": zod.int().optional().describe('Experience points accumulated from completing games'),

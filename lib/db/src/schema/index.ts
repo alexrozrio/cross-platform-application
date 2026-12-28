@@ -58,3 +58,4 @@ export * from "./number-path-games";
 export * from "./color-connect-games";
 export * from "./mastermind-games";
 export * from "./typing-rush-games";
+export * from "./admin-settings";

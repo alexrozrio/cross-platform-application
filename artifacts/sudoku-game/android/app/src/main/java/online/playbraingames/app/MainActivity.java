@@ -80,6 +80,10 @@ public class MainActivity extends BridgeActivity {
     private static final String RELEASE_REWARDED_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-8826408740422357/4238349559";
     private static final int MAX_INSET_SCRIPT_RETRIES = 50;
     private static final long INSET_SCRIPT_RETRY_DELAY_MS = 100;
+    private static final String ADS_PREFS_NAME = "ad_preferences";
+    private static final String AD_FREE_KEY = "ad_free";
+    private static final String REMOTE_BANNER_KEY = "remote_banner";
+    private static final String REMOTE_NATIVE_KEY = "remote_native";
 
     private static boolean interstitialPreloadingStarted;
     private static boolean rewardedPreloadingStarted;
@@ -101,6 +105,11 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.AppTheme_NoActionBar);
         EdgeToEdge.enable(this);
+        android.content.SharedPreferences adPrefs =
+            getSharedPreferences(ADS_PREFS_NAME, MODE_PRIVATE);
+        AdsConfiguration.USER_AD_FREE = adPrefs.getBoolean(AD_FREE_KEY, false);
+        AdsConfiguration.REMOTE_BANNER_ENABLED = adPrefs.getBoolean(REMOTE_BANNER_KEY, true);
+        AdsConfiguration.REMOTE_NATIVE_ENABLED = adPrefs.getBoolean(REMOTE_NATIVE_KEY, true);
         registerPlugin(AdsConfigurationPlugin.class);
         registerPlugin(InterstitialAdsPlugin.class);
         registerPlugin(RewardedAdsPlugin.class);
@@ -108,8 +117,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         RequestConfiguration requestConfiguration = new RequestConfiguration.Builder()
-            .setAgeRestrictedTreatment(AgeRestrictedTreatment.CHILD)
-            .setMaxAdContentRating(RequestConfiguration.MaxAdContentRating.MAX_AD_CONTENT_RATING_G)
+            .setAgeRestrictedTreatment(AgeRestrictedTreatment.UNSPECIFIED)
+            .setMaxAdContentRating(RequestConfiguration.MaxAdContentRating.MAX_AD_CONTENT_RATING_T)
             .setCoarseLocationCollectionEnabled(false)
             .build();
 
@@ -152,9 +161,73 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        if (AdsConfiguration.APP_OPEN_ENABLED && hasBeenBackgrounded) {
+        if (
+            AdsConfiguration.APP_OPEN_ENABLED &&
+            !AdsConfiguration.USER_AD_FREE &&
+            hasBeenBackgrounded
+        ) {
             showPreloadedAppOpen();
         }
+    }
+
+    public void setUserAdFree(boolean adFree) {
+        AdsConfiguration.USER_AD_FREE = adFree;
+        getSharedPreferences(ADS_PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .putBoolean(AD_FREE_KEY, adFree)
+            .apply();
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        runOnUiThread(() -> {
+            if (adFree) {
+                applyAdFreeUi();
+            } else {
+                recreate();
+            }
+        });
+    }
+
+    private void applyAdFreeUi() {
+        portalNativeAdRequested = false;
+        destroyPortalNativeAd();
+        hideBannerAd();
+    }
+
+    private void hideBannerAd() {
+        bannerAdLoaded = false;
+        if (bannerAdView != null) {
+            if (bannerAdView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) bannerAdView.getParent()).removeView(bannerAdView);
+            }
+            bannerAdView.destroy();
+            bannerAdView = null;
+        }
+        if (bannerContainer != null) {
+            bannerContainer.setVisibility(View.GONE);
+        }
+    }
+
+    public void setRemoteAdConfig(boolean bannerEnabled, boolean nativeEnabled) {
+        AdsConfiguration.REMOTE_BANNER_ENABLED = bannerEnabled;
+        AdsConfiguration.REMOTE_NATIVE_ENABLED = nativeEnabled;
+        getSharedPreferences(ADS_PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .putBoolean(REMOTE_BANNER_KEY, bannerEnabled)
+            .putBoolean(REMOTE_NATIVE_KEY, nativeEnabled)
+            .apply();
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        runOnUiThread(() -> {
+            if (!bannerEnabled) {
+                hideBannerAd();
+            }
+            if (!nativeEnabled) {
+                portalNativeAdRequested = false;
+                destroyPortalNativeAd();
+            }
+        });
     }
 
     @Override
@@ -166,7 +239,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void startAppOpenPreloading() {
-        if (!AdsConfiguration.APP_OPEN_ENABLED || appOpenPreloadingStarted) {
+        if (!AdsConfiguration.APP_OPEN_ENABLED || AdsConfiguration.USER_AD_FREE || appOpenPreloadingStarted) {
             return;
         }
 
@@ -193,6 +266,7 @@ public class MainActivity extends BridgeActivity {
     private void showPreloadedAppOpen() {
         if (
             !AdsConfiguration.APP_OPEN_ENABLED ||
+            AdsConfiguration.USER_AD_FREE ||
             isFinishing() ||
             isDestroyed() ||
             isFullScreenAdShowing
@@ -232,7 +306,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void startInterstitialPreloading() {
-        if (!AdsConfiguration.INTERSTITIAL_ENABLED || interstitialPreloadingStarted) {
+        if (!AdsConfiguration.INTERSTITIAL_ENABLED || AdsConfiguration.USER_AD_FREE || interstitialPreloadingStarted) {
             return;
         }
 
@@ -251,7 +325,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void startRewardedPreloading() {
-        if (!AdsConfiguration.REWARDED_ENABLED || rewardedPreloadingStarted) {
+        if (!AdsConfiguration.REWARDED_ENABLED || AdsConfiguration.USER_AD_FREE || rewardedPreloadingStarted) {
             return;
         }
 
@@ -272,6 +346,7 @@ public class MainActivity extends BridgeActivity {
     private void startRewardedInterstitialPreloading() {
         if (
             !AdsConfiguration.REWARDED_INTERSTITIAL_ENABLED ||
+            AdsConfiguration.USER_AD_FREE ||
             rewardedInterstitialPreloadingStarted
         ) {
             return;
@@ -294,7 +369,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     public void showPreloadedRewardedInterstitial(PluginCall call) {
-        if (!AdsConfiguration.REWARDED_INTERSTITIAL_ENABLED) {
+        if (!AdsConfiguration.REWARDED_INTERSTITIAL_ENABLED || AdsConfiguration.USER_AD_FREE) {
             resolveRewardedCall(call, false, new AtomicBoolean(false));
             return;
         }
@@ -338,7 +413,7 @@ public class MainActivity extends BridgeActivity {
         String rewardDate,
         PluginCall call
     ) {
-        if (!AdsConfiguration.REWARDED_ENABLED) {
+        if (!AdsConfiguration.REWARDED_ENABLED || AdsConfiguration.USER_AD_FREE) {
             resolveRewardedCall(call, false, new AtomicBoolean(false));
             return;
         }
@@ -392,7 +467,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     public void showPreloadedInterstitial() {
-        if (!AdsConfiguration.INTERSTITIAL_ENABLED) {
+        if (!AdsConfiguration.INTERSTITIAL_ENABLED || AdsConfiguration.USER_AD_FREE) {
             return;
         }
 
@@ -426,7 +501,13 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void createBannerAd() {
-        if (isFinishing() || isDestroyed() || bannerAdView != null) {
+        if (
+            isFinishing() ||
+            isDestroyed() ||
+            bannerAdView != null ||
+            AdsConfiguration.USER_AD_FREE ||
+            !AdsConfiguration.REMOTE_BANNER_ENABLED
+        ) {
             return;
         }
 
@@ -506,7 +587,7 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
 
-                AdSize adSize = AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, widthDp);
+                AdSize adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp);
                 BannerAdRequest adRequest = new BannerAdRequest.Builder(
                     BuildConfig.DEBUG ? TEST_BANNER_AD_UNIT_ID : RELEASE_BANNER_AD_UNIT_ID,
                     adSize
@@ -514,6 +595,12 @@ public class MainActivity extends BridgeActivity {
                 bannerAdView.loadAd(adRequest, new AdLoadCallback<BannerAd>() {
                     @Override
                     public void onAdLoaded(@NonNull BannerAd bannerAd) {
+                        if (
+                            AdsConfiguration.USER_AD_FREE ||
+                            !AdsConfiguration.REMOTE_BANNER_ENABLED
+                        ) {
+                            return;
+                        }
                         bannerAdLoaded = true;
                         if (
                             bannerContainer != null &&
@@ -538,7 +625,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     public void setPortalNativeAdVisible(boolean visible) {
-        if (visible && !AdsConfiguration.NATIVE_ENABLED) {
+        if (
+            visible &&
+            (!AdsConfiguration.NATIVE_ENABLED ||
+                AdsConfiguration.USER_AD_FREE ||
+                !AdsConfiguration.REMOTE_NATIVE_ENABLED)
+        ) {
             portalNativeAdRequested = false;
             return;
         }
@@ -569,6 +661,8 @@ public class MainActivity extends BridgeActivity {
     private void loadPortalNativeAd() {
         if (
             !AdsConfiguration.NATIVE_ENABLED ||
+            AdsConfiguration.USER_AD_FREE ||
+            !AdsConfiguration.REMOTE_NATIVE_ENABLED ||
             !portalNativeAdRequested ||
             nativeAdLoading ||
             nativeAd != null ||
@@ -596,6 +690,8 @@ public class MainActivity extends BridgeActivity {
                 mainHandler.post(() -> {
                     nativeAdLoading = false;
                     if (
+                        AdsConfiguration.USER_AD_FREE ||
+                        !AdsConfiguration.REMOTE_NATIVE_ENABLED ||
                         isFinishing() ||
                         isDestroyed() ||
                         !portalNativeAdRequested ||

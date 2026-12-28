@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/components/page-meta";
 import { CachedAvatar } from "@/components/cached-avatar";
 import { signOut, startGoogleSignIn } from "@/lib/native-auth";
+import { syncAdFreeFlag } from "@/lib/ad-configuration";
 import { appShareUrlForPath } from "@/lib/app-links";
 import {
   useGetProfile,
@@ -103,6 +104,8 @@ import {
   Accessibility,
   Keyboard,
   Bell,
+  EyeOff,
+  ShieldCheck,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
@@ -936,6 +939,7 @@ const profileSchema = z.object({
   username: z.string().min(2, "At least 2 characters").max(30),
   soundEnabled: z.boolean().default(true),
   showTimer: z.boolean().default(true),
+  adFree: z.boolean().default(false),
   gameMode: z.enum(["children", "adult", "4all"]).default("4all"),
 });
 
@@ -4323,12 +4327,13 @@ export default function Profile() {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { username: "", soundEnabled: true, showTimer: true, gameMode: "4all" },
+    defaultValues: { username: "", soundEnabled: true, showTimer: true, adFree: false, gameMode: "4all" },
     values: profile
       ? {
           username: profile.username,
           soundEnabled: profile.soundEnabled ?? true,
           showTimer: profile.showTimer ?? true,
+          adFree: profile.adFree ?? false,
           gameMode: (profile.gameMode ?? "4all") as "children" | "adult" | "4all",
         }
       : undefined,
@@ -4347,6 +4352,7 @@ export default function Profile() {
     if (!profileId) return;
     try {
       await updateProfile.mutateAsync({ id: profileId, data });
+      syncAdFreeFlag(data.adFree);
       toast.success("Settings saved");
     } catch {
       toast.error("Failed to save settings");
@@ -4566,6 +4572,22 @@ export default function Profile() {
                 />
                 <FormField
                   control={form.control}
+                  name="adFree"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-4">
+                      <div className="flex items-center gap-3">
+                        <EyeOff className="w-4 h-4 text-muted-foreground" />
+                        <div>
+                          <FormLabel className="text-base">Ad-Free Experience</FormLabel>
+                          <FormDescription>Hide all ads while using the app.</FormDescription>
+                        </div>
+                      </div>
+                      <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="gameMode"
                   render={({ field }) => (
                     <FormItem className="rounded-lg border p-4 space-y-3">
@@ -4773,6 +4795,13 @@ export default function Profile() {
               onClick={() => { void startGoogleSignIn().catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not start Google sign-in.")); }}
             >
               <LogIn className="w-4 h-4" /> Sign in
+            </Button>
+          )}
+          {isSignedIn && profile?.isAdmin === true && (
+            <Button asChild variant="outline" className="w-full gap-2">
+              <Link href="/admin">
+                <ShieldCheck className="w-4 h-4" /> Admin panel
+              </Link>
             </Button>
           )}
           {isSignedIn && (

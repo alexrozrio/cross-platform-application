@@ -24,5 +24,7 @@ export interface ProfileUpdate {
   highlightErrors?: boolean;
   showTimer?: boolean;
   soundEnabled?: boolean;
+  /** Whether ads are disabled for this profile (paid ad-free tier) */
+  adFree?: boolean;
   gameMode?: ProfileUpdateGameMode;
 }

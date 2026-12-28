@@ -528,6 +528,9 @@ components:
           type: integer
         username:
           type: string
+        isAdmin:
+          type: boolean
+          description: "Whether this profile has admin access"
         avatar:
           type: ["string", "null"]
         theme:
@@ -552,6 +555,9 @@ components:
           type: boolean
         soundEnabled:
           type: boolean
+        adFree:
+          type: boolean
+          description: "Whether ads are disabled for this profile (paid ad-free tier)"
         gameMode:
           type: string
           enum: ["children", "adult", "4all"]
@@ -618,6 +624,9 @@ components:
           type: boolean
         soundEnabled:
           type: boolean
+        adFree:
+          type: boolean
+          description: "Whether ads are disabled for this profile (paid ad-free tier)"
         gameMode:
           type: string
           enum: ["children", "adult", "4all"]

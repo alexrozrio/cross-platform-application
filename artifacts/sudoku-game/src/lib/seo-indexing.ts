@@ -9,6 +9,7 @@ const NOINDEX_EXACT = new Set([
   "/jigsaw-challenges",
   "/account-deletion",
   "/profile",
+  "/admin",
   "/open",
   "/stats",
 ]);

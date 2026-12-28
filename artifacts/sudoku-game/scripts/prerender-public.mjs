@@ -4196,6 +4196,7 @@ function isIndexableRoute(route) {
       "/jigsaw-challenges",
       "/account-deletion",
       "/profile",
+      "/admin",
     ].includes(normalized)
   ) {
     return false;
