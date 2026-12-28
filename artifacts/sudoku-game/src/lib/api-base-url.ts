@@ -27,10 +27,13 @@ export function getConfiguredApiBaseUrl(): string | null {
   // browser dev-server proxy.
   const raw = import.meta.env.VITE_API_BASE_URL_LOCAL || import.meta.env.VITE_API_BASE_URL;
   if (!raw) {
-    // Production builds call the deployed API directly so static hosts
-    // (Cloudflare Pages, etc.) without an /api proxy still reach it.
+    // Production web builds call the API same-origin: the Cloudflare Worker
+    // (src/worker.ts) proxies /api/* to the deployed API, which keeps the
+    // session cookie first-party — browsers block third-party cookies, which
+    // broke Google sign-in when the frontend called the API cross-origin.
+    // Native builds have no proxy, so they call the deployed API directly.
     // Browser development keeps using Vite's local /api proxy instead.
-    return import.meta.env.DEV && !isNative ? null : DEPLOYED_API_BASE_URL;
+    return isNative ? DEPLOYED_API_BASE_URL : null;
   }
   const trimmed = raw.trim().replace(/\/+$/, "");
   return trimmed === "" ? null : trimmed;
