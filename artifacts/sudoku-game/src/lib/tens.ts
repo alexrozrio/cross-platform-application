@@ -345,49 +345,91 @@ export function tensHasMoves(board: TensBoard): boolean {
 }
 
 /**
- * One-time shuffle: rearrange the remaining numbers and, when at least two
- * remain, guarantee at least one sum-to-10 path exists afterwards.
+ * Shuffle the remaining tiles. Prefers to only rearrange the existing
+ * numbers: when the multiset contains two values summing to 10, one such
+ * pair is placed on an adjacent cell pair so a move is guaranteed while
+ * every number stays the same. Only when no complementary pair exists are
+ * the fewest possible tiles (one adjacent pair) given new values.
  */
 export function shuffleTensBoard(board: TensBoard, rng: () => number): TensBoard {
-  const cols = board.cols;
-  const rows = board.rows;
+  const { cols, rows } = board;
   const occupied: number[] = [];
-  for (let i = 0; i < board.cells.length; i++) {
-    if (board.cells[i] >= 1) occupied.push(i);
-  }
+  board.cells.forEach((value, index) => {
+    if (value >= 1) occupied.push(index);
+  });
   if (occupied.length < 2) return { cols, rows, cells: board.cells.slice() };
 
-  const next = board.cells.slice();
-  const values = occupied.map((index) => next[index]);
-  for (let i = values.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1)) % (i + 1);
-    [values[i], values[j]] = [values[j], values[i]];
-  }
-  occupied.forEach((index, i) => { next[index] = values[i]; });
-  let candidate: TensBoard = { cols, rows, cells: next };
-  if (tensHasMoves(candidate)) return candidate;
+  const values = occupied.map((index) => board.cells[index]);
+  const rand = (n: number) => Math.floor(rng() * n) % n;
+  const shuffled = (input: number[]): number[] => {
+    const arr = input.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = rand(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
 
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const rerolled = occupied.map(() => 1 + (Math.floor(rng() * 9) % 9));
-    const cells = board.cells.slice();
-    occupied.forEach((index, i) => { cells[index] = rerolled[i]; });
-    candidate = { cols, rows, cells };
-    if (tensHasMoves(candidate)) return candidate;
-  }
-
-  // Guaranteed fallback: plant a summing pair on any adjacent occupied cells.
-  for (let i = 0; i < occupied.length; i++) {
-    for (let j = i + 1; j < occupied.length; j++) {
-      if (!tensIsAdjacent(cols, occupied[i], occupied[j])) continue;
-      const a = 1 + (Math.floor(rng() * 9) % 9);
-      const cells = board.cells.slice();
-      for (const index of occupied) cells[index] = 1 + (Math.floor(rng() * 9) % 9);
-      cells[occupied[i]] = a;
-      cells[occupied[j]] = TENS_TARGET - a;
-      return { cols, rows, cells };
+  // Adjacent occupied cell pairs — the only places a sum-to-10 move can start.
+  const pairs: Array<[number, number]> = [];
+  for (let x = 0; x < occupied.length; x++) {
+    for (let y = x + 1; y < occupied.length; y++) {
+      if (tensIsAdjacent(cols, occupied[x], occupied[y])) pairs.push([occupied[x], occupied[y]]);
     }
   }
-  return candidate;
+
+  // `fixed` pins specific cell indices to values; the rest of the occupied
+  // cells are filled with `pool` in random order.
+  const build = (fixed: Map<number, number>, pool: number[]): TensBoard => {
+    const cells = board.cells.slice();
+    const rest = occupied.filter((index) => !fixed.has(index));
+    const deal = shuffled(pool);
+    fixed.forEach((value, index) => { cells[index] = value; });
+    rest.forEach((index, i) => { cells[index] = deal[i]; });
+    return { cols, rows, cells };
+  };
+
+  // No adjacent tiles at all — a move is impossible regardless, so just permute.
+  if (pairs.length === 0) return build(new Map(), values);
+
+  // Does the remaining multiset contain two values that sum to 10?
+  const counts = new Map<number, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  let pairA = -1;
+  let pairB = -1;
+  for (let a = 1; a <= 9 && pairA < 0; a++) {
+    const b = TENS_TARGET - a;
+    if (b < 1 || b > 9 || a > b) continue;
+    const ca = counts.get(a) ?? 0;
+    const cb = counts.get(b) ?? 0;
+    if (a === b ? ca >= 2 : ca > 0 && cb > 0) {
+      pairA = a;
+      pairB = b;
+    }
+  }
+
+  const [ci, cj] = pairs[rand(pairs.length)];
+
+  if (pairA >= 0) {
+    // Pure rearrangement: every number is preserved, only positions change.
+    const pool = values.slice();
+    for (const value of [pairA, pairB]) {
+      const k = pool.indexOf(value);
+      if (k >= 0) pool.splice(k, 1);
+    }
+    const fixed = new Map<number, number>([[ci, pairA], [cj, pairB]]);
+    if (rand(2) === 1) {
+      fixed.set(ci, pairB);
+      fixed.set(cj, pairA);
+    }
+    return build(fixed, pool);
+  }
+
+  // No two remaining numbers can sum to 10 — change the minimum: this one
+  // adjacent pair becomes a valid sum, every other tile keeps its number.
+  const a = 1 + rand(9);
+  const pool = values.filter((_, k) => occupied[k] !== ci && occupied[k] !== cj);
+  return build(new Map([[ci, a], [cj, TENS_TARGET - a]]), pool);
 }
 
 // ─── Points formula (mirrors artifacts/api-server/src/routes/tens-games.ts) ──

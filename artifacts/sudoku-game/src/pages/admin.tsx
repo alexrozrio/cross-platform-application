@@ -561,12 +561,12 @@ export default function Admin() {
               ))}
               <ProfileDefaultField
                 label="Game mode"
-                description="Which grid sizes are offered to new players."
+                description="Which levels and grid sizes are offered to new players."
                 defaultLabel="App default (4 All)"
                 value={defaultFieldValue("gameMode")}
                 options={[
-                  { value: "children", label: "Kids" },
-                  { value: "adult", label: "Adult" },
+                  { value: "children", label: "Starter" },
+                  { value: "adult", label: "Master" },
                   { value: "4all", label: "4 All" },
                 ]}
                 onChange={(raw) => setProfileDefault("gameMode", raw)}

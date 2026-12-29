@@ -1639,25 +1639,38 @@ html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > but
   }
 
   .tournament-win-backdrop:not(.tournament-win-backdrop-nonblocking) {
-    padding: max(
-      1rem,
-      env(safe-area-inset-top, 0px),
-      env(safe-area-inset-right, 0px),
-      env(safe-area-inset-bottom, 0px),
-      env(safe-area-inset-left, 0px),
-      var(--native-safe-area-inset-top, 0px),
-      var(--native-safe-area-inset-right, 0px),
-      var(--native-safe-area-inset-bottom, 0px),
-      var(--native-safe-area-inset-left, 0px)
-    );
+    padding:
+      max(
+        1rem,
+        env(safe-area-inset-top, 0px),
+        var(--native-safe-area-inset-top, 0px)
+      )
+      max(
+        1rem,
+        env(safe-area-inset-right, 0px),
+        env(safe-area-inset-left, 0px),
+        var(--native-safe-area-inset-right, 0px),
+        var(--native-safe-area-inset-left, 0px)
+      )
+      calc(
+        5.5rem + max(
+          env(safe-area-inset-bottom, 0px),
+          var(--native-safe-area-inset-bottom, 0px)
+        )
+      )
+      max(
+        1rem,
+        env(safe-area-inset-left, 0px),
+        var(--native-safe-area-inset-left, 0px)
+      );
   }
 
   .tournament-win-card {
     max-height: calc(
       100dvh
-      - max(env(safe-area-inset-top, 0px), var(--native-safe-area-inset-top, 0px))
+      - max(1rem, env(safe-area-inset-top, 0px), var(--native-safe-area-inset-top, 0px))
       - max(env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px))
-      - 2rem
+      - 6.5rem
     );
     overflow: hidden;
   }
@@ -1871,17 +1884,31 @@ html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > but
   }
 
   html.capacitor-android .tournament-win-backdrop:not(.tournament-win-backdrop-nonblocking) {
-    padding: max(
-      24px,
-      env(safe-area-inset-top, 0px),
-      env(safe-area-inset-right, 0px),
-      env(safe-area-inset-bottom, 0px),
-      env(safe-area-inset-left, 0px),
-      var(--native-safe-area-inset-top, 0px),
-      var(--native-safe-area-inset-right, 0px),
-      var(--native-safe-area-inset-bottom, 0px),
-      var(--native-safe-area-inset-left, 0px)
-    );
+    padding:
+      max(
+        24px,
+        env(safe-area-inset-top, 0px),
+        var(--native-safe-area-inset-top, 0px)
+      )
+      max(
+        24px,
+        env(safe-area-inset-right, 0px),
+        env(safe-area-inset-left, 0px),
+        var(--native-safe-area-inset-right, 0px),
+        var(--native-safe-area-inset-left, 0px)
+      )
+      calc(
+        5.5rem + max(
+          24px,
+          env(safe-area-inset-bottom, 0px),
+          var(--native-safe-area-inset-bottom, 0px)
+        )
+      )
+      max(
+        24px,
+        env(safe-area-inset-left, 0px),
+        var(--native-safe-area-inset-left, 0px)
+      );
   }
 
   html.capacitor-android .tournament-win-card {
@@ -1889,7 +1916,7 @@ html:not(.capacitor-native)[data-font-size="extra-large"] .home-info-links > but
       100dvh
       - max(24px, env(safe-area-inset-top, 0px), var(--native-safe-area-inset-top, 0px))
       - max(24px, env(safe-area-inset-bottom, 0px), var(--native-safe-area-inset-bottom, 0px))
-      - 2rem
+      - 6.5rem
     );
   }
 

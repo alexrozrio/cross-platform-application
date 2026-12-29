@@ -176,7 +176,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS.minesweeper, color: gameIconColor("minesweeper"), chip: "bg-emerald-100 dark:bg-emerald-950/60",
     gradient: "from-emerald-100 via-teal-50 to-cyan-100 dark:from-emerald-950/75 dark:via-teal-950/70 dark:to-cyan-950/60",
     tagline: "Clear the field",
-    desc: "Reveal safe cells and dodge the mines across four board sizes. Kids mode gets the small boards, Adult mode the big ones — hit three mines and it's over.",
+    desc: "Reveal safe cells and dodge the mines across four board sizes. Starter mode gets the small boards, Master mode the big ones — hit three mines and it's over.",
     keywords: "mines flags grid",
   },
   {
@@ -208,7 +208,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS.snake, color: gameIconColor("snake"), chip: "bg-green-100 dark:bg-green-950/60",
     gradient: "from-green-100 via-emerald-50 to-teal-100 dark:from-green-950/75 dark:via-emerald-950/70 dark:to-teal-950/60",
     tagline: "Eat & grow",
-    desc: "Guide the classic Nokia snake to eat food and grow — four speeds and grid sizes, Kids and Adult modes, daily challenges and duels.",
+    desc: "Guide the classic Nokia snake to eat food and grow — four speeds and grid sizes, Starter and Master modes, daily challenges and duels.",
     keywords: "snake eat grow classic",
   },
   {
@@ -224,7 +224,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["pipe-connect"], color: gameIconColor("pipe-connect"), chip: "bg-sky-100 dark:bg-sky-950/60",
     gradient: "from-sky-100 via-blue-50 to-indigo-100 dark:from-sky-950/75 dark:via-blue-950/70 dark:to-indigo-950/60",
     tagline: "Rotate & connect",
-    desc: "Rotate pipe tiles until water flows from every colored inlet to its outlet — up to four simultaneous flows, Kids and Adult modes, daily challenges and duels.",
+    desc: "Rotate pipe tiles until water flows from every colored inlet to its outlet — up to four simultaneous flows, Starter and Master modes, daily challenges and duels.",
     keywords: "pipes rotate connect netwalk",
   },
   {
@@ -240,7 +240,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["maths-operator"], color: gameIconColor("maths-operator"), chip: "bg-indigo-100 dark:bg-indigo-950/60",
     gradient: "from-indigo-100 via-violet-50 to-purple-100 dark:from-indigo-950/75 dark:via-violet-950/70 dark:to-purple-950/60",
     tagline: "Find the operator",
-    desc: "Pick the missing +, −, × or ÷ to complete each equation — four levels from single-digit sums to multi-digit division, Kids and Adult modes, daily challenges and duels.",
+    desc: "Pick the missing +, −, × or ÷ to complete each equation — four levels from single-digit sums to multi-digit division, Starter and Master modes, daily challenges and duels.",
     keywords: "maths operator missing operator equation",
   },
   {
@@ -248,7 +248,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["number-sums"], color: gameIconColor("number-sums"), chip: "bg-indigo-100 dark:bg-indigo-950/60",
     gradient: "from-indigo-100 via-violet-50 to-purple-100 dark:from-indigo-950/75 dark:via-violet-950/70 dark:to-purple-950/60",
     tagline: "Hit the target sums",
-    desc: "Select numbers on a grid so every row and column adds up to its target. Four grid sizes, Kids and Adult modes, daily challenges and duels.",
+    desc: "Select numbers on a grid so every row and column adds up to its target. Four grid sizes, Starter and Master modes, daily challenges and duels.",
     keywords: "number sums grid logic puzzle target",
   },
   {
@@ -256,7 +256,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["nonogram"], color: gameIconColor("nonogram"), chip: "bg-teal-100 dark:bg-teal-950/60",
     gradient: "from-teal-100 via-cyan-50 to-emerald-100 dark:from-teal-950/75 dark:via-cyan-950/70 dark:to-emerald-950/60",
     tagline: "Fill the grid, match the clues",
-    desc: "A picross logic puzzle — row and column clues list the lengths of filled runs. Tap cells to fill or empty them until every clue matches. Four grid sizes, Kids and Adult modes, daily challenges and duels.",
+    desc: "A picross logic puzzle — row and column clues list the lengths of filled runs. Tap cells to fill or empty them until every clue matches. Four grid sizes, Starter and Master modes, daily challenges and duels.",
     keywords: "nonogram picross logic puzzle grid clues",
   },
   {
@@ -264,7 +264,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["find-number"], color: gameIconColor("find-number"), chip: "bg-purple-100 dark:bg-purple-950/60",
     gradient: "from-purple-100 via-fuchsia-50 to-pink-100 dark:from-purple-950/75 dark:via-fuchsia-950/70 dark:to-pink-950/60",
     tagline: "Find every number in order",
-    desc: "Numbers 1 upward are scattered across the grid — tap the next one, then the next, until they're all found. Harder levels reshuffle the board after every pick. Four grid sizes, Kids and Adult modes, daily challenges and duels.",
+    desc: "Numbers 1 upward are scattered across the grid — tap the next one, then the next, until they're all found. Harder levels reshuffle the board after every pick. Four grid sizes, Starter and Master modes, daily challenges and duels.",
     keywords: "find the number order puzzle grid scan ascending",
   },
   {
@@ -320,7 +320,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["light-connect"], color: gameIconColor("light-connect"), chip: "bg-amber-100 dark:bg-amber-950/60",
     gradient: "from-amber-100 via-yellow-50 to-orange-100 dark:from-amber-950/75 dark:via-yellow-950/70 dark:to-orange-950/60",
     tagline: "Wire it up, light it all",
-    desc: "Rotate wire tiles to carry power from the centre to every bulb — four board sizes from 4×4 to 7×7, Kids and Adult modes, daily challenges and duels.",
+    desc: "Rotate wire tiles to carry power from the centre to every bulb — four board sizes from 4×4 to 7×7, Starter and Master modes, daily challenges and duels.",
     keywords: "lights bulbs wires power connect netwalk",
   },
   {
@@ -328,7 +328,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["aptitude"], color: gameIconColor("aptitude"), chip: "bg-purple-100 dark:bg-purple-950/60",
     gradient: "from-purple-100 via-violet-50 to-fuchsia-100 dark:from-purple-950/75 dark:via-violet-950/70 dark:to-fuchsia-950/60",
     tagline: "Exam-style brain quiz",
-    desc: "Solve aptitude questions — mental math, number series, analogies, coding-decoding, word problems, and logic — across four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Solve aptitude questions — mental math, number series, analogies, coding-decoding, word problems, and logic — across four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "aptitude test reasoning quiz competitive exam",
   },
   {
@@ -336,7 +336,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["box-push"], color: gameIconColor("box-push"), chip: "bg-lime-100 dark:bg-lime-950/60",
     gradient: "from-lime-100 via-emerald-50 to-green-100 dark:from-lime-950/75 dark:via-emerald-950/70 dark:to-green-950/60",
     tagline: "Warehouse box puzzle",
-    desc: "Push every crate onto its target in a Sokoban-style warehouse — you can only push, never pull. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Push every crate onto its target in a Sokoban-style warehouse — you can only push, never pull. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "sokoban boxes push warehouse puzzle",
   },
   {
@@ -344,7 +344,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["liquid-tube"], color: gameIconColor("liquid-tube"), chip: "bg-cyan-100 dark:bg-cyan-950/60",
     gradient: "from-cyan-100 via-sky-50 to-blue-100 dark:from-cyan-950/75 dark:via-sky-950/70 dark:to-blue-950/60",
     tagline: "Water-sort puzzle",
-    desc: "Pour colored liquid between tubes until every tube holds a single color. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Pour colored liquid between tubes until every tube holds a single color. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "water sort liquid tubes colors puzzle",
   },
   {
@@ -352,7 +352,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["ball-sort"], color: gameIconColor("ball-sort"), chip: "bg-pink-100 dark:bg-pink-950/60",
     gradient: "from-pink-100 via-rose-50 to-fuchsia-100 dark:from-pink-950/75 dark:via-rose-950/70 dark:to-fuchsia-950/60",
     tagline: "Ball-sort puzzle",
-    desc: "Move colored balls between tubes until every tube holds a single color. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Move colored balls between tubes until every tube holds a single color. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "ball sort water sort tubes colors puzzle",
   },
   {
@@ -360,7 +360,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["color-loops"], color: gameIconColor("color-loops"), chip: "bg-rose-100 dark:bg-rose-950/60",
     gradient: "from-rose-100 via-pink-50 to-fuchsia-100 dark:from-rose-950/75 dark:via-pink-950/70 dark:to-fuchsia-950/60",
     tagline: "Connect-the-dots puzzle",
-    desc: "Drag paths between matching colored dots and fill the entire grid without crossings. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Drag paths between matching colored dots and fill the entire grid without crossings. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "flow free numberlink connect dots paths grid puzzle",
   },
   {
@@ -448,7 +448,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["ring-sort"], color: gameIconColor("ring-sort"), chip: "bg-violet-100 dark:bg-violet-950/60",
     gradient: "from-violet-100 via-purple-50 to-fuchsia-100 dark:from-violet-950/75 dark:via-purple-950/70 dark:to-fuchsia-950/60",
     tagline: "Ring-sort puzzle",
-    desc: "Slide colored rings between pegs until every peg holds a single color. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Slide colored rings between pegs until every peg holds a single color. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "ring sort rings pegs colors puzzle towers",
   },
   ...(BOLT_SORT_VISIBLE ? [{
@@ -456,7 +456,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["bolt-sort"], color: gameIconColor("bolt-sort"), chip: "bg-orange-100 dark:bg-orange-950/60",
     gradient: "from-orange-100 via-amber-50 to-yellow-100 dark:from-orange-950/75 dark:via-amber-950/70 dark:to-yellow-950/60",
     tagline: "Bolt-sort puzzle",
-    desc: "Stack colored bolts and nuts on pegs until every peg holds a single color. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Stack colored bolts and nuts on pegs until every peg holds a single color. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "bolt sort nuts bolts pegs colors puzzle hardware workshop",
   }] : []),
   {
@@ -464,7 +464,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["traffic-jam"], color: gameIconColor("traffic-jam"), chip: "bg-red-100 dark:bg-red-950/60",
     gradient: "from-red-100 via-rose-50 to-orange-100 dark:from-red-950/75 dark:via-rose-950/70 dark:to-orange-950/60",
     tagline: "Traffic-jam puzzle",
-    desc: "Slide cars along their lanes and drive every vehicle off the board. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Slide cars along their lanes and drive every vehicle off the board. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "traffic jam cars parking rush hour puzzle slide gridlock",
   },
   {
@@ -472,7 +472,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["parking-lot"], color: gameIconColor("parking-lot"), chip: "bg-orange-100 dark:bg-orange-950/60",
     gradient: "from-orange-100 via-amber-50 to-yellow-100 dark:from-orange-950/75 dark:via-amber-950/70 dark:to-yellow-950/60",
     tagline: "Parking-lot puzzle",
-    desc: "Move buses, trucks, trailers, and cars out of the way to drive your car to the exit. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Move buses, trucks, trailers, and cars out of the way to drive your car to the exit. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "parking lot car rush hour exit blocker puzzle slide vehicles",
   },
   {
@@ -480,7 +480,7 @@ const PORTAL_GAMES: PortalGameEntry[] = [
     icon: GAME_ICONS["animal-escape"], color: gameIconColor("animal-escape"), chip: "bg-amber-100 dark:bg-amber-950/60",
     gradient: "from-amber-100 via-orange-50 to-orange-100 dark:from-amber-950/75 dark:via-orange-950/70 dark:to-orange-950/60",
     tagline: "Animal-escape puzzle",
-    desc: "Slide animals the way their arrows point and guide every last one to freedom. Four levels, Kids and Adult modes, daily challenges and duels.",
+    desc: "Slide animals the way their arrows point and guide every last one to freedom. Four levels, Starter and Master modes, daily challenges and duels.",
     keywords: "animal escape slide puzzle gridlock lane animals",
   },
   {
@@ -3384,8 +3384,8 @@ export default function Portal() {
           <div>
             <h3 className="font-semibold text-foreground">Rebuild a Jigsaw picture</h3>
             <p className="mt-1">
-              Choose from Easy (2×2) to Expert (5×5). Kids mode offers the
-              smaller boards, Adult mode the larger ones, and default 4 All
+              Choose from Easy (2×2) to Expert (5×5). Starter mode offers the
+              smaller boards, Master mode the larger ones, and default 4 All
               mode offers every size.
               Drag pieces into empty spaces or tap two pieces to swap them.
               Tap the picture clue to preview the full image for five seconds
@@ -3473,8 +3473,8 @@ export default function Portal() {
             <p className="mt-1">
               In Slide Puzzle, one gap lets you slide neighbouring tiles one
               space at a time until the board reads in order. Boards come in
-              2×2, 3×3, 4×4, and 5×5 — the two smaller sizes suit Kids mode,
-              the two larger suit Adult mode. Tiles can show numbers, alphabet
+              2×2, 3×3, 4×4, and 5×5 — the two smaller sizes suit Starter mode,
+              the two larger suit Master mode. Tiles can show numbers, alphabet
               letters, or pictures from the icon themes. Work row by row, use
               the hint only when truly stuck, and finish quickly with few moves
               for the best score.
@@ -3504,9 +3504,9 @@ export default function Portal() {
             <p className="mt-1">
               In Snake, the snake grows longer every time it eats — steer it to
               each apple without hitting a wall or your own tail — the run ends
-              only when you crash. Easy and Medium suit Kids mode with slower
+              only when you crash. Easy and Medium suit Starter mode with slower
               speeds and smaller grids; Hard and Expert speed things up for
-              Adult mode. Survive longer and turn efficiently for the best
+              Master mode. Survive longer and turn efficiently for the best
               points.
             </p>
           </div>
@@ -3527,9 +3527,9 @@ export default function Portal() {
               In Maths Operator, every question shows two numbers and their
               answer — but the operator between them is hidden. Tap +, −, ×
               or ÷ to pick it before moving on; a wrong pick reveals the
-              answer. Easy and Medium suit Kids mode with single-digit sums
+              answer. Easy and Medium suit Starter mode with single-digit sums
               and small products; Hard and Expert bring bigger numbers and
-              division for Adult mode. Accuracy, speed, and few wrong
+              division for Master mode. Accuracy, speed, and few wrong
               answers earn the most points.
             </p>
           </div>
@@ -3538,9 +3538,9 @@ export default function Portal() {
             <p className="mt-1">
               In Memory Order, images flash one by one for a few seconds, then
               you tap them back in the exact order they appeared. Easy and
-              Medium suit Kids mode with five and six images shown longer;
+              Medium suit Starter mode with five and six images shown longer;
               Hard and Expert shorten the view time and add more rounds for
-              Adult mode. Memorise the sequence quickly and stay calm for the
+              Master mode. Memorise the sequence quickly and stay calm for the
               best points.
             </p>
           </div>
@@ -3551,7 +3551,7 @@ export default function Portal() {
               others — tap it before the timer runs out. Grids grow from 3×3
               on Easy to 6×6 on Expert, with 5 questions on Easy up to 12 on
               Expert and themed image sets to keep rounds fresh. Easy and
-              Medium suit Kids mode; Hard and Expert suit Adult mode. Find
+              Medium suit Starter mode; Hard and Expert suit Master mode. Find
               every odd one out quickly for the best score.
             </p>
           </div>

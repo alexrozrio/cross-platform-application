@@ -54,7 +54,7 @@ const MEMORY_FEATURES = [
 ];
 
 const JIGSAW_FEATURES = [
-  { icon: Puzzle, label: "Flexible puzzle grids", desc: "Kids mode offers 2×2 and 3×3, Adult mode offers 4×4 and 5×5, and default 4 All mode offers every size." },
+  { icon: Puzzle, label: "Flexible puzzle grids", desc: "Starter mode offers 2×2 and 3×3, Master mode offers 4×4 and 5×5, and default 4 All mode offers every size." },
   { icon: Sparkles, label: "Picture clue and piece tips", desc: "Tap the clue button to preview the full image for 5 seconds (up to three times per game), and use piece tips to reveal a piece's number — there is a single assist mode." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Try the shared daily picture or invite a friend to solve the same puzzle." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Earn points based on grid size, time, moves, and tips, with XP and gems for completing puzzles." },
@@ -82,56 +82,56 @@ const SLIDE_PUZZLE_FEATURES = [
 ];
 
 const GAME_2048_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the 3×3 and 4×4 boards; Adult mode unlocks the demanding 5×5 and 6×6." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Starter mode gets the 3×3 and 4×4 boards; Master mode unlocks the demanding 5×5 and 6×6." },
   { icon: Trophy, label: "Chase the target tile", desc: "Reach 256 on 3×3 up to 2048 on the larger boards — then keep merging for a higher max tile." },
   { icon: Flame, label: "Daily challenge", desc: "One shared seed each day — every player gets the same opening tiles." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward your max tile, fast finishes, and efficient moves." },
 ];
 
 const JUMBLE_FEATURES = [
-  { icon: LetterText, label: "Four levels, growing rounds", desc: "Kids mode deals 5–8 everyday words; Adult mode steps up to 10–12 harder ones." },
+  { icon: LetterText, label: "Four levels, growing rounds", desc: "Starter mode deals 5–8 everyday words; Master mode steps up to 10–12 harder ones." },
   { icon: Type, label: "Unscramble the letters", desc: "Jumbled letters hide a real English word — rebuild it letter by letter or type it out." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same shared word set each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward accuracy, speed, and fewer wrong attempts." },
 ];
 
 const SNAKE_FEATURES = [
-  { icon: Snake, label: "Four levels, growing speed", desc: "Kids mode gets the calm 12×12 and 14×14 boards; Adult mode speeds up on 16×16 and 18×18." },
+  { icon: Snake, label: "Four levels, growing speed", desc: "Starter mode gets the calm 12×12 and 14×14 boards; Master mode speeds up on 16×16 and 18×18." },
   { icon: Trophy, label: "Eat and grow", desc: "The classic Nokia snake — every piece of food makes you longer, and your own tail becomes the danger." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Race the same seeded food trail each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward food eaten, fast finishes, and efficient turns." },
 ];
 
 const PIPE_CONNECT_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the calm 4×4 and 5×5 boards; Adult mode steps up to 6×6 and 7×7." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Starter mode gets the calm 4×4 and 5×5 boards; Master mode steps up to 6×6 and 7×7." },
   { icon: Puzzle, label: "Rotate to connect", desc: "Every tile hides a section of pipe — tap to turn it until water flows from every colored inlet to its outlet." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded pipeline each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
 ];
 
 const BALL_ROLL_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 4×4 and Medium 6×6 suit Kids mode; Hard 8×8 and Expert 10×10 are the Adult challenges." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 4×4 and Medium 6×6 suit Starter mode; Hard 8×8 and Expert 10×10 are the Master challenges." },
   { icon: Puzzle, label: "Rotate to connect the path", desc: "Every tile hides a section of track — rotate it until a continuous route connects the top source to the bottom goal." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
 ];
 
 const MAZE_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 8×8 and Medium 10×10 suit Kids mode; Hard 12×12 and Expert 16×16 are the Adult challenges." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Easy 8×8 and Medium 10×10 suit Starter mode; Hard 12×12 and Expert 16×16 are the Master challenges." },
   { icon: Puzzle, label: "Navigate from start to exit", desc: "Move from the green start to the red exit by swiping or dragging through corridors, or with arrow keys, WASD, and on-screen controls — undo, reset, and hints help when stuck." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Explore the same seeded maze each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient routes close to the shortest path." },
 ];
 
 const MATHS_OPERATOR_FEATURES = [
-  { icon: Grid3x3, label: "Four question sets", desc: "Kids mode gets the calm 10- and 12-question rounds; Adult mode jumps to 15 and 20." },
+  { icon: Grid3x3, label: "Four question sets", desc: "Starter mode gets the calm 10- and 12-question rounds; Master mode jumps to 15 and 20." },
   { icon: Puzzle, label: "Find the missing operator", desc: "Every equation hides its +, −, × or ÷ — pick the one that makes the answer true." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded equations each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward accuracy, speed, and clean rounds with few wrong guesses." },
 ];
 
 const LIGHT_CONNECT_FEATURES = [
-  { icon: Grid3x3, label: "Four board sizes", desc: "Kids mode gets the calm 4×4 and 5×5 boards; Adult mode steps up to 6×6 and 7×7." },
+  { icon: Grid3x3, label: "Four board sizes", desc: "Starter mode gets the calm 4×4 and 5×5 boards; Master mode steps up to 6×6 and 7×7." },
   { icon: Puzzle, label: "Light every bulb", desc: "A power source sits at the center — rotate wire tiles until electricity reaches every bulb." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient rotations — fewer wasted turns, bigger score." },
@@ -139,35 +139,35 @@ const LIGHT_CONNECT_FEATURES = [
 
 const APTITUDE_FEATURES = [
   { icon: Grid3x3, label: "Six aptitude topics", desc: "Mental math, word problems, analogies, number series, coding-decoding, and logic questions mixed into every round." },
-  { icon: Puzzle, label: "Four difficulty levels", desc: "Kids mode gets the gentle 8- and 10-question rounds; Adult mode tackles 12 and 15 exam-style problems." },
+  { icon: Puzzle, label: "Four difficulty levels", desc: "Starter mode gets the gentle 8- and 10-question rounds; Master mode tackles 12 and 15 exam-style problems." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded question set each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward accuracy, speed, and clean rounds with few wrong guesses." },
 ];
 
 const BOX_PUSH_FEATURES = [
   { icon: Grid3x3, label: "Push, never pull", desc: "You can only shove crates forward — every push has to count, and deadlocks are real." },
-  { icon: Puzzle, label: "Four warehouse sizes", desc: "Kids mode gets roomy 8×8 and 9×9 floors; Adult mode tackles 10×10 and 11×11 expert grids." },
+  { icon: Puzzle, label: "Four warehouse sizes", desc: "Starter mode gets roomy 8×8 and 9×9 floors; Master mode tackles 10×10 and 11×11 expert grids." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded warehouse puzzle each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted steps, bigger score." },
 ];
 
 const LIQUID_TUBE_FEATURES = [
   { icon: Grid3x3, label: "Pour like water", desc: "Tap a tube, then another, to pour its top color — matching colors stack, empties make room." },
-  { icon: Puzzle, label: "Four sorting sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 tubes." },
+  { icon: Puzzle, label: "Four sorting sizes", desc: "Starter mode sorts 3–4 colors; Master mode tackles 5–6 colors across up to 8 tubes." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded tubes each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient pours — fewer wasted moves, bigger score." },
 ];
 
 const BALL_SORT_FEATURES = [
   { icon: Grid3x3, label: "Move balls, match colors", desc: "Tap a tube, then another, to move its top same-color run — matching colors stack, empties make room." },
-  { icon: Puzzle, label: "Four sorting sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 tubes." },
+  { icon: Puzzle, label: "Four sorting sizes", desc: "Starter mode sorts 3–4 colors; Master mode tackles 5–6 colors across up to 8 tubes." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded tubes each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted moves, bigger score." },
 ];
 
 const NUMBER_SUMS_FEATURES = [
   { icon: Grid3x3, label: "Mark cells, match sums", desc: "Tap a cell to select it or tap again to unselect — every row and column must hit its target sum." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode solves 4×4–5×5 grids; Adult mode tackles 6×6–7×7 grids with bigger numbers." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Starter mode solves 4×4–5×5 grids; Master mode tackles 6×6–7×7 grids with bigger numbers." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded grid each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient taps — fewer wasted clicks, bigger score." },
 ];
@@ -230,28 +230,28 @@ const CRESCENT_FEATURES = [
 
 const COLOR_LOOPS_FEATURES = [
   { icon: Grid3x3, label: "Drag to connect", desc: "Draw a path from each colored dot to its twin — no crossings, and every cell must be filled." },
-  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode connects 3–4 pairs; Adult mode tackles 5–6 pairs on boards up to 8×8." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Starter mode connects 3–4 pairs; Master mode tackles 5–6 pairs on boards up to 8×8." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Connect the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient strokes — fewer redraws, bigger score." },
 ];
 
 const COLOR_BALLS_FEATURES = [
   { icon: Grid3x3, label: "Pop same-color groups", desc: "Tap a connected group of two or more matching balls to clear it — four directions only." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode plays 8×8–10×10 with 4–5 colors; Adult mode tackles 6–7 colors up to 12×14." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Starter mode plays 8×8–10×10 with 4–5 colors; Master mode tackles 6–7 colors up to 12×14." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Bigger groups score quadratically — clear the whole board for a large completion bonus." },
 ];
 
 const TENS_FEATURES = [
   { icon: Grid3x3, label: "Connect numbers that total 10", desc: "Tap adjacent digits 1–9 to build a continuous chain that adds up to exactly 10, then watch it clear. One shuffle per game rescues a locked board." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode plays 6×6–8×8 grids; Adult mode tackles 10×10–10×12 boards with fewer easy pairs." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Starter mode plays 6×6–8×8 grids; Master mode tackles 10×10–10×12 boards with fewer easy pairs." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded board each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Each cleared chain scores length × 10, and clearing the whole board adds a large completion bonus." },
 ];
 
 const CROSSWORD_FEATURES = [
   { icon: Grid3x3, label: "Fresh crossword every game", desc: "Each game generates intersecting words, numbered squares, and clues from its seed — no two boards repeat." },
-  { icon: Puzzle, label: "Four levels & directions", desc: "Kids mode plays 7×7–9×9 grids; Adult mode tackles 11×11–13×13 with reverse right-to-left and bottom-to-top entries." },
+  { icon: Puzzle, label: "Four levels & directions", desc: "Starter mode plays 7×7–9×9 grids; Master mode tackles 11×11–13×13 with reverse right-to-left and bottom-to-top entries." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Solve the same seeded crossword each day or challenge a friend head-to-head with identical clues." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast, efficient solves — finish the whole grid for XP, gems, and achievements." },
 ];
@@ -293,35 +293,35 @@ const TYPING_RUSH_FEATURES = [
 
 const COLOR_FILL_FEATURES = [
   { icon: Grid3x3, label: "Flood to the exact count", desc: "Each numbered seed grows its color four directions only — claim precisely that many cells." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode floods 4–5 colors on 5×5–6×6 grids; Adult mode tackles 6–7 colors up to 8×8." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Starter mode floods 4–5 colors on 5×5–6×6 grids; Master mode tackles 6–7 colors up to 8×8." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Fill the same seeded grid each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast fills and efficient pours — fewer wasted moves, bigger score." },
 ];
 
 const SHIKAKU_FEATURES = [
   { icon: Grid3x3, label: "Draw rectangles to the clue", desc: "Drag corner to corner — each rectangle must contain exactly one number and match its area." },
-  { icon: Puzzle, label: "Four grid sizes", desc: "Kids mode partitions 5×5–6×6 grids; Adult mode tackles 7×7–8×8 with more rectangles." },
+  { icon: Puzzle, label: "Four grid sizes", desc: "Starter mode partitions 5×5–6×6 grids; Master mode tackles 7×7–8×8 with more rectangles." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Partition the same seeded grid each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and clean partitions — fewer misplaced rectangles, bigger score." },
 ];
 
 const RING_SORT_FEATURES = [
   { icon: Grid3x3, label: "Slide rings, match colors", desc: "Move the top ring of one peg onto another — only onto a matching color or an empty peg." },
-  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 pegs." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Starter mode sorts 3–4 colors; Master mode tackles 5–6 colors across up to 8 pegs." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded pegs each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted slides, bigger score." },
 ];
 
 const BOLT_SORT_FEATURES = [
   { icon: Grid3x3, label: "Stack bolts, match colors", desc: "Move the top bolt or nut of one peg onto another — only onto a matching color or an empty peg." },
-  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode sorts 3–4 colors; Adult mode tackles 5–6 colors across up to 8 pegs." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Starter mode sorts 3–4 colors; Master mode tackles 5–6 colors across up to 8 pegs." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Sort the same seeded pegs each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast solves and efficient moves — fewer wasted slides, bigger score." },
 ];
 
 const TRAFFIC_JAM_FEATURES = [
   { icon: Car, label: "Slide cars, clear the lot", desc: "Tap a car, then tap a highlighted cell — every vehicle slides along its own lane until it exits the board." },
-  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode clears a 6×6 map with 8 cars; Adult mode tackles up to 10×10 with 16." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Starter mode clears a 6×6 map with 8 cars; Master mode tackles up to 10×10 with 16." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Untangle the same seeded traffic each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast clears and few moves — plan the order and every car drives out." },
 ];
@@ -335,7 +335,7 @@ const PARKING_LOT_FEATURES = [
 
 const ANIMAL_ESCAPE_FEATURES = [
   { icon: PawPrint, label: "Guide animals to freedom", desc: "Each animal points the only way it can go — slide it along its arrow and it escapes the moment its lane is clear." },
-  { icon: Puzzle, label: "Four board sizes", desc: "Kids mode frees 8 animals on a 5×5 pen; Adult mode tackles up to 20 on a 7×7." },
+  { icon: Puzzle, label: "Four board sizes", desc: "Starter mode frees 8 animals on a 5×5 pen; Master mode tackles up to 20 on a 7×7." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Free the same seeded animals each day or challenge a friend head-to-head." },
   { icon: Gem, label: "Points, XP, and gems", desc: "Points reward fast escapes and few moves — plan the order and every animal gets out." },
 ];
@@ -411,7 +411,7 @@ export default function About() {
           In Memory Match, flip cards to find matching pairs across grids from a quick 2×4 warm-up to a demanding 8×8 marathon — with number, letter, short-word, and Word ↔ Image modes, plus the same image themes carried over from Sudoku.
         </p>
         <p>
-          In Jigsaw, rebuild themed pictures on boards from Easy (2×2) to Expert (5×5). Kids mode offers the smaller boards, Adult mode the larger ones, and default 4 All mode offers all four. Use the picture clue to preview the full image for 5 seconds (up to three times per game) and piece tips to reveal a piece's number — there is a single assist mode. Earn points based on grid size, time, moves, and tips, or invite a friend to solve the same picture; completions award XP and gems by board size.
+          In Jigsaw, rebuild themed pictures on boards from Easy (2×2) to Expert (5×5). Starter mode offers the smaller boards, Master mode the larger ones, and default 4 All mode offers all four. Use the picture clue to preview the full image for 5 seconds (up to three times per game) and piece tips to reveal a piece's number — there is a single assist mode. Earn points based on grid size, time, moves, and tips, or invite a friend to solve the same picture; completions award XP and gems by board size.
         </p>
         <p>
           In Word Search, find themed words hidden in a letter grid across four
@@ -494,7 +494,7 @@ export default function About() {
           In Snake, steer the classic Nokia snake across the grid to eat apples
           for as long as you can — every meal makes it longer, and the run
           only ends when you crash. Boards run from a calm 12×12 Easy to a
-          fast 18×18 Expert, with Kids and Adult modes controlling which
+          fast 18×18 Expert, with Starter and Master modes controlling which
           speeds are offered. Points reward apples eaten, fast finishes,
           and efficient turns.
         </p>
@@ -504,7 +504,7 @@ export default function About() {
           form continuous lines from each colored inlet to its outlet —
           the classic Netwalk puzzle, with up to four simultaneous flows on
           Expert. Boards run from a tidy 4×4 Easy to a tricky 8×8 Expert,
-          with Kids and Adult modes controlling which sizes are offered.
+          with Starter and Master modes controlling which sizes are offered.
           Points reward fast solves and efficient rotations.
         </p>
         <p>
@@ -512,7 +512,7 @@ export default function About() {
           red exit in the bottom-right corner. Swipe or drag in a direction to keep
           moving through open corridors, or use the arrow keys, WASD, or the
           on-screen controls across boards from a compact 8×8 Easy to a
-          16×16 Expert, with Kids and Adult modes controlling which sizes are
+          16×16 Expert, with Starter and Master modes controlling which sizes are
           offered. Undo a wrong turn, reset
           the maze, or use a hint to highlight the solution route. Points
           reward fast solves and efficient routes, and the daily challenge
@@ -521,8 +521,8 @@ export default function About() {
         <p>
           In Ball Roll, rotate track tiles until a continuous path connects the
           source at the top to the goal at the bottom so the ball rolls through
-          the board. Boards grow from 4×4 Easy to 10×10 Expert with Kids and
-          Adult modes, and each board is generated as a perfect maze with a
+          the board. Boards grow from 4×4 Easy to 10×10 Expert with Starter and
+          Master modes, and each board is generated as a perfect maze with a
           single valid route. Points reward fast solves and efficient
           rotations, and the daily challenge gives everyone the same seeded
           board.
@@ -533,7 +533,7 @@ export default function About() {
           rotate it a quarter-turn at a time until every bulb glows — the same
           satisfying Netwalk-style wiring puzzle, but with several circuits
           branching out from the center. Boards run from a tidy 4×4 Easy with
-          2 bulbs to a tricky 7×7 Expert with 5, and Kids and Adult modes
+          2 bulbs to a tricky 7×7 Expert with 5, and Starter and Master modes
           control which sizes are offered. Points reward fast solves and
           efficient rotations.
         </p>
@@ -542,16 +542,16 @@ export default function About() {
           mental math, word problems, analogies, number series,
           coding-decoding, and logic puzzles — the same mental toolkit used
           in competitive exams and job placements. Four levels run from
-          friendly kids&apos; puzzles up to challenging Adult problems, with
-          Kids and Adult modes controlling which are offered. Points reward
+          friendly kids&apos; puzzles up to challenging Master problems, with
+          Starter and Master modes controlling which are offered. Points reward
           accuracy, speed, and clean rounds.
         </p>
         <p>
           In Box Push, you play a warehouse keeper pushing crates onto target
           markers — a Sokoban-style puzzle where you can only push, never
           pull, so every move has to be planned. Four levels run from a roomy
-          8×8 Easy floor up to a cramped 11×11 Expert warehouse, with Kids
-          and Adult modes controlling which are offered. Points reward fast
+          8×8 Easy floor up to a cramped 11×11 Expert warehouse, with Starter
+          and Master modes controlling which are offered. Points reward fast
           solves and efficient move counts.
         </p>
         <p>
@@ -560,7 +560,7 @@ export default function About() {
           board is sorted. You can only pour onto a matching color or an
           empty tube, so planning the pour order is everything. Four levels
           run from a friendly 5-tube Easy sort up to a tricky 8-tube Expert
-          puzzle, with Kids and Adult modes controlling which are offered.
+          puzzle, with Starter and Master modes controlling which are offered.
           Points reward fast solves and efficient pour counts.
         </p>
         <p>
@@ -569,7 +569,7 @@ export default function About() {
           to win. It is the Flow Free / Numberlink classic: easy looks
           trivial until the last lonely cell strands your whole board. Four
           levels run from a gentle 5×5 three-pair board up to a dense 8×8
-          six-color expert grid, with Kids and Adult modes controlling
+          six-color expert grid, with Starter and Master modes controlling
           which are offered. Points reward fast solves and efficient
           stroke counts.
         </p>
@@ -580,8 +580,8 @@ export default function About() {
           the classic ring-sort puzzle: one careless move can bury a color
           under another, and the spare empty pegs are your only escape.
           Four levels run from a gentle 3-color five-peg board up to a
-          brain-melting 6-color eight-peg expert layout, with Kids and
-          Adult modes controlling which are offered. Points reward fast
+          brain-melting 6-color eight-peg expert layout, with Starter and
+          Master modes controlling which are offered. Points reward fast
           solves and efficient move counts.
         </p>
                 {BOLT_SORT_VISIBLE && (
@@ -593,7 +593,7 @@ export default function About() {
           twist: bolts and nuts alternate up each stack, so every lift has to
           be planned around what is threaded on top. Four levels run from a
           gentle 3-color five-peg board up to a brain-melting 6-color
-          eight-peg expert layout, with Kids and Adult modes controlling
+          eight-peg expert layout, with Starter and Master modes controlling
           which are offered. Points reward fast solves and efficient move
           counts.
         </p>
@@ -606,7 +606,7 @@ export default function About() {
           cells. Clear every vehicle to win. The trick is the order: move
           the right blocker first and the whole line of traffic unjams.
           Four levels run from a gentle 6×6 map with 8 cars up to a
-          brain-melting 10×10 map with 16, with Kids and Adult modes
+          brain-melting 10×10 map with 16, with Starter and Master modes
           controlling which are offered. Points reward fast clears and
           efficient move counts.
         </p>
@@ -618,7 +618,7 @@ export default function About() {
           and each one stays in the way until you move it. Slide the blockers
           aside to open a clear lane and drive your car out. Four levels run
           from 9 vehicles on Easy up to 13 on Expert, all on the same 6×6
-          lot with Kids and Adult modes controlling which are offered. Pick
+          lot with Starter and Master modes controlling which are offered. Pick
           your target car emoji on the home screen, and every layout is
           guaranteed solvable. Points reward fast exits and efficient moves.
         </p>
@@ -630,7 +630,7 @@ export default function About() {
           the edge first. Clear every animal to win. The trick is the order:
           move the right blocker first and the whole pen empties. Four levels
           run from a gentle 5×5 pen with 8 animals up to a brain-melting 7×7
-          pen with 20, with Kids and Adult modes controlling which are
+          pen with 20, with Starter and Master modes controlling which are
           offered. Points reward fast escapes and efficient move counts.
         </p>
         <p>
@@ -645,7 +645,7 @@ export default function About() {
           In Memory Order, images flash one by one in a fixed order for a few
           seconds — then you tap them back in the exact same sequence. Sequences
           grow from 4 images on Easy to 8 on Expert while the view time shrinks,
-          and Kids and Adult modes control which levels are offered. Points
+          and Starter and Master modes control which levels are offered. Points
           reward sequences recalled correctly and fast, clean finishes.
         </p>
         <p>
@@ -653,8 +653,8 @@ export default function About() {
           a tile can be picked only when nothing sits on top of it and at
           least one side is open. Match two identical free tiles to
           remove them and clear the board. Layouts grow from a 52-tile
-          two-layer Easy board (Kids) to a dense four-layer Expert pyramid
-          (Adult), and points reward fast, efficient clears.
+          two-layer Easy board (Starter) to a dense four-layer Expert pyramid
+          (Master), and points reward fast, efficient clears.
         </p>
         <p>
           The Science, Maths, and GK quizzes are timed multiple-choice games

@@ -675,7 +675,7 @@ export default function Stats() {
                 <span className="shrink-0 mt-px">ℹ️</span>
                 <span>
                   Only difficulties available in your current <strong>Game Mode</strong> are unlocked for play.
-                  <em> Kids</em> mode shows Easy &amp; Medium; <em>Adult</em> shows Hard &amp; Expert; <em>4 All</em> shows everything.
+                  <em> Starter</em> mode shows Easy &amp; Medium; <em>Master</em> shows Hard &amp; Expert; <em>4 All</em> shows everything.
                 </span>
               </p>
               {stats.averageTime != null && (
@@ -773,7 +773,7 @@ export default function Stats() {
                 <span className="shrink-0 mt-px">ℹ️</span>
                 <span>
                   Grid sizes available depend on your <strong>Game Mode</strong>.
-                  <em> Kids</em> unlocks 4 &amp; 8 pairs; <em>Adult</em> unlocks 16 &amp; 32 pairs; <em>4 All</em> unlocks every size.
+                  <em> Starter</em> unlocks 4 &amp; 8 pairs; <em>Master</em> unlocks 16 &amp; 32 pairs; <em>4 All</em> unlocks every size.
                   You can change your mode anytime in Profile.
                 </span>
               </p>

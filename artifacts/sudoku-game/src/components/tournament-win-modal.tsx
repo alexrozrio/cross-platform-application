@@ -110,11 +110,11 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
             <X className="h-4 w-4" />
           </button>
 
-          <div className="tournament-win-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 text-center sm:p-6 sm:space-y-5">
+          <div className="tournament-win-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 text-center sm:p-6 sm:space-y-5">
 
             {/* Big medal */}
             <div className="flex justify-center">
-              <span className="text-6xl sm:text-8xl leading-none drop-shadow-lg select-none" role="img" aria-label={cfg.label}>
+              <span className="text-5xl sm:text-8xl leading-none drop-shadow-lg select-none" role="img" aria-label={cfg.label}>
                 {cfg.emoji}
               </span>
             </div>
@@ -131,14 +131,14 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
             </div>
 
             {/* Place badge */}
-            <div className={`inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border-2 font-bold text-base sm:text-lg ${cfg.color} ${cfg.bg} ${cfg.border}`}>
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border-2 font-bold text-base sm:px-4 sm:py-2 sm:text-lg ${cfg.color} ${cfg.bg} ${cfg.border}`}>
               <span>{cfg.emoji}</span>
               <span>{cfg.label}</span>
             </div>
 
             {/* Gems row */}
             {gems > 0 && (
-              <div className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 px-4 py-2.5 sm:px-5 sm:py-3">
+              <div className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 px-4 py-2 sm:px-5 sm:py-3">
                 <Gem className="w-5 h-5 text-cyan-500 shrink-0" />
                 <span className="text-sm sm:text-base font-bold text-cyan-700 dark:text-cyan-300">
                   +{gems} gems awarded!
@@ -153,9 +153,9 @@ export function TournamentWinModal({ badges, onDismiss, nonBlocking = false }: P
           </div>
 
           {/* Actions */}
-          <div className="tournament-win-actions shrink-0 border-t border-border/60 px-4 pb-4 pt-3 space-y-2 text-center sm:px-6 sm:pb-6">
+          <div className="tournament-win-actions shrink-0 border-t border-border/60 px-4 pb-3 pt-2 space-y-2 text-center sm:px-6 sm:pb-6">
             <Button
-              className="w-full text-base font-bold py-4 sm:py-5 gap-2"
+              className="w-full text-base font-bold py-3 sm:py-5 gap-2"
               onClick={() => onDismiss(badge.id)}
             >
               Claim your glory! 🎊

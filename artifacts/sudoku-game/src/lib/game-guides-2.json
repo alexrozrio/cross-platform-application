@@ -153,7 +153,7 @@
         "Type the highlighted prompt before the timer runs out",
         [
           "Typing Rush shows one word or sentence at a time and compares your input against it as you type. A prompt completes automatically the moment your text matches exactly, then the next prompt appears while the countdown keeps running.",
-          "Prompts and timers scale with the level: Easy gives 12 short words in 90 seconds, Medium 14 longer words in 2 minutes, Hard 10 short sentences in 3 minutes, and Expert 10 long sentences in 4 minutes. Easy and Medium suit Kids mode; Hard and Expert are the Adult levels."
+          "Prompts and timers scale with the level: Easy gives 12 short words in 90 seconds, Medium 14 longer words in 2 minutes, Hard 10 short sentences in 3 minutes, and Expert 10 long sentences in 4 minutes. Easy and Medium suit Starter mode; Hard and Expert are the Master levels."
         ]
       ],
       [

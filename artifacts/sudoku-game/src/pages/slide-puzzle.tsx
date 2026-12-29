@@ -615,7 +615,7 @@ export default function SlidePuzzlePage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Pick a board that fits</h3>
-                  <p className="mt-1">2×2 and 3×3 are quick warm-ups for Kids mode. 4×4 and 5×5 are genuine challenges for Adult mode — the 5×5 can take a while, so patience pays off.</p>
+                  <p className="mt-1">2×2 and 3×3 are quick warm-ups for Starter mode. 4×4 and 5×5 are genuine challenges for Master mode — the 5×5 can take a while, so patience pays off.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>

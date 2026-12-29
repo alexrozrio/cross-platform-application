@@ -660,7 +660,7 @@ export default function MahjongPage() {
             const option = MAHJONG_LEVELS[level];
             const active = level === game.level;
             return <button key={level} type="button" onClick={() => startGame(level)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30" : "border-border hover:border-emerald-300 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20"}`}>
-              <span className="block text-sm font-bold">{option.label}{option.mode === "baby" ? " · Kids" : " · Adult"}{active ? " · Current" : ""}</span>
+              <span className="block text-sm font-bold">{option.label}{option.mode === "baby" ? " · Starter" : " · Master"}{active ? " · Current" : ""}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{option.detail}</span>
             </button>;
           })}
@@ -722,7 +722,7 @@ export default function MahjongPage() {
                 const option = MAHJONG_LEVELS[level];
                 return <button key={level} onClick={() => startGame(level)} className="group flex min-h-[72px] sm:min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50 p-2 text-center shadow-sm sm:p-3 transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md active:scale-[0.98] dark:border-emerald-800/60 dark:from-emerald-950/45 dark:to-teal-950/40">
                   <span className="grid h-8 w-8 place-items-center sm:h-9 sm:w-9 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500/20"><LevelTierIcon label={option.label} /></span>
-                  <span className="text-sm font-bold leading-tight">{option.label}{option.mode === "baby" ? " · Kids" : " · Adult"}</span>
+                  <span className="text-sm font-bold leading-tight">{option.label}{option.mode === "baby" ? " · Starter" : " · Master"}</span>
                   <span className="text-[10px] leading-tight text-muted-foreground">{option.detail}</span>
                 </button>;
               })}
@@ -862,7 +862,7 @@ export default function MahjongPage() {
           <div className="rounded-2xl border bg-card p-4 shadow-sm">
             <h2 className="text-sm font-bold">Current game</h2>
             <div className="mt-3 space-y-2 text-sm">
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Level</span><span className="font-semibold">{config.label}{config.mode === "baby" ? " · Kids" : " · Adult"}</span></div>
+              <div className="flex items-center justify-between"><span className="text-muted-foreground">Level</span><span className="font-semibold">{config.label}{config.mode === "baby" ? " · Starter" : " · Master"}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Layout</span><span className="font-semibold">{config.detail}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Par time</span><span className="font-semibold">{fmt(config.parSeconds)}</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Hints left</span><span className="font-semibold">{Math.max(0, config.hints - game.hintsUsed)}</span></div>

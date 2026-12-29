@@ -595,7 +595,7 @@ export default function JumblePage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-cyan-500 bg-cyan-50 dark:bg-cyan-950/30" : "border-border hover:border-cyan-300 hover:bg-cyan-50/60 dark:hover:bg-cyan-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.questions} words · {level.mode === "baby" ? "Kids" : "Adult"}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.questions} words · {level.mode === "baby" ? "Starter" : "Master"}</span>
             </button>;
           })}
         </div>

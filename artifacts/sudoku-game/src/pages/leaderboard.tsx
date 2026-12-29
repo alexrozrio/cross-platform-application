@@ -730,8 +730,8 @@ function PointsGuide() {
                     <div key={row.game} className="rounded-lg border border-border bg-background/80 px-3 py-2.5">
                       <p className="text-xs font-semibold text-foreground">{row.game}</p>
                       <dl className="mt-1.5 space-y-1 text-[11px] text-muted-foreground">
-                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-green-700">Kids</dt><dd>{row.kids}</dd></div>
-                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-blue-700">Adult</dt><dd>{row.adult}</dd></div>
+                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-green-700">Starter</dt><dd>{row.kids}</dd></div>
+                        <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-blue-700">Master</dt><dd>{row.adult}</dd></div>
                         <div className="flex gap-2"><dt className="w-14 shrink-0 font-semibold text-violet-700">All modes</dt><dd>{row.all}</dd></div>
                       </dl>
                     </div>
@@ -741,8 +741,8 @@ function PointsGuide() {
                   <div className="min-w-[420px]">
                     <div className="grid grid-cols-4 bg-muted/50 text-[11px] font-semibold text-muted-foreground px-3 py-2">
                       <span>Game</span>
-                      <span className="text-center text-green-700">Kids</span>
-                      <span className="text-center text-blue-700">Adult</span>
+                      <span className="text-center text-green-700">Starter</span>
+                      <span className="text-center text-blue-700">Master</span>
                       <span className="text-center text-violet-700">All modes</span>
                     </div>
                     {gameModeRows.map((row, i) => (
@@ -756,7 +756,7 @@ function PointsGuide() {
                   </div>
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">
-                  Leaderboard scores from all modes appear together — a Kids-mode player and an Adult-mode player can both rank on the same board. Change your mode anytime under Profile → Game Mode.
+                  Leaderboard scores from all modes appear together — a Starter-mode player and an Master-mode player can both rank on the same board. Change your mode anytime under Profile → Game Mode.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -1414,8 +1414,8 @@ function MemoryScoringGuide() {
                 <span className="text-center">Unlocked sizes</span>
               </div>
               {[
-                { mode: "👶 Kids",  sizes: "Easy (2×4) · Medium (4×4)",   cls: "text-green-700" },
-                { mode: "🧑 Adult", sizes: "Hard (8×4) · Expert (8×8)", cls: "text-blue-700"  },
+                { mode: "🌱 Starter",  sizes: "Easy (2×4) · Medium (4×4)",   cls: "text-green-700" },
+                { mode: "🏆 Master", sizes: "Hard (8×4) · Expert (8×8)", cls: "text-blue-700"  },
                 { mode: "🌍 4 All", sizes: "All four boards",             cls: "text-violet-700" },
               ].map((row, i) => (
                 <div
@@ -2138,7 +2138,7 @@ function MahjongScoringGuide() {
               const par = `${Math.floor(config.parSeconds / 60)}:${String(config.parSeconds % 60).padStart(2, "0")}`;
               return (
                 <div key={level} className="rounded-xl border border-border bg-background p-3">
-                  <p className="font-bold">{config.label} · {config.mode === "baby" ? "Kids" : "Adult"}</p>
+                  <p className="font-bold">{config.label} · {config.mode === "baby" ? "Starter" : "Master"}</p>
                   <p className="mt-1 text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
                   <p className="text-xs text-muted-foreground">{config.tileCount} tiles · {config.pairCount} pairs</p>
                   <p className="text-xs text-muted-foreground">Par {par} · {config.hints} hints · {config.gems} 💎</p>
@@ -2238,7 +2238,7 @@ function Game2048ScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 3×3", mode: "Kids", base: 350, par: "10:00", target: 256, gems: 1 }, { level: "Medium · 4×4", mode: "Kids", base: 600, par: "25:00", target: 512, gems: 2 }, { level: "Hard · 5×5", mode: "Adult", base: 1000, par: "45:00", target: 1024, gems: 3 }, { level: "Expert · 6×6", mode: "Adult", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
+            {[{ level: "Easy · 3×3", mode: "Starter", base: 350, par: "10:00", target: 256, gems: 1 }, { level: "Medium · 4×4", mode: "Starter", base: 600, par: "25:00", target: 512, gems: 2 }, { level: "Hard · 5×5", mode: "Master", base: 1000, par: "45:00", target: 1024, gems: 3 }, { level: "Expert · 6×6", mode: "Master", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2318,7 +2318,7 @@ function JumbleScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", words: 5, par: "3:00", gems: 1 }, { level: "Medium", mode: "Kids", words: 8, par: "5:00", gems: 2 }, { level: "Hard", mode: "Adult", words: 10, par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", words: 12, par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", words: 5, par: "3:00", gems: 1 }, { level: "Medium", mode: "Starter", words: 8, par: "5:00", gems: 2 }, { level: "Hard", mode: "Master", words: 10, par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", words: 12, par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2398,7 +2398,7 @@ function SnakeScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", grid: "12×12", foods: 8, par: "3:00", gems: 1 }, { level: "Medium", mode: "Kids", grid: "14×14", foods: 12, par: "5:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "16×16", foods: 16, par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "18×18", foods: 20, par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", grid: "12×12", foods: 8, par: "3:00", gems: 1 }, { level: "Medium", mode: "Starter", grid: "14×14", foods: 12, par: "5:00", gems: 2 }, { level: "Hard", mode: "Master", grid: "16×16", foods: 16, par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", grid: "18×18", foods: 20, par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2478,7 +2478,7 @@ function PipeConnectScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", grid: "4×4", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", grid: "5×5", par: "3:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "6×6", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "7×7", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", grid: "4×4", par: "1:30", gems: 1 }, { level: "Medium", mode: "Starter", grid: "5×5", par: "3:00", gems: 2 }, { level: "Hard", mode: "Master", grid: "6×6", par: "6:00", gems: 3 }, { level: "Expert", mode: "Master", grid: "7×7", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2648,7 +2648,7 @@ function BoxPushScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", grid: "8×8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", grid: "9×9", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "10×10", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "11×11", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", grid: "8×8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", grid: "9×9", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", grid: "10×10", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", grid: "11×11", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2728,7 +2728,7 @@ function LiquidTubeScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2808,7 +2808,7 @@ function BallSortScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", tubes: "5 tubes · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", tubes: "6 tubes · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", tubes: "7 tubes · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", tubes: "8 tubes · 6 colors", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2888,7 +2888,7 @@ function NumberSumsScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "4×4 grid", par: "2:30", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "5×5 grid", par: "5:00", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "6×6 grid", par: "9:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "7×7 grid", par: "15:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", tubes: "4×4 grid", par: "2:30", gems: 1 }, { level: "Medium", mode: "Starter", tubes: "5×5 grid", par: "5:00", gems: 2 }, { level: "Hard", mode: "Master", tubes: "6×6 grid", par: "9:00", gems: 3 }, { level: "Expert", mode: "Master", tubes: "7×7 grid", par: "15:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2968,7 +2968,7 @@ function NonogramScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "5×5 grid", par: "4:00", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "8×8 grid", par: "6:40", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "10×10 grid", par: "10:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "12×12 grid", par: "15:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", tubes: "5×5 grid", par: "4:00", gems: 1 }, { level: "Medium", mode: "Starter", tubes: "8×8 grid", par: "6:40", gems: 2 }, { level: "Hard", mode: "Master", tubes: "10×10 grid", par: "10:00", gems: 3 }, { level: "Expert", mode: "Master", tubes: "12×12 grid", par: "15:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3017,7 +3017,7 @@ function FindNumberScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", tubes: "6×6 · 20 numbers", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", tubes: "7×7 · 30 numbers", par: "2:30", gems: 2 }, { level: "Hard", mode: "Adult", tubes: "9×9 · 50 numbers", par: "5:00", gems: 3 }, { level: "Expert", mode: "Adult", tubes: "10×10 · 100 numbers", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", tubes: "6×6 · 20 numbers", par: "1:30", gems: 1 }, { level: "Medium", mode: "Starter", tubes: "7×7 · 30 numbers", par: "2:30", gems: 2 }, { level: "Hard", mode: "Master", tubes: "9×9 · 50 numbers", par: "5:00", gems: 3 }, { level: "Expert", mode: "Master", tubes: "10×10 · 100 numbers", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3128,7 +3128,7 @@ function SolitaireScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "Draw 1 · unlimited redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "Draw 3 · unlimited redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "Draw 3 · 3 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "Draw 3 · 1 redeal", par: "25:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "Draw 1 · unlimited redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "Draw 3 · unlimited redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "Draw 3 · 3 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "Draw 3 · 1 redeal", par: "25:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3208,7 +3208,7 @@ function SpiderScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "1 suit · 5 stock deals", par: "15:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "2 suits · 5 stock deals", par: "20:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 suits · 5 stock deals", par: "25:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "4 suits · deep tableau · 4 stock deals", par: "30:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "1 suit · 5 stock deals", par: "15:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "2 suits · 5 stock deals", par: "20:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "4 suits · 5 stock deals", par: "25:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "4 suits · deep tableau · 4 stock deals", par: "30:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3288,7 +3288,7 @@ function FreecellScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "6 free cells", par: "15:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 free cells", par: "20:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 free cells", par: "25:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "3 free cells", par: "30:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "6 free cells", par: "15:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "5 free cells", par: "20:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "4 free cells", par: "25:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "3 free cells", par: "30:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3368,7 +3368,7 @@ function PyramidScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3448,7 +3448,7 @@ function TripeaksScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "Unlimited passes", par: "10:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "5 passes", par: "15:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "3 passes", par: "20:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "1 pass", par: "25:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3528,7 +3528,7 @@ function CrescentScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", deal: "6 redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Kids", deal: "5 redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Adult", deal: "4 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Adult", deal: "3 redeals", par: "25:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", deal: "6 redeals", par: "10:00", gems: 1 }, { level: "Medium", mode: "Starter", deal: "5 redeals", par: "15:00", gems: 2 }, { level: "Hard", mode: "Master", deal: "4 redeals", par: "20:00", gems: 3 }, { level: "Expert", mode: "Master", deal: "3 redeals", par: "25:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -3608,7 +3608,7 @@ function ColorLoopsScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", board: "5×5 · 3 pairs", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6×6 · 4 pairs", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7×7 · 5 pairs", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8×8 · 6 pairs", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", board: "5×5 · 3 pairs", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", board: "6×6 · 4 pairs", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", board: "7×7 · 5 pairs", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", board: "8×8 · 6 pairs", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -4557,7 +4557,7 @@ function RingSortScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -4606,7 +4606,7 @@ function BoltSortScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", board: "5 pegs · 3 colors", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", board: "6 pegs · 4 colors", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", board: "7 pegs · 5 colors", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", board: "8 pegs · 6 colors", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -4720,7 +4720,7 @@ function ParkingLotScoringGuide() {
             {Object.values(PARKING_LOT_LEVELS).map((level) => (
               <div key={level.id} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{level.label}</p>
-                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{level.mode === "baby" ? "Kids" : "Adult"} mode</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{level.mode === "baby" ? "Starter" : "Master"} mode</p>
                 <p className="mt-1 text-xs text-muted-foreground">{level.size}×{level.size} · {level.vehicles} vehicles</p>
                 <p className="text-xs text-muted-foreground">Par {Math.floor(level.parSeconds / 60)}:{String(level.parSeconds % 60).padStart(2, "0")}</p>
                 <p className="text-xs text-muted-foreground">{level.gems} 💎</p>
@@ -4798,7 +4798,7 @@ function TrafficJamScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", board: "6×6 · 8 cars", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "7×7 · 10 cars", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "8×8 · 13 cars", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "10×10 · 16 cars", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", board: "6×6 · 8 cars", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", board: "7×7 · 10 cars", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", board: "8×8 · 13 cars", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", board: "10×10 · 16 cars", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -4879,7 +4879,7 @@ function AnimalEscapeScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", board: "5×5 · 8 animals", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", board: "6×6 · 13 animals", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", board: "6×6 · 15 animals", par: "7:00", gems: 3 }, { level: "Expert", mode: "Adult", board: "7×7 · 20 animals", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", board: "5×5 · 8 animals", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", board: "6×6 · 13 animals", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", board: "6×6 · 15 animals", par: "7:00", gems: 3 }, { level: "Expert", mode: "Master", board: "7×7 · 20 animals", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -4959,7 +4959,7 @@ function MathsOperatorScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", questions: "10", par: "2:30", gems: 1 }, { level: "Medium", mode: "Kids", questions: "12", par: "4:00", gems: 2 }, { level: "Hard", mode: "Adult", questions: "15", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", questions: "20", par: "8:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", questions: "10", par: "2:30", gems: 1 }, { level: "Medium", mode: "Starter", questions: "12", par: "4:00", gems: 2 }, { level: "Hard", mode: "Master", questions: "15", par: "6:00", gems: 3 }, { level: "Expert", mode: "Master", questions: "20", par: "8:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -5039,7 +5039,7 @@ function LightConnectScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", grid: "4×4", bulbs: "2 💡", par: "1:30", gems: 1 }, { level: "Medium", mode: "Kids", grid: "5×5", bulbs: "3 💡", par: "3:00", gems: 2 }, { level: "Hard", mode: "Adult", grid: "6×6", bulbs: "4 💡", par: "6:00", gems: 3 }, { level: "Expert", mode: "Adult", grid: "7×7", bulbs: "5 💡", par: "10:00", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", grid: "4×4", bulbs: "2 💡", par: "1:30", gems: 1 }, { level: "Medium", mode: "Starter", grid: "5×5", bulbs: "3 💡", par: "3:00", gems: 2 }, { level: "Hard", mode: "Master", grid: "6×6", bulbs: "4 💡", par: "6:00", gems: 3 }, { level: "Expert", mode: "Master", grid: "7×7", bulbs: "5 💡", par: "10:00", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -5119,7 +5119,7 @@ function AptitudeScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", mode: "Kids", questions: "8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Kids", questions: "10", par: "3:20", gems: 2 }, { level: "Hard", mode: "Adult", questions: "12", par: "5:20", gems: 3 }, { level: "Expert", mode: "Adult", questions: "15", par: "7:40", gems: 5 }].map((item) => (
+            {[{ level: "Easy", mode: "Starter", questions: "8", par: "2:00", gems: 1 }, { level: "Medium", mode: "Starter", questions: "10", par: "3:20", gems: 2 }, { level: "Hard", mode: "Master", questions: "12", par: "5:20", gems: 3 }, { level: "Expert", mode: "Master", questions: "15", par: "7:40", gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
