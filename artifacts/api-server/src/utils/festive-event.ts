@@ -79,6 +79,8 @@ function parseHttpUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   if (trimmed.length === 0 || trimmed.length > 1000) return null;
+  // Same-origin absolute paths (e.g. /festive/frame.webp) are allowed.
+  if (trimmed.startsWith("/")) return trimmed;
   try {
     const url = new URL(trimmed);
     return url.protocol === "https:" || url.protocol === "http:" ? trimmed : null;

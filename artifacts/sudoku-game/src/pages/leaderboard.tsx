@@ -5408,7 +5408,7 @@ function FestiveBoard({ myProfileId }: { myProfileId?: number }) {
         aria-hidden
         className={`pointer-events-none absolute inset-0 -z-10 rounded-3xl ${
           bgUrl
-            ? "bg-cover bg-center opacity-30"
+            ? "bg-cover bg-center opacity-45"
             : "bg-gradient-to-br from-fuchsia-200/60 via-rose-100/50 to-amber-200/60 dark:from-fuchsia-950/60 dark:via-rose-950/40 dark:to-amber-950/50"
         }`}
         style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined}
@@ -5443,17 +5443,23 @@ function FestiveBoard({ myProfileId }: { myProfileId?: number }) {
         )}
       </div>
 
-      {/* Board with optional decorative frame */}
-      <div className="relative">
-        {frameUrl && (
-          <img
-            src={frameUrl}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+16px)] w-[calc(100%+16px)] object-fill"
-          />
-        )}
-        <Card className="shadow-md border-fuchsia-300 dark:border-fuchsia-800">
+      {/* Board with optional decorative frame (CSS border-image: only the
+          image edges render as the border, so any rectangular festive image
+          works and the centre never covers the list) */}
+      <div
+        className="relative"
+        style={
+          frameUrl
+            ? {
+                borderImage: `url("${frameUrl}") 15% / 24px stretch`,
+                borderWidth: 24,
+                borderStyle: "solid",
+                borderColor: "transparent",
+              }
+            : undefined
+        }
+      >
+        <Card className="shadow-md border-fuchsia-300 dark:border-fuchsia-800 bg-card/70 backdrop-blur-[2px]">
           <CardHeader className="bg-card pb-4 border-b">
             <CardTitle className="text-lg flex items-center gap-2">
               <PartyPopper className="w-5 h-5 text-fuchsia-500" />

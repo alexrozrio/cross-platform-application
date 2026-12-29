@@ -857,12 +857,12 @@ export default function Admin() {
                   onChange={(e) => setFestiveFrameUrl(e.target.value)}
                   placeholder="https://…/diwali-frame.png"
                 />
-                {festiveFrameUrl.trim().startsWith("http") && (
+                {/^https?:\/\/|^\//.test(festiveFrameUrl.trim()) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={festiveFrameUrl.trim()} alt="Frame preview" className="h-16 rounded-lg border object-cover" />
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Decorative frame overlaid around the leaderboard card. A wide image with a transparent center works best.
+                  Decorative border around the leaderboard card — the image's edges are used as the frame, so any rectangular festive image works (transparent center not required). e.g. /festive/pongal-border-overlay.webp
                 </p>
               </div>
 
@@ -874,12 +874,12 @@ export default function Admin() {
                   onChange={(e) => setFestiveBgUrl(e.target.value)}
                   placeholder="https://…/festive-bg.jpg"
                 />
-                {festiveBgUrl.trim().startsWith("http") && (
+                {/^https?:\/\/|^\//.test(festiveBgUrl.trim()) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={festiveBgUrl.trim()} alt="Background preview" className="h-16 rounded-lg border object-cover" />
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Subtle backdrop behind the festive leaderboard on the leaderboard screen.
+                  Backdrop shown behind the festive leaderboard card and banner. e.g. /festive/pongal-background.webp
                 </p>
               </div>
 
