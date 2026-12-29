@@ -5403,13 +5403,16 @@ function FestiveBoard({ myProfileId }: { myProfileId?: number }) {
 
   return (
     <div className="relative space-y-5">
-      {bgUrl && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 rounded-3xl bg-cover bg-center opacity-30"
-          style={{ backgroundImage: `url(${bgUrl})` }}
-        />
-      )}
+      {/* Custom background image, or a default festive gradient */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 -z-10 rounded-3xl ${
+          bgUrl
+            ? "bg-cover bg-center opacity-30"
+            : "bg-gradient-to-br from-fuchsia-200/60 via-rose-100/50 to-amber-200/60 dark:from-fuchsia-950/60 dark:via-rose-950/40 dark:to-amber-950/50"
+        }`}
+        style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined}
+      />
 
       {/* Event banner */}
       <div className="relative overflow-hidden rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-fuchsia-50 via-rose-50 to-amber-50 px-4 py-4 text-center dark:border-fuchsia-900 dark:from-fuchsia-950/60 dark:via-rose-950/40 dark:to-amber-950/40">
@@ -5450,7 +5453,7 @@ function FestiveBoard({ myProfileId }: { myProfileId?: number }) {
             className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+16px)] w-[calc(100%+16px)] object-fill"
           />
         )}
-        <Card className={`shadow-md ${frameUrl ? "border-fuchsia-300 dark:border-fuchsia-800" : "border-primary/10"}`}>
+        <Card className="shadow-md border-fuchsia-300 dark:border-fuchsia-800">
           <CardHeader className="bg-card pb-4 border-b">
             <CardTitle className="text-lg flex items-center gap-2">
               <PartyPopper className="w-5 h-5 text-fuchsia-500" />

@@ -105,6 +105,8 @@ import {
   Keyboard,
   Bell,
   ShieldCheck,
+  Mail,
+  Newspaper,
 } from "lucide-react";
 import { Snake } from "@/components/snake-icon";
 import { PipeConnect } from "@/components/pipe-connect-icon";
@@ -938,6 +940,8 @@ const profileSchema = z.object({
   username: z.string().min(2, "At least 2 characters").max(30),
   soundEnabled: z.boolean().default(true),
   showTimer: z.boolean().default(true),
+  emailGameUpdates: z.boolean().default(true),
+  emailAppUpdates: z.boolean().default(true),
   adFree: z.boolean().default(false),
   gameMode: z.enum(["children", "adult", "4all"]).default("4all"),
 });
@@ -4326,12 +4330,14 @@ export default function Profile() {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { username: "", soundEnabled: true, showTimer: true, adFree: false, gameMode: "4all" },
+    defaultValues: { username: "", soundEnabled: true, showTimer: true, emailGameUpdates: true, emailAppUpdates: true, adFree: false, gameMode: "4all" },
     values: profile
       ? {
           username: profile.username,
           soundEnabled: profile.soundEnabled ?? true,
           showTimer: profile.showTimer ?? true,
+          emailGameUpdates: profile.emailGameUpdates ?? true,
+          emailAppUpdates: profile.emailAppUpdates ?? true,
           adFree: profile.adFree ?? false,
           gameMode: (profile.gameMode ?? "4all") as "children" | "adult" | "4all",
         }
@@ -4563,6 +4569,38 @@ export default function Profile() {
                         <div>
                         <FormLabel className="text-base">Show Timer</FormLabel>
                         <FormDescription>Display elapsed time during gameplay.</FormDescription>
+                        </div>
+                      </div>
+                      <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emailGameUpdates"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-4">
+                      <div className="flex items-center gap-3">
+                        <Mail className="w-4 h-4 text-muted-foreground" />
+                        <div>
+                          <FormLabel className="text-base">Game Emails</FormLabel>
+                          <FormDescription>Challenge invites and game-related emails.</FormDescription>
+                        </div>
+                      </div>
+                      <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emailAppUpdates"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-4">
+                      <div className="flex items-center gap-3">
+                        <Newspaper className="w-4 h-4 text-muted-foreground" />
+                        <div>
+                          <FormLabel className="text-base">App Emails</FormLabel>
+                          <FormDescription>News, announcements and other app updates.</FormDescription>
                         </div>
                       </div>
                       <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>

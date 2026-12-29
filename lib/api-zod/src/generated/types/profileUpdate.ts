@@ -26,5 +26,9 @@ export interface ProfileUpdate {
   soundEnabled?: boolean;
   /** Whether ads are disabled for this profile (paid ad-free tier) */
   adFree?: boolean;
+  /** Whether this profile receives game-related emails (challenges, results) */
+  emailGameUpdates?: boolean;
+  /** Whether this profile receives app-wide emails (news, announcements, broadcasts) */
+  emailAppUpdates?: boolean;
   gameMode?: ProfileUpdateGameMode;
 }

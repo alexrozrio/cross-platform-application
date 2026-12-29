@@ -14,6 +14,7 @@ import {
 import { generateGuestUsername } from "../utils/guest-username";
 import { buildExistingProfileSyncUpdates } from "../utils/profile-sync";
 import { getProfileDefaults } from "../utils/profile-defaults";
+import { syncBroadcastSubscription } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -266,12 +267,21 @@ router.patch("/profiles/:id", async (req, res): Promise<void> => {
   if (parsed.data.showTimer !== undefined) updateData.showTimer = parsed.data.showTimer;
   if (parsed.data.soundEnabled !== undefined) updateData.soundEnabled = parsed.data.soundEnabled;
   if (parsed.data.adFree !== undefined) updateData.adFree = parsed.data.adFree;
+  if (parsed.data.emailGameUpdates !== undefined) updateData.emailGameUpdates = parsed.data.emailGameUpdates;
+  if (parsed.data.emailAppUpdates !== undefined) updateData.emailAppUpdates = parsed.data.emailAppUpdates;
   if (parsed.data.gameMode !== undefined) updateData.gameMode = parsed.data.gameMode;
 
   const [profile] = await db.update(profilesTable).set(updateData).where(eq(profilesTable.id, params.data.id)).returning();
   if (!profile) {
     res.status(404).json({ error: "Profile not found" });
     return;
+  }
+
+  // Keep the Resend broadcast segment in sync with the app-emails preference
+  // so opted-out users stop receiving broadcasts immediately, not just at the
+  // next contact import.
+  if (parsed.data.emailAppUpdates !== undefined) {
+    void syncBroadcastSubscription(params.data.id, parsed.data.emailAppUpdates === true);
   }
 
   res.json(UpdateProfileResponse.parse({ ...profile, createdAt: profile.createdAt.toISOString() }));

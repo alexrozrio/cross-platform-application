@@ -1,5 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
-import { eq, inArray, isNotNull, count } from "drizzle-orm";
+import { eq, and, inArray, isNotNull, count } from "drizzle-orm";
 import { Resend } from "resend";
 import { db, adminSettingsTable, profilesTable, users } from "@workspace/db";
 import { getResendFromAddress } from "../lib/email";
@@ -115,7 +115,11 @@ function sleep(ms: number): Promise<void> {
 
 router.get("/admin/email/status", requireAdmin, async (_req, res): Promise<void> => {
   const [recipientCountRow, segmentId, lastBroadcast, draft] = await Promise.all([
-    db.select({ value: count() }).from(users).where(isNotNull(users.email)),
+    db
+      .select({ value: count() })
+      .from(users)
+      .innerJoin(profilesTable, eq(profilesTable.replitUserId, users.id))
+      .where(and(isNotNull(users.email), eq(profilesTable.emailAppUpdates, true))),
     getSettingValue(EMAIL_SEGMENT_KEY),
     getSettingValue(EMAIL_LAST_BROADCAST_KEY),
     getSettingValue("email_broadcast_draft"),
@@ -172,11 +176,14 @@ router.post("/admin/email/broadcast", requireAdmin, async (req, res): Promise<vo
       await setSettingValue(EMAIL_SEGMENT_KEY, segmentId);
     }
 
-    // 2. Sync registered users into the segment via CSV import.
+    // 2. Sync registered users into the segment via CSV import. Users who
+    // opted out of app emails (profiles.email_app_updates = false) are
+    // excluded so broadcasts only reach subscribers.
     const recipientRows = await db
       .select({ email: users.email, firstName: users.firstName, lastName: users.lastName })
       .from(users)
-      .where(isNotNull(users.email));
+      .innerJoin(profilesTable, eq(profilesTable.replitUserId, users.id))
+      .where(and(isNotNull(users.email), eq(profilesTable.emailAppUpdates, true)));
 
     const seen = new Set<string>();
     const recipients = recipientRows.filter((r) => {

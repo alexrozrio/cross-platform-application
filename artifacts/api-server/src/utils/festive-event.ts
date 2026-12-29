@@ -248,11 +248,14 @@ export async function fetchFestiveTotals(start: Date, end: Date): Promise<Festiv
   }));
 }
 
-export interface FestiveEntry extends FestiveTotal {
+export interface FestiveEntry {
+  profileId: number;
   rank: number;
   username: string;
   avatar: string | null;
   xp: number;
+  totalPoints: number;
+  games: number;
 }
 
 export async function fetchFestiveLeaderboard(event: FestiveEvent, limit = 50): Promise<FestiveEntry[]> {
@@ -273,11 +276,13 @@ export async function fetchFestiveLeaderboard(event: FestiveEvent, limit = 50): 
   return totals.map((t, i) => {
     const p = byId.get(t.profileId);
     return {
-      ...t,
+      profileId: t.profileId,
       rank: i + 1,
       username: p?.username ?? "Player",
       avatar: p?.avatar ?? null,
       xp: p?.xp ?? 0,
+      totalPoints: t.points,
+      games: t.games,
     };
   });
 }

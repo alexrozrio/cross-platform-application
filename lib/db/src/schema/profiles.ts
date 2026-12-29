@@ -16,6 +16,8 @@ export const profilesTable = pgTable("profiles", {
   highlightErrors: boolean("highlight_errors").notNull().default(true),
   showTimer: boolean("show_timer").notNull().default(true),
   soundEnabled: boolean("sound_enabled").notNull().default(true),
+  emailGameUpdates: boolean("email_game_updates").notNull().default(true),
+  emailAppUpdates: boolean("email_app_updates").notNull().default(true),
   adFree: boolean("ad_free").notNull().default(false),
   gameMode: text("game_mode").notNull().default("4all"),
   gems: integer("gems").notNull().default(0),

@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { db, users, profilesTable, challengesTable } from "@workspace/db";
+import { db, users, profilesTable, challengesTable, adminSettingsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
 export const DEFAULT_RESEND_FROM =
@@ -18,7 +18,7 @@ function getResend(): Resend | null {
   return resend;
 }
 
-async function getEmailForProfile(profileId: number): Promise<{ email: string; firstName: string } | null> {
+async function getEmailForProfile(profileId: number): Promise<{ email: string; firstName: string; emailGameUpdates: boolean } | null> {
   const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
   if (!profile) {
     console.log(`[email] profile ${profileId} not found`);
@@ -38,7 +38,46 @@ async function getEmailForProfile(profileId: number): Promise<{ email: string; f
   return {
     email: user.email,
     firstName: user.firstName ?? profile.username ?? "Player",
+    emailGameUpdates: profile.emailGameUpdates !== false,
   };
+}
+
+// Adds or removes the profile's email from the Resend broadcast segment when
+// the app-emails preference changes. Best-effort: failures are logged, never
+// thrown — the next broadcast's contact import re-syncs everyone anyway.
+export async function syncBroadcastSubscription(profileId: number, subscribed: boolean): Promise<void> {
+  try {
+    const client = getResend();
+    if (!client) return;
+
+    const [profile] = await db
+      .select({ replitUserId: profilesTable.replitUserId })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, profileId));
+    if (!profile?.replitUserId) return;
+
+    const [user] = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, profile.replitUserId));
+    const email = user?.email?.trim();
+    if (!email) return;
+
+    const [segRow] = await db
+      .select()
+      .from(adminSettingsTable)
+      .where(eq(adminSettingsTable.key, "email_segment_id"));
+    const segmentId = typeof segRow?.value === "string" ? segRow.value : null;
+    if (!segmentId) return;
+
+    if (subscribed) {
+      await client.contacts.segments.add({ email, segmentId });
+    } else {
+      await client.contacts.segments.remove({ email, segmentId });
+    }
+  } catch (err) {
+    console.warn(`[email] broadcast segment sync failed for profile ${profileId}:`, err);
+  }
 }
 
 export async function sendChallengeNotification({
@@ -65,6 +104,10 @@ export async function sendChallengeNotification({
   const recipient = await getEmailForProfile(challengedProfileId);
   if (!recipient) {
     console.log("[email] no recipient email found — skipping");
+    return;
+  }
+  if (!recipient.emailGameUpdates) {
+    console.log(`[email] profile ${challengedProfileId} opted out of game emails — skipping`);
     return;
   }
 
