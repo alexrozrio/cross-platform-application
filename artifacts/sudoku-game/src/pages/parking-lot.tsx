@@ -200,6 +200,7 @@ export default function ParkingLotPage() {
     setRunFinished(true);
     setSelectedVehicle(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
@@ -613,11 +614,14 @@ export default function ParkingLotPage() {
           <Star className="h-[62%] w-[62%] fill-current" />
         </span>
       </>}
-      <span className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden rounded-[16%]">
+      {/* Clip to the full cell footprint (the -2% cancels the body's 2% inset)
+          so stretched vehicles are not trimmed, while still bounding them to
+          their exact cells. */}
+      <span className="pointer-events-none absolute -inset-[2%] grid place-items-center overflow-hidden rounded-[16%]">
         <span
           className="leading-none"
           style={{
-            fontSize: fontSize ?? `calc(${96 / game!.state.size}cqw)`,
+            fontSize: fontSize ?? `calc(${88 / game!.state.size}cqw)`,
             transform: `translateZ(0) ${stretch}`,
             transformOrigin: "center",
             filter: isTarget

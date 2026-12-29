@@ -244,6 +244,7 @@ export default function BallSortPage() {
     setRunFinished(true);
     setSelectedTube(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

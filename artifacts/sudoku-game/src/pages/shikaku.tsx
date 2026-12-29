@@ -205,6 +205,7 @@ export default function ShikakuPage() {
     setRunFinished(true);
     setDrag(null); dragRef.current = null;
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

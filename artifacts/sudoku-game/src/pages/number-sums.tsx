@@ -175,6 +175,7 @@ export default function NumberSumsPage() {
     setRunFinished(true);
     setHintCell(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

@@ -201,6 +201,7 @@ export default function ColorFillPage() {
     setRunFinished(true);
     setSelectedRegion(null); strokeRef.current = null;
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

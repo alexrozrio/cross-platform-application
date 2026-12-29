@@ -346,6 +346,7 @@ export default function SnakePage() {
     setGame(updated);
     setRunFinished(true);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

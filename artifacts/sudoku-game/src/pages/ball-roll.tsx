@@ -267,6 +267,7 @@ export default function BallRollPage() {
     setRolling(false);
     if (rollRafRef.current) { cancelAnimationFrame(rollRafRef.current); rollRafRef.current = null; }
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

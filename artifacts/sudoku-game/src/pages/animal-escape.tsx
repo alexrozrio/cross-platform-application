@@ -225,6 +225,7 @@ export default function AnimalEscapePage() {
     setRunFinished(true);
     setSelectedPiece(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

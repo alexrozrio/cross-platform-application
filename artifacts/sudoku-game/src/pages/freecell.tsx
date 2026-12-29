@@ -129,7 +129,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
           : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
       } ${selected ? "-translate-y-1 ring-2 ring-amber-400 shadow-lg" : ""} ${hinted ? "ring-2 ring-amber-300 animate-pulse" : ""} ${dimmed ? "opacity-60" : ""}`}
-      style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
+      style={{ width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)" }}
     >
       {!faceDown && (
         <>
@@ -158,7 +158,7 @@ function CardSlot({ children, label, onClick, active = false }: { children?: Rea
       className={`grid shrink-0 place-items-center rounded-[4px] border-2 border-dashed transition ${
         active ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30" : "border-slate-400/40 bg-slate-700/30"
       }`}
-      style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
+      style={{ width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)" }}
     >
       {children}
     </button>
@@ -261,6 +261,7 @@ export default function FreecellPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
@@ -894,7 +895,7 @@ export default function FreecellPage() {
               {state && cfg ? (
                 <div className="mx-auto w-full" style={{ maxWidth: "calc(8 * var(--card-w) + 7 * 10px + 24px)", containerType: "inline-size" }}>
                   {/* Top row: free cells | foundations — sized smaller so 10 slots fit the board width */}
-                  <div className="mb-3 flex items-start justify-between gap-1.5 sm:gap-2" style={{ "--card-w": state.freeCells.length > 4 ? "clamp(16px, calc((100cqw - 3.375rem) / 10), 54px)" : "clamp(18px, min(7.6vw, 7dvh), 54px)" } as React.CSSProperties}>
+                  <div className="freecell-top-row mb-3 flex items-start justify-between gap-1.5 sm:gap-2" style={{ "--card-w": state.freeCells.length > 4 ? "clamp(16px, calc((100cqw - 3.375rem) / 10), 54px)" : "clamp(18px, min(7.6vw, 7dvh), 54px)" } as React.CSSProperties}>
                     <div className="flex items-start gap-1.5 sm:gap-2" aria-label={`${state.freeCells.filter((c) => c === null).length} of ${cfg.freeCells} free cells empty`}>
                       {state.freeCells.map((card, cell) => {
                         const selHere = selection?.kind === "freecell" && selection.cell === cell;

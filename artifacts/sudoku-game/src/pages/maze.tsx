@@ -285,6 +285,7 @@ export default function MazePage() {
     setRunFinished(true);
     setPaused(false);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3000);
       sounds.complete();
     } else {

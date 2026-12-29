@@ -277,6 +277,7 @@ export default function RingSortPage() {
     setRunFinished(true);
     setSelectedPeg(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

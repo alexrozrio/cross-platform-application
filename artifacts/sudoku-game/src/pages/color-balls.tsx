@@ -355,6 +355,7 @@ export default function ColorBallsPage() {
     setRunFinished(true);
     setHintCells([]);
     if (effectiveWon) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

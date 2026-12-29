@@ -249,6 +249,7 @@ export default function CrescentPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

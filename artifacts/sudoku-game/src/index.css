@@ -2122,6 +2122,13 @@ button, [role="button"] {
   background: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
 }
 
+/* FreeCell top row (free cells + foundations): taller cards on phones */
+@media (max-width: 639px) {
+  .freecell-top-row {
+    --card-ar: 5 / 8;
+  }
+}
+
 /* Tripeaks board card width — compact on small screens, larger on laptop */
 /* FreeCell: 8 tableau columns (6px gaps) must fit inside page+felt padding */
 .freecell-board {
@@ -2140,6 +2147,14 @@ button, [role="button"] {
 .tripeaks-board {
   --card-w: clamp(22px, min(calc(10vw - 12.8px), 9dvh), 60px);
   --peak-pitch: 0.62;
+}
+/* Phones: taller cards (5:8 → 1.6×w) — row pitch unchanged so the same
+   strip of each covered card stays visible */
+@media (max-width: 639px) {
+  .tripeaks-board {
+    --card-ar: 5 / 8;
+    --card-h: 1.6;
+  }
 }
 /* 640–1023px: page px-6 + felt p-4 → 80px horizontal chrome */
 @media (min-width: 640px) and (max-width: 1023px) {

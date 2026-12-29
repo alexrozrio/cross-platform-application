@@ -111,7 +111,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`relative aspect-[1/1.6] shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 sm:aspect-[5/7.5] ${
+      className={`relative aspect-[5/9] shrink-0 select-none rounded-[4px] border text-left transition-all duration-100 sm:aspect-[5/8] ${
         faceDown
           ? "border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)] shadow-sm"
           : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
@@ -142,7 +142,7 @@ function CardSlot({ children, label, onClick, active = false }: { children?: Rea
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`grid aspect-[1/1.6] shrink-0 place-items-center rounded-[4px] border-2 border-dashed transition sm:aspect-[5/7.5] ${
+      className={`grid aspect-[5/9] shrink-0 place-items-center rounded-[4px] border-2 border-dashed transition sm:aspect-[5/8] ${
         active ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30" : "border-slate-400/40 bg-slate-700/30"
       }`}
       style={{ width: "var(--card-w)" }}
@@ -255,6 +255,7 @@ export default function SpiderPage() {
     setSelection(null);
     setHintFlash(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
@@ -300,8 +301,9 @@ export default function SpiderPage() {
       return;
     }
     const cardW = parseFloat(getComputedStyle(board).getPropertyValue("--card-w")) || 52;
-    const cardH = cardW * (window.matchMedia("(min-width: 640px)").matches ? 1.5 : 1.6);
-    const step = cardW * 0.38; // net vertical offset between stacked cards
+    const isSm = window.matchMedia("(min-width: 640px)").matches;
+    const cardH = cardW * (isSm ? 1.6 : 1.8);
+    const step = cardW * (isSm ? 0.58 : 0.78); // net vertical offset between stacked cards (card height minus 1.02 overlap)
     const ghosts: RunGhost[] = [];
     let delay = 0;
     runs.forEach((run, runIdx) => {

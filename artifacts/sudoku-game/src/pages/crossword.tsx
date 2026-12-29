@@ -320,6 +320,7 @@ export default function CrosswordPage() {
     setRunFinished(true);
     setHintCells([]);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

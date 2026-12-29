@@ -228,6 +228,7 @@ export default function TrafficJamPage() {
     setRunFinished(true);
     setSelectedCar(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {

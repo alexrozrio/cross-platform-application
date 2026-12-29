@@ -117,7 +117,7 @@ function PlayingCard({ card, faceDown = false, selected = false, hinted = false,
             ? `bg-slate-200 shadow-sm ${red ? "text-red-400" : "text-slate-500"}`
             : `bg-white shadow-sm ${red ? "text-red-600" : "text-slate-800"}`
       } ${selected ? "-translate-y-1 ring-2 ring-emerald-400 shadow-lg z-10" : ""} ${hinted ? "ring-2 ring-emerald-300 animate-pulse z-10" : ""} ${dimmed === true ? "brightness-[0.72] saturate-[0.85]" : ""} ${dimmed === "soft" ? "brightness-[0.85]" : ""}`}
-      style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
+      style={{ width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)" }}
     >
       {!faceDown && (
         <>
@@ -146,7 +146,7 @@ function CardSlot({ children, label, onClick, active = false }: { children?: Rea
       className={`grid shrink-0 place-items-center rounded-[4px] border-2 border-dashed transition ${
         active ? "border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30" : "border-slate-400/40 bg-slate-700/30"
       }`}
-      style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
+      style={{ width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)" }}
     >
       {children}
     </button>
@@ -250,6 +250,7 @@ export default function TripeaksPage() {
     setHintFlash(null);
     setDeniedIdx(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
@@ -784,7 +785,7 @@ export default function TripeaksPage() {
                       disabled={state.won || paused || (state.stock.length === 0 && state.waste.length === 0)}
                       aria-label={state.stock.length > 0 ? `Stock — ${state.stock.length} cards left, click to draw` : `Recycle waste — ${state.passesLeft === -1 ? "unlimited" : state.passesLeft} passes left`}
                       className="relative grid place-items-center rounded-[4px] border-2 border-dashed border-slate-400/40 bg-slate-700/30 transition hover:border-emerald-400/70 disabled:opacity-50"
-                      style={{ width: "var(--card-w)", aspectRatio: "5 / 7" }}
+                      style={{ width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)" }}
                     >
                       {state.stock.length > 0 ? (
                         <div className="absolute inset-0 rounded-[4px] border border-slate-500/60 bg-[repeating-linear-gradient(45deg,#1e3a8a_0_3px,#1d4ed8_3px_6px)]" />
@@ -835,7 +836,7 @@ export default function TripeaksPage() {
                     style={{
                       width: "calc(10 * (var(--card-w) + 6px))",
                       // 4 rows: 3 row pitches + one card height (5:7 → 1.4×w)
-                      height: "calc(3 * (var(--card-w) * var(--peak-pitch) + 3px) + var(--card-w) * 1.4)",
+                      height: "calc(3 * (var(--card-w) * var(--peak-pitch) + 3px) + var(--card-w) * var(--card-h, 1.4))",
                     }}
                   >
                     {TRIPEAKS_ROWS.map((row, ri) =>
@@ -852,7 +853,7 @@ export default function TripeaksPage() {
                             <div
                               key={index}
                               className="absolute rounded-[4px] border border-dashed border-white/15 bg-white/5"
-                              style={{ ...pos, width: "var(--card-w)", aspectRatio: "5 / 7", opacity: 0.35 }}
+                              style={{ ...pos, width: "var(--card-w)", aspectRatio: "var(--card-ar, 5 / 7)", opacity: 0.35 }}
                               aria-hidden="true"
                             />
                           );

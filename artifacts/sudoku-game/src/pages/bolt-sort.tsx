@@ -166,6 +166,7 @@ export default function BoltSortPage() {
     setRunFinished(true);
     setSelectedPeg(null);
     if (won) {
+      setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3200);
       sounds.complete();
     } else {
