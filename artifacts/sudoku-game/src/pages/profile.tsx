@@ -1244,7 +1244,7 @@ function Game2048StatsPanel({ profileId }: { profileId: number | null }) {
       <Card className="overflow-hidden border-orange-200/60 dark:border-orange-800/40">
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Trophy className="h-4 w-4 text-orange-600" />Best tile by board</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {(Object.keys(GAME_2048_LEVELS) as (keyof typeof GAME_2048_LEVELS)[]).map((difficulty) => <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{GAME_2048_LEVELS[difficulty].label} · {GAME_2048_LEVELS[difficulty].size}×{GAME_2048_LEVELS[difficulty].size} · {GAME_2048_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono font-bold text-orange-700 dark:text-orange-300">{stats.bestTiles[difficulty] ?? "—"}</span></div>)}
+          {(Object.keys(GAME_2048_LEVELS) as (keyof typeof GAME_2048_LEVELS)[]).map((difficulty) => <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{GAME_2048_LEVELS[difficulty].label} · {GAME_2048_LEVELS[difficulty].size}×{GAME_2048_LEVELS[difficulty].size} · {GAME_2048_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono font-bold text-orange-700 dark:text-orange-300">{stats.bestTiles[difficulty] ?? "—"}</span></div>)}
         </CardContent>
       </Card>
 
@@ -1315,7 +1315,7 @@ function JumbleStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(JUMBLE_LEVELS) as (keyof typeof JUMBLE_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestAcc = stats.bestAccuracy[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{JUMBLE_LEVELS[difficulty].label} · {JUMBLE_LEVELS[difficulty].questions} words · {JUMBLE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">{bestTime != null ? format(bestTime) : "—"}{bestAcc != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAcc * 100)}%</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{JUMBLE_LEVELS[difficulty].label} · {JUMBLE_LEVELS[difficulty].questions} words · {JUMBLE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">{bestTime != null ? format(bestTime) : "—"}{bestAcc != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAcc * 100)}%</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -1386,7 +1386,7 @@ function SnakeStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(SNAKE_LEVELS) as (keyof typeof SNAKE_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestFood = stats.bestFoods[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{SNAKE_LEVELS[difficulty].label} · {SNAKE_LEVELS[difficulty].gridSize}×{SNAKE_LEVELS[difficulty].gridSize} · endless apples · {SNAKE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-green-700 dark:text-green-300">{bestTime != null ? format(bestTime) : "—"}{bestFood != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestFood} apples</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{SNAKE_LEVELS[difficulty].label} · {SNAKE_LEVELS[difficulty].gridSize}×{SNAKE_LEVELS[difficulty].gridSize} · endless apples · {SNAKE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-green-700 dark:text-green-300">{bestTime != null ? format(bestTime) : "—"}{bestFood != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestFood} apples</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -1459,7 +1459,7 @@ function PipeConnectStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(PIPE_CONNECT_LEVELS) as (keyof typeof PIPE_CONNECT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PIPE_CONNECT_LEVELS[difficulty].label} · {PIPE_CONNECT_LEVELS[difficulty].size}×{PIPE_CONNECT_LEVELS[difficulty].size} · {PIPE_CONNECT_LEVELS[difficulty].pairs} flow{PIPE_CONNECT_LEVELS[difficulty].pairs > 1 ? "s" : ""} · {PIPE_CONNECT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PIPE_CONNECT_LEVELS[difficulty].label} · {PIPE_CONNECT_LEVELS[difficulty].size}×{PIPE_CONNECT_LEVELS[difficulty].size} · {PIPE_CONNECT_LEVELS[difficulty].pairs} flow{PIPE_CONNECT_LEVELS[difficulty].pairs > 1 ? "s" : ""} · {PIPE_CONNECT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -1528,7 +1528,7 @@ function BallRollStatsPanel({ profileId }: { profileId: number | null }) {
         const bestTime = stats.bestTimes[difficulty];
         const bestMove = stats.bestMoves[difficulty];
         const level = BALL_ROLL_LEVELS[difficulty];
-        return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.cols}×{level.rows} maze · {level.mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+        return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.cols}×{level.rows} maze · {level.mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
       })}</CardContent>
     </Card>
     {profileId && <AchievementsCard profileId={profileId} game="ball-roll" />}
@@ -1596,7 +1596,7 @@ function MazeStatsPanel({ profileId }: { profileId: number | null }) {
         const bestTime = stats.bestTimes[difficulty];
         const bestMove = stats.bestMoves[difficulty];
         const level = MAZE_LEVELS[difficulty];
-        return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.size}×{level.size} maze · {level.mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-teal-700 dark:text-teal-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+        return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.size}×{level.size} maze · {level.mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-teal-700 dark:text-teal-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
       })}</CardContent>
     </Card>
     {profileId && <AchievementsCard profileId={profileId} game="maze" />}
@@ -1666,7 +1666,7 @@ function BoxPushStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(BOX_PUSH_LEVELS) as (keyof typeof BOX_PUSH_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BOX_PUSH_LEVELS[difficulty].label} · {BOX_PUSH_LEVELS[difficulty].width}×{BOX_PUSH_LEVELS[difficulty].height} · {BOX_PUSH_LEVELS[difficulty].boxes} boxes · same puzzle · {BOX_PUSH_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-lime-700 dark:text-lime-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BOX_PUSH_LEVELS[difficulty].label} · {BOX_PUSH_LEVELS[difficulty].width}×{BOX_PUSH_LEVELS[difficulty].height} · {BOX_PUSH_LEVELS[difficulty].boxes} boxes · same puzzle · {BOX_PUSH_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-lime-700 dark:text-lime-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -1739,7 +1739,7 @@ function LiquidTubeStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(LIQUID_TUBE_LEVELS) as (keyof typeof LIQUID_TUBE_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{LIQUID_TUBE_LEVELS[difficulty].label} · {LIQUID_TUBE_LEVELS[difficulty].tubes} tubes · {LIQUID_TUBE_LEVELS[difficulty].colors} colors · same puzzle · {LIQUID_TUBE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} pours</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{LIQUID_TUBE_LEVELS[difficulty].label} · {LIQUID_TUBE_LEVELS[difficulty].tubes} tubes · {LIQUID_TUBE_LEVELS[difficulty].colors} colors · same puzzle · {LIQUID_TUBE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} pours</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -1812,7 +1812,7 @@ function BallSortStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(BALL_SORT_LEVELS) as (keyof typeof BALL_SORT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BALL_SORT_LEVELS[difficulty].label} · {BALL_SORT_LEVELS[difficulty].tubes} tubes · {BALL_SORT_LEVELS[difficulty].colors} colors · same puzzle · {BALL_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-pink-700 dark:text-pink-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BALL_SORT_LEVELS[difficulty].label} · {BALL_SORT_LEVELS[difficulty].tubes} tubes · {BALL_SORT_LEVELS[difficulty].colors} colors · same puzzle · {BALL_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-pink-700 dark:text-pink-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -2545,7 +2545,7 @@ function ColorLoopsStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(COLOR_LOOPS_LEVELS) as (keyof typeof COLOR_LOOPS_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{COLOR_LOOPS_LEVELS[difficulty].label} · {COLOR_LOOPS_LEVELS[difficulty].size}×{COLOR_LOOPS_LEVELS[difficulty].size} · {COLOR_LOOPS_LEVELS[difficulty].pairs} pairs · same board · {COLOR_LOOPS_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-rose-700 dark:text-rose-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} strokes</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{COLOR_LOOPS_LEVELS[difficulty].label} · {COLOR_LOOPS_LEVELS[difficulty].size}×{COLOR_LOOPS_LEVELS[difficulty].size} · {COLOR_LOOPS_LEVELS[difficulty].pairs} pairs · same board · {COLOR_LOOPS_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-rose-700 dark:text-rose-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} strokes</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3269,7 +3269,7 @@ function ShikakuStatsPanel({ profileId }: { profileId: number | null }) {
             const level = SHIKAKU_LEVELS_BY_ID[id];
             const bestTime = stats.bestTimes[id];
             const bestMove = stats.bestMoves[id];
-            return <div key={id} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.size}×{level.size} · {level.minRects}–{level.maxRects} rectangles · same board · {level.mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} rects</span> : null}</span></div>;
+            return <div key={id} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{level.label} · {level.size}×{level.size} · {level.minRects}–{level.maxRects} rectangles · same board · {level.mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} rects</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3342,7 +3342,7 @@ function RingSortStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(RING_SORT_LEVELS) as (keyof typeof RING_SORT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{RING_SORT_LEVELS[difficulty].label} · {RING_SORT_LEVELS[difficulty].colors} colors · {RING_SORT_LEVELS[difficulty].pegs} pegs · same board · {RING_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-violet-700 dark:text-violet-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{RING_SORT_LEVELS[difficulty].label} · {RING_SORT_LEVELS[difficulty].colors} colors · {RING_SORT_LEVELS[difficulty].pegs} pegs · same board · {RING_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-violet-700 dark:text-violet-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3415,7 +3415,7 @@ function BoltSortStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(BOLT_SORT_LEVELS) as (keyof typeof BOLT_SORT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BOLT_SORT_LEVELS[difficulty].label} · {BOLT_SORT_LEVELS[difficulty].colors} colors · {BOLT_SORT_LEVELS[difficulty].pegs} pegs · same board · {BOLT_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{BOLT_SORT_LEVELS[difficulty].label} · {BOLT_SORT_LEVELS[difficulty].colors} colors · {BOLT_SORT_LEVELS[difficulty].pegs} pegs · same board · {BOLT_SORT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3488,7 +3488,7 @@ function ParkingLotStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(PARKING_LOT_LEVELS) as (keyof typeof PARKING_LOT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PARKING_LOT_LEVELS[difficulty].label} · {PARKING_LOT_LEVELS[difficulty].size}×{PARKING_LOT_LEVELS[difficulty].size} · {PARKING_LOT_LEVELS[difficulty].vehicles} vehicles · same board · {PARKING_LOT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{PARKING_LOT_LEVELS[difficulty].label} · {PARKING_LOT_LEVELS[difficulty].size}×{PARKING_LOT_LEVELS[difficulty].size} · {PARKING_LOT_LEVELS[difficulty].vehicles} vehicles · same board · {PARKING_LOT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3562,7 +3562,7 @@ function TrafficJamStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(TRAFFIC_JAM_LEVELS) as (keyof typeof TRAFFIC_JAM_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{TRAFFIC_JAM_LEVELS[difficulty].label} · {TRAFFIC_JAM_LEVELS[difficulty].size}×{TRAFFIC_JAM_LEVELS[difficulty].size} · {TRAFFIC_JAM_LEVELS[difficulty].cars} cars · same board · {TRAFFIC_JAM_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-red-700 dark:text-red-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{TRAFFIC_JAM_LEVELS[difficulty].label} · {TRAFFIC_JAM_LEVELS[difficulty].size}×{TRAFFIC_JAM_LEVELS[difficulty].size} · {TRAFFIC_JAM_LEVELS[difficulty].cars} cars · same board · {TRAFFIC_JAM_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-red-700 dark:text-red-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3636,7 +3636,7 @@ function AnimalEscapeStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(ANIMAL_ESCAPE_LEVELS) as (keyof typeof ANIMAL_ESCAPE_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{ANIMAL_ESCAPE_LEVELS[difficulty].label} · {ANIMAL_ESCAPE_LEVELS[difficulty].size}×{ANIMAL_ESCAPE_LEVELS[difficulty].size} · {ANIMAL_ESCAPE_LEVELS[difficulty].animals} animals · same board · {ANIMAL_ESCAPE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{ANIMAL_ESCAPE_LEVELS[difficulty].label} · {ANIMAL_ESCAPE_LEVELS[difficulty].size}×{ANIMAL_ESCAPE_LEVELS[difficulty].size} · {ANIMAL_ESCAPE_LEVELS[difficulty].animals} animals · same board · {ANIMAL_ESCAPE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3709,7 +3709,7 @@ function LightConnectStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(LIGHT_CONNECT_LEVELS) as (keyof typeof LIGHT_CONNECT_LEVELS)[]).map((difficulty) => {
             const bestTime = stats.bestTimes[difficulty];
             const bestMove = stats.bestMoves[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{LIGHT_CONNECT_LEVELS[difficulty].label} · {LIGHT_CONNECT_LEVELS[difficulty].size}×{LIGHT_CONNECT_LEVELS[difficulty].size} · {LIGHT_CONNECT_LEVELS[difficulty].lights} 💡 · {LIGHT_CONNECT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{LIGHT_CONNECT_LEVELS[difficulty].label} · {LIGHT_CONNECT_LEVELS[difficulty].size}×{LIGHT_CONNECT_LEVELS[difficulty].size} · {LIGHT_CONNECT_LEVELS[difficulty].lights} 💡 · {LIGHT_CONNECT_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{bestTime != null ? format(bestTime) : "—"}{bestMove != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{bestMove} moves</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3782,7 +3782,7 @@ function MathsOperatorStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(MATHS_OPERATOR_LEVELS) as (keyof typeof MATHS_OPERATOR_LEVELS)[]).map((difficulty) => {
             const bestScore = history.filter((game) => game.difficulty === difficulty && game.won).reduce((best, game) => Math.max(best, game.score), 0);
             const bestAccuracy = stats.bestAccuracy[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{MATHS_OPERATOR_LEVELS[difficulty].label} · {MATHS_OPERATOR_LEVELS[difficulty].questions} questions · {MATHS_OPERATOR_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-indigo-700 dark:text-indigo-300">{bestScore > 0 ? bestScore.toLocaleString() : "—"}{bestAccuracy != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAccuracy * 100)}% acc</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{MATHS_OPERATOR_LEVELS[difficulty].label} · {MATHS_OPERATOR_LEVELS[difficulty].questions} questions · {MATHS_OPERATOR_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-indigo-700 dark:text-indigo-300">{bestScore > 0 ? bestScore.toLocaleString() : "—"}{bestAccuracy != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAccuracy * 100)}% acc</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -3855,7 +3855,7 @@ function AptitudeStatsPanel({ profileId }: { profileId: number | null }) {
           {(Object.keys(APTITUDE_LEVELS) as (keyof typeof APTITUDE_LEVELS)[]).map((difficulty) => {
             const bestScore = history.filter((game) => game.difficulty === difficulty && game.won).reduce((best, game) => Math.max(best, game.score), 0);
             const bestAccuracy = stats.bestAccuracy[difficulty];
-            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{APTITUDE_LEVELS[difficulty].label} · {APTITUDE_LEVELS[difficulty].questions} questions · {APTITUDE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Master"}</span><span className="font-mono text-sm font-bold text-purple-700 dark:text-purple-300">{bestScore > 0 ? bestScore.toLocaleString() : "—"}{bestAccuracy != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAccuracy * 100)}% acc</span> : null}</span></div>;
+            return <div key={difficulty} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5"><span className="font-medium">{APTITUDE_LEVELS[difficulty].label} · {APTITUDE_LEVELS[difficulty].questions} questions · {APTITUDE_LEVELS[difficulty].mode === "baby" ? "Starter" : "Game Master"}</span><span className="font-mono text-sm font-bold text-purple-700 dark:text-purple-300">{bestScore > 0 ? bestScore.toLocaleString() : "—"}{bestAccuracy != null ? <span className="ml-2 text-xs font-semibold text-muted-foreground">{Math.round(bestAccuracy * 100)}% acc</span> : null}</span></div>;
           })}
         </CardContent>
       </Card>
@@ -4638,7 +4638,7 @@ export default function Profile() {
                           </ToggleGroupItem>
                           <ToggleGroupItem value="adult" className="flex-col h-16 gap-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                             <Dumbbell className="w-4 h-4" />
-                            <span className="text-xs font-semibold">Master</span>
+                            <span className="text-xs font-semibold">Game Master</span>
                             <span className="text-[10px] opacity-70 leading-none">Hard + Expert</span>
                           </ToggleGroupItem>
                         </ToggleGroup>

@@ -607,7 +607,7 @@ export default function SnakePage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-green-500 bg-green-50 dark:bg-green-950/30" : "border-border hover:border-green-300 hover:bg-green-50/60 dark:hover:bg-green-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.gridSize}×{level.gridSize} · {level.mode === "baby" ? "Starter" : "Master"}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.gridSize}×{level.gridSize} · {level.mode === "baby" ? "Starter" : "Game Master"}</span>
             </button>;
           })}
         </div>

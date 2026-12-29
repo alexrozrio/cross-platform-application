@@ -478,7 +478,7 @@ export default function MathsOperatorPage() {
             const active = id === game.difficulty;
             return <button key={id} type="button" onClick={() => startGame(id)} className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left transition ${active ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30" : "border-border hover:border-indigo-300 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/20"}`}>
               <span className="block text-sm font-bold">{level.label}{active ? " · Current" : ""}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{level.questions} questions · {level.mode === "baby" ? "Starter" : "Master"}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{level.questions} questions · {level.mode === "baby" ? "Starter" : "Game Master"}</span>
             </button>;
           })}
         </div>

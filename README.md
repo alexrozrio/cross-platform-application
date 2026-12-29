@@ -1,6 +1,6 @@
 # Play Brain Games . Online
 
-A cross-platform puzzle hub (Sudoku, memory match, and jigsaw) with leaderboards, daily challenges, tournaments, login-streak rewards, and Google sign-in. It runs as a web app and as Capacitor Android/iOS shells.
+A cross-platform puzzle hub (50+ games: Sudoku, memory, jigsaw, word search, solitaire variants, logic puzzles, quizzes, and more) with leaderboards, daily challenges, tournaments, login-streak rewards, and Google sign-in. It runs as a web app and as Capacitor Android/iOS shells.
 
 This repository is a **pnpm TypeScript monorepo**. Edit the UI in `artifacts/sudoku-game` and the API in `artifacts/api-server`. Shared schema and generated API clients live under `lib/`.
 
@@ -102,20 +102,20 @@ Catalog versions for React, Vite, Tailwind, Drizzle, and Zod are pinned in `pnpm
 
 The client (`artifacts/sudoku-game/src/pages`) includes:
 
-- Portal / home, Sudoku play (including offline and bookmark URLs)
-- Memory match, duels, and challenges
-- Jigsaw play, challenges, and invites
-- Daily challenge, leaderboard, profile, themes, stats
-- Guides, about, privacy, terms, account deletion
+- Portal / home and per-game pages (50+ games, each with Easy/Medium/Hard/Expert levels and Starter / Game Master / 4 All mode filtering)
+- Daily challenges, challenges and friend duels, leaderboards, tournaments
+- Profile, stats, achievements, badges, themes, guides, about, legal pages
 
 The API (`artifacts/api-server/src/routes`) covers health, puzzles, games, daily challenges, challenges, leaderboard, profiles, account, stats, badges, achievements, unlocks, tournaments, memory, jigsaw, and invites.
 
-Database tables live under `lib/db/src/schema/`:
+Database tables live under `lib/db/src/schema/` — roughly 55 tables, one file per domain:
 
-- `auth.ts`, `profiles.ts`, `puzzles.ts`, `games.ts`
-- `badges.ts`, `daily-challenges.ts`, `challenges.ts`, `unlocked-items.ts`
-- `memory-games.ts`, `memory-challenge-completions.ts`, `memory-duels.ts`
-- `guest-profile-transfer-codes.ts`, `jigsaw.ts`
+- Core: `auth.ts`, `profiles.ts`, `login-rewards.ts`, `profile-merges.ts`, `admin-settings.ts`
+- Sudoku: `sudoku-puzzles.ts`, `sudoku-games.ts`, `sudoku-daily-challenges.ts`
+- Shared / social: `badges.ts`, `challenges.ts`, `unlocked-items.ts`, `guest-profile-transfer-codes.ts`
+- Memory: `memory-games.ts`, `memory-challenge-completions.ts`, `memory-duels.ts`
+- Jigsaw: `jigsaw.ts`
+- Per-game challenge tables: one `<game>-games.ts` file per game — word-search, minesweeper, slide-puzzle, game-2048, jumble, snake, pipe-connect, ball-roll, maze, maths-operator, aptitude, box-push, liquid-tube, ball-sort, number-sums, nonogram, find-number, solitaire, spider, freecell, pyramid, tripeaks, crescent, color-loops, color-fill, color-balls, tens, crossword, number-search, number-path, color-connect, mastermind, typing-rush, shikaku, ring-sort, bolt-sort, traffic-jam, parking-lot, animal-escape, odd-image, memory-order, mahjong, light-connect, quiz, rubiks
 
 ## Run and operate
 

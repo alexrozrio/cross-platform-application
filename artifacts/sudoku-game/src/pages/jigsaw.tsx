@@ -953,7 +953,7 @@ export default function JigsawPage() {
               <article>
                 <h3 className="font-semibold text-foreground">Choose a comfortable board</h3>
                 <p className="mt-1">
-                  A 2×2 board has 4 pieces, 3×3 has 9, 4×4 has 16, and 5×5 has 25. Starter mode offers 2×2 and 3×3, Master mode offers 4×4 and 5×5, and default 4 All mode offers every size. Smaller boards are a quick way to learn the placement flow; larger boards ask you to compare more details at once.
+                  A 2×2 board has 4 pieces, 3×3 has 9, 4×4 has 16, and 5×5 has 25. Starter mode offers 2×2 and 3×3, Game Master mode offers 4×4 and 5×5, and default 4 All mode offers every size. Smaller boards are a quick way to learn the placement flow; larger boards ask you to compare more details at once.
                 </p>
               </article>
               <article>

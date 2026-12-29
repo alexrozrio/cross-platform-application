@@ -566,7 +566,7 @@ export default function Admin() {
                 value={defaultFieldValue("gameMode")}
                 options={[
                   { value: "children", label: "Starter" },
-                  { value: "adult", label: "Master" },
+                  { value: "adult", label: "Game Master" },
                   { value: "4all", label: "4 All" },
                 ]}
                 onChange={(raw) => setProfileDefault("gameMode", raw)}

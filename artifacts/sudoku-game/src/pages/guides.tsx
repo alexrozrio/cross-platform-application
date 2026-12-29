@@ -572,7 +572,7 @@ export default function Guides() {
         cards={[
           { title: "Guest play", detail: "Start any game immediately. Progress is kept in the browser until you sign in." },
           { title: "Starter mode", detail: "Shows only the smaller boards and easier levels — 3×3–6×6 Sudoku, short Memory boards, Easy–Medium Jigsaw, Word Search, Number Search, Number Path, Color Connect, Typing Rush, Mastermind and Minesweeper, Odd Images and Memory Order Easy–Medium, and Easy–Medium quizzes." },
-          { title: "Master & 4 All", detail: "Master mode offers the larger boards and harder levels; the default 4 All mode shows every size and level for every game." },
+          { title: "Game Master & 4 All", detail: "Game Master mode offers the larger boards and harder levels; the default 4 All mode shows every size and level for every game." },
         ]}
         details="A profile adds saved results, personal bests, game statistics, achievements, avatar themes, and daily streaks. Signing in is always optional — guest play keeps working either way, and the app remembers unfinished rounds so you can pick up where you left off."
         tips="Choose Starter mode if younger players will share the device, or 4 All mode if you want the full range of challenges. You can change the mode any time from your profile."
@@ -636,7 +636,7 @@ export default function Guides() {
         icon={Grid3x3}
         intro={[
           "Sudoku is a logic puzzle built around three repeating constraints: every row, every column, and every box must contain each symbol once. The clues already on the board give you a starting point; the goal is to place the remaining symbols through deduction rather than guessing.",
-          "Choose from five grids — 3×3 Baby, 4×4 Mini, 6×6 Dual, 9×9 Classic, and 16×16 Pro — each with four difficulties from Easy to Expert. Your Game Mode controls which grids are offered: Starter mode has the smaller boards, Master mode the larger ones, and the default 4 All mode has all five. Boards can also use numbers, letters, or themed images.",
+          "Choose from five grids — 3×3 Baby, 4×4 Mini, 6×6 Dual, 9×9 Classic, and 16×16 Pro — each with four difficulties from Easy to Expert. Your Game Mode controls which grids are offered: Starter mode has the smaller boards, Game Master mode the larger ones, and the default 4 All mode has all five. Boards can also use numbers, letters, or themed images.",
         ]}
         cards={[
           { title: "3×3 / 4×4 / 6×6", detail: "Baby, Mini, and Dual grids — fewer symbols to track, ideal for learning the deduction pattern." },
@@ -713,7 +713,7 @@ export default function Guides() {
         themeKey="jigsaw"
         icon={Puzzle}
         intro={[
-          "Choose an image and a board from Easy (2×2) to Expert (5×5). Your Game Mode controls which sizes are offered: Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four sizes. Smaller boards are a good way to learn how the pieces move; larger boards have more pieces to track. Drag a piece into an empty space or tap two pieces to swap them. Each placement or swap uses a move, so look for pieces that clearly belong before moving several around.",
+          "Choose an image and a board from Easy (2×2) to Expert (5×5). Your Game Mode controls which sizes are offered: Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four sizes. Smaller boards are a good way to learn how the pieces move; larger boards have more pieces to track. Drag a piece into an empty space or tap two pieces to swap them. Each placement or swap uses a move, so look for pieces that clearly belong before moving several around.",
         ]}
         cards={[
           { title: "Board sizes", detail: "Easy (2×2) up to Expert (5×5) — your Game Mode controls which sizes are offered." },
@@ -751,7 +751,7 @@ export default function Guides() {
         themeKey="word-search"
         icon={Search}
         intro={[
-          "Words hide in straight lines inside a letter grid. Choose a difficulty and a word theme, then press on a word's first letter and drag to its last letter to reveal it. Easy (6×6, 6 words) and Medium (8×8, 8 words) hide words only left-to-right and top-to-bottom; Hard (12×12, 10 words) adds diagonals; Expert (14×14, 12 words) also includes backwards words. Your Game Mode controls which levels are offered: Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Words hide in straight lines inside a letter grid. Choose a difficulty and a word theme, then press on a word's first letter and drag to its last letter to reveal it. Easy (6×6, 6 words) and Medium (8×8, 8 words) hide words only left-to-right and top-to-bottom; Hard (12×12, 10 words) adds diagonals; Expert (14×14, 12 words) also includes backwards words. Your Game Mode controls which levels are offered: Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={[
           { title: "Easy / Medium", detail: "Shorter words in straight horizontal and vertical lines — a gentle way to learn the drag mechanic." },
@@ -870,7 +870,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "3×3 and 4×4 boards — fewer tiles to track, ideal for learning merge patterns and corner strategy." },
-          { title: "Hard / Expert · Master", detail: "5×5 and 6×6 boards are a marathon — they need a clear lane plan and patience to reach the target tile." },
+          { title: "Hard / Expert · Game Master", detail: "5×5 and 6×6 boards are a marathon — they need a clear lane plan and patience to reach the target tile." },
         ]}
         details="Points reward your highest tile combined with speed and move efficiency — big merges and fast finishes earn more. Completing a game awards XP and gems scaled by the board size. Daily challenges give every player the same starting board each day, and friend challenges compare points head-to-head."
         tips="Keep your largest tiles locked in one corner and build a snake pattern along the edges. Never fill your escape lane — always leave at least one row or column open so you can shuffle tiles back into position. On bigger boards, merge small tiles in the middle rows early so they do not crowd your main line. Try the daily challenge to race the same board as other players."
@@ -908,7 +908,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Short everyday words — great for warming up your anagram eye and building speed." },
-          { title: "Hard / Expert · Master", detail: "Ten to twelve longer words with trickier letter patterns; planning a few letters ahead pays off." },
+          { title: "Hard / Expert · Game Master", detail: "Ten to twelve longer words with trickier letter patterns; planning a few letters ahead pays off." },
         ]}
         details="Points scale with the level base, your accuracy, completion speed, and how few wrong attempts you make — fast, clean rounds earn the most. Completing a round awards XP and gems scaled by level. Daily challenges deal the same word set to every player each day, and friend challenges compare points head-to-head."
         tips="Say the letters out loud or look for common prefixes and suffixes — many jumbles resolve once you spot a likely start. Use the Clear button to rebuild instead of deleting one letter at a time, and don't be afraid to skip a word that won't come; you can retry every skipped word before finishing. Try the daily challenge to race the same word set as other players."
@@ -942,11 +942,11 @@ export default function Guides() {
         icon={Snake}
         intro={[
           "Snake is the classic Nokia arcade game reborn in the browser. Steer the snake across the grid to eat apples for as long as you can — every meal makes it longer — and the run only ends when you hit a wall or your own tail.",
-          "Choose a level — Easy (12×12), Medium (14×14), Hard (16×16), or Expert (18×18). Levels differ only in grid size and speed; apples are unlimited on every level. Easy and Medium suit Starter mode with slower speeds; Hard and Expert are the fast Master challenges. Control it with arrow keys or WASD, swipe on touch screens, or use the on-screen pad.",
+          "Choose a level — Easy (12×12), Medium (14×14), Hard (16×16), or Expert (18×18). Levels differ only in grid size and speed; apples are unlimited on every level. Easy and Medium suit Starter mode with slower speeds; Hard and Expert are the fast Game Master challenges. Control it with arrow keys or WASD, swipe on touch screens, or use the on-screen pad.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Smaller grids and gentler speeds — learn to plan turns early and leave room for the tail." },
-          { title: "Hard / Expert · Master", detail: "Bigger boards at high speed demand constant awareness; every wasted turn costs score." },
+          { title: "Hard / Expert · Game Master", detail: "Bigger boards at high speed demand constant awareness; every wasted turn costs score." },
         ]}
         details="Points scale with the level base, food eaten, completion speed, and move efficiency — clean, quick runs earn the most. Completing a round awards XP and gems scaled by level. Daily challenges place the same food sequence for every player each day, and friend challenges compare points head-to-head."
         tips="Never turn into your own neck — check the direction behind you before committing. On Expert, hug open space and avoid boxing yourself in; the tail follows your exact path, so a tight corner early becomes a trap later. Plan two moves ahead at high speed. Try the daily challenge to race the same food trail as other players."
@@ -980,11 +980,11 @@ export default function Guides() {
         icon={PipeConnect}
         intro={[
           "Pipe Connect is the classic Netwalk puzzle. A grid of pipe tiles sits between fixed inlets and outlets — every tile hides a section of pipe (straight or elbow), and tapping a tile rotates it a quarter-turn. Rotate them until the openings line up into continuous paths and water reaches every outlet. Medium deals two colored flows, Hard three, and Expert four — each color is an independent network that must connect on its own.",
-          "Choose a level — Easy (4×4, one flow), Medium (5×5, two flows), Hard (7×7, three flows), or Expert (8×8, four flows). Bigger boards mean more tiles to juggle. Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Tap a tile (or click it) to rotate; the tiles already carrying water glow in each flow's color so you can see your progress.",
+          "Choose a level — Easy (4×4, one flow), Medium (5×5, two flows), Hard (7×7, three flows), or Expert (8×8, four flows). Bigger boards mean more tiles to juggle. Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Tap a tile (or click it) to rotate; the tiles already carrying water glow in each flow's color so you can see your progress.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Small boards are the best place to learn the tile shapes — straights, elbows, and crosses each need the right quarter-turn." },
-          { title: "Hard / Expert · Master", detail: "Seven-by-seven and eight-by-eight boards juggle three to four colored flows at once; finish one network completely before starting the next." },
+          { title: "Hard / Expert · Game Master", detail: "Seven-by-seven and eight-by-eight boards juggle three to four colored flows at once; finish one network completely before starting the next." },
         ]}
         details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same pipeline seed, and friend challenges compare points head-to-head."
         tips="Work one color at a time — once a flow is connected, leave it alone and switch to the next inlet. Tiles that can't possibly help (dead branches) are often best left alone. On Expert, sketch each path mentally first: keeping the four flows in separate regions of the board is usually cleanest. Try the daily challenge to race the same pipeline as other players."
@@ -1019,11 +1019,11 @@ export default function Guides() {
         icon={RouteIcon}
         intro={[
           "Maze is a navigation puzzle on a freshly generated grid of walls and open passages. You start in the top-left corner and need to reach the exit in the bottom-right corner. Swipe or drag in a direction to keep moving through open corridors, or use the arrow keys, WASD, or the on-screen directional buttons.",
-          "Choose a level — Easy (8×8), Medium (10×10), Hard (12×12), or Expert (16×16). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Undo a wrong turn, reset the same maze, or use a hint to reveal the solution route.",
+          "Choose a level — Easy (8×8), Medium (10×10), Hard (12×12), or Expert (16×16). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Undo a wrong turn, reset the same maze, or use a hint to reveal the solution route.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Smaller boards with short routes — a comfortable way to learn the controls and practice spotting dead ends." },
-          { title: "Hard / Expert · Master", detail: "Larger mazes with long branching corridors; trace the path ahead and backtrack deliberately instead of wandering." },
+          { title: "Hard / Expert · Game Master", detail: "Larger mazes with long branching corridors; trace the path ahead and backtrack deliberately instead of wandering." },
         ]}
         details="Points scale with the level base, solve speed against par time, and route efficiency — finishing under par keeps the full time factor, and taking close to the shortest number of moves earns the efficiency bonus. Unfinished attempts score a reduced amount. Winning mazes award XP and gems scaled by level. Daily challenges give every player the same seeded maze, and friend challenges compare points head-to-head."
         tips="Keep a consistent wall-following strategy as a fallback, but on larger mazes look for the corridor that moves right and down toward the exit. Use undo to back out of dead ends quickly and save hints for forks that look symmetrical. Favor routes that make progress toward the bottom-right instead of looping back to the top-left."
@@ -1057,11 +1057,11 @@ export default function Guides() {
         icon={BallRoll}
         intro={[
           "Ball Roll is a rotate-the-pipes path puzzle with a rolling twist. A source sits at the top of the grid and a goal at the bottom; every tile holds a section of track. Tap or click tiles to rotate them until the track connects the source to the goal so the ball rolls all the way down.",
-          "Choose a level — Easy (4×4), Medium (6×6), Hard (8×8), or Expert (10×10). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Each board is generated as a perfect maze, so there is a single valid connecting route with no spare loops.",
+          "Choose a level — Easy (4×4), Medium (6×6), Hard (8×8), or Expert (10×10). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Each board is generated as a perfect maze, so there is a single valid connecting route with no spare loops.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Compact 4×4 and 6×6 boards with short routes — ideal for learning how elbows, straights, and junctions rotate." },
-          { title: "Hard / Expert · Master", detail: "Larger 8×8 and 10×10 grids with longer winding routes; plan the connection from source to goal before rotating." },
+          { title: "Hard / Expert · Game Master", detail: "Larger 8×8 and 10×10 grids with longer winding routes; plan the connection from source to goal before rotating." },
         ]}
         details="Points scale with the level base, solve speed against par time, and rotation efficiency compared with the par move count for the board size — fast, clean solves earn the full multiplier. Unfinished attempts with partial progress score a reduced amount. Solving the board awards XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Start at the source and trace the route toward the goal, rotating only the tiles along the connected path. A tile with an opening facing a wall or an unmatched neighbor is a leak — fix those first. Work outward from the source so each newly connected tile extends the route, and avoid spinning tiles you do not need: every extra rotation lowers your move efficiency."
@@ -1095,11 +1095,11 @@ export default function Guides() {
         icon={MathsOperator}
         intro={[
           "Maths Operator is a mental arithmetic sprint. Every question shows two numbers and their answer — but the operator between them is hidden. Your job is to pick +, −, × or ÷ to make the equation true before moving on.",
-          "Choose a level — Easy (10 questions), Medium (12), Hard (15), or Expert (20). Easy uses only + and − with small numbers; Medium adds ×; Hard and Expert bring all four operators with bigger operands, including exact division. Easy and Medium suit Starter mode; Hard and Expert are the Master challenges.",
+          "Choose a level — Easy (10 questions), Medium (12), Hard (15), or Expert (20). Easy uses only + and − with small numbers; Medium adds ×; Hard and Expert bring all four operators with bigger operands, including exact division. Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Single-digit sums, differences, and small products — quick mental math without pressure." },
-          { title: "Hard / Expert · Master", detail: "Two- and three-digit operands plus exact division — check each operator against the answer before you tap." },
+          { title: "Hard / Expert · Game Master", detail: "Two- and three-digit operands plus exact division — check each operator against the answer before you tap." },
         ]}
         details="Points scale with the level base, accuracy (correct answers out of the round), a speed bonus for finishing under par time, and a clean-round bonus for few wrong guesses. Rounds award XP and gems scaled by level. Daily challenges give every player the same seeded equations, and friend challenges compare points head-to-head."
         tips="Don't guess randomly — test each operator mentally: does a + b equal the answer? Does a − b? For division questions the dividend is always an exact multiple, so if nothing else fits, ÷ is the answer. On Expert, watch for subtraction traps where a − b looks like a + b at a glance. Try the daily challenge to race the same equations as other players."
@@ -1133,11 +1133,11 @@ export default function Guides() {
         icon={LightConnect}
         intro={[
           "Light Connect is an electrical twist on the classic wire puzzle. A grid of wire tiles sits around a power source in the center of the board — every tile hides a section of wire, and tapping a tile rotates it a quarter-turn. Rotate them until every bulb on the board glows.",
-          "Choose a level — Easy (4×4, 2 bulbs), Medium (5×5, 3 bulbs), Hard (6×6, 4 bulbs), or Expert (7×7, 5 bulbs). Bigger boards mean more wires to juggle. Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Lit bulbs glow gold so you can watch the circuit come alive.",
+          "Choose a level — Easy (4×4, 2 bulbs), Medium (5×5, 3 bulbs), Hard (6×6, 4 bulbs), or Expert (7×7, 5 bulbs). Bigger boards mean more wires to juggle. Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Lit bulbs glow gold so you can watch the circuit come alive.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Small boards with a couple of bulbs — learn the wire shapes and grow the lit area one tile at a time." },
-          { title: "Hard / Expert · Master", detail: "Larger grids with extra branches mean dead ends and loops; plan routes from the center power to each bulb first." },
+          { title: "Hard / Expert · Game Master", detail: "Larger grids with extra branches mean dead ends and loops; plan routes from the center power to each bulb first." },
         ]}
         details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Grow the circuit outward from the power source — lit tiles show exactly where electricity reaches, so extend one wire at a time instead of rotating randomly. Bulbs that can't possibly be reached are often best left dark until the path to them opens. On Expert, sketch a route from the center to each bulb before you start turning. Try the daily challenge to race the same board as other players."
@@ -1171,11 +1171,11 @@ export default function Guides() {
         icon={Aptitude}
         intro={[
           "Aptitude is a rapid-fire exam-style quiz. Each round mixes questions from six classic topics — Mental Math, Word Problems, Analogies, Number Series, Coding-Decoding, and Logic — the same mental toolkit used in competitive exams and job placements.",
-          "Choose a level — Easy (8 questions), Medium (10), Hard (12), or Expert (15). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every question shows a category label so you know what kind of problem you're facing.",
+          "Choose a level — Easy (8 questions), Medium (10), Hard (12), or Expert (15). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every question shows a category label so you know what kind of problem you're facing.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Friendly mental math, simple analogies, and short logic puzzles — a gentle way to build exam confidence." },
-          { title: "Hard / Expert · Master", detail: "Bigger numbers, trickier series, word problems with percentages and ratios, and deeper reasoning questions." },
+          { title: "Hard / Expert · Game Master", detail: "Bigger numbers, trickier series, word problems with percentages and ratios, and deeper reasoning questions." },
         ]}
         details="Points scale with the level base, accuracy (correct answers), completion speed against par time, and clean rounds — a wrong guess costs an attempt but doesn't end the round. Solved rounds award XP and gems scaled by level. Daily challenges give every player the same seeded question set, and friend challenges compare points head-to-head."
         tips="Read the category label first — each topic has its own trick. Number series reward spotting the pattern (add, multiply, squares); coding-decoding is almost always a fixed letter shift, so check the example before answering. Eliminate implausible options before committing: a rough estimate usually removes two of four choices. Try the daily challenge to race the same questions as other players."
@@ -1209,11 +1209,11 @@ export default function Guides() {
         icon={BoxPush}
         intro={[
           "Box Push is a Sokoban-style warehouse puzzle. You play the keeper: push every crate onto its glowing target marker to clear the floor. The catch — you can only push, never pull — means every move has to be planned before you make it.",
-          "Choose a level — Easy (8×8, 2 boxes), Medium (9×9, 3), Hard (10×10, 4), or Expert (11×11, 5). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (8×8, 2 boxes), Medium (9×9, 3), Hard (10×10, 4), or Expert (11×11, 5). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Roomy floors with a couple of crates and obvious pushes — learn the push-only rule without pressure." },
-          { title: "Hard / Expert · Master", detail: "Tighter warehouses with interior walls, corner deadlocks, and routes that demand real planning." },
+          { title: "Hard / Expert · Game Master", detail: "Tighter warehouses with interior walls, corner deadlocks, and routes that demand real planning." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded warehouse puzzle, and friend challenges compare points head-to-head."
         tips="Plan backward from the target: a crate can only be pushed onto a marker if you can stand behind it, so ask 'where do I need to be?' before pushing. Never push a crate into a corner or against a wall unless that wall side is its target — those are deadlocks. Use undo freely; it costs nothing. On bigger boards, clear one crate at a time instead of shuffling the whole floor."
@@ -1247,11 +1247,11 @@ export default function Guides() {
         icon={LiquidTube}
         intro={[
           "Liquid Tube is a water-sort puzzle. Colored liquid fills a row of test tubes, and your job is to pour between tubes until every tube holds a single color. Tap a tube to pick it up, then tap another to pour — the liquid only flows onto a matching color or into an empty tube.",
-          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few colors and spare empty tubes — learn the pour rules and basic sorting strategy." },
-          { title: "Hard / Expert · Master", detail: "Six colors across eight tubes with tight space — every pour order has to be planned." },
+          { title: "Hard / Expert · Game Master", detail: "Six colors across eight tubes with tight space — every pour order has to be planned." },
         ]}
         details="Points scale with the level base, completion speed against par time, and pour efficiency — finishing under the par pour count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded tube layout, and friend challenges compare points head-to-head."
         tips="Keep one empty tube in reserve — it is your escape hatch when a pour goes wrong. Pour from the fullest tube first, and always pour the largest possible run so you never split a color across tubes. Before pouring, check that the destination's top color matches (or is empty) — illegal pours are blocked anyway, so plan two or three moves ahead. When a tube is already sorted, leave it alone."
@@ -1285,11 +1285,11 @@ export default function Guides() {
         icon={BallSort}
         intro={[
           "Ball Sort is a water-sort puzzle with balls instead of liquid. Colored balls fill a row of tubes, and your job is to move them between tubes until every tube holds a single color. Tap a tube to pick it up, then tap another to move its top same-color run — balls only land on a matching color or into an empty tube.",
-          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5 tubes, 3 colors), Medium (6 tubes, 4 colors), Hard (7 tubes, 5 colors), or Expert (8 tubes, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every puzzle is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few colors and spare empty tubes — learn the move rules and basic sorting strategy." },
-          { title: "Hard / Expert · Master", detail: "Six colors across eight tubes with tight space — every move order has to be planned." },
+          { title: "Hard / Expert · Game Master", detail: "Six colors across eight tubes with tight space — every move order has to be planned." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded tube layout, and friend challenges compare points head-to-head."
         tips="Keep one empty tube in reserve — it is your escape hatch when a move goes wrong. Move from the fullest tube first, and always move the largest possible run so you never split a color across tubes. Before moving, check that the destination's top color matches (or is empty) — illegal moves are blocked anyway, so plan two or three moves ahead. When a tube is already sorted, leave it alone."
@@ -1323,11 +1323,11 @@ export default function Guides() {
         icon={NumberSums}
         intro={[
           "Number Sums is a logic and mental-math puzzle. A grid of numbers sits between target clues — one per row on the left and one per column on top. Tap a cell to select it (green, counts toward the sums) or tap again to unselect it.",
-          "You win when every row's selected numbers add up to its clue and every column's selected numbers add up to its clue. Every cell holds a number from 1 to 9 — any of them can be selected. Choose a level — Easy (4×4 grid), Medium (5×5), Hard (6×6), or Expert (7×7). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every puzzle has a single unique solution and no time limit.",
+          "You win when every row's selected numbers add up to its clue and every column's selected numbers add up to its clue. Every cell holds a number from 1 to 9 — any of them can be selected. Choose a level — Easy (4×4 grid), Medium (5×5), Hard (6×6), or Expert (7×7). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every puzzle has a single unique solution and no time limit.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Small grids and small numbers — learn the select/unselect tap and basic sum reasoning." },
-          { title: "Hard / Expert · Master", detail: "Six- and seven-by-seven grids with bigger numbers — every row and column has to be reasoned out." },
+          { title: "Hard / Expert · Game Master", detail: "Six- and seven-by-seven grids with bigger numbers — every row and column has to be reasoned out." },
         ]}
         details="Points scale with the level base, completion speed against par time, and tap efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded grid, and friend challenges compare points head-to-head."
         tips="Work from the clues that are hardest to satisfy — a row or column with a very small or very large target limits which cells can be green. Remember green cells count toward BOTH their row and column sums, so a cell that fixes one clue can break another. When stuck, undo a few taps; the contradiction is usually a few moves back."
@@ -1361,11 +1361,11 @@ export default function Guides() {
         icon={Nonogram}
         intro={[
           "Nonogram is a classic picture-logic puzzle. Every row and column is annotated with clues that list the lengths of its filled runs in order — for example, a clue of 3 1 means three filled cells, at least one gap, then one more filled cell.",
-          "Tap a cell to fill it or mark it empty until every row and column's runs match its clues exactly. Choose a level — Easy (5×5 grid), Medium (8×8), Hard (10×10), or Expert (12×12). Easy suits Starter mode; the bigger grids are the Master challenges. Points reward fast, efficient solves.",
+          "Tap a cell to fill it or mark it empty until every row and column's runs match its clues exactly. Choose a level — Easy (5×5 grid), Medium (8×8), Hard (10×10), or Expert (12×12). Easy suits Starter mode; the bigger grids are the Game Master challenges. Points reward fast, efficient solves.",
         ]}
         cards={[
           { title: "Easy · Starter", detail: "A 5×5 grid with chunky clues — learn how run-length clues constrain a row." },
-          { title: "Medium / Hard / Expert · Master", detail: "8×8 up to 12×12 grids — long clue chains and tight overlaps make every deduction count." },
+          { title: "Medium / Hard / Expert · Game Master", detail: "8×8 up to 12×12 grids — long clue chains and tight overlaps make every deduction count." },
         ]}
         details="Points scale with the level base, completion speed against par time, and tap efficiency — finishing under the par move count earns the efficiency bonus. Solved puzzles award XP and gems scaled by level. Daily challenges give every player the same seeded puzzle, and friend challenges compare points head-to-head."
         tips="Start with the clues that are nearly full — a row whose clue lengths nearly cover the grid leaves almost no room for gaps. Cross off cells that are forced by a column clue, then check which row clues become easier. When a run is ambiguous, mark the cells that can never be filled first — eliminating is often faster than filling."
@@ -1404,7 +1404,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "20–30 numbers without reshuffling — learn the scan pattern at your own pace." },
-          { title: "Hard / Expert · Master", detail: "50–100 numbers that reshuffle after every correct pick — each number is a fresh search." },
+          { title: "Hard / Expert · Game Master", detail: "50–100 numbers that reshuffle after every correct pick — each number is a fresh search." },
         ]}
         details="Points scale with the level base, completion speed against par time, and a clean-tap factor — every wrong tap trims the score. Finishing all numbers awards XP and gems scaled by level. Daily challenges deal the same seeded board (and reshuffle sequence) to every player, and friend challenges compare points head-to-head."
         tips="Scan in rows or a spiral rather than randomly — once you find a number, remember where the next likely spots are. On reshuffle levels, find the smallest visible number fast; the board changes the moment you tap, so hesitation costs time. The banner above the board always shows the next number to find — keep it in mind while you scan."
@@ -1442,7 +1442,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Draw 1 with unlimited redeals, or Draw 3 with unlimited redeals — learn the rules with room to experiment." },
-          { title: "Hard / Expert · Master", detail: "Draw 3 with only 3 or even 1 redeals — every pass through the stock counts, so plan ahead." },
+          { title: "Hard / Expert · Game Master", detail: "Draw 3 with only 3 or even 1 redeals — every pass through the stock counts, so plan ahead." },
         ]}
         details="Scoring follows classic Klondike rules: moving a card from waste to tableau pays 5, to a foundation pays 10, tableau to tableau pays 5, and tableau to foundation pays 10. Each recycle costs 20 and pulling a card back off a foundation costs 15 — the score clamps at zero, and winning adds a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
         tips="Always move Aces and Twos to the foundations immediately — they unlock buried cards. Before recycling the stock, scan every tableau column for safe plays; an empty column is precious, so only send a King there when it truly helps. When several moves are possible, prefer ones that flip a face-down card."
@@ -1480,7 +1480,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "One suit or two suits in play — learn the sequences with room to experiment." },
-          { title: "Hard / Expert · Master", detail: "Four suits at the deep end; Expert also deepens the tableau and deals only four stock packets." },
+          { title: "Hard / Expert · Game Master", detail: "Four suits at the deep end; Expert also deepens the tableau and deals only four stock packets." },
         ]}
         details="Every tableau move scores 5 points and each automatically cleared run pays 500 — eight runs clear the board, and winning adds a +700 bonus. Face-down cards flip automatically when uncovered. Daily challenges deal the same seeded shuffle to every player."
         tips="Empty columns are precious — don't fill one with a random card when a same-suit move is available. On Hard and Expert, plan moves that flip face-down cards early; buried cards decide most games. Keep same-suit runs together whenever possible — mixed sequences are much harder to place."
@@ -1518,7 +1518,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Six or five free cells — generous parking for learning the ropes." },
-          { title: "Hard / Expert · Master", detail: "Four or three free cells — every parked card counts and long moves get scarce." },
+          { title: "Hard / Expert · Game Master", detail: "Four or three free cells — every parked card counts and long moves get scarce." },
         ]}
         details="Every move scores 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, and winning adds a +700 bonus. Moving a foundation card back to the tableau costs 15 points. Daily challenges deal the same seeded shuffle to every player."
         tips="Free cells are fuel — each empty one doubles how many cards you can move as a stack, so keep them open. Empty columns double it again. Foundations can wait: only send a card up when it's truly stuck, because pulling it back costs points."
@@ -1556,7 +1556,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Unlimited or five stock passes — room to experiment with the deal." },
-          { title: "Hard / Expert · Master", detail: "Three or a single pass — every flip of the stock counts." },
+          { title: "Hard / Expert · Game Master", detail: "Three or a single pass — every flip of the stock counts." },
         ]}
         details="Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
         tips="Work from the bottom row upward — only uncovered cards can be played, so clearing the base is what unlocks the pyramid. Remove exposed Kings immediately, and save the most flexible cards for when the waste turns up a partner."
@@ -1594,7 +1594,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Unlimited or five stock passes — room to experiment with the deal." },
-          { title: "Hard / Expert · Master", detail: "Three or a single pass — every flip of the stock counts." },
+          { title: "Hard / Expert · Game Master", detail: "Three or a single pass — every flip of the stock counts." },
         ]}
         details="Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
         tips="Chain plays whenever you can — each card you send to the waste becomes the next target, and long streaks are how you clear a peak without touching the stock. Work the bottom row first to flip the cards above."
@@ -1632,7 +1632,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "All cards face-up or five redeals — room to plan every chain." },
-          { title: "Hard / Expert · Master", detail: "Hidden cards and four or three redeals — every rotation counts." },
+          { title: "Hard / Expert · Game Master", detail: "Hidden cards and four or three redeals — every rotation counts." },
         ]}
         details="Foundation cards earn 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
         tips="Send cards to foundations whenever they fit — permanent progress beats tableau shuffling. When stuck, a redeal rotates every pile at once; save them for when no foundation or tableau move exists."
@@ -1666,11 +1666,11 @@ export default function Guides() {
         icon={ColorLoops}
         intro={[
           "Color Loops is the Flow Free / Numberlink classic. Colored dot pairs sit on a grid — drag a path from each dot to its twin until every pair is connected and every single cell is filled.",
-          "Choose a level — Easy (5×5 board, 3 color pairs), Medium (6×6, 4 pairs), Hard (7×7, 5 pairs), or Expert (8×8, 6 pairs). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5×5 board, 3 color pairs), Medium (6×6, 4 pairs), Hard (7×7, 5 pairs), or Expert (8×8, 6 pairs). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few color pairs on a small board — learn the path rules and fill-every-cell strategy." },
-          { title: "Hard / Expert · Master", detail: "Six colors on an 8×8 grid with no room to spare — every path has to be planned." },
+          { title: "Hard / Expert · Game Master", detail: "Six colors on an 8×8 grid with no room to spare — every path has to be planned." },
         ]}
         details="Points scale with the level base, completion speed against par time, and stroke efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Cover every cell — leaving even one empty cell means you have not won, no matter how many pairs you connected. When a path blocks the only route another color needs, drag from the stuck color instead of starting over. Work one color at a time, keep paths short, and if you corner yourself, undo a few strokes — the fix is usually earlier than it looks."
@@ -1704,11 +1704,11 @@ export default function Guides() {
         icon={ColorFill}
         intro={[
           "Color Fill is a flood-fill region puzzle. Some cells show a number — that number is the exact size of the color region that must grow from that seed cell through empty cells, four directions only.",
-          "Choose a level — Easy (5×5 grid, 4 colors), Medium (6×6, 5 colors), Hard (7×7, 6 colors), or Expert (8×8, 7 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5×5 grid, 4 colors), Medium (6×6, 5 colors), Hard (7×7, 6 colors), or Expert (8×8, 7 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few colors on a small grid — learn the exact-count rule and plan which region floods first." },
-          { title: "Hard / Expert · Master", detail: "Seven colors on an 8×8 grid — every pour claims cells other colors might need." },
+          { title: "Hard / Expert · Game Master", detail: "Seven colors on an 8×8 grid — every pour claims cells other colors might need." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="A region can only grow into empty cells next to a cell it already owns — pour from the seed outward, one cell at a time. If a color reaches its number it locks, so never overshoot a count. When two regions compete for the same corridor, fill the tighter one first — a region that can't reach enough empty cells is a dead end. Undo is free, so experiment."
@@ -1742,11 +1742,11 @@ export default function Guides() {
         icon={ColorBalls}
         intro={[
           "Color Balls is a same-colour group-clearing puzzle. The grid is packed with coloured balls; tap or click a connected group of two or more matching balls — four directions only — to pop it.",
-          "Choose a level — Easy (8×8 grid, 4 colors), Medium (10×10, 5 colors), Hard (10×12, 6 colors), or Expert (12×14, 7 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is seeded and guaranteed to start with moves available, and undo is always one tap away.",
+          "Choose a level — Easy (8×8 grid, 4 colors), Medium (10×10, 5 colors), Hard (10×12, 6 colors), or Expert (12×14, 7 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is seeded and guaranteed to start with moves available, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A handful of colours on compact grids — learn how falling balls and sliding columns merge groups." },
-          { title: "Hard / Expert · Master", detail: "Six or seven colours on large grids — every pop must protect merges and avoid stranded singles." },
+          { title: "Hard / Expert · Game Master", detail: "Six or seven colours on large grids — every pop must protect merges and avoid stranded singles." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Pop small groups only when they open a bigger merge. Balls above a cleared group fall straight down, and empty columns slide together, so look for pops that bring matching colours side by side. Clearing a full column tightens the board and often joins clusters across the seam. Treat leftover single balls as a warning sign — undo is free, so try another order."
@@ -1780,11 +1780,11 @@ export default function Guides() {
         icon={Tens}
         intro={[
           "Tens is a number-path clearing puzzle. The board is filled with digits 1–9; tap or click adjacent tiles to build a continuous chain whose values add up to exactly 10, and the whole chain clears.",
-          "Choose a level — Easy (6×6 grid), Medium (8×8), Hard (10×10), or Expert (10×12). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is seeded and guaranteed to start with moves available, you get one shuffle per game, and undo is always one tap away.",
+          "Choose a level — Easy (6×6 grid), Medium (8×8), Hard (10×10), or Expert (10×12). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is seeded and guaranteed to start with moves available, you get one shuffle per game, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Small grids with plenty of easy pairs — learn to trace chains and watch tiles fall and columns slide together." },
-          { title: "Hard / Expert · Master", detail: "Large grids with fewer obvious sums — plan longer chains and save your single shuffle for a locked board." },
+          { title: "Hard / Expert · Game Master", detail: "Large grids with fewer obvious sums — plan longer chains and save your single shuffle for a locked board." },
         ]}
         details="Each cleared chain of n numbers scores n × 10 points. Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Build chains outward from high digits such as 7, 8 and 9 — they need the shortest partners. A chain can bend and curve through adjacent tiles, so look for winding paths rather than straight lines. When tiles fall and empty columns slide, new sums appear across the seam. If no move remains, the shuffle button rearranges the remaining numbers once per game."
@@ -1822,7 +1822,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Compact grids with shorter words and standard reading directions — learn the numbered grid and crossing clues." },
-          { title: "Hard / Expert · Master", detail: "Larger grids with longer words and reverse entries hidden among standard ones — check every clue's direction marker." },
+          { title: "Hard / Expert · Game Master", detail: "Larger grids with longer words and reverse entries hidden among standard ones — check every clue's direction marker." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency. Filling the whole grid correctly counts as a win and awards XP and gems scaled by level. Partial progress still scores on an early finish, but XP, gems, and achievements need a full solve. Daily challenges give every player the same seeded puzzle, and friend challenges compare points head-to-head."
         tips="Start with clues whose answers you know for sure and anchor them — a confirmed crossing letter narrows the intersecting clue. Check clue direction markers on Hard and Expert: a left arrow (←) or up arrow (↑) means the answer is written in reverse. Use the crossing-cell toggle to switch between across and down words, and remember that a wrong letter can block several words at once."
@@ -1860,7 +1860,7 @@ export default function Guides() {
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Smaller grids with shorter sequences in standard reading directions — learn the drag mechanic and build scanning habits." },
-          { title: "Hard / Expert · Master", detail: "Bigger grids with longer sequences hidden in all eight directions — check diagonals and read sequences backwards as well as forwards." },
+          { title: "Hard / Expert · Game Master", detail: "Bigger grids with longer sequences hidden in all eight directions — check diagonals and read sequences backwards as well as forwards." },
         ]}
         details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, extra-try reduction after the sequence count (2.5% per try, floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full solve counts as a win."
         tips="The side panel lists every sequence — cross them off as you find them. Scan for the first digit of each remaining sequence, then check the eight directions around it on Hard and Expert. Long sequences are easier to spot because they form a longer unbroken run. Try the daily challenge to find the same grid as other players, or send a friend challenge to compare points head-to-head."
@@ -1894,11 +1894,11 @@ export default function Guides() {
         icon={NumberPath}
         intro={[
           "Number Path is a single-line grid puzzle. Each board contains numbered checkpoints from 1 to n — start your path on 1, visit every number in ascending order, and finish on the highest number while stepping through every cell of the grid exactly once.",
-          "Choose a level — Easy (5×5, numbers 1–5), Medium (6×6, numbers 1–6), Hard (7×7, numbers 1–8), or Expert (8×8, numbers 1–10). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is generated from its seed and always has a solution, and you can backtrack at any time.",
+          "Choose a level — Easy (5×5, numbers 1–5), Medium (6×6, numbers 1–6), Hard (7×7, numbers 1–8), or Expert (8×8, numbers 1–10). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is generated from its seed and always has a solution, and you can backtrack at any time.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Smaller grids with fewer checkpoints — learn to plan one continuous line that visits each number in order and fills every cell." },
-          { title: "Hard / Expert · Master", detail: "Larger grids with more checkpoints and tighter empty-cell routing — watch for cells that would become isolated if you pass them by." },
+          { title: "Hard / Expert · Game Master", detail: "Larger grids with more checkpoints and tighter empty-cell routing — watch for cells that would become isolated if you pass them by." },
         ]}
         details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full path that covers every cell counts as a win."
         tips="Start on 1 and look ahead to the next checkpoint before committing. Empty cells must all be covered, so avoid cutting off corners or making narrow pockets you cannot reach later. Tap any cell already on your path to cut back and redraw from there. A hint highlights the next step on the solution path — use it only when a route gets stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
@@ -1933,11 +1933,11 @@ export default function Guides() {
         icon={ColorConnect}
         intro={[
           "Color Connect is a free-style line puzzle. Matching colored dots are arranged in pairs along opposite edges of the board — all down the top and bottom, or all across the left and right. Draw a freehand line between each matching pair without touching or crossing another color's line or dot.",
-          "Choose a level — Easy (4 color pairs), Medium (5 pairs), Hard (6 pairs), or Expert (7 pairs). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is generated from its seed with a guaranteed non-crossing solution, and you can redraw lines freely.",
+          "Choose a level — Easy (4 color pairs), Medium (5 pairs), Hard (6 pairs), or Expert (7 pairs). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is generated from its seed with a guaranteed non-crossing solution, and you can redraw lines freely.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Fewer color pairs on opposite edges — learn to draw each freehand line from one dot to its matching dot without crossing another color." },
-          { title: "Hard / Expert · Master", detail: "More color pairs and tighter routes through the board — plan curved lines carefully so every later pair still has open space." },
+          { title: "Hard / Expert · Game Master", detail: "More color pairs and tighter routes through the board — plan curved lines carefully so every later pair still has open space." },
         ]}
         details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; a board counts as a win when every matching pair has a freehand line between its two dots."
         tips="Work from the outside pairs inward — colors near the corners or edge ends often have the least room to curve. Colors sit in a different order on each edge, so expect routes to bend around each other. Leave generous space between lines so later pairs can pass through, and keep routes smooth rather than hugging another color. Starting again from either dot redraws that color's line without resetting the board. A hint highlights one valid connecting line when you get stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
@@ -1971,11 +1971,11 @@ export default function Guides() {
         icon={Mastermind}
         intro={[
           "Mastermind is a code-breaking deduction puzzle. A secret ordered row of colored pegs is hidden behind the board — build your own row of pegs, submit it as a guess, and learn how many pegs are exact matches and how many are misplaced.",
-          "Choose a level — Easy (4 pegs, 4 symbols), Medium (4 pegs, 5 symbols), Hard (5 pegs, 6 symbols), or Expert (5 pegs, 7 symbols). Every level gives 12 tries. Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Play with numbers, colors, letters, or icons — icon pegs use the icon set selected in Theme, and changing the peg style during a game starts a new game.",
+          "Choose a level — Easy (4 pegs, 4 symbols), Medium (4 pegs, 5 symbols), Hard (5 pegs, 6 symbols), or Expert (5 pegs, 7 symbols). Every level gives 12 tries. Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Play with numbers, colors, letters, or icons — icon pegs use the icon set selected in Theme, and changing the peg style during a game starts a new game.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Four-peg codes with 4–5 symbols and 12 tries — learn to read exact and misplaced feedback with plenty of room to experiment." },
-          { title: "Hard / Expert · Master", detail: "Five-peg codes with 6–7 symbols and 12 tries — harder to narrow down quickly, rewarding systematic deduction and careful duplicate handling." },
+          { title: "Hard / Expert · Game Master", detail: "Five-peg codes with 6–7 symbols and 12 tries — harder to narrow down quickly, rewarding systematic deduction and careful duplicate handling." },
         ]}
         details="Points are based on the level base (250 on Easy up to 1,600 on Expert), plus a guess bonus up to +35% for solving with fewer tries and a time bonus up to +35% for beating par time. Each hint narrows the score by 20% (floor 40%), and only cracked codes score points with a minimum of 10 points for a solve. Completing a code awards XP and gems by level."
         tips="Use a few opening guesses with distinct symbols to discover which symbols belong in the code before repeating any. Exact feedback (green) means the symbol is right and in the right position; misplaced feedback (amber) means the symbol is in the code but in another spot. Duplicates count only as often as they appear in the secret — if a guess repeats a symbol twice and only one copy exists, the second copy shows no match. Lock in exact positions as soon as you find them, then use misplaced counts to work out ordering. Each hint reveals one unrevealed secret position, up to three per game."
@@ -2009,11 +2009,11 @@ export default function Guides() {
         icon={TypingRush}
         intro={[
           "Typing Rush is a timed typing game. A word or sentence appears on screen and you type it into the box below before the countdown runs out — each prompt you finish clears the board and brings up the next one, and your points grow with every prompt, correct character, and second saved.",
-          "Choose a level — Easy (12 short words, 90 seconds), Medium (14 longer words, 2 minutes), Hard (10 short sentences, 3 minutes), or Expert (10 long sentences, 4 minutes). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Prompts are generated from the level seed, so daily challenges and friend duels use the same prompts for everyone.",
+          "Choose a level — Easy (12 short words, 90 seconds), Medium (14 longer words, 2 minutes), Hard (10 short sentences, 3 minutes), or Expert (10 long sentences, 4 minutes). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Prompts are generated from the level seed, so daily challenges and friend duels use the same prompts for everyone.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Short words first, then longer words — generous countdowns and lenient accuracy floors make it easy to build speed and confidence." },
-          { title: "Hard / Expert · Master", detail: "Short sentences and then long sentences — longer countdowns, bigger point values, and stricter accuracy for practised typists." },
+          { title: "Hard / Expert · Game Master", detail: "Short sentences and then long sentences — longer countdowns, bigger point values, and stricter accuracy for practised typists." },
         ]}
         details="Points come from prompts completed (unitPoints per prompt by level) plus one point per correctly typed character, scaled by an accuracy factor that runs from the level's lenient floor (Easy 92%, Medium 80%, Hard 90%, Expert 75%) up to 100%. Finishing every target prompt before time runs out adds a time bonus proportional to the seconds saved; each time hint costs 10% (floor 70%). Completed sessions with at least one prompt score a minimum of 10 points. Completing a round awards XP and gems by level."
         tips="Accuracy matters more than raw speed — a mismatch adds a mistake and lowers your accuracy factor, so type at a steady rhythm instead of racing and backspacing. Look one word ahead in sentences so your fingers keep moving. The countdown pauses when you pause the game, and a time hint adds five seconds at the cost of a small score penalty, up to three per round. Skip a prompt only when it is blocking you. Try the daily challenge for the same prompts as other players, or send a friend challenge to compare points head-to-head."
@@ -2047,11 +2047,11 @@ export default function Guides() {
         icon={Shikaku}
         intro={[
           "Shikaku is a rectangle partition puzzle. The grid contains numbered clue cells — draw rectangles so every rectangle contains exactly one clue and its area equals that number.",
-          "Choose a level — Easy (5×5, 4–7 rectangles), Medium (6×6, 6–9), Hard (7×7, 8–12), or Expert (8×8, 10–15). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5×5, 4–7 rectangles), Medium (6×6, 6–9), Hard (7×7, 8–12), or Expert (8×8, 10–15). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A small grid with few clues — learn the area rule and that rectangles must tile the board with no gaps or overlaps." },
-          { title: "Hard / Expert · Master", detail: "An 8×8 grid with a dozen clues — every rectangle competes for the same cells, so order matters." },
+          { title: "Hard / Expert · Game Master", detail: "An 8×8 grid with a dozen clues — every rectangle competes for the same cells, so order matters." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par rectangle count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Each clue fixes both the area and the rectangle count — a clue of 4 could be 1×4, 2×2, or 4×1, so position decides. Look for clues near corners and edges first: they have the fewest ways to expand. If a region can't reach its required area without overlapping, undo — every rectangle must contain exactly one clue, so placing a second clue inside a rectangle is always wrong."
@@ -2085,11 +2085,11 @@ export default function Guides() {
         icon={RingSort}
         intro={[
           "Ring Sort is the classic peg puzzle. Colored rings are stacked on vertical pegs — slide the top ring of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
-          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few colors on a small set of pegs — learn the match-or-empty rule and the empty-peg strategy." },
-          { title: "Hard / Expert · Master", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
+          { title: "Hard / Expert · Game Master", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Never bury a color under a different one — once a ring sits on the wrong color, you need an empty peg to dig it out. Keep at least one peg empty whenever possible, and when you must use the last empty peg, move the blocking color somewhere useful rather than randomly. Undo is free, so experiment — but try to see which color needs to surface next before you slide."
@@ -2124,11 +2124,11 @@ export default function Guides() {
         icon={BoltSort}
         intro={[
           "Bolt Sort is the workshop cousin of the classic peg puzzle. Colored bolts and nuts are stacked on vertical pegs — slide the top fastener of one peg onto another, but only onto a matching color or an empty peg, until every peg holds a single color.",
-          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5 pegs, 3 colors), Medium (6 pegs, 4 colors), Hard (7 pegs, 5 colors), or Expert (8 pegs, 6 colors). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A few colors on a small set of pegs — learn the match-or-empty rule and the empty-peg strategy." },
-          { title: "Hard / Expert · Master", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
+          { title: "Hard / Expert · Game Master", detail: "Six colors on eight pegs with barely any slack — every slide has to be planned two moves deep." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Bolts and nuts alternate up each stack, so the top fastener is not always the one you planned around — check what is threaded on top before you commit. Never bury a color under a different one, keep at least one peg empty whenever possible, and when you must spend the last empty peg, move the blocker somewhere useful. Undo is free, so experiment."
@@ -2163,11 +2163,11 @@ export default function Guides() {
         icon={TrafficJam}
         intro={[
           "Traffic Jam is a one-way driving puzzle on a city map. Black roads run through green blocks, and every car wears an arrow — it can only slide the way its arrow points, never backwards. Tap a car and, if the lane ahead is clear all the way to the edge, it drives straight out; otherwise tap a highlighted cell to slide it forward. Clear every car to win.",
-          "Choose a level — Easy (6×6, 8 cars), Medium (7×7, 10 cars), Hard (8×8, 13 cars), or Expert (10×10, 16 cars). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (6×6, 8 cars), Medium (7×7, 10 cars), Hard (8×8, 13 cars), or Expert (10×10, 16 cars). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A small lot with a handful of cars — learn the slide-along-lane rule and spot which car blocks the exit." },
-          { title: "Hard / Expert · Master", detail: "Up to 16 cars weaving through a 10×10 street map — every slide has to be planned several moves deep." },
+          { title: "Hard / Expert · Game Master", detail: "Up to 16 cars weaving through a 10×10 street map — every slide has to be planned several moves deep." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Cleared lots award XP and gems scaled by level. Daily challenges give every player the same seeded traffic, and friend challenges compare points head-to-head."
         tips="Never park a car sideways across a lane it will need later — a vehicle blocking two exits is the classic deadlock. Work backwards from the exits: figure out which car must leave first, then clear whatever is blocking its lane. If the board looks hopeless, undo a few moves; the mistake is almost always recent, not the whole game."
@@ -2201,11 +2201,11 @@ export default function Guides() {
         icon={ParkingLot}
         intro={[
           "Parking Lot is a sliding-block exit puzzle. Your car sits on the middle row of a 6×6 lot and can only leave through the exit on the right edge. Buses, trucks, trailers, and other cars are locked to their lanes — horizontal vehicles slide left and right, vertical vehicles slide up and down — and each one blocks your path until you move it out of the way.",
-          "Choose a level — Easy (9 vehicles), Medium (11 vehicles), Hard (12 vehicles), or Expert (13 vehicles). Every level uses a 6×6 lot with a curated, guaranteed-solvable layout. Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Pick your target car emoji on the home screen, and undo is always one tap away.",
+          "Choose a level — Easy (9 vehicles), Medium (11 vehicles), Hard (12 vehicles), or Expert (13 vehicles). Every level uses a 6×6 lot with a curated, guaranteed-solvable layout. Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Pick your target car emoji on the home screen, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "9–11 vehicles on a 6×6 lot — learn which blockers must move first to open a clear exit lane." },
-          { title: "Hard / Expert · Master", detail: "12–13 vehicles tightly packed into the same 6×6 lot — the target car only gets out after a carefully ordered chain of moves." },
+          { title: "Hard / Expert · Game Master", detail: "12–13 vehicles tightly packed into the same 6×6 lot — the target car only gets out after a carefully ordered chain of moves." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency against the par move count. Driving your car out through the exit gate awards XP and gems scaled by level. Daily challenges give every player the same seeded lot, and friend challenges compare points head-to-head."
         tips="Start from your target car and trace its lane to the exit — every vehicle sitting in that lane has to move first. Vertical vehicles need free space above or below before they can slide out of the lane, so clear those spaces early. If you get stuck, undo a few moves rather than restarting; deadlocks usually begin with one vehicle parked in a corridor a vertical truck still needs."
@@ -2239,11 +2239,11 @@ export default function Guides() {
         icon={AnimalEscape}
         intro={[
           "Animal Escape is a one-way sliding puzzle. Animals are parked on a grid and each wears an arrow — it can only slide in that direction, never backwards or sideways. Tap an animal, then tap a highlighted cell to move it. The moment the lane ahead is clear, a single tap sends the animal straight out of the pen — it does not need to reach the edge first.",
-          "Choose a level — Easy (5×5, 8 animals), Medium (6×6, 13 animals), Hard (6×6, 15 animals), or Expert (7×7, 20 animals). Easy and Medium suit Starter mode; Hard and Expert are the Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
+          "Choose a level — Easy (5×5, 8 animals), Medium (6×6, 13 animals), Hard (6×6, 15 animals), or Expert (7×7, 20 animals). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Every board is guaranteed solvable, and undo is always one tap away.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "A small pen with a handful of animals — learn the one-way arrow rule and spot which animal blocks the exit." },
-          { title: "Hard / Expert · Master", detail: "Up to 20 animals on a 7×7 grid — every slide has to be planned several moves deep." },
+          { title: "Hard / Expert · Game Master", detail: "Up to 20 animals on a 7×7 grid — every slide has to be planned several moves deep." },
         ]}
         details="Points scale with the level base, completion speed against par time, and move efficiency — finishing under the par move count earns the efficiency bonus. Cleared pens award XP and gems scaled by level. Daily challenges give every player the same seeded animals, and friend challenges compare points head-to-head."
         tips="An animal can only ever move toward its arrow, so its escape edge is fixed — plan around that. When the pen tangles, free the animals whose lane is already clear first; each escape shrinks the problem. If a move looks forced, check what it blocks before committing — undo is cheap, a deadlocked pen is not."
@@ -2277,7 +2277,7 @@ export default function Guides() {
         icon={Images}
         intro={[
           "Odd Images is a visual spot-the-difference game. Each question shows one grid filled with repeats of the same picture theme, and exactly one tile does not belong. Tap the odd image before moving to the next grid.",
-          "Choose from four levels that grow the grid and question count: Easy (3×3, 5 questions), Medium (4×4, 8), Hard (5×5, 10), and Expert (6×6, 12). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Choose from four levels that grow the grid and question count: Easy (3×3, 5 questions), Medium (4×4, 8), Hard (5×5, 10), and Expert (6×6, 12). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={[
           { title: "Easy / Medium", detail: "Smaller grids with clearly different or recolored odd tiles — a gentle way to learn the scan pattern." },
@@ -2316,11 +2316,11 @@ export default function Guides() {
         icon={ListOrdered}
         intro={[
           "Memory Order is a visual memory game. Choose themed images or random colors, numbers, or letters; watch them flash one by one in a fixed order, then tap them back in the exact same order before moving to the next round.",
-          "Choose from four levels that grow the sequence and shrink the view time: Easy (4 images, 12s view, 3 rounds), Medium (5 images, 10s, 4), Hard (6 images, 9s, 5), and Expert (8 images, 8s, 6). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Choose from four levels that grow the sequence and shrink the view time: Easy (4 images, 12s view, 3 rounds), Medium (5 images, 10s, 4), Hard (6 images, 9s, 5), and Expert (8 images, 8s, 6). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Shorter sequences with longer view times — build the habit of naming each image or color as it appears." },
-          { title: "Hard / Expert · Master", detail: "Longer sequences and faster flashes demand chunking — group images or colors into memorable pairs or stories." },
+          { title: "Hard / Expert · Game Master", detail: "Longer sequences and faster flashes demand chunking — group images or colors into memorable pairs or stories." },
         ]}
         details="Points start from a base set by level and adjust for sequences recalled correctly and completion time — faster, cleaner runs earn more. Completing a round awards XP and gems that scale with the level. Daily challenges use the same seed for every player, and friend challenges compare points head-to-head."
         tips="Don't try to memorise positions — focus on the order itself and create a mental story or rhythm ('star, then heart, then leaf'). On Expert, chunk the sequence into pairs as it plays. If you lose the thread, use a free hint to reveal the next correct tile, or watch an ad for another. Try the daily Memory Order challenge to play the same sequence as other players."
@@ -2354,11 +2354,11 @@ export default function Guides() {
         icon={Layers}
         intro={[
           "Mahjong Solitaire is the classic tile-matching puzzle. A pyramid-style layout of face tiles is stacked in layers — a tile can only be picked when nothing sits on top of it and at least one side is open. Match two identical free tiles to remove them and clear the board.",
-          "Choose from four layouts that grow in size and density: Easy (52 tiles, 2 layers, Starter), Medium (100 tiles, 2 layers, Starter), Hard (152 tiles, 3 layers, Master), and Expert (216 tiles, 4 layers, Master). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Choose from four layouts that grow in size and density: Easy (52 tiles, 2 layers, Starter), Medium (100 tiles, 2 layers, Starter), Hard (152 tiles, 3 layers, Game Master), and Expert (216 tiles, 4 layers, Game Master). Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={[
           { title: "Easy / Medium · Starter", detail: "Smaller two-layer layouts with generous hints — learn to spot which tiles are free." },
-          { title: "Hard / Expert · Master", detail: "Denser multi-layer boards demand planning — clearing the wrong pair can wall off the tiles beneath it." },
+          { title: "Hard / Expert · Game Master", detail: "Denser multi-layer boards demand planning — clearing the wrong pair can wall off the tiles beneath it." },
         ]}
         details="Points start from a base set by level and adjust for completion and speed — faster clears earn more, while hints and undos reduce efficiency. Each level awards XP and gems that scale with its size. Daily challenges deal the same seeded layout to every player, and friend challenges compare points head-to-head."
         tips="A tile is free when nothing covers it and at least one side neighbour at the same height is gone or absent — edges and layer steps free tiles too. Before matching, scan for faces that only have one remaining pair left; if you pick wrong you can undo, but plan ahead to avoid dead ends. Use one of your two free hints when stuck — after that, watch an ad for another. If the board deadlocks, the first shuffle is free and later shuffles need an ad. Try the daily Mahjong challenge to race the same layout as other players."
@@ -2433,7 +2433,7 @@ export default function Guides() {
         icon={FlaskConical}
         intro={[
           "Science Quiz tests planets, elements, animal facts, the human body, and everyday phenomena across four timed levels. Each question offers four options; answer before the timer runs out for the best score.",
-          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
@@ -2468,7 +2468,7 @@ export default function Guides() {
         icon={Calculator}
         intro={[
           "Maths Quiz covers arithmetic, fractions, percentages, algebra, geometry, and number patterns across four timed levels. Each question offers four options; answer before the timer runs out for the best score.",
-          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
@@ -2503,7 +2503,7 @@ export default function Guides() {
         icon={Globe}
         intro={[
           "GK Quiz covers capitals, currencies, history, awards, sports, and world records across four timed levels. Each question offers four options; answer before the timer runs out for the best score.",
-          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Master mode has Hard and Expert, and the default 4 All mode has all four.",
+          "Easy asks 5 questions in 2 minutes, Medium 8 in 3, Hard 10 in 4, and Expert 12 in 5. Your Game Mode controls which levels are offered — Starter mode has Easy and Medium, Game Master mode has Hard and Expert, and the default 4 All mode has all four.",
         ]}
         cards={QUIZ_LEVEL_CARDS}
         details={QUIZ_SCORING}
