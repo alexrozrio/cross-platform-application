@@ -244,14 +244,15 @@ describe('points', () => {
 });
 
 describe('stats summary', () => {
-  const sample: TensCompletion[] = [
-    { difficulty: 'easy', moves: 12, clearedNumbers: 36, totalNumbers: 36, elapsedSeconds: 60, score: 1200, won: true, completedAt: '2026-12-14T10:00:00.000Z' },
-    { difficulty: 'easy', moves: 16, clearedNumbers: 30, totalNumbers: 36, elapsedSeconds: 80, score: 900, won: false, completedAt: '2026-12-15T10:00:00.000Z' },
-    { difficulty: 'easy', moves: 10, clearedNumbers: 36, totalNumbers: 36, elapsedSeconds: 55, score: 1400, won: true, completedAt: '2026-12-16T10:00:00.000Z' },
+  const day = (offset: number) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
+  const sample = (): TensCompletion[] => [
+    { difficulty: 'easy', moves: 12, clearedNumbers: 36, totalNumbers: 36, elapsedSeconds: 60, score: 1200, won: true, completedAt: `${day(2)}T10:00:00.000Z` },
+    { difficulty: 'easy', moves: 16, clearedNumbers: 30, totalNumbers: 36, elapsedSeconds: 80, score: 900, won: false, completedAt: `${day(1)}T10:00:00.000Z` },
+    { difficulty: 'easy', moves: 10, clearedNumbers: 36, totalNumbers: 36, elapsedSeconds: 55, score: 1400, won: true, completedAt: `${day(0)}T10:00:00.000Z` },
   ];
 
   it('summarizes totals, bests, and streaks', () => {
-    const stats = summarizeTensStats(sample);
+    const stats = summarizeTensStats(sample());
     expect(stats.totalGames).toBe(3);
     expect(stats.wins).toBe(2);
     expect(stats.totalScore).toBe(3500);

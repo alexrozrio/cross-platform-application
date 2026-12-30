@@ -43,6 +43,9 @@ describe('badgeTypeLabel', () => {
     expect(badgeTypeLabel('monthly_1st')).toBe('Monthly Champion');
     expect(badgeTypeLabel('monthly_2nd')).toBe('Monthly Runner-up');
     expect(badgeTypeLabel('monthly_3rd')).toBe('Monthly Third');
+    expect(badgeTypeLabel('festive_1st')).toBe('Festival Champion');
+    expect(badgeTypeLabel('festive_2nd')).toBe('Festival Runner-up');
+    expect(badgeTypeLabel('festive_3rd')).toBe('Festival Third');
   });
 
   it('returns the raw string for unknown badge types', () => {
@@ -55,10 +58,20 @@ describe('badgeTypeLabel', () => {
 // ─── BADGE_META ───────────────────────────────────────────────────────────────
 
 describe('BADGE_META', () => {
-  const EXPECTED_TYPES = ['weekly_1st', 'weekly_2nd', 'weekly_3rd', 'monthly_1st', 'monthly_2nd', 'monthly_3rd'];
+  const EXPECTED_TYPES = [
+    'weekly_1st',
+    'weekly_2nd',
+    'weekly_3rd',
+    'monthly_1st',
+    'monthly_2nd',
+    'monthly_3rd',
+    'festive_1st',
+    'festive_2nd',
+    'festive_3rd',
+  ];
 
-  it('contains exactly 6 badge types', () => {
-    expect(Object.keys(BADGE_META)).toHaveLength(6);
+  it('contains exactly 9 badge types', () => {
+    expect(Object.keys(BADGE_META)).toHaveLength(9);
   });
 
   it('contains all expected badge types', () => {

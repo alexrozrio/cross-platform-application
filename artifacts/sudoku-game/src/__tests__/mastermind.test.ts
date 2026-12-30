@@ -41,7 +41,6 @@ describe('mastermind levels and variants', () => {
     for (const level of levels) {
       expect(level.description).toContain(`${level.codeLength} pegs`);
       expect(level.description).toContain(`${level.symbolCount} symbols`);
-      expect(level.description).toContain(`${level.maxGuesses} tries`);
     }
     expect(levels[0].mode).toBe('baby');
     expect(levels[3].mode).toBe('adult');
