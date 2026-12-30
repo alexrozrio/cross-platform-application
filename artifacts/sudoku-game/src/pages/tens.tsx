@@ -836,7 +836,7 @@ export default function TensPage() {
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                   Tap adjacent numbers (up, down, left, right) to build a continuous path whose sum is exactly 10.
                   When the path totals 10 it clears: tiles above fall, empty columns slide left, and the board
-                  stays packed. You get one shuffle per game when no moves remain. Clear everything for the big finish bonus.
+                  stays packed. You get one shuffle per game when no moves remain. Clearing everything — or finishing with only a few numbers left — earns the big finish bonus.
                 </p>
               </div>
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
@@ -850,7 +850,7 @@ export default function TensPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Finish the board</h3>
-                  <p className="mt-1">Clearing every number earns a large completion bonus (+1,000 to +3,000 by level). Avoid stranding digits with no way to reach 10.</p>
+                  <p className="mt-1">Clearing every number earns a large completion bonus (+1,000 to +3,000 by level) — ending a run with only a handful of numbers left still counts as a win at full rewards. Avoid stranding digits with no way to reach 10.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">One shuffle per game</h3>

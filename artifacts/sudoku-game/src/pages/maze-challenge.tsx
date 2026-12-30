@@ -1,7 +1,7 @@
 import { useChallengeDate } from "@/hooks/use-challenge-date";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { ArrowLeft, CalendarDays, Check, Clock3, Flag, Trophy } from "lucide-react";
+import { CalendarDays, Check, Clock3, Flag, Trophy } from "lucide-react";
 import { customFetch } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/components/page-meta";
@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChallengeDateNav } from "@/components/challenge-date-nav";
 import { MAZE_LEVELS, type MazeDifficulty } from "@/lib/maze";
+import { ChallengeBreadcrumb } from "@/components/challenge-breadcrumb";
 
 type DailyConfig = { date: string; difficulty: MazeDifficulty; seed: number };
 type DailyEntry = { rank: number; profileId: number; username: string; avatar: string | null; points: number; score: number; elapsedSeconds: number };
@@ -45,7 +46,7 @@ export default function MazeDailyChallengePage() {
 
   return <main className="mx-auto w-full max-w-4xl space-y-6 px-4 pb-12 pt-3">
     <div className="space-y-3 rounded-2xl border bg-card px-5 py-4">
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
+      <ChallengeBreadcrumb gameHref="/maze" gameName="Maze" />
       <div className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} />{config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}</div>
       <div className="flex flex-wrap items-center gap-2">
         <input type="date" aria-label="Challenge date" title="Pick a past date to replay its maze" value={challengeDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setChallengeDate(event.target.value)} className="h-9 rounded-lg border border-input bg-background px-2 text-sm" />
@@ -73,7 +74,7 @@ export default function MazeDailyChallengePage() {
     <section className="space-y-3">
       <h2 className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-base font-semibold shadow-sm"><Trophy className="h-4 w-4 text-teal-600" /> Daily leaderboard</h2>
       <Card><CardContent className="divide-y p-3">
-        {leaderboardQuery.isError ? <p className="py-6 text-center text-sm text-destructive">The daily leaderboard could not be loaded. Please try again.</p> : leaderboardQuery.data?.entries.length ? leaderboardQuery.data.entries.map((entry) => <div key={entry.profileId} className={`flex items-center gap-3 py-3 ${entry.profileId === profileId ? "rounded-lg bg-primary/5 px-2" : ""}`}>
+        {leaderboardQuery.data?.entries[0] && <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{challengeDate ? "Leader" : "Today's leader"}</span><span className="text-sm font-bold">{leaderboardQuery.data.entries[0].username} · {leaderboardQuery.data.entries[0].points.toLocaleString()} pts</span></div>}{leaderboardQuery.isError ? <p className="py-6 text-center text-sm text-destructive">The daily leaderboard could not be loaded. Please try again.</p> : leaderboardQuery.data?.entries.length ? leaderboardQuery.data.entries.map((entry) => <div key={entry.profileId} className={`flex items-center gap-3 py-3 ${entry.profileId === profileId ? "rounded-lg bg-primary/5 px-2" : ""}`}>
           <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-100 text-sm font-bold text-teal-800 dark:bg-teal-900/40 dark:text-teal-200">{entry.rank}</span>
           <div className="min-w-0 flex-1"><Link href={`/player/${entry.profileId}`} className="truncate text-sm font-semibold hover:underline">{entry.username}{entry.profileId === profileId ? " (you)" : ""}</Link><p className="text-xs text-muted-foreground"><Check size={11} className="mr-0.5 inline" />{entry.score.toLocaleString()} score · {formatTime(entry.elapsedSeconds)}</p></div>
           <div className="text-right"><p className="font-mono text-sm font-bold">{entry.points.toLocaleString()}</p><p className="text-xs text-muted-foreground">points</p></div>

@@ -48,3 +48,12 @@ only wants it at release time.
   specs (grid size, pairs, mines, words, tiles, questions) as sub-text,
   consistently across portal, game screens, results, challenges,
   leaderboards, duels, and profile.
+- Daily challenges: all games share one date-seeded puzzle per day (UTC,
+  `YYYY-MM-DD`) with a `/{game}-daily-challenge` config/status/history/
+  leaderboard API set and a matching `*-challenge.tsx` page. Intentional
+  exceptions — do not "fix" them: Sudoku stores real puzzles in
+  `sudoku_daily_challenges`/`sudoku_puzzles` and ranks by time; Memory has
+  daily **and weekly** challenges with a one-time XP/gem bonus via
+  `memory_challenge_completions`; only Sudoku and Memory track daily
+  streaks (`profiles.currentStreak`/`memoryStreak`) — other games have no
+  streak feature by design.

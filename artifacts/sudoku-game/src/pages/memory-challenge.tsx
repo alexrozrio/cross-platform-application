@@ -23,8 +23,8 @@ import {
   Gem,
   CheckCircle2,
   Clock,
-  ArrowLeft,
 } from "lucide-react";
+import { ChallengeBreadcrumb } from "@/components/challenge-breadcrumb";
 import { showEventModal } from "@/hooks/use-event-modal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -210,7 +210,9 @@ function ChallengeLeaderboard({
             </p>
           </div>
         ) : (
-          <div className="divide-y">
+          <div>
+            {data[0] && <div className="flex items-center justify-between gap-3 border-b px-5 py-3"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{date ? "Leader" : "Today's leader"}</span><span className="text-sm font-bold">{data[0].username} · {data[0].points.toLocaleString()} pts</span></div>}
+            <div className="divide-y">
             {data.map((entry, i) => {
               const isMe =
                 myProfileId !== undefined && entry.profileId === myProfileId;
@@ -255,6 +257,7 @@ function ChallengeLeaderboard({
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </CardContent>
@@ -343,12 +346,9 @@ export default function MemoryChallengePage() {
     <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
       {/* Header */}
       <div className="space-y-1 bg-card rounded-2xl px-5 py-4 border border-border">
-        <button
-          onClick={() => setLocation('/memory/')}
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2"
-        >
-          <ArrowLeft className="w-4 h-4" /> Memory Match
-        </button>
+        <div className="mb-2">
+          <ChallengeBreadcrumb gameHref="/memory/" gameName="Memory Match" />
+        </div>
         <h1 className="text-3xl font-serif font-bold tracking-tight flex items-center gap-2">
           <Brain className="w-7 h-7 text-violet-500" />
           Memory Challenges

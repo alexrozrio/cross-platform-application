@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChallengeDateNav } from '@/components/challenge-date-nav';
-import { Trophy, Medal, Award, CalendarDays, Play, Clock, Flame, Zap, Star, ArrowLeft } from 'lucide-react';
+import { Trophy, Medal, Award, CalendarDays, Play, Clock, Flame, Zap, Star } from 'lucide-react';
+import { ChallengeBreadcrumb } from '@/components/challenge-breadcrumb';
 
 interface DailyChallenge {
   puzzleId: number;
@@ -179,12 +180,9 @@ export default function DailyChallenge() {
   return (
     <div className="max-w-lg md:max-w-2xl lg:max-w-6xl mx-auto w-full space-y-6 animate-in fade-in duration-500">
       <div className="space-y-1 bg-card rounded-2xl px-5 py-4 border border-border">
-        <button
-          onClick={() => setLocation('/sudoku')}
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2"
-        >
-          <ArrowLeft className="w-4 h-4" /> Sudoku
-        </button>
+        <div className="mb-2">
+          <ChallengeBreadcrumb gameHref="/sudoku" gameName="Sudoku" />
+        </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays className="w-4 h-4" />
           {challenge ? formatDate(challenge.date) : <Skeleton className="h-4 w-40" />}
@@ -296,6 +294,7 @@ export default function DailyChallenge() {
             </CardContent>
           ) : (
             <CardContent className="pt-2 pb-2 divide-y divide-border">
+              {leaderboard[0] && <div className="flex items-center justify-between gap-3 pb-3"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{challengeDate ? "Leader" : "Today's leader"}</span><span className="text-sm font-bold">{leaderboard[0].username} · {formatTime(leaderboard[0].elapsedSeconds)}</span></div>}
               {leaderboard.map((entry) => (
                 <div key={entry.rank} className={`flex items-center gap-3 py-3 ${entry.profileId === profileId ? 'bg-primary/5 -mx-6 px-6 rounded-lg' : ''}`}>
                   <RankBadge rank={entry.rank} />

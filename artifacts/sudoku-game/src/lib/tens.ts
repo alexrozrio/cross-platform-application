@@ -93,10 +93,23 @@ export const TENS_COMPLETION_BONUS: Record<TensDifficulty, number> = {
  * earns the full win rewards — points, XP, gems, and the completion bonus.
  */
 export const TENS_WIN_MAX_REMAINING: Record<TensDifficulty, number> = {
-  easy: 4,
-  medium: 6,
-  hard: 8,
-  expert: 10,
+  easy: 8,
+  medium: 10,
+  hard: 10,
+  expert: 12,
+};
+
+/**
+ * Chance each dealt number comes from the small pool (1–4) instead of 5–9.
+ * Smaller numbers need longer sum-to-10 paths, which gives more ways to
+ * finish a run — easier levels lean harder into them, expert stays mostly
+ * large digits.
+ */
+export const TENS_SMALL_DIGIT_CHANCE: Record<TensDifficulty, number> = {
+  easy: 0.6,
+  medium: 0.5,
+  hard: 0.4,
+  expert: 0.3,
 };
 
 // Deterministic PRNG so daily challenges and friend challenges reproduce.
@@ -111,22 +124,25 @@ export function tensRng(seed: number): () => number {
   };
 }
 
-export function generateTensBoard(cols: number, rows: number, rng: () => number): TensBoard {
+export function generateTensBoard(cols: number, rows: number, rng: () => number, smallDigitChance = 0.5): TensBoard {
   const cells = new Array<number>(cols * rows);
   for (let i = 0; i < cells.length; i++) {
-    cells[i] = 1 + (Math.floor(rng() * 9) % 9);
+    cells[i] = rng() < smallDigitChance
+      ? 1 + Math.floor(rng() * 4)
+      : 5 + Math.floor(rng() * 5);
   }
   return { cols, rows, cells };
 }
 
 export function createTensBoard(difficulty: TensDifficulty, seed: number): TensBoard {
   const level = TENS_LEVELS[difficulty] ?? TENS_LEVELS.easy;
+  const smallChance = TENS_SMALL_DIGIT_CHANCE[level.difficulty] ?? 0.5;
   for (let attempt = 0; attempt < 40; attempt++) {
     const rng = tensRng((seed + attempt * 7919) >>> 0);
-    const board = generateTensBoard(level.cols, level.rows, rng);
+    const board = generateTensBoard(level.cols, level.rows, rng, smallChance);
     if (tensHasMoves(board)) return board;
   }
-  const fallback = generateTensBoard(level.cols, level.rows, tensRng(seed >>> 0));
+  const fallback = generateTensBoard(level.cols, level.rows, tensRng(seed >>> 0), smallChance);
   if (fallback.cells.length >= 2) {
     fallback.cells[0] = 5;
     fallback.cells[1] = 5;

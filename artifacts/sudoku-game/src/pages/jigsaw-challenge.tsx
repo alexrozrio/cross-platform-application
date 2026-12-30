@@ -1,7 +1,7 @@
 import { useChallengeDate } from "@/hooks/use-challenge-date";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { ArrowLeft, CalendarDays, Clock3, Flame, Puzzle, Share2, Trophy } from "lucide-react";
+import { CalendarDays, Clock3, Flame, Puzzle, Share2, Trophy } from "lucide-react";
 import { customFetch } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/components/page-meta";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChallengeDateNav } from "@/components/challenge-date-nav";
+import { ChallengeBreadcrumb } from "@/components/challenge-breadcrumb";
 import { appShareUrlForPath } from "@/lib/app-links";
 import { JIGSAW_SIZE_NAMES } from "@/lib/jigsaw-session";
 import { toast } from "sonner";
@@ -75,9 +76,9 @@ export default function JigsawDailyChallengePage() {
   return (
     <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-6xl space-y-6 px-4 pb-12 pt-3">
       <div className="space-y-1 rounded-2xl border border-border bg-card px-5 py-4">
-        <Link href="/jigsaw" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft size={16} /> Jigsaw
-        </Link>
+        <div className="mb-2">
+          <ChallengeBreadcrumb gameHref="/jigsaw" gameName="Jigsaw Puzzle" />
+        </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays size={16} />
           {config ? new Date(`${config.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : <Skeleton className="h-4 w-32" />}
@@ -134,6 +135,7 @@ export default function JigsawDailyChallengePage() {
             <CardContent className="pb-8 pt-8 text-center"><Trophy className="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" /><p className="text-sm font-medium text-muted-foreground">No completions yet today</p><p className="mt-0.5 text-xs text-muted-foreground">Be the first to finish!</p></CardContent>
           ) : (
             <CardContent className="divide-y divide-border pb-2 pt-2">
+              {leaderboard[0] && <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{challengeDate ? "Leader" : "Today's leader"}</span><span className="text-sm font-bold">{leaderboard[0].username} · {leaderboard[0].points.toLocaleString()} pts</span></div>}
               {leaderboard.map((entry) => (
                 <div key={entry.profileId} className={`flex items-center gap-3 py-3 ${entry.profileId === profileId ? "-mx-6 rounded-lg bg-primary/5 px-6" : ""}`}>
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-100 text-sm font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">{entry.rank}</span>
@@ -150,6 +152,8 @@ export default function JigsawDailyChallengePage() {
         <Link href="/leaderboard/jigsaw/" className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">View all-time leaderboard →</Link>
         <span className="mx-2 text-muted-foreground/50">·</span>
         <Link href="/jigsaw-challenges" className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">Challenge a friend</Link>
+        <span className="mx-2 text-muted-foreground/50">·</span>
+        <Link href="/daily-challenges" className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">All daily challenges →</Link>
       </div>
     </main>
   );
