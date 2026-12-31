@@ -4,12 +4,12 @@ import { db, memoryGamesTable, memoryChallengeCompletionsTable, profilesTable } 
 import { sql } from "drizzle-orm";
 import { resolveDuelForMemoryGame } from "./memory-duels";
 import { calcMemoryGems } from "../utils/memory-gems";
+import { scoreLevel, speedBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 // ─── Points / XP / Gems helpers ───────────────────────────────────────────────
 
-const BASE_POINTS: Record<number, number> = { 2: 150, 4: 250, 6: 600, 8: 1300 };
 // Par times: beginner 25s · easy 60s · medium 120s · hard 300s
 // Hard gets 9.4s/pair vs medium's 7.5s/pair — fairer since 32 pairs require more memory load.
 const PAR_SECONDS: Record<number, number> = { 2: 25, 4: 60, 6: 120, 8: 300 };
@@ -26,15 +26,21 @@ const MIN_FLIPS: Record<number, number> = { 2: 8, 4: 16, 6: 32, 8: 64 };
 // Floor of 0.5 guarantees the size hierarchy holds at every skill level:
 //   hard worst-case  (5000 × 0.5 = 2500) > medium best-case (1600 × 1.5 = 2400)
 //   medium worst-case (1600 × 0.5 = 800)  > easy best-case  (500 × 1.5 = 750)
+const SIZE_LEVELS: Record<number, CanonicalLevel> = { 2: "easy", 4: "medium", 6: "hard", 8: "expert" };
+
 function calcMemoryPoints(gridSize: number, elapsedSeconds: number, flips: number, tipsUsed: number = 0): number {
-  const base = BASE_POINTS[gridSize] ?? 500;
   const par = PAR_SECONDS[gridSize] ?? 60;
   const minFlips = MIN_FLIPS[gridSize] ?? 16;
-  const timeBonus = Math.max(0, (par - elapsedSeconds) / par) * 0.5;
-  const extraFlips = Math.max(0, flips - minFlips);
-  const flipPenalty = Math.max(0.5, 1 - 0.02 * extraFlips);
+  const flipPenalty = Math.max(0.5, 1 - 0.02 * Math.max(0, flips - minFlips));
   const tipPenalty = Math.max(0.6, 1 - 0.15 * tipsUsed);
-  return Math.max(10, Math.round(base * (1 + timeBonus) * flipPenalty * tipPenalty));
+  return scoreLevel({
+    game: "memory",
+    level: SIZE_LEVELS[gridSize] ?? "easy",
+    baseKey: String(gridSize),
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: flipPenalty * tipPenalty,
+  });
 }
 
 // ─── POST /memory-games  (create) ────────────────────────────────────────────

@@ -119,7 +119,7 @@
     "sections": [
       [
         "Think in groups, not single balls",
-        ["Only groups of two or more matching balls can be popped, so every tap spends a cluster. Tiny pairs are safe but score little; big groups score far more per ball because the reward grows quadratically. The real art is merging colours before you clear them — dropping balls into a column can connect two separate clusters of the same colour.", "On every level, scan for a move that would merge groups rather than simply picking the largest group available. Popping a bridge group can split another colour apart and leave stranded singles, while clearing the area beneath a column pulls matching balls together for a much larger pop later."]
+        ["Only groups of two or more matching balls can be popped, so every tap spends a cluster. Tiny pairs are safe but clear little; big groups clear far more balls per move, and the board's table tally grows quadratically with group size. The real art is merging colours before you clear them — dropping balls into a column can connect two separate clusters of the same colour.", "On every level, scan for a move that would merge groups rather than simply picking the largest group available. Popping a bridge group can split another colour apart and leave stranded singles, while clearing the area beneath a column pulls matching balls together for a much larger pop later."]
       ],
       [
         "Using gravity and column collapse",
@@ -127,19 +127,19 @@
       ],
       [
         "Scoring, finishing, and avoiding leftovers",
-        ["Each popped group scores the number of balls times one less, so a group of eight is worth far more than two groups of four. The round ends automatically when no adjacent same-colour pair remains; clearing the entire board adds a large completion bonus and is treated as a win. Partial boards still score, but the completion bonus is where the big points are.", "Undo is free, so test a risky pop and rewind if it leaves more singles than you expected. Work from the bottom when you can, keep colours connected toward the centre, and treat every single ball as a warning sign that a merge opportunity was missed."]
+        ["On the board's classic table tally, each popped group scores the number of balls times one less, so a group of eight is worth far more than two groups of four. That table score is separate from the ranked points used by leaderboards and challenges, which follow the shared unified curve — the Color Balls level base is around 192 / 374 / 656 / 1,093 from Easy to Expert, with progress, speed, and move efficiency setting the result. The round ends automatically when no adjacent same-colour pair remains; clearing the entire board is treated as a win and adds a clear bonus. Partial boards still earn ranked points for progress, but a full clear gives the strongest result.", "Undo is free, so test a risky pop and rewind if it leaves more singles than you expected. Work from the bottom when you can, keep colours connected toward the centre, and treat every single ball as a warning sign that a merge opportunity was missed."]
       ]
     ],
     "faq": [
       ["Can I clear a single ball?", "No. You can only pop a connected group of two or more same-colour balls, four directions only."],
-      ["What happens when no moves remain?", "The round ends automatically. You receive points for the groups you cleared and a completion bonus if the whole board was cleared."]
+      ["What happens when no moves remain?", "The round ends automatically. The board adds table points for the groups you cleared and a completion bonus if the whole board was cleared; ranked points are then calculated on the shared curve from your progress, speed, and move efficiency."]
     ]
   },
   "/tens": {
     "sections": [
       [
         "Think in chains, not single pairs",
-        ["Only a continuous path of adjacent tiles totaling exactly 10 can be cleared, so every move is a small route. Two-tile pairs are quick and safe, but longer chains score more because each cleared number is worth 10 points. The real art is planning paths that clear a crowded region and let gravity create new sums.", "Scan for chains that open up the board rather than spending the first 8+2 pair you spot. Clearing a path drops the tiles above it and slides empty columns together, which can bring two digits that add to 10 side by side."]
+        ["Only a continuous path of adjacent tiles totaling exactly 10 can be cleared, so every move is a small route. Two-tile pairs are quick and safe, but longer chains clear more numbers per move and add more to the board's table tally, where each cleared number is worth 10 table points. The real art is planning paths that clear a crowded region and let gravity create new sums.", "Scan for chains that open up the board rather than spending the first 8+2 pair you spot. Clearing a path drops the tiles above it and slides empty columns together, which can bring two digits that add to 10 side by side."]
       ],
       [
         "Using gravity and column collapse",
@@ -147,12 +147,12 @@
       ],
       [
         "Scoring, shuffles, and finishing",
-        ["Each cleared chain of n numbers scores n × 10 points. The round ends automatically when no adjacent path totals 10; clearing the entire board adds a large completion bonus and is treated as a win. Partial boards still score, but the completion bonus is where the big points are.", "You get one shuffle per game. When no move remains, use it to reroll and rearrange the remaining numbers, guaranteeing a fresh valid path whenever at least two tiles are left. Undo is free, so test a risky route and rewind if it leaves too many isolated tiles."]
+        ["On the board's classic table tally, each cleared chain of n numbers scores n × 10. That table score is separate from the ranked points used by leaderboards and challenges, which follow the shared unified curve — the Tens level base is around 209 / 408 / 711 / 1,187 from Easy to Expert, with progress, speed, and move efficiency setting the result. The round ends automatically when no adjacent path totals 10; clearing the entire board is treated as a win and adds a clear bonus. Partial boards still earn ranked points for progress, but a full clear gives the strongest result.", "You get one shuffle per game. When no move remains, use it to reroll and rearrange the remaining numbers, guaranteeing a fresh valid path whenever at least two tiles are left. Undo is free, so test a risky route and rewind if it leaves too many isolated tiles."]
       ]
     ],
     "faq": [
       ["Can I clear a single number?", "No. A chain needs at least two adjacent tiles whose values add up to exactly 10, and each tile must touch the previous one."],
-      ["What happens when I run out of moves?", "If you still have your shuffle, the board rearranges and rerolls the remaining numbers so a new valid chain appears. Without a shuffle the round ends, and you keep points for chains already cleared."]
+      ["What happens when I run out of moves?", "If you still have your shuffle, the board rearranges and rerolls the remaining numbers so a new valid chain appears. Without a shuffle the round ends; the board keeps the table points for chains already cleared, while ranked points reflect your progress on the shared curve."]
     ]
   },
   "/crossword": {

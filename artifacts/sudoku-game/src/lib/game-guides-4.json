@@ -11,7 +11,7 @@
       ],
       [
         "Recovering from stuck positions",
-        ["If a board looks stuck, undo the last few moves and check whether a different order would have flipped more cards. Unlimited undo makes experimentation safe, but do not simply replay the same sequence. Look specifically for moves that filled an empty column or blocked a King.", "Score rewards foundation progress and a win bonus, while moves themselves can earn points. Efficiency matters, but finishing the deal with a clean foundation is usually the bigger reward. Use the daily challenge to compare strategies on the same shuffle."]
+        ["If a board looks stuck, undo the last few moves and check whether a different order would have flipped more cards. Unlimited undo makes experimentation safe, but do not simply replay the same sequence. Look specifically for moves that filled an empty column or blocked a King.", "Score rewards foundation progress and a win bonus, while moves themselves can earn points. Efficiency matters, but finishing the deal with a clean foundation is usually the bigger reward. The move, recycle, and +700 win tally shown on the board is the classic in-game table score; ranked points for leaderboards and challenges use the separate shared base-and-performance curve. Use the daily challenge to compare strategies on the same shuffle."]
       ]
     ],
     "faq": [
@@ -31,7 +31,7 @@
       ],
       [
         "Suit difficulty and focus",
-        ["One-suit Spider is about learning sequence management; two-suit adds tension between colour and suit; four-suit Expert requires careful planning because mismatched sequences cannot move as a stack. On higher suit counts, prefer moves that keep same-suit chains intact and use temporary moves only when they unlock a card.", "Score comes from tableau moves and completed runs, so clearing runs efficiently is the main path to a strong result. If you notice a possible complete run is close, plan how to bring its missing cards together before reshuffling the rest of the board."]
+        ["One-suit Spider is about learning sequence management; two-suit adds tension between colour and suit; four-suit Expert requires careful planning because mismatched sequences cannot move as a stack. On higher suit counts, prefer moves that keep same-suit chains intact and use temporary moves only when they unlock a card.", "Score comes from tableau moves and completed runs, so clearing runs efficiently is the main path to a strong result. The move, cleared-run, and +700 win tally is the classic in-game table score, separate from the ranked points that feed leaderboards and challenges on the shared curve. If you notice a possible complete run is close, plan how to bring its missing cards together before reshuffling the rest of the board."]
       ]
     ],
     "faq": [
@@ -51,7 +51,7 @@
       ],
       [
         "Getting cards to the foundations safely",
-        ["Sending low cards to the foundations is usually good, but avoid clearing a card that is still needed as a temporary low anchor in the tableau. Work toward exposing Aces and Twos first, then build foundations steadily. Autocomplete will finish a clearly won endgame, so focus your attention on the middle game where structural choices matter.", "Score rewards moves and foundation progress, with a win bonus. Since every deal is visible, a slow careful solve with fewer dead ends generally scores better than rushing into a blocked layout and having to unwind it."]
+        ["Sending low cards to the foundations is usually good, but avoid clearing a card that is still needed as a temporary low anchor in the tableau. Work toward exposing Aces and Twos first, then build foundations steadily. Autocomplete will finish a clearly won endgame, so focus your attention on the middle game where structural choices matter.", "Score rewards moves and foundation progress, with a win bonus. The per-move, foundation, and +700 win tally is the classic in-game table score, not the ranked leaderboard score; ranked points follow the separate shared base-and-performance curve. Since every deal is visible, a slow careful solve with fewer dead ends generally scores better than rushing into a blocked layout and having to unwind it."]
       ]
     ],
     "faq": [
@@ -71,7 +71,7 @@
       ],
       [
         "Planning the clear",
-        ["A winning board requires clearing all 28 pyramid cards. Work from the bottom upward and keep track of the sums you still need. If a tier is blocked, look for a waste card that complements one of its exposed cards rather than forcing a pair elsewhere. Undo is available if a removal order turns out to block the next layer.", "Efficiency and clean pair choices protect your score. A steady scan of exposed cards before each move keeps you from missing an obvious pair and helps you save limited passes for the moments when they matter most."]
+        ["A winning board requires clearing all 28 pyramid cards. Work from the bottom upward and keep track of the sums you still need. If a tier is blocked, look for a waste card that complements one of its exposed cards rather than forcing a pair elsewhere. Undo is available if a removal order turns out to block the next layer.", "Efficiency and clean pair choices protect your score. The pair, recycle, and +700 win tally is the classic in-game table score, separate from the ranked points used by leaderboards and challenges on the shared curve. A steady scan of exposed cards before each move keeps you from missing an obvious pair and helps you save limited passes for the moments when they matter most."]
       ]
     ],
     "faq": [
@@ -91,7 +91,7 @@
       ],
       [
         "Chain planning and score",
-        ["Clearing all 28 tableau cards wins the round and earns the large bonus. A chain of alternating ranks can open multiple peaks at once, so when two cards are both playable, prefer the one that keeps an obvious next rank available. If you lose the chain, look for a card one rank away from the current waste top to restart it.", "Score rewards each tableau card played and penalises waste recycling. A clean solve without unnecessary stock passes will rank higher and also avoids the frustration of running out of draws near the end."]
+        ["Clearing all 28 tableau cards wins the round and earns the large bonus. A chain of alternating ranks can open multiple peaks at once, so when two cards are both playable, prefer the one that keeps an obvious next rank available. If you lose the chain, look for a card one rank away from the current waste top to restart it.", "Score rewards each tableau card played and penalises waste recycling. Those card, recycle, and +700 win values make up the classic in-game table score, while ranked points for leaderboards and challenges come from the separate shared base-and-performance curve. A clean solve without unnecessary stock passes will rank higher and also avoids the frustration of running out of draws near the end."]
       ]
     ],
     "faq": [
@@ -111,7 +111,7 @@
       ],
       [
         "Foundation transfers and late-game cleanup",
-        ["Cards can transfer between a suit's up and down foundations when their ranks meet, so watch for consolidation opportunities. Clearing cards from the tableau into foundations is the main goal; moving cards back out of a foundation is usually unnecessary and may cost points. Work toward clearing all 96 tableau cards for the win bonus.", "If a board stalls, undo the last few moves and check whether a different order would have exposed a useful card. Crescent rewards patience: one careful chain of single-card moves can open a path that looked impossible."]
+        ["Cards can transfer between a suit's up and down foundations when their ranks meet, so watch for consolidation opportunities. Clearing cards from the tableau into foundations is the main goal; moving cards back out of a foundation is usually unnecessary and may cost table points. Work toward clearing all 96 tableau cards for the win bonus. The foundation, tableau, redeal, and +700 win tally is the classic in-game table score, separate from the ranked points used by leaderboards and challenges on the shared curve.", "If a board stalls, undo the last few moves and check whether a different order would have exposed a useful card. Crescent rewards patience: one careful chain of single-card moves can open a path that looked impossible."]
       ]
     ],
     "faq": [

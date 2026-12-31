@@ -5,13 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, animalEscapeGamesTable, animalEscapeChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const ANIMAL_COUNTS: Record<string, number> = { easy: 7, medium: 10, hard: 13, expert: 16 };
 
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 240, hard: 420, expert: 600 } as const;
 // Par move counts per level (matches BOLT_SORT_LEVELS parMoves).
 const PAR_MOVES = { easy: 22, medium: 38, hard: 48, expert: 66 } as const;
@@ -243,8 +243,15 @@ function moveFactor(difficulty: Difficulty, _boxes: number, moves: number): numb
 }
 
 function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _boxes, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "animal-escape",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/animal-escape-games", async (req, res): Promise<void> => {

@@ -3590,6 +3590,18 @@ export default function Portal() {
             </p>
           </div>
         </div>
+        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
+          <h3 className="font-semibold text-foreground">How scoring works</h3>
+          <p className="mt-1">
+            Every ranked game uses the unified level model: the level sets a base
+            scaled by game effort and par time, and a 0.60×–1.20× performance
+            curve moves the score within that range — speed and move/guess
+            efficiency each add at most 10%, before game-specific penalties.
+            Abandoned rounds earn 25% × progress or accuracy (0 with no
+            progress), and any positive score has a 10-point floor. Card games
+            keep a separate classic table score alongside leaderboard points.
+          </p>
+        </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">
           <Link href="/sudoku" className="font-semibold text-primary underline-offset-2 hover:underline">
             Sudoku setup

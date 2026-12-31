@@ -861,7 +861,7 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
           ))}
         </ul>
         <p className="pt-1">
-          Grid sizes range from 2×4 (4 pairs) up to 8×8 (32 pairs). Points, XP, and 💎 gems are awarded on completion.
+          Grid sizes range from 2×4 (4 pairs) up to 8×8 (32 pairs). Ranked points use the unified level model — a level base scaled by board effort and par time, then a 0.60×–1.20× curve where speed and flip efficiency each add at most 10%. Extra flips beyond the minimum cost 2% each (floor 50%), and tips cost 15% each (floor 60%). An incomplete board scores 25% × pair progress (0 with none), with a 10-point floor for any positive score; XP and 💎 gems are awarded on completion.
         </p>
       </div>
     </DialogContent>

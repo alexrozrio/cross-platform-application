@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, typingRushGamesTable, typingRushChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -14,7 +15,6 @@ type Difficulty = (typeof DIFFICULTIES)[number];
 // Mirrors artifacts/sudoku-game/src/lib/typing-rush.ts scoring constants.
 const DURATION_SECONDS = { easy: 90, medium: 120, hard: 180, expert: 240 } as const;
 const TARGET_PROMPTS = { easy: 12, medium: 14, hard: 10, expert: 10 } as const;
-const BASE_POINTS = { easy: 300, medium: 500, hard: 800, expert: 1400 } as const;
 const UNIT_POINTS = { easy: 20, medium: 30, hard: 50, expert: 70 } as const;
 const TIME_BONUS_RATE = { easy: 0.6, medium: 0.75, hard: 0.9, expert: 1 } as const;
 const ACCURACY_FLOOR = { easy: 0.92, medium: 0.8, hard: 0.9, expert: 0.75 } as const;
@@ -256,13 +256,15 @@ function calculatePoints(
   const won = completed >= target;
   const totalChars = chars + errors;
   const accuracy = totalChars === 0 ? 1 : Math.min(1, Math.max(0, chars) / totalChars);
-  const accuracyFactor = ACCURACY_FLOOR[difficulty] + (1 - ACCURACY_FLOOR[difficulty]) * accuracy;
-  const base = completed * UNIT_POINTS[difficulty] + chars;
-  const timeSaved = won ? Math.max(0, duration - elapsed) : 0;
-  const timeBonus = won ? Math.round(BASE_POINTS[difficulty] * (timeSaved / duration) * TIME_BONUS_RATE[difficulty]) : 0;
-  const hintFactor = Math.max(0.7, 1 - hints * 0.1);
-  const raw = Math.round(base * accuracyFactor * hintFactor + timeBonus);
-  return base > 0 ? Math.max(10, raw) : 0;
+  if (completed === 0) return 0;
+  return scoreLevel({
+    game: "typing-rush",
+    level: difficulty,
+    parSeconds: duration,
+    efficiency: Math.min(1, 0.6 * (completed / target) + 0.4 * accuracy),
+    timeBonus: won ? speedBonus(duration, elapsed) : 0,
+    penalty: Math.max(0.7, 1 - hints * 0.1),
+  });
 }
 
 router.post("/typing-rush-games", async (req, res): Promise<void> => {

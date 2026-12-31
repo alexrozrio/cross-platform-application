@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-zod/mahjong";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 const LEVELS = MAHJONG_LEVEL_ORDER;
@@ -32,9 +33,14 @@ function getDailyConfig(date: string) {
 }
 
 function calculatePoints(level: MahjongLevel, elapsedSeconds: number, hintsUsed: number, undos: number): number {
-  const config = MAHJONG_LEVELS[level];
-  const timeBonus = Math.max(0, (config.parSeconds - elapsedSeconds) / config.parSeconds) * 0.5;
-  return Math.max(10, Math.round(config.basePoints * (1 + timeBonus) * mahjongEfficiency(hintsUsed, undos)));
+  const par = MAHJONG_LEVELS[level].parSeconds;
+  return scoreLevel({
+    game: "mahjong",
+    level,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: mahjongEfficiency(hintsUsed, undos),
+  });
 }
 
 async function formatMahjongChallenge(id: number) {

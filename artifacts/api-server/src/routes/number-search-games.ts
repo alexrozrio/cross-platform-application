@@ -5,11 +5,11 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, numberSearchGamesTable, numberSearchChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 240, hard: 420, expert: 720 } as const;
 const MIN_TRIES = { easy: 5, medium: 7, hard: 9, expert: 12 } as const;
 const XP_REWARDS = { easy: 1, medium: 1, hard: 2, expert: 3 } as const;
@@ -228,10 +228,16 @@ router.get("/number-search-daily-challenge/leaderboard", async (req, res): Promi
 
 // Up to +50% for speed; extra tries reduce points by 2.5% each and each hint by 20%.
 function calculatePoints(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, tries: number, tipsUsed: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.5;
+  const par = PAR_SECONDS[difficulty];
   const tryPenalty = Math.max(0.45, 1 - Math.max(0, tries - MIN_TRIES[difficulty]) * 0.025);
   const tipPenalty = Math.max(0.6, 1 - tipsUsed * 0.2);
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * (1 + timeBonus) * tryPenalty * tipPenalty));
+  return scoreLevel({
+    game: "number-search",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: tryPenalty * tipPenalty,
+  });
 }
 
 router.post("/number-search-games", async (req, res): Promise<void> => {

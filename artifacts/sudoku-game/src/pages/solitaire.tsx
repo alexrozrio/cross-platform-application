@@ -1022,7 +1022,7 @@ export default function SolitairePage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Score follows classic Klondike rules — tableau and waste plays earn points, foundation plays earn more, and redeals cost points.</p>
+          <p className="pt-1">The classic table score follows classic Klondike rules — tableau and waste plays earn points, foundation plays earn more, and redeals cost points. Leaderboard/challenge points use the unified level scoring model.</p>
         </div>
       </DialogContent>
     </Dialog>

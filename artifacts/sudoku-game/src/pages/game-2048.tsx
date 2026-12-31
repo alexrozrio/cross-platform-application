@@ -680,7 +680,7 @@ export default function Game2048Page() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points, XP, and gems scale with your biggest tile, completion time, and move efficiency. Daily challenges give everyone the same tile sequence, and head-to-head challenges compare points.</p>
+                  <p className="mt-1">Ranked points use the unified level model: board size sets the level base, scaled by effort and par time, then a 0.60×–1.20× performance curve where your highest tile ratio sets efficiency and speed and move efficiency each add at most 10%. An abandoned board earns 25% × tile-goal progress (0 with none), with a 10-point floor for any positive score. Daily challenges give everyone the same tile sequence, and head-to-head challenges compare points.</p>
                 </article>
               </div>
             </section>

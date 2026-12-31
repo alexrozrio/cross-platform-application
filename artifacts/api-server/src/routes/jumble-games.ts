@@ -5,13 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, jumbleGamesTable, jumbleChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const QUESTIONS: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
 
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 180, medium: 300, hard: 420, expert: 600 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
@@ -237,8 +237,18 @@ function performanceFactor(difficulty: Difficulty, elapsedSeconds: number, wrong
   return (1 + timeBonus) * attemptFactor;
 }
 
-function calculatePoints(difficulty: Difficulty, questions: number, correct: number, elapsedSeconds: number, wrongAttempts: number): number {
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * accuracyFactor(questions, correct) * performanceFactor(difficulty, elapsedSeconds, wrongAttempts, questions)));
+function calculatePoints(difficulty: Difficulty, questions: number, correct: number, elapsedSeconds: number, wrongAttempts: number, finished = true): number {
+  const par = PAR_SECONDS[difficulty];
+  const accuracy = questions <= 0 ? 0 : Math.min(1, Math.max(0, correct / questions));
+  return scoreLevel({
+    game: "jumble",
+    level: difficulty,
+    parSeconds: par,
+    efficiency: accuracy,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(questions, questions + wrongAttempts),
+    won: finished,
+  });
 }
 
 router.post("/jumble-games", async (req, res): Promise<void> => {
@@ -312,7 +322,7 @@ router.post("/jumble-games/:id/complete", async (req, res): Promise<void> => {
   const progressFactor = clientProgress;
   const finishedRaw = (req.body as { finished?: unknown }).finished;
   const finished = finishedRaw === true || clientProgress >= 0.999;
-  const points = Math.round(calculatePoints(difficulty, totalQuestions, safeCorrect, safeElapsed, safeWrong) * progressFactor);
+  const points = calculatePoints(difficulty, totalQuestions, safeCorrect, safeElapsed, safeWrong, finished);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeWrong, totalQuestions) * accuracyFactor(totalQuestions, safeCorrect)));
   const xpEarned = existing.profileId && finished ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
   const gemsEarned = existing.profileId && finished ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;

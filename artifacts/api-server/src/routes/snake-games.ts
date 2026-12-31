@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, snakeGamesTable, snakeChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -12,7 +13,6 @@ const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const FOODS: Record<string, number> = { easy: 8, medium: 12, hard: 16, expert: 20 };
 const GRID_SIZE: Record<string, number> = { easy: 12, medium: 14, hard: 16, expert: 18 };
 
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 180, medium: 300, hard: 420, expert: 600 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
@@ -248,7 +248,18 @@ function performanceFactor(difficulty: Difficulty, elapsedSeconds: number, moves
 }
 
 function calculatePoints(difficulty: Difficulty, foodEaten: number, elapsedSeconds: number, moves: number): number {
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * foodFactor(difficulty, foodEaten) * performanceFactor(difficulty, elapsedSeconds, moves, foodEaten)));
+  if (foodEaten <= 0) return 0;
+  const par = PAR_SECONDS[difficulty];
+  const grid = GRID_SIZE[difficulty];
+  const expected = Math.max(8, (grid * grid) / 24);
+  return scoreLevel({
+    game: "snake",
+    level: difficulty,
+    parSeconds: par,
+    efficiency: Math.min(1, Math.max(0, foodEaten / FOODS[difficulty])),
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: foodEaten > 0 ? moveRatioBonus(foodEaten * expected, moves) : 0,
+  });
 }
 
 router.post("/snake-games", async (req, res): Promise<void> => {
@@ -319,7 +330,7 @@ router.post("/snake-games/:id/complete", async (req, res): Promise<void> => {
   const safeMoves = Math.min(10_000_000, Math.floor(moves));
   const safeScore = Math.min(1_000_000_000, Math.floor(score));
   const progressFactor = Math.min(1, safeFoodEaten / Math.max(1, targetFoods));
-  const points = Math.round(calculatePoints(difficulty, safeFoodEaten, safeElapsed, safeMoves) * progressFactor);
+  const points = calculatePoints(difficulty, safeFoodEaten, safeElapsed, safeMoves);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeMoves, safeFoodEaten) * foodFactor(difficulty, safeFoodEaten)));
   const xpEarned = existing.profileId && wonFlag(safeFoodEaten) ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
   const gemsEarned = existing.profileId && wonFlag(safeFoodEaten) ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;

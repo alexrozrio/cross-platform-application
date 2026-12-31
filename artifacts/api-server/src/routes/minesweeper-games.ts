@@ -5,14 +5,21 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, minesweeperGamesTable, minesweeperChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { getLevelBase, levelMultiplier, speedBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["beginner", "easy", "medium", "hard"] as const;
-const BASE_POINTS = { beginner: 250, easy: 450, medium: 800, hard: 1600 } as const;
 const PAR_SECONDS = { beginner: 90, easy: 180, medium: 360, hard: 600 } as const;
 const XP_REWARDS = { beginner: 1, easy: 1, medium: 2, hard: 3 } as const;
 const GEM_REWARDS = { beginner: 1, easy: 2, medium: 3, hard: 4 } as const;
+// Internal ids predate the canonical display names; map their four tiers to anchors.
+const LEVEL_ANCHOR: Record<(typeof DIFFICULTIES)[number], CanonicalLevel> = {
+  beginner: "easy",
+  easy: "medium",
+  medium: "hard",
+  hard: "expert",
+};
 
 function todayUtc(): string { return new Date().toISOString().slice(0, 10); }
 function getDailyConfig(date: string) {
@@ -210,15 +217,16 @@ router.get("/minesweeper-daily-challenge/leaderboard", async (req, res): Promise
 // Performance multiplier shared by points and XP/gems: up to +50% for speed;
 // each mine hit reduces it by 15% and each hint by 20%.
 function performanceFactor(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, mistakes: number, hintsUsed: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.5;
-  const mistakePenalty = Math.max(0.4, 1 - mistakes * 0.15);
-  const hintPenalty = Math.max(0.6, 1 - hintsUsed * 0.2);
-  return (1 + timeBonus) * mistakePenalty * hintPenalty;
+  return levelMultiplier({
+    timeBonus: speedBonus(PAR_SECONDS[difficulty], elapsedSeconds),
+    penalty: Math.max(0.4, 1 - mistakes * 0.15) * Math.max(0.6, 1 - hintsUsed * 0.2),
+  });
 }
 
 // Up to +50% for speed; each mine hit reduces points by 15% and each hint by 20%.
 function calculatePoints(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, mistakes: number, hintsUsed: number): number {
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * performanceFactor(difficulty, elapsedSeconds, mistakes, hintsUsed)));
+  const raw = getLevelBase("minesweeper", LEVEL_ANCHOR[difficulty], PAR_SECONDS[difficulty]) * performanceFactor(difficulty, elapsedSeconds, mistakes, hintsUsed);
+  return raw <= 0 ? 0 : Math.max(10, Math.round(raw));
 }
 
 router.post("/minesweeper-games", async (req, res): Promise<void> => {

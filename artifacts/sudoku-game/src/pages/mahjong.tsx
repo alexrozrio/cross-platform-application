@@ -778,7 +778,7 @@ export default function MahjongPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points come from the level base, a speed bonus under par time, and an efficiency factor — fewer hints and undos earn more. Daily challenges share one seeded layout.</p>
+                  <p className="mt-1">Ranked points use the unified level model: the level sets a base scaled by layout effort and par time, then a 0.60×–1.20× performance curve where speed and move efficiency each add at most 10%. Hints cost 4% each and undos 1% each, with efficiency floored at 0.6. An unfinished board earns 25% × tiles cleared (0 with none), with a 10-point floor for any positive score. Daily challenges share one seeded layout.</p>
                 </article>
               </div>
             </section>

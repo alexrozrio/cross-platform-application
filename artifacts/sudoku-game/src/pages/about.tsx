@@ -190,42 +190,42 @@ const SOLITAIRE_FEATURES = [
   { icon: Grid3x3, label: "Classic Klondike rules", desc: "Build all four foundations from Ace to King — stock, waste, tableau, and foundations play exactly like the card game you know." },
   { icon: Puzzle, label: "Four difficulty levels", desc: "Easy draws 1 with unlimited redeals; Expert draws 3 with a single redeal — pick your challenge." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Classic Klondike scoring — smart moves pay more, and every win adds a bonus." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score rewards smart moves and a win bonus; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const SPIDER_FEATURES = [
   { icon: Grid3x3, label: "Ten columns, eight runs", desc: "Build same-suit descending sequences across ten tableau columns and clear eight complete King-to-Ace runs." },
   { icon: Puzzle, label: "Four difficulty levels", desc: "Easy deals a single suit; Medium two, Hard four — Expert deepens the tableau and cuts the stock." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Every move and cleared run scores points — finish fast for a bigger bonus." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score pays for moves and cleared runs, with a win bonus; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const FREECELL_FEATURES = [
   { icon: Grid3x3, label: "Every card face up", desc: "One deck across eight columns — nothing hidden, so every game is pure planning." },
   { icon: Puzzle, label: "Four free-cell levels", desc: "Easy parks six cards, Medium five, Hard four — Expert squeezes you down to three." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Every move scores points and each foundation card pays a bonus — win all 52 for the big prize." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score pays for moves and foundation cards, with a win bonus for all 52; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const PYRAMID_FEATURES = [
   { icon: Grid3x3, label: "28 cards, all face-up", desc: "One deck dealt into a seven-tier pyramid — nothing hidden, every pair a planning puzzle." },
   { icon: Puzzle, label: "Four pass counts", desc: "Easy flips the stock unlimited times; Medium five passes, Hard three, Expert a single pass." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Every pair removed scores points — clear all 28 pyramid cards for the big win bonus." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score pays for each pair removed and a bonus for clearing all 28 pyramid cards; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const TRIPEAKS_FEATURES = [
   { icon: Grid3x3, label: "28 cards in three peaks", desc: "One deck dealt into three overlapping peaks — clear the bottom row to flip the cards above." },
   { icon: Puzzle, label: "Four pass counts", desc: "Easy flips the stock unlimited times; Medium five passes, Hard three, Expert a single pass." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Every card played scores points — clear all 28 tripeaks cards for the big win bonus." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score pays for each card played and a bonus for clearing all 28 tripeaks cards; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const CRESCENT_FEATURES = [
   { icon: Grid3x3, label: "Two decks, sixteen piles", desc: "96 cards dealt into a crescent arc of piles with eight foundations — one up and one down per suit." },
   { icon: Puzzle, label: "Four redeal counts", desc: "Easy shows every card with six redeals; Medium five, Hard four, Expert the classic three." },
   { icon: Flame, label: "Daily and friend challenges", desc: "Play the same seeded deal each day or challenge a friend head-to-head." },
-  { icon: Gem, label: "Points, XP, and gems", desc: "Foundation cards score the most — clear all 96 tableau cards for the big win bonus." },
+  { icon: Gem, label: "Points, XP, and gems", desc: "The classic table score pays most for foundation cards and a bonus for clearing all 96 tableau cards; leaderboard and challenge points use the unified level scoring model." },
 ];
 
 const COLOR_LOOPS_FEATURES = [

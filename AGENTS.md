@@ -48,6 +48,18 @@ only wants it at release time.
   specs (grid size, pairs, mines, words, tiles, questions) as sub-text,
   consistently across portal, game screens, results, challenges,
   leaderboards, duels, and profile.
+- Ranked points use the shared two-axis model in
+  `lib/api-zod/src/level-points.ts`: level anchor × per-game effort ×
+  par-time scale, then the common performance curve. Do not reintroduce
+  game-specific base tables or large bonus outliers in API routes. Internal
+  level ids and per-game penalty rules (hints, resets, mistakes, undos) stay
+  intact; only the base/bonus curve is unified. Card games also store a
+  separate classic table `score`; do not confuse it with ranked `points`.
+  Admin base-point overrides live in `admin_settings` under
+  `scoring_base_overrides`; the canonical 208-row key/default catalog is
+  `lib/api-zod/src/scoring-catalog.ts`, and the API caches/sanitizes overrides
+  in `artifacts/api-server/src/utils/scoring-overrides.ts`. Custom size/puzzle
+  tiers must pass their catalog `baseKey` into `scoreLevel`/`getLevelBase`.
 - Daily challenges: all games share one date-seeded puzzle per day (UTC,
   `YYYY-MM-DD`) with a `/{game}-daily-challenge` config/status/history/
   leaderboard API set and a matching `*-challenge.tsx` page. Intentional

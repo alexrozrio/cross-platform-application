@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, shikakuGamesTable, shikakuChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -14,7 +15,6 @@ const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 // for challenge display and scoring fallbacks.
 const CLUES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
 
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 240, hard: 420, expert: 600 } as const;
 // Par move counts per level (one rectangle placement per clue).
 const PAR_MOVES = { easy: 5, medium: 8, hard: 10, expert: 12 } as const;
@@ -245,9 +245,16 @@ function moveFactor(difficulty: Difficulty, _clues: number, moves: number): numb
   return 0.6 + 0.4 * Math.min(1, ratio);
 }
 
-function calculatePoints(difficulty: Difficulty, _clues: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _clues, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "shikaku",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/shikaku-games", async (req, res): Promise<void> => {

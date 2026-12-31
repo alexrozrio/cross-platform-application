@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, crosswordGamesTable, crosswordChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -16,7 +17,6 @@ const GRIDS: Record<string, { size: number; wordCount: number }> = {
   expert: { size: 13, wordCount: 15 },
 };
 
-const BASE_POINTS = { easy: 300, medium: 550, hard: 950, expert: 1700 } as const;
 const PAR_SECONDS = { easy: 180, medium: 300, hard: 480, expert: 720 } as const;
 const PAR_MOVES = { easy: 30, medium: 50, hard: 70, expert: 100 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
@@ -244,9 +244,16 @@ function moveFactor(difficulty: Difficulty, moves: number): number {
 }
 
 function calculatePoints(difficulty: Difficulty, elapsedSeconds: number, moves: number, won: boolean, progress: number): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, moves);
-  const progressFactor = won ? 1 : Math.max(0.1, Math.min(1, progress));
-  return Math.max(10, Math.round(raw * progressFactor));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "crossword",
+    level: difficulty,
+    parSeconds: par,
+    efficiency: won ? 1 : progress,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/crossword-games", async (req, res): Promise<void> => {

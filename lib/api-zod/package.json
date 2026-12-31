@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./level-points": "./src/level-points.ts",
+    "./scoring-catalog": "./src/scoring-catalog.ts",
     "./jigsaw-scoring": "./src/jigsaw-scoring.ts",
     "./memory-order": "./src/memory-order.ts",
     "./odd-images": "./src/odd-images.ts",

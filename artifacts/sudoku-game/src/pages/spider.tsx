@@ -1033,7 +1033,7 @@ export default function SpiderPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Score follows Spider rules — tableau moves earn points and each cleared run earns a big bonus, with a win bonus on top.</p>
+          <p className="pt-1">The classic table score follows Spider rules — tableau moves earn points and each cleared run earns a big bonus, with a win bonus on top. Leaderboard/challenge points use the unified level scoring model.</p>
         </div>
       </DialogContent>
     </Dialog>

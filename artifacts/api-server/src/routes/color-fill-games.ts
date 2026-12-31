@@ -5,13 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, colorFillGamesTable, colorFillChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const REGIONS: Record<string, number> = { easy: 4, medium: 5, hard: 6, expert: 7 };
 
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 240, hard: 420, expert: 600 } as const;
 // Par move counts per level (claims beyond seeds needed to fill the grid).
 const PAR_MOVES = { easy: 21, medium: 31, hard: 43, expert: 57 } as const;
@@ -242,9 +242,16 @@ function moveFactor(difficulty: Difficulty, _regions: number, moves: number): nu
   return 0.6 + 0.4 * Math.min(1, ratio);
 }
 
-function calculatePoints(difficulty: Difficulty, _regions: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _regions, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "color-fill",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/color-fill-games", async (req, res): Promise<void> => {

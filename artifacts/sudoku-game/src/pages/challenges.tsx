@@ -5707,8 +5707,14 @@ export default function Challenges() {
           <div>
             <h3 className="font-semibold text-foreground">How scoring works</h3>
             <p className="mt-1">
-              Speed, difficulty, mistakes, hints, or card flips affect the
-              result. Winners earn gems and ties reward both players.
+              Every ranked game uses one unified model: the level sets a base
+              scaled by game effort and par time, then a 0.60×–1.20× performance
+              curve where speed and move/guess efficiency each add at most 10%,
+              before game-specific penalties for hints, mistakes, resets, or
+              extra moves. Abandoned rounds earn 25% × progress or accuracy
+              (0 with no progress), and any positive score has a 10-point floor.
+              Card games also keep a separate classic table score. Winners earn
+              gems and ties reward both players.
             </p>
           </div>
         </div>

@@ -5,18 +5,19 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, rubiksGamesTable, rubiksChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const PUZZLES = ["2x2", "3x3", "pyraminx", "4x4"] as const;
 
-const BASE_POINTS = { "2x2": 350, "3x3": 600, pyraminx: 1000, "4x4": 2000 } as const;
 const PAR_SECONDS = { "2x2": 60, "3x3": 300, pyraminx: 900, "4x4": 1800 } as const;
 const PAR_MOVES = { "2x2": 15, "3x3": 80, pyraminx: 60, "4x4": 200 } as const;
 const XP_REWARDS = { "2x2": 1, "3x3": 2, pyraminx: 3, "4x4": 4 } as const;
 const GEM_REWARDS = { "2x2": 1, "3x3": 2, pyraminx: 3, "4x4": 5 } as const;
 
 type Puzzle = (typeof PUZZLES)[number];
+const PUZZLE_LEVELS: Record<Puzzle, CanonicalLevel> = { "2x2": "easy", "3x3": "medium", pyraminx: "hard", "4x4": "expert" };
 
 function todayUtc(): string { return new Date().toISOString().slice(0, 10); }
 
@@ -222,10 +223,15 @@ router.get("/rubiks-daily-challenge/leaderboard", async (req, res): Promise<void
 
 // Up to +50% for speed; move efficiency scales 60–100% of base.
 function calculatePoints(puzzle: Puzzle, elapsedSeconds: number, moves: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[puzzle] - elapsedSeconds) / PAR_SECONDS[puzzle]) * 0.5;
-  const moveEfficiency = Math.min(1, PAR_MOVES[puzzle] / Math.max(1, moves));
-  const moveFactor = 0.6 + 0.4 * moveEfficiency;
-  return Math.max(10, Math.round(BASE_POINTS[puzzle] * (1 + timeBonus) * moveFactor));
+  const par = PAR_SECONDS[puzzle];
+  return scoreLevel({
+    game: "rubiks",
+    level: PUZZLE_LEVELS[puzzle],
+    baseKey: puzzle,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[puzzle], moves),
+  });
 }
 
 router.post("/rubiks-games", async (req, res): Promise<void> => {

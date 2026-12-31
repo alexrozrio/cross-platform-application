@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, game2048GamesTable, game2048ChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -14,13 +15,13 @@ const TARGET_TILES: Record<string, number> = { "3x3": 256, "4x4": 512, "5x5": 10
 // XP/gems unlock at half the win target so a strong run still earns rewards.
 const REWARD_TILES: Record<string, number> = { "3x3": 128, "4x4": 256, "5x5": 512, "6x6": 1024 };
 
-const BASE_POINTS = { "3x3": 350, "4x4": 600, "5x5": 1000, "6x6": 2000 } as const;
 const PAR_SECONDS = { "3x3": 600, "4x4": 1500, "5x5": 2700, "6x6": 4500 } as const;
 const PAR_MOVES = { "3x3": 200, "4x4": 400, "5x5": 700, "6x6": 1100 } as const;
 const XP_REWARDS = { "3x3": 1, "4x4": 2, "5x5": 3, "6x6": 4 } as const;
 const GEM_REWARDS = { "3x3": 1, "4x4": 2, "5x5": 3, "6x6": 5 } as const;
 
 type Difficulty = (typeof DIFFICULTIES)[number];
+const SIZE_LEVELS: Record<Difficulty, CanonicalLevel> = { "3x3": "easy", "4x4": "medium", "5x5": "hard", "6x6": "expert" };
 
 function todayUtc(): string { return new Date().toISOString().slice(0, 10); }
 
@@ -244,7 +245,18 @@ function performanceFactor(difficulty: Difficulty, elapsedSeconds: number, moves
 }
 
 function calculatePoints(difficulty: Difficulty, maxTile: number, elapsedSeconds: number, moves: number): number {
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * tileFactor(difficulty, maxTile) * performanceFactor(difficulty, elapsedSeconds, moves)));
+  const par = PAR_SECONDS[difficulty];
+  const target = TARGET_TILES[difficulty];
+  const efficiency = maxTile <= 0 ? 0 : Math.min(1, Math.log2(maxTile) / Math.log2(target));
+  return scoreLevel({
+    game: "game-2048",
+    level: SIZE_LEVELS[difficulty],
+    baseKey: difficulty,
+    parSeconds: par,
+    efficiency,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+  });
 }
 
 router.post("/game-2048-games", async (req, res): Promise<void> => {
@@ -317,7 +329,7 @@ router.post("/game-2048-games/:id/complete", async (req, res): Promise<void> => 
   const reachedTarget = safeMaxTile >= TARGET_TILES[difficulty];
   const reachedRewardTarget = safeMaxTile >= REWARD_TILES[difficulty];
   const progressFactor = reachedTarget ? 1 : Math.min(1, Math.max(0, (Math.log2(Math.max(2, safeMaxTile)) - 1) / Math.max(1, Math.log2(TARGET_TILES[difficulty]) - 1)));
-  const points = Math.round(calculatePoints(difficulty, safeMaxTile, safeElapsed, safeMoves) * progressFactor);
+  const points = calculatePoints(difficulty, safeMaxTile, safeElapsed, safeMoves);
   const rewardFactor = Math.min(1.5, Math.max(0.5, performanceFactor(difficulty, safeElapsed, safeMoves) * tileFactor(difficulty, safeMaxTile)));
   const xpEarned = existing.profileId && reachedRewardTarget ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;
   const gemsEarned = existing.profileId && reachedRewardTarget ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progressFactor)) : 0;

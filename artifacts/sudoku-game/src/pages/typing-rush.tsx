@@ -664,7 +664,7 @@ export default function TypingRushPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Score is based on speed and output</h3>
-                  <p className="mt-1">Completing prompts and typing characters earns base points. Finishing the target before the timer ends adds a time bonus for every second you save.</p>
+                  <p className="mt-1">Ranked points use the unified level model: completed prompts and accuracy set efficiency, saved time adds a speed bonus of at most 10%, and time hints cost 10% each (floor 70%). There is no separate per-character point total. An incomplete round earns 25% × prompt progress (0 with none), with a 10-point floor for any positive score.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Mistakes are forgiving on Easy and Hard</h3>
@@ -772,7 +772,7 @@ export default function TypingRushPage() {
               "Choose a difficulty — Easy gives short words in 90s, Medium longer words in 2:00, Hard short sentences in 3:00, and Expert long sentences in 4:00.",
               "The countdown starts when you type your first character. Capitals, punctuation, and extra spaces are ignored.",
               "Finish the prompt shown to move to the next one. A mismatched letter is marked in red and counts as a mistake.",
-              "Complete the target number of prompts before time runs out to win and earn a time bonus for every second saved.",
+              "Complete the target number of prompts before time runs out to win; finishing ahead of par adds a speed bonus of at most +10%.",
               "Skip a prompt if you get stuck. Hints add +5 seconds each, up to three per game.",
               "Easy and Hard are lenient on accuracy — small mistakes barely affect your score.",
             ].map((rule, index) => (

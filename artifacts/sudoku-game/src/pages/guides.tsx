@@ -465,7 +465,7 @@ const QUIZ_LEVEL_CARDS: GuideCard[] = [
 ];
 
 const QUIZ_SCORING =
-  "Points combine the level's base score (150 on Easy up to 1,300 on Expert) with your accuracy and a speed bonus for finishing under the par time, so a fast, clean run ranks highest. Every completed quiz also awards XP and gems that grow with the level.";
+  "Ranked points use the shared two-axis curve: the quiz level base is 220 / 416 / 716 / 1,174 across Easy → Expert (level anchor × quiz effort × par-time scale), accuracy sets the efficiency component, and beating par adds a speed bonus worth up to +10%. A fast, accurate run ranks highest. Every completed quiz also awards XP and gems that grow with the level.";
 
 export default function Guides() {
   usePageMeta({
@@ -590,14 +590,14 @@ export default function Guides() {
         icon={Trophy}
         intro={[
           "Every completed game earns points, and most also award XP and gems. Points are what leaderboards rank; XP builds your overall rank; gems are bonus rewards earned alongside them.",
-          "Each game calculates points differently, but the pattern is the same everywhere: a base score set by the board or level, adjusted by how you played — faster finishes and fewer mistakes usually mean more points.",
+          "Every ranked game follows one shared curve: a level base derived from the level anchor, the game's effort rating, and its par time, then adjusted by how you played — efficiency, speed, and move economy, with game-specific penalties for hints, mistakes, resets, and more. Faster, cleaner runs score higher.",
         ]}
         cards={[
-          { title: "Points", detail: "Per-game scores ranked on the leaderboards. Speed bonuses reward fast finishes; mistakes, hints, and extra moves reduce the score in most games." },
+          { title: "Points", detail: "Ranked scores on the leaderboards follow the shared base-and-performance curve. Speed, accuracy/progress, and move economy raise the score, while game-specific mistakes, hints, resets, and extra moves lower it." },
           { title: "XP", detail: "Earned for completing games at higher difficulties — harder puzzles give more XP and build your overall player rank." },
           { title: "Gems", detail: "Bonus currency awarded with completed games, scaling with the difficulty or board size you chose." },
         ]}
-        details="Quizzes score on accuracy plus a speed bonus for beating the level's par time. Every game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — has its own formula, and the expandable 'How points are calculated' guide on the leaderboard page lists every game's exact rules."
+        details="Every ranked game — Sudoku, Memory Match, Jigsaw, Word Search, Minesweeper, Slide Puzzle, 2048, Jumble Words, Snake, Maze, Pipe Connect, Ball Roll, Maths Operator, Light Connect, Aptitude, Box Push, Liquid Tube, Ball Sort, Number Sums, Nonogram, Find the Number, Solitaire, Spider Solitaire, FreeCell Solitaire, Pyramid Solitaire, Tripeaks Solitaire, Crescent Solitaire, Color Loops, Color Fill, Color Balls, Tens, Crossword, Number Search, Number Path, Color Connect, Mastermind, Typing Rush, Shikaku, Ring Sort, Traffic Jam, Parking Lot, Animal Escape, Odd Images, Memory Order, Mahjong Solitaire, and Science, Maths & GK quizzes — uses the same December 2026 scoring curve. The level base is the level anchor (250 / 450 / 750 / 1,200 for Easy → Expert) × the game's effort factor (0.85–1.30) × a par-time scale (0.85–1.15). A winning round scores round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties), normally 0.60–1.20× Base; an incomplete round earns Base × 0.25 × progress, with a 10-point floor. Quizzes set efficiency from accuracy and add a speed bonus for beating par. Penalties for hints, mistakes, resets, undos, mines, flips, and tips are game-specific rather than one universal percentage, and the expandable 'How points are calculated' panel on the leaderboard page shows each game's breakdown."
         tips="For the best scores, learn each game's penalty rules first — for example, hints reduce points in Jigsaw and Slide Puzzle, and wrong reveals cost you in Minesweeper. Clean, efficient runs always beat frantic ones."
         links={[
           { href: "/leaderboard", label: "View leaderboards", primary: true },
@@ -643,7 +643,7 @@ export default function Guides() {
           { title: "9×9 Classic", detail: "The familiar Sudoku format; the best starting point for regular practice at any difficulty." },
           { title: "16×16 Pro", detail: "A larger symbol set and a longer concentration challenge for experienced solvers." },
         ]}
-        details="Points start from a base set by grid size and difficulty, then adjust for your finish time — faster solves earn a bonus — while mistakes and hints each reduce the score. Completing a puzzle awards XP by difficulty and gems."
+        details="Ranked points start from a base derived from the grid size, difficulty, and that grid's par time through the shared anchor × effort × time-scale formula, then follow the common speed/efficiency curve. In Sudoku specifically, each mistake costs 5% (penalty floor 50%) and each hint costs 10% (floor 70%); faster, cleaner solves score higher. Completing a puzzle awards XP by difficulty and gems."
         tips="Scan each row, column, and box for cells where only one symbol fits (a 'naked single'), and look for symbols with only one possible position inside a box (a 'hidden single'). Use candidate notes on harder boards and re-check the constraints before committing — a contradiction usually means a note was missed, not that you should guess. Try the daily challenge to solve the same puzzle as other players."
         article={[
           {
@@ -986,7 +986,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Small boards are the best place to learn the tile shapes — straights, elbows, and crosses each need the right quarter-turn." },
           { title: "Hard / Expert · Game Master", detail: "Seven-by-seven and eight-by-eight boards juggle three to four colored flows at once; finish one network completely before starting the next." },
         ]}
-        details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same pipeline seed, and friend challenges compare points head-to-head."
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency — beating par adds a speed bonus and matching the par move count adds the move-efficiency bonus (each worth up to +10% on the unified curve). Solved boards award XP and gems scaled by level. Daily challenges give every player the same pipeline seed, and friend challenges compare points head-to-head."
         tips="Work one color at a time — once a flow is connected, leave it alone and switch to the next inlet. Tiles that can't possibly help (dead branches) are often best left alone. On Expert, sketch each path mentally first: keeping the four flows in separate regions of the board is usually cleanest. Try the daily challenge to race the same pipeline as other players."
         article={[
           {
@@ -1025,7 +1025,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Smaller boards with short routes — a comfortable way to learn the controls and practice spotting dead ends." },
           { title: "Hard / Expert · Game Master", detail: "Larger mazes with long branching corridors; trace the path ahead and backtrack deliberately instead of wandering." },
         ]}
-        details="Points scale with the level base, solve speed against par time, and route efficiency — finishing under par keeps the full time factor, and taking close to the shortest number of moves earns the efficiency bonus. Unfinished attempts score a reduced amount. Winning mazes award XP and gems scaled by level. Daily challenges give every player the same seeded maze, and friend challenges compare points head-to-head."
+        details="Points scale with the level base, solve speed against par time, and route efficiency — beating par adds a speed bonus and taking close to the shortest number of moves adds the route-efficiency bonus (each worth up to +10% on the unified curve). Unfinished attempts score a reduced amount. Winning mazes award XP and gems scaled by level. Daily challenges give every player the same seeded maze, and friend challenges compare points head-to-head."
         tips="Keep a consistent wall-following strategy as a fallback, but on larger mazes look for the corridor that moves right and down toward the exit. Use undo to back out of dead ends quickly and save hints for forks that look symmetrical. Favor routes that make progress toward the bottom-right instead of looping back to the top-left."
         article={[
           {
@@ -1063,7 +1063,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Compact 4×4 and 6×6 boards with short routes — ideal for learning how elbows, straights, and junctions rotate." },
           { title: "Hard / Expert · Game Master", detail: "Larger 8×8 and 10×10 grids with longer winding routes; plan the connection from source to goal before rotating." },
         ]}
-        details="Points scale with the level base, solve speed against par time, and rotation efficiency compared with the par move count for the board size — fast, clean solves earn the full multiplier. Unfinished attempts with partial progress score a reduced amount. Solving the board awards XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency compared with the par move count for the board size — fast, clean solves maximize the speed and move-efficiency bonuses (each worth up to +10% on the unified curve). Unfinished attempts with partial progress score a reduced amount. Solving the board awards XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Start at the source and trace the route toward the goal, rotating only the tiles along the connected path. A tile with an opening facing a wall or an unmatched neighbor is a leak — fix those first. Work outward from the source so each newly connected tile extends the route, and avoid spinning tiles you do not need: every extra rotation lowers your move efficiency."
         article={[
           {
@@ -1139,7 +1139,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Small boards with a couple of bulbs — learn the wire shapes and grow the lit area one tile at a time." },
           { title: "Hard / Expert · Game Master", detail: "Larger grids with extra branches mean dead ends and loops; plan routes from the center power to each bulb first." },
         ]}
-        details="Points scale with the level base, solve speed against par time, and rotation efficiency — finishing under par keeps the full time factor, and staying near the par move count earns the move bonus. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        details="Points scale with the level base, solve speed against par time, and rotation efficiency — beating par adds a speed bonus and matching the par move count adds the move-efficiency bonus (each worth up to +10% on the unified curve). Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
         tips="Grow the circuit outward from the power source — lit tiles show exactly where electricity reaches, so extend one wire at a time instead of rotating randomly. Bulbs that can't possibly be reached are often best left dark until the path to them opens. On Expert, sketch a route from the center to each bulb before you start turning. Try the daily challenge to race the same board as other players."
         article={[
           {
@@ -1444,7 +1444,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Draw 1 with unlimited redeals, or Draw 3 with unlimited redeals — learn the rules with room to experiment." },
           { title: "Hard / Expert · Game Master", detail: "Draw 3 with only 3 or even 1 redeals — every pass through the stock counts, so plan ahead." },
         ]}
-        details="Scoring follows classic Klondike rules: moving a card from waste to tableau pays 5, to a foundation pays 10, tableau to tableau pays 5, and tableau to foundation pays 10. Each recycle costs 20 and pulling a card back off a foundation costs 15 — the score clamps at zero, and winning adds a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        details="The move values below are the classic in-game table score shown on the board and end panel — not the ranked leaderboard points. Classic Klondike scoring: moving a card from waste to tableau pays 5, to a foundation pays 10, tableau to tableau pays 5, and tableau to foundation pays 10; each recycle costs 20 and pulling a card back off a foundation costs 15, the table score clamps at zero, and winning adds a +700 table bonus. Ranked points for leaderboards, challenges, and rewards instead use the shared unified curve, with the Solitaire level base around 263 / 493 / 845 / 1,380 (Easy → Expert). Daily challenges deal the same seeded shuffle to every player."
         tips="Always move Aces and Twos to the foundations immediately — they unlock buried cards. Before recycling the stock, scan every tableau column for safe plays; an empty column is precious, so only send a King there when it truly helps. When several moves are possible, prefer ones that flip a face-down card."
         article={[
           {
@@ -1482,7 +1482,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "One suit or two suits in play — learn the sequences with room to experiment." },
           { title: "Hard / Expert · Game Master", detail: "Four suits at the deep end; Expert also deepens the tableau and deals only four stock packets." },
         ]}
-        details="Every tableau move scores 5 points and each automatically cleared run pays 500 — eight runs clear the board, and winning adds a +700 bonus. Face-down cards flip automatically when uncovered. Daily challenges deal the same seeded shuffle to every player."
+        details="The move and run values below are the classic in-game table score, separate from the ranked points used by leaderboards and challenges. In classic Spider scoring, every tableau move scores 5 points and each automatically cleared run pays 500 — eight runs clear the board, and winning adds a +700 table bonus. Ranked points use the shared unified curve, with the Spider level base around 356 / 659 / 1,121 / 1,794 (Easy → Expert), so efficient moves and a fast finish move you up the leaderboard. Face-down cards flip automatically when uncovered. Daily challenges deal the same seeded shuffle to every player."
         tips="Empty columns are precious — don't fill one with a random card when a same-suit move is available. On Hard and Expert, plan moves that flip face-down cards early; buried cards decide most games. Keep same-suit runs together whenever possible — mixed sequences are much harder to place."
         article={[
           {
@@ -1520,7 +1520,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Six or five free cells — generous parking for learning the ropes." },
           { title: "Hard / Expert · Game Master", detail: "Four or three free cells — every parked card counts and long moves get scarce." },
         ]}
-        details="Every move scores 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, and winning adds a +700 bonus. Moving a foundation card back to the tableau costs 15 points. Daily challenges deal the same seeded shuffle to every player."
+        details="The move values below are the classic in-game table score, not ranked leaderboard points. In classic FreeCell scoring, every move scores 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, and winning adds a +700 table bonus; moving a foundation card back to the tableau costs 15 points. Ranked points use the shared unified curve, with the FreeCell level base around 315 / 583 / 992 / 1,587 (Easy → Expert). Daily challenges deal the same seeded shuffle to every player."
         tips="Free cells are fuel — each empty one doubles how many cards you can move as a stack, so keep them open. Empty columns double it again. Foundations can wait: only send a card up when it's truly stuck, because pulling it back costs points."
         article={[
           {
@@ -1558,7 +1558,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Unlimited or five stock passes — room to experiment with the deal." },
           { title: "Hard / Expert · Game Master", detail: "Three or a single pass — every flip of the stock counts." },
         ]}
-        details="Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        details="The pair and recycle values below are the classic in-game table score, separate from ranked points. In classic Pyramid scoring, every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 table bonus. Ranked points use the shared unified curve, with the Pyramid level base around 250 / 468 / 802 / 1,311 (Easy → Expert). Daily challenges deal the same seeded shuffle to every player."
         tips="Work from the bottom row upward — only uncovered cards can be played, so clearing the base is what unlocks the pyramid. Remove exposed Kings immediately, and save the most flexible cards for when the waste turns up a partner."
         article={[
           {
@@ -1596,7 +1596,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Unlimited or five stock passes — room to experiment with the deal." },
           { title: "Hard / Expert · Game Master", detail: "Three or a single pass — every flip of the stock counts." },
         ]}
-        details="Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        details="The card and recycle values below are the classic in-game table score, not the ranked leaderboard score. In classic TriPeaks scoring, every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 table bonus. Ranked points use the shared unified curve, with the TriPeaks level base around 224 / 419 / 718 / 1,173 (Easy → Expert). Daily challenges deal the same seeded shuffle to every player."
         tips="Chain plays whenever you can — each card you send to the waste becomes the next target, and long streaks are how you clear a peak without touching the stock. Work the bottom row first to flip the cards above."
         article={[
           {
@@ -1634,7 +1634,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "All cards face-up or five redeals — room to plan every chain." },
           { title: "Hard / Expert · Game Master", detail: "Hidden cards and four or three redeals — every rotation counts." },
         ]}
-        details="Foundation cards earn 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 bonus. Daily challenges deal the same seeded shuffle to every player."
+        details="The move and redeal values below are the classic in-game table score, separate from ranked points. In classic Crescent scoring, foundation cards earn 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 table bonus. Ranked points use the shared unified curve, with the Crescent level base around 276 / 518 / 887 / 1,449 (Easy → Expert). Daily challenges deal the same seeded shuffle to every player."
         tips="Send cards to foundations whenever they fit — permanent progress beats tableau shuffling. When stuck, a redeal rotates every pile at once; save them for when no foundation or tableau move exists."
         article={[
           {
@@ -1748,21 +1748,21 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "A handful of colours on compact grids — learn how falling balls and sliding columns merge groups." },
           { title: "Hard / Expert · Game Master", detail: "Six or seven colours on large grids — every pop must protect merges and avoid stranded singles." },
         ]}
-        details="Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        details="The board keeps a classic group tally — a popped group of n balls adds n × (n − 1) to that local table score, and clearing the whole board adds a completion bonus. Ranked points for leaderboards and challenges instead follow the shared unified curve: the Color Balls level base is around 192 / 374 / 656 / 1,093 (Easy → Expert), with completion progress, speed against par, and move efficiency setting the result; clearing the whole board counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare ranked points head-to-head."
         tips="Pop small groups only when they open a bigger merge. Balls above a cleared group fall straight down, and empty columns slide together, so look for pops that bring matching colours side by side. Clearing a full column tightens the board and often joins clusters across the seam. Treat leftover single balls as a warning sign — undo is free, so try another order."
         article={[
           {
             heading: "Why the board keeps changing shape",
             paragraphs: [
               "Color Balls looks simple — find matching colours, pop groups — but the board is never static. Every removal drops the balls above it and closes any column that empties, which reshuffles adjacency across the whole grid. Two clusters that were separated a moment ago can become one large group after a single well-placed pop.",
-              "That makes the puzzle about planning merges rather than counting colours. Clearing the largest group on screen is often tempting, yet a smaller pop that drops a matching colour beside its twin can be worth much more. And because groups score the ball count times one less, merging before popping multiplies your score.",
+              "That makes the puzzle about planning merges rather than counting colours. Clearing the largest group on screen is often tempting, yet a smaller pop that drops a matching colour beside its twin can be worth much more. On the board's classic table tally, groups score the ball count times one less, so merging before popping multiplies that local score; ranked points instead follow the shared base-and-efficiency curve.",
             ],
           },
           {
             heading: "A reliable clearing routine",
             paragraphs: [
               "Start by scanning for pairs that can be merged rather than spent. Look underneath larger clusters: clearing the base of a column often lets a colour drop into contact with a group below. Clearing an entire column is especially valuable because the gap closes and pulls its neighbours together.",
-              "Keep an eye on singles. A lone ball of a colour surrounded by others can only be removed if the balls around it fall away, so avoid popping groups that isolate one. When no adjacent same-colour pair remains the round ends automatically; clearing the board completely earns the biggest bonus.",
+              "Keep an eye on singles. A lone ball of a colour surrounded by others can only be removed if the balls around it fall away, so avoid popping groups that isolate one. When no adjacent same-colour pair remains the round ends automatically; clearing the board completely earns the biggest classic table bonus and counts as a win.",
             ],
           },
         ]}
@@ -1786,7 +1786,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Small grids with plenty of easy pairs — learn to trace chains and watch tiles fall and columns slide together." },
           { title: "Hard / Expert · Game Master", detail: "Large grids with fewer obvious sums — plan longer chains and save your single shuffle for a locked board." },
         ]}
-        details="Each cleared chain of n numbers scores n × 10 points. Points scale with the level base, completion speed against par time, and move efficiency — clearing the whole board also adds a completion bonus and counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare points head-to-head."
+        details="The board keeps a classic chain tally — each cleared chain of n numbers adds n × 10 to that local table score, and clearing the whole board adds a completion bonus. Ranked points for leaderboards and challenges instead follow the shared unified curve: the Tens level base is around 209 / 408 / 711 / 1,187 (Easy → Expert), and completion progress, speed against par, and move efficiency set the result; clearing the whole board counts as a win. Solved boards award XP and gems scaled by level. Daily challenges give every player the same seeded board, and friend challenges compare ranked points head-to-head."
         tips="Build chains outward from high digits such as 7, 8 and 9 — they need the shortest partners. A chain can bend and curve through adjacent tiles, so look for winding paths rather than straight lines. When tiles fall and empty columns slide, new sums appear across the seam. If no move remains, the shuffle button rearranges the remaining numbers once per game."
         article={[
           {
@@ -1800,7 +1800,7 @@ export default function Guides() {
             heading: "A reliable clearing routine",
             paragraphs: [
               "Start with the highest digits — 9 pairs only with 1, 8 pairs with 2 or 1+1, and 7 needs 3 or 2+1 — and trace outward from them. Clear chains that open access to crowded areas or merge columns, rather than spending the first easy sum you spot.",
-              "Avoid leaving isolated single tiles with no matching partner nearby. If no adjacent chain totals 10, use your one shuffle to reroll the remaining numbers and guarantee a fresh move; clearing the final tile earns the biggest completion bonus.",
+              "Avoid leaving isolated single tiles with no matching partner nearby. If no adjacent chain totals 10, use your one shuffle to reroll the remaining numbers and guarantee a fresh move; clearing the final tile earns the biggest classic table completion bonus.",
             ],
           },
         ]}
@@ -1862,7 +1862,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Smaller grids with shorter sequences in standard reading directions — learn the drag mechanic and build scanning habits." },
           { title: "Hard / Expert · Game Master", detail: "Bigger grids with longer sequences hidden in all eight directions — check diagonals and read sequences backwards as well as forwards." },
         ]}
-        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, extra-try reduction after the sequence count (2.5% per try, floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full solve counts as a win."
+        details="Ranked points follow the shared unified curve: the Number Search level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and try efficiency each adding up to +10%. Extra selections beyond the expected sequence count cost 2.5% per try (penalty floor 45%), and each hint costs 20% (floor 60%). Completing a puzzle awards XP and gems by level; only a full solve counts as a win."
         tips="The side panel lists every sequence — cross them off as you find them. Scan for the first digit of each remaining sequence, then check the eight directions around it on Hard and Expert. Long sequences are easier to spot because they form a longer unbroken run. Try the daily challenge to find the same grid as other players, or send a friend challenge to compare points head-to-head."
         article={[
           {
@@ -1900,7 +1900,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Smaller grids with fewer checkpoints — learn to plan one continuous line that visits each number in order and fills every cell." },
           { title: "Hard / Expert · Game Master", detail: "Larger grids with more checkpoints and tighter empty-cell routing — watch for cells that would become isolated if you pass them by." },
         ]}
-        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; only a full path that covers every cell counts as a win."
+        details="Ranked points follow the shared unified curve: the Number Path level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and move efficiency each adding up to +10%. A reset beyond the free allowance costs 5% per extra reset (penalty floor 45%), and each hint costs 20% (floor 60%). Completing a puzzle awards XP and gems by level; only a full path that covers every cell counts as a win."
         tips="Start on 1 and look ahead to the next checkpoint before committing. Empty cells must all be covered, so avoid cutting off corners or making narrow pockets you cannot reach later. Tap any cell already on your path to cut back and redraw from there. A hint highlights the next step on the solution path — use it only when a route gets stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
         article={[
           {
@@ -1939,7 +1939,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Fewer color pairs on opposite edges — learn to draw each freehand line from one dot to its matching dot without crossing another color." },
           { title: "Hard / Expert · Game Master", detail: "More color pairs and tighter routes through the board — plan curved lines carefully so every later pair still has open space." },
         ]}
-        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), a completion speed bonus of up to +50% under par time, a reset penalty of 5% per extra reset beyond the free allowance (floor 45%), and a 20% penalty per hint (floor 60%). Completing a puzzle awards XP and gems by level; a board counts as a win when every matching pair has a freehand line between its two dots."
+        details="Ranked points follow the shared unified curve: the Color Connect level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and move efficiency each adding up to +10%. A full reset beyond the free allowance costs 5% per extra reset (penalty floor 45%), and each hint costs 20% (floor 60%). Completing a puzzle awards XP and gems by level; a board counts as a win when every matching pair has a freehand line between its two dots."
         tips="Work from the outside pairs inward — colors near the corners or edge ends often have the least room to curve. Colors sit in a different order on each edge, so expect routes to bend around each other. Leave generous space between lines so later pairs can pass through, and keep routes smooth rather than hugging another color. Starting again from either dot redraws that color's line without resetting the board. A hint highlights one valid connecting line when you get stuck. Try the daily challenge for the same board as other players, or send a friend challenge to compare scores head-to-head."
         article={[
           {
@@ -1977,7 +1977,7 @@ export default function Guides() {
           { title: "Easy / Medium · Starter", detail: "Four-peg codes with 4–5 symbols and 12 tries — learn to read exact and misplaced feedback with plenty of room to experiment." },
           { title: "Hard / Expert · Game Master", detail: "Five-peg codes with 6–7 symbols and 12 tries — harder to narrow down quickly, rewarding systematic deduction and careful duplicate handling." },
         ]}
-        details="Points are based on the level base (250 on Easy up to 1,600 on Expert), plus a guess bonus up to +35% for solving with fewer tries and a time bonus up to +35% for beating par time. Each hint narrows the score by 20% (floor 40%), and only cracked codes score points with a minimum of 10 points for a solve. Completing a code awards XP and gems by level."
+        details="Ranked points follow the shared unified curve: the Mastermind level base is around 264 / 499 / 881 / 1,461 (Easy → Expert). Solving in fewer guesses raises the guess/move-efficiency bonus and beating par raises the speed bonus, each worth up to +10%. Each hint reveals one position and costs 20% (penalty floor 40%). Only cracked codes score points, with a 10-point floor for a solve. Completing a code awards XP and gems by level."
         tips="Use a few opening guesses with distinct symbols to discover which symbols belong in the code before repeating any. Exact feedback (green) means the symbol is right and in the right position; misplaced feedback (amber) means the symbol is in the code but in another spot. Duplicates count only as often as they appear in the secret — if a guess repeats a symbol twice and only one copy exists, the second copy shows no match. Lock in exact positions as soon as you find them, then use misplaced counts to work out ordering. Each hint reveals one unrevealed secret position, up to three per game."
         article={[
           {
@@ -2008,14 +2008,14 @@ export default function Guides() {
         themeKey="typing-rush"
         icon={TypingRush}
         intro={[
-          "Typing Rush is a timed typing game. A word or sentence appears on screen and you type it into the box below before the countdown runs out — each prompt you finish clears the board and brings up the next one, and your points grow with every prompt, correct character, and second saved.",
+          "Typing Rush is a timed typing game. A word or sentence appears on screen and you type it into the box below before the countdown runs out — each prompt you finish clears the board and brings up the next one, and your ranked score is driven by prompts completed, typing accuracy, and seconds saved.",
           "Choose a level — Easy (12 short words, 90 seconds), Medium (14 longer words, 2 minutes), Hard (10 short sentences, 3 minutes), or Expert (10 long sentences, 4 minutes). Easy and Medium suit Starter mode; Hard and Expert are the Game Master challenges. Prompts are generated from the level seed, so daily challenges and friend duels use the same prompts for everyone.",
         ]}
         cards={[
-          { title: "Easy / Medium · Starter", detail: "Short words first, then longer words — generous countdowns and lenient accuracy floors make it easy to build speed and confidence." },
+          { title: "Easy / Medium · Starter", detail: "Short words first, then longer words — generous countdowns and forgiving accuracy handling make it easy to build speed and confidence." },
           { title: "Hard / Expert · Game Master", detail: "Short sentences and then long sentences — longer countdowns, bigger point values, and stricter accuracy for practised typists." },
         ]}
-        details="Points come from prompts completed (unitPoints per prompt by level) plus one point per correctly typed character, scaled by an accuracy factor that runs from the level's lenient floor (Easy 92%, Medium 80%, Hard 90%, Expert 75%) up to 100%. Finishing every target prompt before time runs out adds a time bonus proportional to the seconds saved; each time hint costs 10% (floor 70%). Completed sessions with at least one prompt score a minimum of 10 points. Completing a round awards XP and gems by level."
+        details="Ranked points use the shared unified curve: the Typing Rush level base is around 213 / 396 / 693 / 1,146 (Easy → Expert). Prompts completed and typing accuracy set the efficiency component, while finishing the target prompts with time to spare adds a speed bonus worth up to +10% — the old per-prompt unit points plus one point per character are no longer used. Each time hint costs 10% (penalty floor 70%). Any completed session with a positive result scores at least 10 points. Completing a round awards XP and gems by level."
         tips="Accuracy matters more than raw speed — a mismatch adds a mistake and lowers your accuracy factor, so type at a steady rhythm instead of racing and backspacing. Look one word ahead in sentences so your fingers keep moving. The countdown pauses when you pause the game, and a time hint adds five seconds at the cost of a small score penalty, up to three per round. Skip a prompt only when it is blocking you. Try the daily challenge for the same prompts as other players, or send a friend challenge to compare points head-to-head."
         article={[
           {
@@ -2028,7 +2028,7 @@ export default function Guides() {
           {
             heading: "Scoring, accuracy, and time hints",
             paragraphs: [
-              "Every completed prompt earns its level's unit points plus 1 point per correct character, then the total is scaled by accuracy — from the level's lenient floor up to 100%. Finishing all target prompts stops the clock and adds a time bonus based on how many seconds remain; running out of time ends the round with points for the prompts you did finish.",
+              "Ranked scoring no longer adds separate unit points per prompt plus a point per character. Instead, prompts completed and your typing accuracy set the efficiency component of the shared curve, and finishing all target prompts with time remaining adds a speed bonus based on the seconds saved; running out of time ends the round with reduced points for the progress you did make.",
               "Mistakes are counted whenever your input diverges from the prompt, so clean typing is rewarded. Up to three time hints add five seconds each and reduce the score by 10% per hint, with a 70% floor. Progress is saved automatically so you can leave and resume a round later.",
             ],
           },

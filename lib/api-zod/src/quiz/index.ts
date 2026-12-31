@@ -1,3 +1,4 @@
+import { getLevelBase } from "../level-points";
 import { GK_BANK } from "./gk";
 import { MATHS_BANK } from "./maths";
 import { SCIENCE_BANK } from "./science";
@@ -42,10 +43,10 @@ export const QUIZ_PAR_SECONDS: Record<QuizLevel, number> = {
 };
 
 export const QUIZ_BASE_POINTS: Record<QuizLevel, number> = {
-  easy: 150,
-  medium: 250,
-  hard: 600,
-  expert: 1300,
+  easy: getLevelBase("quiz", "easy", QUIZ_PAR_SECONDS.easy),
+  medium: getLevelBase("quiz", "medium", QUIZ_PAR_SECONDS.medium),
+  hard: getLevelBase("quiz", "hard", QUIZ_PAR_SECONDS.hard),
+  expert: getLevelBase("quiz", "expert", QUIZ_PAR_SECONDS.expert),
 };
 
 export const QUIZ_XP_REWARDS: Record<QuizLevel, number> = {

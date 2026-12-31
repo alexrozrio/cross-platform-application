@@ -88,7 +88,7 @@
       [
         "Hints, scoring, and finishing",
         [
-          "Each Number Search game allows up to two hints, and every hint costs 20% of your points (with a floor of 60%). Points start from a level base (250 on Easy up to 1,600 on Expert) and reward finishing under par time with up to +50%, while extra tries lower the multiplier after the sequence count.",
+          "Each Number Search game allows up to two hints, and every hint costs 20% of your ranked points (with a floor of 60%). Ranked points follow the shared unified curve: the level base is around 198 / 387 / 685 / 1,157 from Easy to Expert, and beating par or staying near the expected try count each adds up to +10%; extra selections beyond the sequence count cost 2.5% per try (floor 45%).",
           "Every Standard game generates a fresh digit grid and sequence set from its seed. Daily challenges share one seed for all players, and friend challenges use the same puzzle and sequences for both players."
         ]
       ]
@@ -127,7 +127,7 @@
       [
         "Hints, scoring, and finishing",
         [
-          "Each Number Path game allows up to two hints, and every hint costs 20% of your points (with a floor of 60%). Points start from a level base (250 on Easy up to 1,600 on Expert) and reward finishing under par time with up to +50%, while extra resets cost 5% each beyond the free allowance (floor 45%).",
+          "Each Number Path game allows up to two hints, and every hint costs 20% of your ranked points (with a floor of 60%). Ranked points follow the shared unified curve: the level base is around 198 / 387 / 685 / 1,157 from Easy to Expert, and speed and move efficiency each add up to +10%; extra resets beyond the free allowance cost 5% each (floor 45%).",
           "Every Standard game generates a fresh grid and checkpoint layout from its seed. Daily challenges share one grid for all players, and friend challenges use the same puzzle and solution for both players."
         ]
       ]
@@ -166,7 +166,7 @@
       [
         "Scoring, hints, and shared challenges",
         [
-          "Each finished prompt earns its level's unit points (20 Easy, 30 Medium, 50 Hard, 70 Expert) plus one point per correct character, scaled by accuracy from the level's lenient floor up to 100% (Easy 92%, Medium 80%, Hard 90%, Expert 75%). Completing all target prompts adds a time bonus based on seconds saved, and each hint reduces the score by 10% (floor 70%).",
+          "Ranked points use the shared unified curve: the Typing Rush level base is around 213 / 396 / 693 / 1,146 from Easy to Expert. Prompts completed and typing accuracy set the efficiency component, while finishing all target prompts with time saved adds a speed bonus of up to +10% — the old per-prompt unit points plus one point per character are no longer used. Each hint reduces the score by 10% (floor 70%).",
           "Daily challenges and friend duels use the same seeded prompts for every player, so results compare fairly. Progress saves automatically so you can resume an unfinished round later."
         ]
       ]
@@ -174,7 +174,7 @@
     "faq": [
       [
         "How do the four levels differ?",
-        "Easy uses 12 short words with a 90-second timer; Medium 14 longer words with 2 minutes; Hard 10 short sentences with 3 minutes; Expert 10 long sentences with 4 minutes. Point values, time-bonus rates, and accuracy floors also rise with each level."
+        "Easy uses 12 short words with a 90-second timer; Medium 14 longer words with 2 minutes; Hard 10 short sentences with 3 minutes; Expert 10 long sentences with 4 minutes. The level base, par time, and prompt length all rise with each level."
       ],
       [
         "When does a prompt count as complete?",
@@ -182,7 +182,7 @@
       ],
       [
         "What do mistakes and time hints cost?",
-        "Each mismatched keystroke adds a mistake and lowers your accuracy factor toward the level floor. Each time hint adds 5 seconds to the countdown and cuts the final score by 10%, up to three hints, with a floor of 70%."
+        "Each mismatched keystroke counts as a mistake and lowers your accuracy, which sets the efficiency component of the score. Each time hint adds 5 seconds to the countdown and cuts the final score by 10%, up to three hints, with a penalty floor of 70%."
       ]
     ]
   },
@@ -205,7 +205,7 @@
       [
         "Hints, scoring, and finishing",
         [
-          "Each Mastermind game allows up to three hints, and every hint reveals one unrevealed secret position while reducing your score by 20% (floor 40%). Points start from a level base (250 on Easy up to 1,600 on Expert) and reward solving with fewer tries (up to +35%) and under par time (up to +35%). Only cracked codes score points, with a minimum of 10 for a solve.",
+          "Each Mastermind game allows up to three hints, and every hint reveals one unrevealed secret position while reducing your ranked score by 20% (floor 40%). Ranked points follow the shared unified curve: the level base is around 264 / 499 / 881 / 1,461 from Easy to Expert, and solving with fewer guesses or beating par each adds up to +10%. Only cracked codes score points, with a 10-point floor for a solve.",
           "Choose numbers, colors, letters, or icons for the pegs — icon pegs use the icon set selected in your Theme, and changing style during a game starts a new round with the same feedback rules. Daily challenges share one seeded code for all players, and friend challenges use the same code for both players."
         ]
       ]
@@ -576,7 +576,7 @@
       [
         "Redraw, hints, and scoring",
         [
-          "Each Color Connect game allows up to two hints, and every hint costs 20% of your points (with a floor of 60%). Points start from a level base (250 on Easy up to 1,600 on Expert) and reward finishing under par time with up to +50%, while extra resets cost 5% each beyond the free allowance (floor 45%).",
+          "Each Color Connect game allows up to two hints, and every hint costs 20% of your ranked points (with a floor of 60%). Ranked points follow the shared unified curve: the level base is around 198 / 387 / 685 / 1,157 from Easy to Expert, and speed and move efficiency each add up to +10%; extra resets beyond the free allowance cost 5% each (floor 45%).",
           "Start again from either dot of a completed color to redraw its line — the old line is replaced only when the new line reaches the matching dot. Reset clears every line and counts toward the reset penalty. Daily challenges share one board for all players, and friend challenges use the same layout and seed for both players."
         ]
       ]

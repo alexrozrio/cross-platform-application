@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, slidePuzzleGamesTable, slidePuzzleChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { getLevelBase, levelMultiplier, speedBonus, moveRatioBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -17,13 +18,13 @@ const THEMES = [
   "shinchan", "bluey", "tom_jerry", "superhero", "princess",
 ] as const;
 
-const BASE_POINTS = { "2x2": 350, "3x3": 600, "4x4": 1000, "5x5": 2000 } as const;
 const PAR_SECONDS = { "2x2": 90, "3x3": 300, "4x4": 1200, "5x5": 2700 } as const;
 const PAR_MOVES = { "2x2": 12, "3x3": 60, "4x4": 160, "5x5": 320 } as const;
 const XP_REWARDS = { "2x2": 1, "3x3": 1, "4x4": 2, "5x5": 3 } as const;
 const GEM_REWARDS = { "2x2": 1, "3x3": 2, "4x4": 3, "5x5": 4 } as const;
 
 type Difficulty = (typeof DIFFICULTIES)[number];
+const SIZE_LEVELS: Record<Difficulty, CanonicalLevel> = { "2x2": "easy", "3x3": "medium", "4x4": "hard", "5x5": "expert" };
 type TileStyle = (typeof TILE_STYLES)[number];
 
 function todayUtc(): string { return new Date().toISOString().slice(0, 10); }
@@ -240,16 +241,17 @@ router.get("/slide-puzzle-daily-challenge/leaderboard", async (req, res): Promis
 // Performance multiplier shared by points and XP/gems: up to +50% for speed;
 // move efficiency scales 60–100%; each hint reduces it by 15% (floor 70%).
 function performanceFactor(difficulty: Difficulty, elapsedSeconds: number, moves: number, hintsUsed: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.5;
-  const moveEfficiency = Math.min(1, PAR_MOVES[difficulty] / Math.max(1, moves));
-  const moveFactor = 0.6 + 0.4 * moveEfficiency;
-  const hintPenalty = Math.max(0.7, 1 - hintsUsed * 0.15);
-  return (1 + timeBonus) * moveFactor * hintPenalty;
+  return levelMultiplier({
+    timeBonus: speedBonus(PAR_SECONDS[difficulty], elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    penalty: Math.max(0.7, 1 - hintsUsed * 0.15),
+  });
 }
 
 // Up to +50% for speed; move efficiency scales 60–100% of base; each hint −15% (floor 70%).
 function calculatePoints(difficulty: Difficulty, elapsedSeconds: number, moves: number, hintsUsed: number): number {
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * performanceFactor(difficulty, elapsedSeconds, moves, hintsUsed)));
+  const raw = getLevelBase("slide-puzzle", SIZE_LEVELS[difficulty], PAR_SECONDS[difficulty], difficulty) * performanceFactor(difficulty, elapsedSeconds, moves, hintsUsed);
+  return raw <= 0 ? 0 : Math.max(10, Math.round(raw));
 }
 
 router.post("/slide-puzzle-games", async (req, res): Promise<void> => {

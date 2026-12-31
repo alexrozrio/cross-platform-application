@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, tripeaksGamesTable, tripeaksChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -12,7 +13,6 @@ const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 // Stock passes allowed, stored in the legacy "size" column (-1 = unlimited).
 const TRIPEAKS_SIZES: Record<string, number> = { easy: -1, medium: 5, hard: 3, expert: 1 };
 
-const BASE_POINTS = { easy: 400, medium: 700, hard: 1100, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 600, medium: 900, hard: 1200, expert: 1500 } as const;
 // Par move counts per level (matches TRIPEAKS_LEVELS parMoves).
 const PAR_MOVES = { easy: 120, medium: 150, hard: 180, expert: 220 } as const;
@@ -244,8 +244,15 @@ function moveFactor(difficulty: Difficulty, _boxes: number, moves: number): numb
 }
 
 function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _boxes, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "tripeaks",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/tripeaks-games", async (req, res): Promise<void> => {

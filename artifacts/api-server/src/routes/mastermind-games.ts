@@ -5,11 +5,11 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, mastermindGamesTable, mastermindChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 180, hard: 300, expert: 420 } as const;
 const MAX_GUESSES = { easy: 12, medium: 12, hard: 12, expert: 12 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
@@ -235,10 +235,16 @@ router.get("/mastermind-daily-challenge/leaderboard", async (req, res): Promise<
 // each hint costs 20% (floor 40%). Failed games score 0.
 function calculatePoints(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, tries: number, tipsUsed: number, solved: boolean): number {
   if (!solved) return 0;
-  const guessBonus = Math.max(0, (MAX_GUESSES[difficulty] - tries) / MAX_GUESSES[difficulty]) * 0.35;
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.35;
-  const hintPenalty = Math.max(0.4, 1 - tipsUsed * 0.2);
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * (1 + guessBonus + timeBonus) * hintPenalty));
+  const par = PAR_SECONDS[difficulty];
+  const guessBonus = Math.max(0, (MAX_GUESSES[difficulty] - tries) / MAX_GUESSES[difficulty]);
+  return scoreLevel({
+    game: "mastermind",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: guessBonus,
+    penalty: Math.max(0.4, 1 - tipsUsed * 0.2),
+  });
 }
 
 router.post("/mastermind-games", async (req, res): Promise<void> => {

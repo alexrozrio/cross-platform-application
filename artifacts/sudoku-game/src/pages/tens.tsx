@@ -999,7 +999,7 @@ export default function TensPage() {
               "Choose a difficulty — Easy, Medium, Hard, or Expert. Higher levels add a bigger grid (up to 10×12).",
               "Tap adjacent tiles (up, down, left, right) to build a path. Tap the last selected tile again to undo the last step, or a non-adjacent tile to start a new path.",
               "When the path sums to exactly 10 it clears after a brief preview. Tiles above fall down and empty columns slide left.",
-              "Each cleared chain of n numbers scores n × 10 points. Clear every number for a big completion bonus.",
+              "The on-board classic score gives each cleared chain of n numbers n × 10 points, plus a completion bonus for clearing the board.",
               "You get one shuffle per game. Use it when no adjacent path sums to 10 to rearrange the remaining tiles.",
               "The round ends automatically when no moves remain and the shuffle is used up. Undo (Z) and reset (R) are always available while the board is live.",
             ].map((rule, index) => (
@@ -1009,7 +1009,7 @@ export default function TensPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, move efficiency, and how much of the board you clear.</p>
+          <p className="pt-1">The chain and completion values above are the on-board classic score. Leaderboard and challenge points use the unified level model: a level/effort/par-time base multiplied by a 0.60×–1.20× performance curve, with incomplete rounds earning 25% × progress. XP and 💎 gems are tracked separately.</p>
         </div>
       </DialogContent>
     </Dialog>

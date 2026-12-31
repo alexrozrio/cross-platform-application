@@ -242,14 +242,14 @@
     "body": [
       {
         "paragraphs": [
-          "Every timed game on this site uses a variant of the same formula: a level base multiplied by a time factor and an efficiency or accuracy factor. Understanding the trade-off is the difference between chasing leaderboards and actually climbing them. The base depends on the level you selected; the multipliers decide how much of that value you keep.",
-          "The time factor rewards finishing under par — but it decays gently. Finishing a little faster than par gives a bonus, while finishing far past par simply gives less of a bonus rather than zero. The accuracy factor is harsher: a single wrong tap, misplaced move, or unnecessary undo can erase several seconds of speed advantage. On most games, the optimal strategy is 'fast but never sloppy', not 'as fast as possible'."
+          "Every ranked game on this site now uses one shared scoring curve. The level base is derived from three parts: the level anchor (250 / 450 / 750 / 1,200 for Easy → Expert), an effort factor for the game itself (0.85–1.30), and a gentle par-time scale (0.85–1.15). A winning round then scores round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties), so wins normally land between 0.60× and 1.20× the base. Efficiency means accuracy, completion or progress, the tile/food goal ratio, or 1 for a clean solved board; speed and move economy each add at most 10%.",
+          "Beating par contributes a speed bonus that is largest for an instant finish and reaches zero at par; it never turns the base negative. The efficiency and penalty terms usually matter more — a single wrong tap, misplaced move, hint, or unnecessary undo can outweigh the seconds you save. Penalties are game-specific: Sudoku mistakes and hints have their own rates, while mines, extra flips, resets, redeals, and tips behave differently in each title, so check that game's guide rather than assuming one universal percentage. On most games, the optimal strategy is 'fast but never sloppy', not 'as fast as possible'."
         ]
       },
       {
         "heading": "Reading the par time correctly",
         "paragraphs": [
-          "Par time is not the expected finishing time — it is the threshold for full marks. Finishing at 90% of par usually still scores well; finishing at 60% of par with three mistakes often scores worse. Use par as a pace target, not a deadline. If par is two minutes and you are at 90 seconds with no mistakes, you are in a strong position; rushing the last stretch risks a penalty larger than the seconds you could save.",
+          "Par time is a pace benchmark, not the expected finishing time or a deadline: the speed bonus is largest for a very fast finish and eases to zero at par, while the base and efficiency terms still reward a clean solve at par. Finishing at 90% of par usually still scores well; finishing at 60% of par with three mistakes often scores worse. Use par as a pace target. If par is two minutes and you are at 90 seconds with no mistakes, you are in a strong position; rushing the last stretch risks a penalty larger than the seconds you could save.",
           "Par move counts work the same way. In efficiency-scored games such as Ball Roll, Ring Sort, Number Sums, and Shikaku, the score compares your moves against a reference count. Extra moves reduce the efficiency multiplier. This does not mean you should avoid useful setup moves; it means you should avoid moves that do not change the position in a meaningful way."
         ]
       },

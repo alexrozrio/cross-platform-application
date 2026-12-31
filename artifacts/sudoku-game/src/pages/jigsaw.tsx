@@ -736,7 +736,7 @@ export default function JigsawPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Board size sets the base points. Finish under par for a time bonus; extra moves and used assists reduce the score. Wins award XP and gems based on board size.</p>
+          <p className="pt-1">Ranked points use the unified level model: board size sets the level base, scaled by effort and par time, then a 0.60×–1.20× curve where speed and move efficiency each add at most 10%. Each clue preview or piece tip costs 10% (floor 50%). An incomplete board scores 25% × piece progress (0 with none), with a 10-point floor for any positive score. Wins award XP and gems based on board size.</p>
         </div>
       </DialogContent>
     </Dialog>

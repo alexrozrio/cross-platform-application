@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, spiderGamesTable, spiderChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -12,7 +13,6 @@ const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 // Distinct suits in play, stored in the legacy "size" column.
 const SIZES: Record<string, number> = { easy: 1, medium: 2, hard: 4, expert: 4 };
 
-const BASE_POINTS = { easy: 400, medium: 700, hard: 1100, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 900, medium: 1200, hard: 1500, expert: 1800 } as const;
 // Par move counts per level (matches SPIDER_LEVELS parMoves).
 const PAR_MOVES = { easy: 250, medium: 400, hard: 550, expert: 650 } as const;
@@ -244,8 +244,15 @@ function moveFactor(difficulty: Difficulty, _boxes: number, moves: number): numb
 }
 
 function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _boxes, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "spider",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/spider-games", async (req, res): Promise<void> => {

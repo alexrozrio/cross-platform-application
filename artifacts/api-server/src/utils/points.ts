@@ -1,26 +1,13 @@
-// ─── Points configuration ─────────────────────────────────────────────────────
-// Designed for future expansion: add new gameTypes and gridSizes here without
-// changing the core formula. Each game type has its own base-point scale so
-// wildly different games don't share the same currency pool accidentally.
+// ─── Sudoku points & gems ─────────────────────────────────────────────────────
+// Sudoku uses the shared two-axis level base (level anchor × game effort ×
+// par-time scale) via @workspace/api-zod/level-points, with its grid-size par
+// times distinguishing 3×3 through 16×16 boards.
+
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 export type GameType = "sudoku";
 
-const SUDOKU_BASE: Record<number, number> = {
-  3: 100,
-  4: 250,
-  6: 500,
-  9: 1000,
-  16: 2000,
-};
-
-const DIFF_MULT: Record<string, number> = {
-  easy: 1.0,
-  medium: 1.5,
-  hard: 2.0,
-  expert: 3.0,
-};
-
-// Par time (seconds) — beating this earns the max 50% time bonus
+// Par time (seconds) by grid size
 const SUDOKU_PAR: Record<number, number> = {
   3: 120,
   4: 300,
@@ -45,16 +32,18 @@ export function calcPoints(
   hintsUsed: number,
   gameType: GameType = "sudoku",
 ): number {
-  // Future game types can supply their own tables
-  const baseTable = gameType === "sudoku" ? SUDOKU_BASE : SUDOKU_BASE;
-  const parTable = gameType === "sudoku" ? SUDOKU_PAR : SUDOKU_PAR;
-
-  const base = (baseTable[gridSize] ?? 1000) * (DIFF_MULT[difficulty] ?? 1.0);
-  const par = parTable[gridSize] ?? 900;
-  const timeBonus = Math.max(0, (par - elapsedSeconds) / par) * 0.5;
+  void gameType;
+  const par = SUDOKU_PAR[gridSize] ?? 900;
   const mistakePenalty = Math.max(0.5, 1 - 0.05 * mistakeCount);
   const hintPenalty = Math.max(0.7, 1 - 0.1 * hintsUsed);
-  return Math.max(10, Math.round(base * (1 + timeBonus) * mistakePenalty * hintPenalty));
+  return scoreLevel({
+    game: "sudoku",
+    level: difficulty,
+    baseKey: `${gridSize}:${difficulty}`,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: mistakePenalty * hintPenalty,
+  });
 }
 
 /**

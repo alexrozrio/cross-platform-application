@@ -611,7 +611,7 @@ export default function MinesweeperPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points, XP, and gems reflect the level, your completion time, mines hit, and hints used — faster, cleaner clears earn more. Only wins score — daily challenges give everyone the same board, and head-to-head challenges compare points.</p>
+                  <p className="mt-1">Ranked points use the unified level model: the level sets a base scaled by board effort and par time, then a 0.60×–1.20× performance curve where speed and move efficiency each add at most 10%. Mine hits cost 15% each (floor 40%) and hints cost 20% each (floor 60%); a lost board scores 0, and any positive winning score has a 10-point floor. Daily challenges give everyone the same board, and head-to-head challenges compare points.</p>
                 </article>
               </div>
             </section>
@@ -732,7 +732,7 @@ export default function MinesweeperPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, mines hit, and hints used — faster, cleaner clears earn more of each. Only wins award rewards.</p>
+          <p className="pt-1">Points, XP, and 💎 gems are based on the level, completion time, mines hit, and hints used — faster, cleaner clears earn more of each. Only wins score and award XP and gems; a lost board scores 0.</p>
         </div>
       </DialogContent>
     </Dialog>

@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { ShieldCheck, Megaphone, Loader2, UserCog, Mail, PartyPopper } from "lucide-react";
+import { ShieldCheck, Megaphone, Loader2, UserCog, Mail, PartyPopper, Calculator } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { usePageMeta } from "@/components/page-meta";
@@ -10,6 +10,11 @@ import {
   getGetProfileQueryKey,
   customFetch,
 } from "@workspace/api-client-react";
+import {
+  SCORING_BASE_ENTRIES,
+  SCORING_GAME_OPTIONS,
+  SCORING_OVERRIDE_SETTING_KEY,
+} from "@workspace/api-zod/scoring-catalog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -43,14 +48,20 @@ interface AdsSettings {
   appOpen: boolean;
 }
 
-const DEFAULT_ADS: AdsSettings = {
+// Mirrors the compile-time defaults in
+// android/app/src/main/java/online/playbraingames/app/AdsConfiguration.java.
+// The remote admin setting can turn a shipped format off, but cannot turn a
+// compile-time-disabled format on for the current app build.
+const BUILTIN_ADS: AdsSettings = {
   banner: true,
   native: true,
-  interstitial: true,
-  rewarded: true,
-  rewardedInterstitial: true,
-  appOpen: true,
+  interstitial: false,
+  rewarded: false,
+  rewardedInterstitial: false,
+  appOpen: false,
 };
+
+const DEFAULT_ADS: AdsSettings = { ...BUILTIN_ADS };
 
 const ADS_FIELDS: { key: keyof AdsSettings; label: string; description: string }[] = [
   { key: "banner", label: "Banner ads", description: "Anchored banner at the bottom of the screen." },
@@ -65,9 +76,11 @@ function mergeAdsSettings(value: unknown): AdsSettings {
   const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const merged = { ...DEFAULT_ADS };
   for (const key of Object.keys(DEFAULT_ADS) as (keyof AdsSettings)[]) {
-    if (typeof source[key] === "boolean") {
-      merged[key] = source[key] as boolean;
-    }
+    const remoteEnabled = typeof source[key] === "boolean" ? (source[key] as boolean) : true;
+    // The Admin switch shows the effective state for this build, not just the
+    // raw remote override. Build-disabled placements stay off even if an older
+    // admin_settings row stored them as enabled.
+    merged[key] = BUILTIN_ADS[key] && remoteEnabled;
   }
   return merged;
 }
@@ -176,6 +189,190 @@ function ProfileDefaultField({
         </SelectContent>
       </Select>
     </div>
+  );
+}
+
+function ScoringBaseCard({ savedValue }: { savedValue: unknown }) {
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
+  const [gameFilter, setGameFilter] = useState("all");
+  const [overridesOnly, setOverridesOnly] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const source =
+      savedValue && typeof savedValue === "object" && !Array.isArray(savedValue)
+        ? (savedValue as Record<string, unknown>)
+        : {};
+    const bases =
+      source.bases && typeof source.bases === "object" && !Array.isArray(source.bases)
+        ? (source.bases as Record<string, unknown>)
+        : source;
+    const next: Record<string, string> = {};
+    for (const entry of SCORING_BASE_ENTRIES) {
+      const value = bases[entry.key];
+      if (value !== undefined && value !== null && value !== "") {
+        next[entry.key] = String(value);
+      }
+    }
+    setDraft(next);
+  }, [savedValue]);
+
+  const filteredEntries = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return SCORING_BASE_ENTRIES.filter((entry) => gameFilter === "all" || entry.game === gameFilter)
+      .filter((entry) => !overridesOnly || Boolean(draft[entry.key]?.trim()))
+      .filter((entry) => {
+        if (!query) return true;
+        return `${entry.gameLabel} ${entry.levelLabel} ${entry.key}`.toLowerCase().includes(query);
+      });
+  }, [search, gameFilter, overridesOnly, draft]);
+
+  const overrideCount = SCORING_BASE_ENTRIES.filter((entry) => draft[entry.key]?.trim()).length;
+
+  const save = async (reset = false) => {
+    if (reset && !window.confirm("Reset every custom base-point value back to the built-in defaults?")) {
+      return;
+    }
+    setSaving(true);
+    try {
+      const bases: Record<string, number> = {};
+      if (!reset) {
+        for (const entry of SCORING_BASE_ENTRIES) {
+          const raw = draft[entry.key]?.trim();
+          if (!raw) continue;
+          const value = Number(raw);
+          if (Number.isFinite(value) && value >= 0) {
+            bases[entry.key] = Math.round(value);
+          }
+        }
+      }
+      await customFetch(`/api/admin/settings/${SCORING_OVERRIDE_SETTING_KEY}`, {
+        method: "PUT",
+        data: { value: { bases } },
+      });
+      if (reset) setDraft({});
+      await queryClient.invalidateQueries({ queryKey: ["admin-settings"] });
+      toast.success(reset ? "Scoring overrides reset to defaults" : "Scoring base points saved");
+    } catch {
+      toast.error("Could not save scoring base points");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Calculator className="h-4 w-4" /> Scoring Base Points
+        </CardTitle>
+        <CardDescription>
+          Override the default base points for every game and level. Leave a field blank to use the
+          built-in value. Changes apply to newly submitted scores immediately; historical scores and
+          leaderboard rows are not rewritten.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search game, level, or key…"
+            aria-label="Search scoring rows"
+          />
+          <Select value={gameFilter} onValueChange={setGameFilter}>
+            <SelectTrigger aria-label="Filter by game">
+              <SelectValue placeholder="All games" />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              <SelectItem value="all">All games</SelectItem>
+              {SCORING_GAME_OPTIONS.map((game) => (
+                <SelectItem key={game.game} value={game.game}>{game.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch checked={overridesOnly} onCheckedChange={setOverridesOnly} />
+            Show overridden rows only
+          </label>
+          <span className="text-xs font-semibold text-muted-foreground">
+            {overrideCount} custom value{overrideCount === 1 ? "" : "s"} · showing {filteredEntries.length} / {SCORING_BASE_ENTRIES.length}
+          </span>
+        </div>
+
+        <div className="max-h-[65vh] overflow-auto rounded-lg border">
+          <table className="w-full min-w-[680px] border-collapse text-xs">
+            <thead className="sticky top-0 z-10 bg-muted text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 font-semibold">Game</th>
+                <th className="px-3 py-2 font-semibold">Level / size</th>
+                <th className="px-3 py-2 text-right font-semibold">Par</th>
+                <th className="px-3 py-2 text-right font-semibold">Default</th>
+                <th className="px-3 py-2 text-right font-semibold">Override</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredEntries.map((entry) => {
+                const raw = draft[entry.key] ?? "";
+                const isCustom = raw.trim() !== "";
+                return (
+                  <tr key={entry.key} className="border-t border-border align-middle">
+                    <td className="px-3 py-1.5 font-medium text-foreground">{entry.gameLabel}</td>
+                    <td className="px-3 py-1.5 text-muted-foreground">{entry.levelLabel}</td>
+                    <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">{entry.parSeconds}s</td>
+                    <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">{entry.defaultBase}</td>
+                    <td className="px-3 py-1.5 text-right">
+                      <Input
+                        type="number"
+                        min={0}
+                        max={1_000_000}
+                        step={1}
+                        value={raw}
+                        onChange={(event) =>
+                          setDraft((prev) => ({ ...prev, [entry.key]: event.target.value }))
+                        }
+                        placeholder={String(entry.defaultBase)}
+                        aria-label={`Override ${entry.gameLabel} ${entry.levelLabel} base points`}
+                        className={`h-8 w-24 text-right font-mono text-xs ${isCustom ? "border-primary/60 bg-primary/5 font-bold" : ""}`}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+              {filteredEntries.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                    No scoring rows match the current filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button onClick={() => void save(false)} disabled={saving} className="flex-1">
+            {saving ? "Saving…" : "Save Base Point Overrides"}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={saving || overrideCount === 0}
+            onClick={() => void save(true)}
+          >
+            Reset all to defaults
+          </Button>
+        </div>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          The performance curve remains unchanged: completed rounds normally score 0.60×–1.20× the
+          selected base, while incomplete rounds use 25% × progress. These fields change only the base.
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -487,9 +684,11 @@ export default function Admin() {
             <Megaphone className="h-4 w-4" /> Ad Controls
           </CardTitle>
           <CardDescription>
-            Turn ad formats off remotely. Formats disabled in the current app build stay off
-            regardless. Re-enabling the banner or native card may require an app restart to
-            re-appear; disabling applies immediately.
+            Switches show the effective state for the shipped app: the build’s native ad constants
+            combined with the remote setting. Use them to turn supported formats off remotely.
+            Formats marked “Disabled in app build” are compiled out and cannot be enabled from the
+            server. Re-enabling the banner or native card may require an app restart to re-appear;
+            disabling applies immediately.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -501,21 +700,37 @@ export default function Admin() {
             <p className="text-sm text-destructive">Could not load settings.</p>
           ) : (
             <>
-              {ADS_FIELDS.map(({ key, label, description }) => (
-                <div
-                  key={key}
-                  className="flex items-center justify-between rounded-lg border p-4"
-                >
-                  <div>
-                    <p className="text-sm font-medium">{label}</p>
-                    <p className="text-xs text-muted-foreground">{description}</p>
+              {ADS_FIELDS.map(({ key, label, description }) => {
+                const builtInEnabled = BUILTIN_ADS[key];
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-4 rounded-lg border p-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium">{label}</p>
+                        {!builtInEnabled && (
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            Disabled in app build
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+                      {!builtInEnabled && (
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          This placement is compiled out of the current Android build, so the remote switch cannot enable it.
+                        </p>
+                      )}
+                    </div>
+                    <Switch
+                      checked={ads[key]}
+                      disabled={!builtInEnabled}
+                      onCheckedChange={(checked) => setAds((prev) => ({ ...prev, [key]: checked }))}
+                    />
                   </div>
-                  <Switch
-                    checked={ads[key]}
-                    onCheckedChange={(checked) => setAds((prev) => ({ ...prev, [key]: checked }))}
-                  />
-                </div>
-              ))}
+                );
+              })}
               <Button onClick={() => void saveAds()} disabled={saving} className="w-full">
                 {saving ? "Saving…" : "Save Ad Settings"}
               </Button>
@@ -623,6 +838,8 @@ export default function Admin() {
           )}
         </CardContent>
       </Card>
+
+      <ScoringBaseCard savedValue={settingsQuery.data?.settings?.[SCORING_OVERRIDE_SETTING_KEY]} />
 
       <Card>
         <CardHeader>

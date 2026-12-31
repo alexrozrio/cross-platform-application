@@ -5,13 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, nonogramGamesTable, nonogramChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const SIZES: Record<string, number> = { easy: 5, medium: 8, hard: 10, expert: 12 };
 
-const BASE_POINTS = { easy: 250, medium: 500, hard: 900, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 240, medium: 400, hard: 600, expert: 900 } as const;
 // Par move counts per level (matches NONOGRAM_LEVELS parMoves).
 const PAR_MOVES = { easy: 35, medium: 60, hard: 100, expert: 140 } as const;
@@ -243,8 +243,15 @@ function moveFactor(difficulty: Difficulty, _boxes: number, moves: number): numb
 }
 
 function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _boxes, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "nonogram",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/nonogram-games", async (req, res): Promise<void> => {

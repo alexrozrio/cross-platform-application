@@ -5,13 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, findNumberGamesTable, findNumberChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const SIZES: Record<string, number> = { easy: 6, medium: 7, hard: 9, expert: 10 };
 
-const BASE_POINTS = { easy: 250, medium: 500, hard: 1000, expert: 2000 } as const;
 const PAR_SECONDS = { easy: 90, medium: 150, hard: 300, expert: 600 } as const;
 // Par tap counts per level (matches FIND_NUMBER_LEVELS count + mistakes).
 const PAR_MOVES = { easy: 22, medium: 32, hard: 52, expert: 102 } as const;
@@ -243,8 +243,15 @@ function moveFactor(difficulty: Difficulty, _boxes: number, moves: number): numb
 }
 
 function calculatePoints(difficulty: Difficulty, _boxes: number, elapsedSeconds: number, moves: number, won: boolean): number {
-  const raw = BASE_POINTS[difficulty] * timeFactor(difficulty, elapsedSeconds) * moveFactor(difficulty, _boxes, moves);
-  return Math.max(10, Math.round(raw * (won ? 1 : 0.25)));
+  const par = PAR_SECONDS[difficulty];
+  return scoreLevel({
+    game: "find-number",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    moveBonus: moveRatioBonus(PAR_MOVES[difficulty], moves),
+    won,
+  });
 }
 
 router.post("/find-number-games", async (req, res): Promise<void> => {

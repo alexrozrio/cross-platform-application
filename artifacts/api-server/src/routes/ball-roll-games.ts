@@ -4,11 +4,11 @@ import { and, asc, count, desc, eq, gte, isNotNull, lt, or, sql, sum } from "dri
 import { db, ballRollGamesTable, ballRollChallengesTable, profilesTable } from "@workspace/db";
 import { CHALLENGE_ACTIVE_TTL_MS, CHALLENGE_INVITATION_TTL_MS, expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, moveRatioBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
 const SIZES = { easy: 4, medium: 6, hard: 8, expert: 10 } as const;
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 60, medium: 120, hard: 240, expert: 420 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
 const GEM_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 5 } as const;
@@ -303,7 +303,15 @@ router.post("/ball-roll-games/:id/complete", async (req, res): Promise<void> => 
   const timeFactor = safeElapsed <= PAR_SECONDS[difficulty] ? 1 : Math.max(0.5, PAR_SECONDS[difficulty] / Math.max(1, safeElapsed));
   const parMoves = Math.max(1, Math.round((cells - 2) * 1.25));
   const moveFactor = 0.6 + 0.4 * Math.min(1, parMoves / Math.max(1, safeMoves));
-  const points = Math.max(10, Math.round(BASE_POINTS[difficulty] * timeFactor * moveFactor * (won ? 1 : 0.25) * (won ? 1 : progress)));
+  const points = scoreLevel({
+    game: "ball-roll",
+    level: difficulty,
+    parSeconds: PAR_SECONDS[difficulty],
+    efficiency: won ? 1 : progress,
+    timeBonus: speedBonus(PAR_SECONDS[difficulty], safeElapsed),
+    moveBonus: moveRatioBonus(parMoves, safeMoves),
+    won,
+  });
   const rewardFactor = Math.min(1.5, Math.max(0.5, timeFactor * moveFactor));
   const xpEarned = existing.profileId && won ? Math.max(1, Math.round(XP_REWARDS[difficulty] * rewardFactor * progress)) : 0;
   const gemsEarned = existing.profileId && won ? Math.max(1, Math.round(GEM_REWARDS[difficulty] * rewardFactor * progress)) : 0;

@@ -856,7 +856,7 @@ export default function SnakePage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems scale with the level, apples eaten, completion time, and move efficiency.</p>
+          <p className="pt-1">Ranked points use the unified level model: the level sets a base scaled by game effort and par time, then a 0.60×–1.20× performance curve where the share of the food goal reached sets efficiency and speed and move efficiency each add at most 10% — the old separate food multiplier is folded into this curve. An unfinished run — ended early or by crashing before the food goal — earns 25% × food progress (0 with no food), with a 10-point floor for any positive score. XP and 💎 gems scale with the level.</p>
         </div>
       </DialogContent>
     </Dialog>

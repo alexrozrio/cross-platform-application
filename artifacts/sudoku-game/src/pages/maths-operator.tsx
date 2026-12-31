@@ -606,7 +606,7 @@ export default function MathsOperatorPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points, XP, and gems scale with the level, your accuracy, completion time, and wrong answers. Daily challenges give everyone the same equations, and head-to-head challenges compare points.</p>
+                  <p className="mt-1">Ranked points use the unified level model: the level sets a base scaled by game effort and par time, then a 0.60×–1.20× performance curve where correct answers set efficiency and speed adds at most 10%; wrong attempts affect the attempt bonus. An incomplete round earns 25% × accuracy/progress (0 with none), with a 10-point floor for any positive score. Daily challenges give everyone the same equations, and head-to-head challenges compare points.</p>
                 </article>
               </div>
             </section>

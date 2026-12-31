@@ -1,3 +1,5 @@
+import { getLevelBase } from "./level-points";
+
 export type MahjongLevel = "easy" | "medium" | "hard" | "expert";
 
 export const MAHJONG_LEVEL_ORDER: MahjongLevel[] = ["easy", "medium", "hard", "expert"];
@@ -19,18 +21,17 @@ export interface MahjongLevelConfig {
 }
 
 function buildConfig(
-  label: string,
+  level: MahjongLevel,
   layers: { w: number; h: number }[],
   hints: number,
   mode: "baby" | "adult",
   parSeconds: number,
-  basePoints: number,
   xp: number,
   gems: number,
 ): MahjongLevelConfig {
   const tileCount = layers.reduce((sum, l) => sum + l.w * l.h, 0);
   return {
-    label,
+    label: level[0].toUpperCase() + level.slice(1),
     detail: `${tileCount} tiles · ${tileCount / 2} pairs`,
     layers,
     tileCount,
@@ -38,17 +39,17 @@ function buildConfig(
     hints,
     mode,
     parSeconds,
-    basePoints,
+    basePoints: getLevelBase("mahjong", level, parSeconds),
     xp,
     gems,
   };
 }
 
 export const MAHJONG_LEVELS: Record<MahjongLevel, MahjongLevelConfig> = {
-  easy: buildConfig("Easy", [{ w: 6, h: 6 }, { w: 4, h: 4 }], 2, "baby", 300, 350, 1, 1),
-  medium: buildConfig("Medium", [{ w: 8, h: 8 }, { w: 6, h: 6 }], 2, "baby", 600, 600, 2, 2),
-  hard: buildConfig("Hard", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 900, 1000, 3, 3),
-  expert: buildConfig("Expert", [{ w: 10, h: 10 }, { w: 8, h: 8 }, { w: 6, h: 6 }, { w: 4, h: 4 }], 2, "adult", 1500, 2000, 4, 4),
+  easy: buildConfig("easy", [{ w: 6, h: 6 }, { w: 4, h: 4 }], 2, "baby", 300, 1, 1),
+  medium: buildConfig("medium", [{ w: 8, h: 8 }, { w: 6, h: 6 }], 2, "baby", 600, 2, 2),
+  hard: buildConfig("hard", [{ w: 8, h: 10 }, { w: 6, h: 8 }, { w: 4, h: 6 }], 2, "adult", 900, 3, 3),
+  expert: buildConfig("expert", [{ w: 10, h: 10 }, { w: 8, h: 8 }, { w: 6, h: 6 }, { w: 4, h: 4 }], 2, "adult", 1500, 4, 4),
 };
 
 export interface MahjongTile {

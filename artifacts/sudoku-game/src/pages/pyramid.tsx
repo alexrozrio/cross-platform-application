@@ -1023,7 +1023,7 @@ export default function PyramidPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Score follows Pyramid rules — every removal earns points, recycling the stock costs points, and a win earns a big bonus.</p>
+          <p className="pt-1">The classic table score follows Pyramid rules — every removal earns points, recycling the stock costs points, and a win earns a big bonus. Leaderboard/challenge points use the unified level scoring model.</p>
         </div>
       </DialogContent>
     </Dialog>

@@ -3,6 +3,11 @@ import { eq, and, inArray, isNotNull, count } from "drizzle-orm";
 import { Resend } from "resend";
 import { db, adminSettingsTable, profilesTable, users } from "@workspace/db";
 import { getResendFromAddress } from "../lib/email";
+import {
+  loadScoringOverrides,
+  sanitizeScoringOverrides,
+  SCORING_OVERRIDE_SETTING_KEY,
+} from "../utils/scoring-overrides";
 
 const router = Router();
 
@@ -60,14 +65,23 @@ router.put("/admin/settings/:key", requireAdmin, async (req, res): Promise<void>
     return;
   }
 
+  const valueToSave =
+    key === SCORING_OVERRIDE_SETTING_KEY
+      ? sanitizeScoringOverrides(req.body.value)
+      : req.body.value;
+
   const [row] = await db
     .insert(adminSettingsTable)
-    .values({ key, value: req.body.value, updatedAt: new Date() })
+    .values({ key, value: valueToSave, updatedAt: new Date() })
     .onConflictDoUpdate({
       target: adminSettingsTable.key,
-      set: { value: req.body.value, updatedAt: new Date() },
+      set: { value: valueToSave, updatedAt: new Date() },
     })
     .returning();
+
+  if (key === SCORING_OVERRIDE_SETTING_KEY) {
+    await loadScoringOverrides();
+  }
 
   res.json({ key: row.key, value: row.value, updatedAt: row.updatedAt });
 });

@@ -619,7 +619,7 @@ export default function SlidePuzzlePage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points, XP, and gems reflect the board size, your completion time, move efficiency, and hints used — faster, cleaner solves earn more. Only wins score — daily challenges give everyone the same scramble, and head-to-head challenges compare points.</p>
+                  <p className="mt-1">Ranked points use the unified level model: board size sets the level base, scaled by effort and par time, then a 0.60×–1.20× performance curve where speed and move efficiency each add at most 10%. Hints cost 15% each (floor 70%). A completed solve earns the full result; ending early earns 25% × progress (0 with none), with a 10-point floor for any positive score. Daily challenges give everyone the same scramble, and head-to-head challenges compare points.</p>
                 </article>
               </div>
             </section>
@@ -775,7 +775,7 @@ export default function SlidePuzzlePage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems are based on the board size, completion time, move efficiency, and hints used — faster, cleaner solves earn more of each. Only wins award rewards.</p>
+          <p className="pt-1">Points, XP, and 💎 gems are based on the board size, completion time, move efficiency, and hints used — faster, cleaner solves earn more of each. Completed solves award XP and gems; ending early earns reduced progress points but no XP, gems, or achievements.</p>
         </div>
       </DialogContent>
     </Dialog>

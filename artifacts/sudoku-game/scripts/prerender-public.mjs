@@ -2384,7 +2384,7 @@ const publicPages = [
     sections: [
       ["Four levels of patience", "Easy draws 1 card with unlimited redeals, Medium draws 3 unlimited, Hard draws 3 with 3 redeals, and Expert draws 3 with a single redeal — your Game Mode controls which levels appear."],
       ["Classic Klondike rules", "Tableau columns build down in alternating colors and only Kings fill empty columns. Foundations each take one suit from Ace to King."],
-      ["How scoring works", "Classic Klondike points — waste to tableau pays 5, to foundation pays 10, tableau moves pay 5–10, and every win adds a +700 bonus. Score clamps at zero."],
+      ["How scoring works", "The move values below are the classic in-game table score, separate from the ranked points used by leaderboards and challenges. Classic Klondike table scoring: waste to tableau pays 5, to foundation pays 10, tableau moves pay 5–10, each recycle costs 20, pulling a card off a foundation costs 15, the table score clamps at zero, and every win adds a +700 table bonus. Ranked points use the shared unified curve, with the Solitaire level base around 263 / 493 / 845 / 1,380 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["Klondike solitaire strategy", "Move Aces and Twos to foundations immediately, preserve empty columns for Kings, and prefer moves that flip face-down cards. Before recycling the stock, scan every column for safe plays."],
       ["Draw-1 vs Draw-3", "Draw 1 gives more passes through the stock; Draw 3 is faster but hides cards longer. Unlimited redeals on Easy/Medium, limited on Hard/Expert."],
@@ -2453,7 +2453,7 @@ const publicPages = [
     sections: [
       ["Four levels of patience", "Easy deals a single suit, Medium two suits, Hard four suits with five stock deals, and Expert deepens the tableau with only four stock deals — your Game Mode controls which levels appear."],
       ["Spider rules", "Only same-suit descending sequences move as a unit, any card can fill an empty column, and complete King-to-Ace runs collect automatically once every card is face up."],
-      ["How scoring works", "Every tableau move earns 5 points and each cleared run pays 500, with a +700 win bonus — finish fast for a bigger score."],
+      ["How scoring works", "The move and run values are the classic in-game table score, not ranked leaderboard points. Every tableau move earns 5 table points and each cleared run pays 500, with a +700 table bonus on a win — finish fast for a bigger table score. Ranked points use the shared unified curve, with the Spider level base around 356 / 659 / 1,121 / 1,794 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily Spider Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["Spider solitaire strategy", "Build same-suit sequences from King down and clear complete K→A runs. Empty columns are precious — only send a King there when it advances a run or flips a card. Plan stack moves before committing."],
       ["Suit counts matter", "Easy deals one suit, Medium two, Hard four — more suits means longer sequences and tighter planning."],
@@ -2521,7 +2521,7 @@ const publicPages = [
     sections: [
       ["Four free-cell levels", "Easy parks six cards, Medium five, Hard four, and Expert squeezes you down to three — fewer free cells means shorter moves and tighter puzzles."],
       ["FreeCell rules", "Tableau piles build down in rank with alternating colors. A stack moves as one unit only when it's a clean run and your free cells plus empty columns give you enough reach."],
-      ["How scoring works", "Every move earns 1 point and each card sent to a foundation pays 10 — all 52 cards win the game, with a +700 win bonus on top."],
+      ["How scoring works", "The move and foundation values are the classic in-game table score, separate from ranked points. Every move earns 1 table point and each card sent to a foundation pays 10 — all 52 cards win the game, with a +700 table bonus on top. Ranked points use the shared unified curve, with the FreeCell level base around 315 / 583 / 992 / 1,587 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily FreeCell Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["FreeCell strategy", "Every card is face-up — the game is pure planning. Use free cells to temporarily park cards, and remember the supermove rule: (empty cells + 1) × 2^(empty columns) cards can move as one stack."],
       ["Free-cell budgeting", "Easy gives 6 free cells, Expert only 3. Treat free cells as a scarce resource — park cards that unblock the most tableau moves."],
@@ -2590,7 +2590,7 @@ const publicPages = [
     sections: [
       ["Four stock-pass levels", "Easy flips the stock unlimited times, Medium allows five passes, Hard three, and Expert a single pass — fewer passes means every draw counts."],
       ["Pyramid rules", "All 28 pyramid cards are face-up in a seven-tier triangle. A card is playable once nothing covers it, and only exposed cards can be removed."],
-      ["How scoring works", "Every pair removed earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
+      ["How scoring works", "The pair and recycle values are the classic in-game table score, not the ranked score. Every pair removed earns 10 table points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 table bonus on top. Ranked points use the shared unified curve, with the Pyramid level base around 250 / 468 / 802 / 1,311 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily Pyramid Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["Pyramid solitaire strategy", "All 28 cards are face-up — every exposed pair summing to 13 is a candidate. Prioritise removals that unblock the most covered cards, and check whether a waste card pairs with an exposed pyramid card before recycling."],
       ["Pass management", "Easy flips the stock unlimited times; Medium 5 passes, Hard 3, Expert 1. Never recycle while a productive pair remains."],
@@ -2659,7 +2659,7 @@ const publicPages = [
     sections: [
       ["Four stock-pass levels", "Easy flips the stock unlimited times, Medium allows five passes, Hard three, and Expert a single pass — fewer passes means every draw counts."],
       ["TriPeaks rules", "All 28 tableau cards start in three peaks — only the bottom row is face-up, and a card flips once both cards covering it are cleared. A card is playable when its rank is exactly one off the waste top."],
-      ["How scoring works", "Every tableau card played earns 10 points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 win bonus on top."],
+      ["How scoring works", "The card and recycle values are the classic in-game table score, separate from ranked leaderboard points. Every tableau card played earns 10 table points and recycling the waste costs 10 — clearing all 28 cards wins the game, with a +700 table bonus on top. Ranked points use the shared unified curve, with the TriPeaks level base around 224 / 419 / 718 / 1,173 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily Tripeaks Solitaire challenge deals the same seeded shuffle to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["TriPeaks strategy", "Clear the bottom row first to flip covered cards, and keep the waste flexible — ranks one higher or lower than the waste top are playable. Saving a useful card for later often beats playing it immediately."],
       ["Pass management", "Easy flips unlimited times; Medium 5, Hard 3, Expert 1. Check every playable tableau card before recycling the waste."],
@@ -2728,7 +2728,7 @@ const publicPages = [
     sections: [
       ["Four redeal levels", "Easy shows every card face-up with six redeals, Medium five, Hard four, and Expert the classic three — fewer redeals means every rotation counts."],
       ["Crescent rules", "Two decks deal 96 cards into sixteen piles of six arranged in a crescent arc, plus eight foundations — one up and one down per suit. Cards move only as single cards onto in-suit neighbors one rank apart, and K wraps to A."],
-      ["How scoring works", "Foundation moves earn the most points, tableau moves score a little, and each redeal costs points — clearing all 96 tableau cards wins the game, with a +700 win bonus on top."],
+      ["How scoring works", "The foundation, tableau, and redeal values are the classic in-game table score, not ranked points. Foundation moves earn the most table points, tableau moves score a little, and each redeal costs points — clearing all 96 tableau cards wins the game, with a +700 table bonus on top. Ranked points use the shared unified curve, with the Crescent level base around 276 / 518 / 887 / 1,449 (Easy → Expert)."],
       ["Daily challenge and duels", "The daily Crescent Solitaire challenge deals the same seeded crescent to every player each day, and you can challenge friends to beat your score head-to-head."],
       ["Crescent solitaire strategy", "Single-card moves only, so every foundation card must travel through the tableau legally. Use the redeal rotation to bring buried cards forward — with fewer redeals, plan each rotation carefully."],
       ["Foundation transfers", "Cards can move between a suit's up and down foundations when they meet — watch for chances to consolidate suits."],
@@ -2929,14 +2929,14 @@ const publicPages = [
       "Play free Color Balls online — a same-color group puzzle. Tap groups of two or more matching balls to pop them; remaining balls fall and columns slide together until no moves remain. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
     heading: "Play Color Balls Online Free",
     intro:
-      "Tap any connected group of two or more matching color balls to pop it. Balls above fall down, empty columns slide together, and the round ends when no adjacent matching pair remains — clear the whole grid for the largest bonus.",
+      "Tap any connected group of two or more matching color balls to pop it. Balls above fall down, empty columns slide together, and the round ends when no adjacent matching pair remains — clear the whole grid for the largest classic table bonus.",
     sections: [
       ["Four levels, growing difficulty", "Easy plays 8×8 grids with 4 colors, Medium 10×10 with 5 colors, Hard 10×12 with 6 colors, and Expert 12×14 with 7 colors — your Game Mode controls which levels appear."],
       ["Same-color group clearing", "Groups connect in four directions only and must contain at least two balls. Clearing a group drops the balls above it and compacts empty columns toward the left, so the board constantly reshapes."],
-      ["How scoring works", "Each popped group of n balls scores n × (n − 1), so merging before popping pays far more. Clearing the entire board adds a 1,000–3,000 point completion bonus plus XP and gems scaled by level."],
+      ["How scoring works", "On the board's classic table tally, each popped group of n balls scores n × (n − 1), so merging before popping pays far more; clearing the entire board adds a 1,000–3,000 table-score completion bonus. That table score is separate from ranked points, which follow the shared unified curve — the Color Balls level base is around 192 / 374 / 656 / 1,093 (Easy → Expert), with progress, speed, and move efficiency setting the result — plus XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Color Balls challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
       ["Color Balls technique", "Look for pops that merge two clusters of the same color, especially by clearing a full column or the balls beneath a column. Treat leftover single balls as a warning sign and use the free undo to test alternatives."],
-      ["Planning big groups", "Groups score quadratically, so a group of eight is worth much more than two groups of four. Work from the bottom of the board where possible, keep colours connected toward the centre, and avoid splitting a large cluster with a careless pop."],
+      ["Planning big groups", "On the classic table tally, groups score quadratically, so a group of eight is worth much more than two groups of four. Work from the bottom of the board where possible, keep colours connected toward the centre, and avoid splitting a large cluster with a careless pop."],
     ],
     faq: [
       ["Is Color Balls free?", "Yes — all levels are free, with daily challenges and duels."],
@@ -2957,11 +2957,11 @@ const publicPages = [
       "Play free Tens online — a number-path puzzle. Connect adjacent numbers 1–9 that add up to 10 to clear them; tiles fall and columns slide together, with one shuffle per game. Easy, Medium, Hard, and Expert levels, daily challenges, and duels.",
     heading: "Play Tens Online Free",
     intro:
-      "Connect adjacent numbers 1–9 to form a continuous path that totals exactly 10 and clear it. Tiles above fall down, empty columns slide together, and one shuffle per game rescues a locked board — clear the whole grid for the largest bonus.",
+      "Connect adjacent numbers 1–9 to form a continuous path that totals exactly 10 and clear it. Tiles above fall down, empty columns slide together, and one shuffle per game rescues a locked board — clear the whole grid for the largest classic table bonus.",
     sections: [
       ["Four levels, growing difficulty", "Easy plays 6×6 grids, Medium 8×8, Hard 10×10, and Expert 10×12, all filled with digits 1–9 — your Game Mode controls which levels appear."],
       ["Make 10 from adjacent tiles", "Tap orthogonally adjacent tiles to build a chain whose values add to exactly 10. Clearing a chain drops the tiles above it and compacts empty columns toward the left, so the board constantly reshapes."],
-      ["How scoring works", "Each cleared chain of n numbers scores n × 10, so longer chains pay more. Clearing the entire board adds a 1,000–3,000 point completion bonus plus XP and gems scaled by level."],
+      ["How scoring works", "On the board's classic table tally, each cleared chain of n numbers scores n × 10, so longer chains pay more; clearing the entire board adds a 1,000–3,000 table-score completion bonus. That table score is separate from ranked points, which follow the shared unified curve — the Tens level base is around 209 / 408 / 711 / 1,187 (Easy → Expert), with progress, speed, and move efficiency setting the result — plus XP and gems scaled by level."],
       ["Daily challenge and duels", "The daily Tens challenge gives everyone the same seeded board each day, and you can challenge friends to beat your score head-to-head."],
       ["One shuffle per game", "When no adjacent chain totals 10, use the shuffle button to rearrange and reroll the remaining numbers once per game — it guarantees a fresh move while at least two tiles remain."],
       ["Tens technique", "Start from high digits such as 7, 8, and 9 and trace outward — 9 needs only a 1, while 8 pairs with 2 or 1+1. Clear chains that open crowded areas or merge columns, and save your shuffle for a truly locked board."],
@@ -3139,7 +3139,7 @@ const publicPages = [
     sections: [
       ["Four levels and directions", "Easy is a 6×6 grid with 5 three-digit sequences, Medium 8×8 with 7 sequences of 3–4 digits, Hard 10×10 with 9 sequences of 4–5 digits in all eight directions, and Expert 12×12 with 12 sequences of 4–6 digits in all eight directions."],
       ["A new puzzle every game", "Every Standard game generates a fresh digit grid and sequence set from its seed. The side panel lists every sequence to find, and each sequence sits in a straight line."],
-      ["How scoring works", "Points start from the level base — 250 on Easy up to 1,600 on Expert — with up to +50% for finishing under par time. Each extra try beyond the sequence count reduces points by 2.5% (floor 45%), and each hint reduces points by 20% (floor 60%). Full solves award XP and gems by level."],
+      ["How scoring works", "Ranked points follow the shared unified curve: the Number Search level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and try efficiency each adding up to +10%. Each extra selection beyond the sequence count costs 2.5% (penalty floor 45%), and each hint costs 20% (floor 60%). Full solves award XP and gems by level."],
       ["Hints and controls", "Drag from the first digit to the last digit to mark a sequence. Each game allows up to two hints, and wrong selections add to the try count."],
       ["Daily challenge and duels", "The daily Number Search challenge gives everyone the same seeded grid and sequence list each day and ranks scores on the daily leaderboard. Friend challenges use the same puzzle for both players."],
       ["Number Search technique", "Work from the sequence list: locate the first digit, then check each allowed direction around it. On Hard and Expert remember to check diagonals and read sequences backwards as well as forwards."],
@@ -3209,7 +3209,7 @@ const publicPages = [
       ["Four levels from 5×5 to 8×8", "Easy is a 5×5 grid with numbers 1–5, Medium 6×6 with numbers 1–6, Hard 7×7 with numbers 1–8, and Expert 8×8 with numbers 1–10. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges."],
       ["One line covers the whole board", "Every cell must belong to the path exactly once. The path starts on 1, enters each checkpoint in order, and only enters the final number after every cell has been covered."],
       ["Backtrack and redraw", "Tap any cell already on your path to cut the line back to that point, or drag backwards over earlier cells to undo. Resets clear the whole path and cost 5% each beyond the free allowance (floor 45%)."],
-      ["How scoring works", "Points start from the level base — 250 on Easy up to 1,600 on Expert — with up to +50% for finishing under par time. Each hint costs 20% (floor 60%), and every completed puzzle awards XP and gems by level."],
+      ["How scoring works", "Ranked points follow the shared unified curve: the Number Path level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and move efficiency each adding up to +10%. Each hint costs 20% (floor 60%), and every completed puzzle awards XP and gems by level."],
       ["Daily challenge and duels", "The daily Number Path challenge gives everyone the same seeded grid and checkpoints each day and ranks scores on the daily leaderboard. Friend challenges use the same puzzle and solution for both players."],
       ["Number Path technique", "Plan ahead from the next checkpoint and sweep through corners and edges early so you do not strand a cell. Each board always has a guaranteed solution from its seed."],
     ],
@@ -3279,7 +3279,7 @@ const publicPages = [
       ["Four levels with growing color pairs", "Easy has 4 color pairs, Medium 5, Hard 6, and Expert 7. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges."],
       ["Free-style lines on opposite edges", "Press any colored dot and drag a freehand line — straight or curved — to its matching twin. Lines do not follow grid cells and do not need to cover the board; they only cannot touch or cross another color's line or pass through another color's dot."],
       ["Redraw without resetting", "Start again from either dot of a completed color to redraw that line; the old line is replaced when the new one reaches its matching dot. Only a full reset clears every line and costs 5% each beyond the free allowance (floor 45%)."],
-      ["How scoring works", "Points start from the level base — 250 on Easy up to 1,600 on Expert — with up to +50% for finishing under par time. Each hint costs 20% (floor 60%), and every completed puzzle awards XP and gems by level."],
+      ["How scoring works", "Ranked points follow the shared unified curve: the Color Connect level base is around 198 / 387 / 685 / 1,157 (Easy → Expert), with speed and move efficiency each adding up to +10%. Each hint costs 20% (floor 60%), and every completed puzzle awards XP and gems by level."],
       ["Daily challenge and duels", "The daily Color Connect challenge gives everyone the same seeded board each day and ranks scores on the daily leaderboard. Friend challenges use the same layout and seed for both players."],
       ["Color Connect technique", "Work from outer pairs inward — colors near the ends of the edges usually have the least room to curve. Leave open space for longer inner pairs, and keep lines smooth rather than hugging another color. Every board always has a non-crossing solution from its seed."],
     ],
@@ -3349,7 +3349,7 @@ const publicPages = [
       ["Four levels from 4 to 5 pegs", "Easy uses 4 pegs and 4 symbols; Medium uses 4 pegs and 5 symbols; Hard uses 5 pegs and 6 symbols; Expert uses 5 pegs and 7 symbols. Every level gives 12 tries. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges."],
       ["Exact and misplaced feedback", "Each guess is scored twice: exact pegs are the right symbol in the right position, and misplaced pegs are the right symbol in the wrong position. Duplicate symbols in the secret and guess are counted carefully so each peg is matched at most once."],
       ["Four symbol styles", "Play with numbers, colors, letters, or icons. Icon pegs use the icon set selected in Theme, and changing style during a game starts a new game."],
-      ["Hints and scoring", "Each hint reveals one secret position and costs 20% of the score (floor 40%). Points start from the level base — 250 on Easy up to 1,600 on Expert — with up to +35% for using fewer tries and up to +35% for finishing under par time. Only solved codes earn points, XP, and gems."],
+      ["Hints and scoring", "Each hint reveals one secret position and costs 20% of the ranked score (floor 40%). Ranked points follow the shared unified curve: the Mastermind level base is around 264 / 499 / 881 / 1,461 (Easy → Expert), and solving with fewer guesses or beating par each adds up to +10%. Only solved codes earn points, XP, and gems."],
       ["Daily challenge and duels", "The daily Mastermind challenge gives everyone the same seeded code and symbol set each day and ranks scores on the daily leaderboard. Friend challenges use the same code for both players."],
       ["Mastermind technique", "Open with distinct symbols to learn which ones are in the code, then place them by comparing exact counts across rows. When a repeat is possible, test one symbol twice to confirm whether duplicates are present."],
     ],
@@ -3414,18 +3414,18 @@ const publicPages = [
       "Play free Typing Rush online — type words and sentences before the countdown runs out across four levels, with hints, daily challenges, and friend duels.",
     heading: "Play Typing Rush Online Free",
     intro:
-      "Type each word or sentence before the countdown runs out. Prompts get longer as you level up — short words, longer words, short sentences, then long sentences — and you earn points for prompts completed, correct characters, accuracy, and time saved.",
+      "Type each word or sentence before the countdown runs out. Prompts get longer as you level up — short words, longer words, short sentences, then long sentences — and your ranked score is driven by prompts completed, typing accuracy, and time saved.",
     sections: [
       ["Four levels from words to sentences", "Easy gives 12 short words in 90 seconds; Medium 14 longer words in 2 minutes; Hard 10 short sentences in 3 minutes; Expert 10 long sentences in 4 minutes. Easy and Medium suit Kids mode; Hard and Expert are the Adult challenges."],
       ["Countdown timer and prompts", "The current prompt is shown with your typed characters highlighted and completes automatically when your input matches exactly. The countdown pauses when you pause the game, and progress saves automatically so you can resume later."],
-      ["Scoring, accuracy, and hints", "Each completed prompt earns its level's unit points (20 Easy to 70 Expert) plus one point per correct character, scaled by accuracy from the level's lenient floor up to 100%. Finishing every target prompt adds a time bonus based on seconds saved, and each of up to three time hints adds 5 seconds at a 10% score cost (floor 70%)."],
+      ["Scoring, accuracy, and hints", "Ranked points use the shared unified curve: the Typing Rush level base is around 213 / 396 / 693 / 1,146 (Easy → Expert). Prompts completed and typing accuracy set the efficiency component, and finishing all target prompts with time saved adds a speed bonus of up to +10% — the old per-prompt unit points plus one point per character are no longer used. Each of up to three time hints adds 5 seconds at a 10% score cost (penalty floor 70%)."],
       ["Daily challenge and duels", "The daily Typing Rush challenge gives everyone the same seeded prompts each day and ranks scores on the daily leaderboard. Friend challenges use the same prompts for both players."],
       ["Typing technique", "Type at a steady rhythm instead of racing and backspacing — every mismatched keystroke lowers your accuracy factor. Look one word ahead in sentences so your fingers keep moving smoothly."],
     ],
     faq: [
       ["Is Typing Rush free?", "Yes — all four levels, daily challenges, and duels are free."],
       ["What are the Typing Rush levels?", "Easy is 12 short words in 90 seconds, Medium is 14 longer words in 2 minutes, Hard is 10 short sentences in 3 minutes, and Expert is 10 long sentences in 4 minutes."],
-      ["How are points calculated?", "Completed prompts earn unit points (20 Easy, 30 Medium, 50 Hard, 70 Expert) plus 1 point per correct character, multiplied by an accuracy factor, plus a time bonus for finishing early."],
+      ["How are points calculated?", "Ranked points follow the shared unified curve: prompts completed and accuracy set efficiency, saved time adds a speed bonus, and the level base runs from about 213 (Easy) to 1,263 (Expert). The old unit-points-per-prompt plus one-point-per-character formula is retired."],
     ],
     links: [
       ["/typing-rush-challenge", "Play today's Typing Rush challenge"],
@@ -3445,7 +3445,7 @@ const publicPages = [
       "Everyone types the same shared prompts each day, refreshed at 00:00 UTC. Finish as many prompts as you can before the countdown ends and post your best score.",
     sections: [
       ["One shared set of prompts each day", "The daily Typing Rush challenge gives every player the same prompts, difficulty, and seed."],
-      ["Type cleanly for the best score", "Points reward prompts completed, correct characters, accuracy, and time saved."],
+      ["Type cleanly for the best score", "Ranked points reward prompts completed, typing accuracy, and time saved on the shared scoring curve."],
       ["Compare with other players", "The daily leaderboard shows scores and completion times so you can compare your typing speed."],
     ],
     links: [

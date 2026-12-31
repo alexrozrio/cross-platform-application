@@ -855,7 +855,7 @@ export default function ColorBallsPage() {
               <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
                 <article>
                   <h3 className="font-semibold text-foreground">Grow big groups first</h3>
-                  <p className="mt-1">A group of n balls scores n × (n − 1). Merging colors into a large cluster before popping it multiplies points compared with clearing small pairs.</p>
+                  <p className="mt-1">In the on-board classic score, a group of n balls earns n × (n − 1). Merging colors into a large cluster before popping it multiplies that local score compared with clearing small pairs.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Watch for singles</h3>
@@ -863,7 +863,7 @@ export default function ColorBallsPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Finish the board</h3>
-                  <p className="mt-1">Clearing every ball earns a large completion bonus (+1,000 to +3,000 by level). Plan the last few colors so the final group wipes the grid.</p>
+                  <p className="mt-1">Clearing every ball earns a large classic-score completion bonus (+1,000 to +3,000 by level). Plan the last few colors so the final group wipes the grid.</p>
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Daily and duels share a seed</h3>
@@ -1010,7 +1010,7 @@ export default function ColorBallsPage() {
               "Choose a difficulty — Easy, Medium, Hard, or Expert. Higher levels add a bigger grid and more ball colors.",
               "Tap any connected group of two or more same-color balls (up, down, left, right) to clear it.",
               "After a pop, balls above fall down and empty columns slide left — leaving gaps only in the bottom-left packing.",
-              "A group of n balls scores n × (n − 1) points. Clear every ball for a big completion bonus.",
+              "The on-board classic score gives n × (n − 1) for a group of n balls, plus a completion bonus for clearing the board.",
               "When no adjacent same-color pair remains, shuffle the remaining balls (2 per game) or end the run. If you're out of shuffles, the run ends automatically.",
               "Undo (Z), shuffle (S), and reset (R) are always available while the board is live.",
             ].map((rule, index) => (
@@ -1020,7 +1020,7 @@ export default function ColorBallsPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points, XP, and 💎 gems scale with the level, solve time, move efficiency, and how much of the board you clear.</p>
+          <p className="pt-1">The group and completion values above are the on-board classic score. Leaderboard and challenge points use the unified level model: a level/effort/par-time base multiplied by a 0.60×–1.20× performance curve, with incomplete rounds earning 25% × progress. XP and 💎 gems are tracked separately.</p>
         </div>
       </DialogContent>
     </Dialog>

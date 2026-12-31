@@ -1060,7 +1060,7 @@ export default function FreecellPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Score follows FreeCell rules — every move earns points, moving a foundation card back costs points, and a win earns a big bonus.</p>
+          <p className="pt-1">The classic table score follows FreeCell rules — every move earns points, moving a foundation card back costs points, and a win earns a big bonus. Leaderboard/challenge points use the unified level scoring model.</p>
         </div>
       </DialogContent>
     </Dialog>

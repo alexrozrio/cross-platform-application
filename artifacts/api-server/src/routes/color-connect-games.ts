@@ -5,11 +5,11 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, colorConnectGamesTable, colorConnectChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
-const BASE_POINTS = { easy: 250, medium: 450, hard: 800, expert: 1600 } as const;
 const PAR_SECONDS = { easy: 120, medium: 240, hard: 420, expert: 720 } as const;
 const FREE_TRIES = { easy: 2, medium: 2, hard: 3, expert: 3 } as const;
 const XP_REWARDS = { easy: 1, medium: 2, hard: 3, expert: 4 } as const;
@@ -229,10 +229,16 @@ router.get("/color-connect-daily-challenge/leaderboard", async (req, res): Promi
 // Up to +50% for speed; each reset beyond the free allowance costs 5%
 // (floor 45%) and each hint costs 20% (floor 60%).
 function calculatePoints(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, tries: number, tipsUsed: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.5;
+  const par = PAR_SECONDS[difficulty];
   const tryPenalty = Math.max(0.45, 1 - Math.max(0, tries - FREE_TRIES[difficulty]) * 0.05);
   const tipPenalty = Math.max(0.6, 1 - tipsUsed * 0.2);
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * (1 + timeBonus) * tryPenalty * tipPenalty));
+  return scoreLevel({
+    game: "color-connect",
+    level: difficulty,
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: tryPenalty * tipPenalty,
+  });
 }
 
 router.post("/color-connect-games", async (req, res): Promise<void> => {

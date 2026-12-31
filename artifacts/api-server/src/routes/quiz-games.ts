@@ -5,12 +5,13 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, quizGamesTable, quizChallengesTable } from "@workspace/db";
 import {
   countQuizCorrect, dailyQuizConfig as sharedDailyQuizConfig, pickQuestions, quizBank,
-  QUIZ_BASE_POINTS, QUIZ_GEM_REWARDS, QUIZ_LEVEL_IDS, QUIZ_PAR_SECONDS,
+  QUIZ_GEM_REWARDS, QUIZ_LEVEL_IDS, QUIZ_PAR_SECONDS,
   QUIZ_QUESTIONS_PER_LEVEL, QUIZ_SUBJECT_IDS, QUIZ_XP_REWARDS,
   type QuizLevel, type QuizSubject,
 } from "@workspace/api-zod/quiz";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
@@ -18,7 +19,6 @@ const SUBJECTS = QUIZ_SUBJECT_IDS;
 const LEVELS = QUIZ_LEVEL_IDS;
 const QUESTIONS_PER_LEVEL = QUIZ_QUESTIONS_PER_LEVEL;
 const PAR_SECONDS = QUIZ_PAR_SECONDS;
-const BASE_POINTS = QUIZ_BASE_POINTS;
 const XP_REWARDS = QUIZ_XP_REWARDS;
 const GEM_REWARDS = QUIZ_GEM_REWARDS;
 
@@ -238,9 +238,14 @@ router.get("/quiz-daily-challenge/leaderboard", async (req, res): Promise<void> 
 // speed bonus vs the level's par time. Finishing with 0 correct scores 0.
 function calculatePoints(level: Level, elapsedSeconds: number, questions: number, correct: number): number {
   if (questions <= 0 || correct <= 0) return 0;
-  const accuracy = Math.min(1, correct / questions);
-  const timeBonus = Math.max(0, (PAR_SECONDS[level] - elapsedSeconds) / PAR_SECONDS[level]) * 0.5;
-  return Math.max(10, Math.round(BASE_POINTS[level] * (0.5 + 0.5 * accuracy) * (1 + timeBonus)));
+  const par = PAR_SECONDS[level];
+  return scoreLevel({
+    game: "quiz",
+    level,
+    parSeconds: par,
+    efficiency: Math.min(1, correct / questions),
+    timeBonus: speedBonus(par, elapsedSeconds),
+  });
 }
 
 router.post("/quiz-games", async (req, res): Promise<void> => {

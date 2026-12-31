@@ -802,7 +802,7 @@ export default function MemoryOrderPage() {
                 </article>
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
-                  <p className="mt-1">Points, XP, and gems reflect the level, correct sequences, and completion time — faster, cleaner runs earn more. Daily challenges give everyone the same seed, and friend challenges compare points.</p>
+                  <p className="mt-1">Ranked points use the unified level model: the level sets a base scaled by game effort and par time, then a 0.60×–1.20× performance curve where correct sequences set efficiency and speed adds at most 10%; wrong picks and hints apply game-specific penalties. An incomplete round earns 25% × accuracy/progress (0 with none), with a 10-point floor for any positive score. Daily challenges give everyone the same seed, and friend challenges compare points.</p>
                 </article>
               </div>
             </section>

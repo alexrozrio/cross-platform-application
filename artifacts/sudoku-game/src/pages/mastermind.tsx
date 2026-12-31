@@ -1022,7 +1022,7 @@ export default function MastermindPage() {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Points and XP scale with level, fewer tries, speed, and hints used. Solving awards XP and 💎 gems.</p>
+          <p className="pt-1">Ranked points use the unified level model: the level sets a base scaled by game effort and par time, then a 0.60×–1.20× curve where fewer guesses supply the move/guess bonus (up to +10%) and hints cost 20% each (floor 40%). An unsolved code scores 0; a solved code has a 10-point floor. Solving awards XP and 💎 gems.</p>
         </div>
       </DialogContent>
     </Dialog>

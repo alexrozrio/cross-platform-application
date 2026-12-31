@@ -97,6 +97,7 @@ import { GAME_ICONS, gameIconColor } from "@/lib/game-icons";
 import { GAME_CATEGORY_LABELS, GAME_CATEGORY_ORDER, gameCategoryFor } from "@/lib/game-categories";
 import { RUBIKS_VISIBLE } from "@/lib/rubiks";
 import { GameCover } from "@/components/game-cover";
+import { gameBasePoints, sudokuBasePoints } from "@/lib/scoring-meta";
 
 type MainTab = "alltime" | "weekly" | "monthly" | "festive";
 
@@ -241,58 +242,59 @@ const levelXps = (levels: Record<string, { xp: number }>) =>
 
 const SCORE_TIER_ROWS: {
   game: string;
+  slug: string;
   tier: "quick" | "standard" | "long";
   bases: number[];
   /** XP per level, aligned with `bases`. Omit when XP uses a different axis (Jigsaw). */
   xps?: number[];
 }[] = [
-  { game: "Quiz (Science · Maths · GK)", tier: "quick", bases: QUIZ_BASES, xps: QUIZ_LEVELS_XP },
-  { game: "Odd Images", tier: "quick", bases: ODD_IMAGE_LEVEL_ORDER.map((l) => ODD_IMAGE_LEVELS[l].basePoints), xps: ODD_IMAGE_LEVEL_ORDER.map((l) => ODD_IMAGE_LEVELS[l].xp) },
-  { game: "Memory Order", tier: "quick", bases: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].basePoints), xps: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].xp) },
-  { game: "Memory Match", tier: "quick", bases: [150, 250, 600, 1300], xps: [1, 1, 2, 3] },
-  { game: "Snake", tier: "standard", bases: levelBases(SNAKE_LEVELS), xps: levelXps(SNAKE_LEVELS) },
-  { game: "Maze", tier: "standard", bases: levelBases(MAZE_LEVELS), xps: levelXps(MAZE_LEVELS) },
-  { game: "Ball Roll", tier: "standard", bases: levelBases(BALL_ROLL_LEVELS), xps: levelXps(BALL_ROLL_LEVELS) },
-  { game: "Pipe Connect", tier: "standard", bases: levelBases(PIPE_CONNECT_LEVELS), xps: levelXps(PIPE_CONNECT_LEVELS) },
-  { game: "Light Connect", tier: "standard", bases: levelBases(LIGHT_CONNECT_LEVELS), xps: levelXps(LIGHT_CONNECT_LEVELS) },
-  { game: "Aptitude", tier: "standard", bases: levelBases(APTITUDE_LEVELS), xps: levelXps(APTITUDE_LEVELS) },
-  { game: "Jumble Words", tier: "standard", bases: levelBases(JUMBLE_LEVELS), xps: levelXps(JUMBLE_LEVELS) },
-  { game: "Maths Operator", tier: "standard", bases: levelBases(MATHS_OPERATOR_LEVELS), xps: levelXps(MATHS_OPERATOR_LEVELS) },
-  { game: "Box Push", tier: "standard", bases: levelBases(BOX_PUSH_LEVELS), xps: levelXps(BOX_PUSH_LEVELS) },
-  { game: "Liquid Tube", tier: "standard", bases: levelBases(LIQUID_TUBE_LEVELS), xps: levelXps(LIQUID_TUBE_LEVELS) },
-  { game: "Ball Sort", tier: "standard", bases: levelBases(BALL_SORT_LEVELS), xps: levelXps(BALL_SORT_LEVELS) },
-  { game: "Number Sums", tier: "standard", bases: levelBases(NUMBER_SUMS_LEVELS), xps: levelXps(NUMBER_SUMS_LEVELS) },
-  { game: "Nonogram", tier: "standard", bases: levelBases(NONOGRAM_LEVELS), xps: levelXps(NONOGRAM_LEVELS) },
-  { game: "Find the Number", tier: "standard", bases: levelBases(FIND_NUMBER_LEVELS), xps: levelXps(FIND_NUMBER_LEVELS) },
-  { game: "Solitaire", tier: "standard", bases: levelBases(SOLITAIRE_LEVELS), xps: levelXps(SOLITAIRE_LEVELS) },
-  { game: "Spider Solitaire", tier: "standard", bases: levelBases(SPIDER_LEVELS), xps: levelXps(SPIDER_LEVELS) },
-  { game: "FreeCell Solitaire", tier: "standard", bases: levelBases(FREECELL_LEVELS), xps: levelXps(FREECELL_LEVELS) },
-  { game: "Pyramid Solitaire", tier: "long", bases: levelBases(PYRAMID_LEVELS), xps: levelXps(PYRAMID_LEVELS) },
-  { game: "Tripeaks Solitaire", tier: "long", bases: levelBases(TRIPEAKS_LEVELS), xps: levelXps(TRIPEAKS_LEVELS) },
-  { game: "Crescent Solitaire", tier: "long", bases: levelBases(CRESCENT_LEVELS), xps: levelXps(CRESCENT_LEVELS) },
-  { game: "Color Loops", tier: "standard", bases: levelBases(COLOR_LOOPS_LEVELS), xps: levelXps(COLOR_LOOPS_LEVELS) },
-  { game: "Color Fill", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
-  { game: "Color Balls", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
-  { game: "Tens", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
-  { game: "Crossword", tier: "standard", bases: [300, 550, 950, 1700], xps: [1, 2, 3, 4] },
-  { game: "Shikaku", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 2, 3, 4] },
-  { game: "Typing Rush", tier: "standard", bases: levelBases(TYPING_RUSH_LEVELS), xps: levelXps(TYPING_RUSH_LEVELS) },
-  { game: "Ring Sort", tier: "standard", bases: levelBases(RING_SORT_LEVELS), xps: levelXps(RING_SORT_LEVELS) },
-  ...(BOLT_SORT_VISIBLE ? [{ game: "Bolt Sort", tier: "standard" as const, bases: levelBases(BOLT_SORT_LEVELS), xps: levelXps(BOLT_SORT_LEVELS) }] : []),
-  { game: "Traffic Jam", tier: "standard", bases: levelBases(TRAFFIC_JAM_LEVELS), xps: levelXps(TRAFFIC_JAM_LEVELS) },
-  { game: "Parking Lot", tier: "standard", bases: levelBases(PARKING_LOT_LEVELS), xps: levelXps(PARKING_LOT_LEVELS) },
-  { game: "Animal Escape", tier: "standard", bases: levelBases(ANIMAL_ESCAPE_LEVELS), xps: levelXps(ANIMAL_ESCAPE_LEVELS) },
-  { game: "Word Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
-  { game: "Number Search", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
-  { game: "Number Path", tier: "standard", bases: levelBases(NUMBER_PATH_LEVELS), xps: levelXps(NUMBER_PATH_LEVELS) },
-  { game: "Color Connect", tier: "standard", bases: levelBases(COLOR_CONNECT_LEVELS), xps: levelXps(COLOR_CONNECT_LEVELS) },
-  { game: "Mastermind", tier: "standard", bases: levelBases(MASTERMIND_LEVELS), xps: levelXps(MASTERMIND_LEVELS) },
-  { game: "Minesweeper", tier: "standard", bases: [250, 450, 800, 1600], xps: [1, 1, 2, 3] },
-  { game: "Mahjong", tier: "long", bases: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].basePoints), xps: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].xp) },
-  { game: "2048", tier: "long", bases: levelBases(GAME_2048_LEVELS), xps: levelXps(GAME_2048_LEVELS) },
-  { game: "Slide Puzzle", tier: "long", bases: levelBases(SLIDE_PUZZLE_LEVELS), xps: levelXps(SLIDE_PUZZLE_LEVELS) },
-  { game: "Jigsaw", tier: "long", bases: [350, 600, 1000, 2000] },
-  ...(RUBIKS_VISIBLE ? [{ game: "Rubik's Cube", tier: "long" as const, bases: [350, 600, 1000, 2000], xps: [1, 2, 3, 4] }] : []),
+  { game: "Quiz (Science · Maths · GK)", slug: "quiz", tier: "quick", bases: gameBasePoints("quiz"), xps: QUIZ_LEVELS_XP },
+  { game: "Odd Images", slug: "odd-image", tier: "quick", bases: gameBasePoints("odd-image"), xps: ODD_IMAGE_LEVEL_ORDER.map((l) => ODD_IMAGE_LEVELS[l].xp) },
+  { game: "Memory Order", slug: "memory-order", tier: "quick", bases: gameBasePoints("memory-order"), xps: MEMORY_ORDER_LEVEL_ORDER.map((l) => MEMORY_ORDER_LEVELS[l].xp) },
+  { game: "Memory Match", slug: "memory", tier: "quick", bases: gameBasePoints("memory"), xps: [1, 1, 2, 3] },
+  { game: "Snake", slug: "snake", tier: "standard", bases: gameBasePoints("snake"), xps: levelXps(SNAKE_LEVELS) },
+  { game: "Maze", slug: "maze", tier: "standard", bases: gameBasePoints("maze"), xps: levelXps(MAZE_LEVELS) },
+  { game: "Ball Roll", slug: "ball-roll", tier: "standard", bases: gameBasePoints("ball-roll"), xps: levelXps(BALL_ROLL_LEVELS) },
+  { game: "Pipe Connect", slug: "pipe-connect", tier: "standard", bases: gameBasePoints("pipe-connect"), xps: levelXps(PIPE_CONNECT_LEVELS) },
+  { game: "Light Connect", slug: "light-connect", tier: "standard", bases: gameBasePoints("light-connect"), xps: levelXps(LIGHT_CONNECT_LEVELS) },
+  { game: "Aptitude", slug: "aptitude", tier: "standard", bases: gameBasePoints("aptitude"), xps: levelXps(APTITUDE_LEVELS) },
+  { game: "Jumble Words", slug: "jumble", tier: "standard", bases: gameBasePoints("jumble"), xps: levelXps(JUMBLE_LEVELS) },
+  { game: "Maths Operator", slug: "maths-operator", tier: "standard", bases: gameBasePoints("maths-operator"), xps: levelXps(MATHS_OPERATOR_LEVELS) },
+  { game: "Box Push", slug: "box-push", tier: "standard", bases: gameBasePoints("box-push"), xps: levelXps(BOX_PUSH_LEVELS) },
+  { game: "Liquid Tube", slug: "liquid-tube", tier: "standard", bases: gameBasePoints("liquid-tube"), xps: levelXps(LIQUID_TUBE_LEVELS) },
+  { game: "Ball Sort", slug: "ball-sort", tier: "standard", bases: gameBasePoints("ball-sort"), xps: levelXps(BALL_SORT_LEVELS) },
+  { game: "Number Sums", slug: "number-sums", tier: "standard", bases: gameBasePoints("number-sums"), xps: levelXps(NUMBER_SUMS_LEVELS) },
+  { game: "Nonogram", slug: "nonogram", tier: "standard", bases: gameBasePoints("nonogram"), xps: levelXps(NONOGRAM_LEVELS) },
+  { game: "Find the Number", slug: "find-number", tier: "standard", bases: gameBasePoints("find-number"), xps: levelXps(FIND_NUMBER_LEVELS) },
+  { game: "Solitaire", slug: "solitaire", tier: "standard", bases: gameBasePoints("solitaire"), xps: levelXps(SOLITAIRE_LEVELS) },
+  { game: "Spider Solitaire", slug: "spider", tier: "standard", bases: gameBasePoints("spider"), xps: levelXps(SPIDER_LEVELS) },
+  { game: "FreeCell Solitaire", slug: "freecell", tier: "standard", bases: gameBasePoints("freecell"), xps: levelXps(FREECELL_LEVELS) },
+  { game: "Pyramid Solitaire", slug: "pyramid", tier: "long", bases: gameBasePoints("pyramid"), xps: levelXps(PYRAMID_LEVELS) },
+  { game: "Tripeaks Solitaire", slug: "tripeaks", tier: "long", bases: gameBasePoints("tripeaks"), xps: levelXps(TRIPEAKS_LEVELS) },
+  { game: "Crescent Solitaire", slug: "crescent", tier: "long", bases: gameBasePoints("crescent"), xps: levelXps(CRESCENT_LEVELS) },
+  { game: "Color Loops", slug: "color-loops", tier: "standard", bases: gameBasePoints("color-loops"), xps: levelXps(COLOR_LOOPS_LEVELS) },
+  { game: "Color Fill", slug: "color-fill", tier: "standard", bases: gameBasePoints("color-fill"), xps: [1, 2, 3, 4] },
+  { game: "Color Balls", slug: "color-balls", tier: "standard", bases: gameBasePoints("color-balls"), xps: [1, 2, 3, 4] },
+  { game: "Tens", slug: "tens", tier: "standard", bases: gameBasePoints("tens"), xps: [1, 2, 3, 4] },
+  { game: "Crossword", slug: "crossword", tier: "standard", bases: gameBasePoints("crossword"), xps: [1, 2, 3, 4] },
+  { game: "Shikaku", slug: "shikaku", tier: "standard", bases: gameBasePoints("shikaku"), xps: [1, 2, 3, 4] },
+  { game: "Typing Rush", slug: "typing-rush", tier: "standard", bases: gameBasePoints("typing-rush"), xps: levelXps(TYPING_RUSH_LEVELS) },
+  { game: "Ring Sort", slug: "ring-sort", tier: "standard", bases: gameBasePoints("ring-sort"), xps: levelXps(RING_SORT_LEVELS) },
+  ...(BOLT_SORT_VISIBLE ? [{ game: "Bolt Sort", slug: "bolt-sort", tier: "standard" as const, bases: gameBasePoints("bolt-sort"), xps: levelXps(BOLT_SORT_LEVELS) }] : []),
+  { game: "Traffic Jam", slug: "traffic-jam", tier: "standard", bases: gameBasePoints("traffic-jam"), xps: levelXps(TRAFFIC_JAM_LEVELS) },
+  { game: "Parking Lot", slug: "parking-lot", tier: "standard", bases: gameBasePoints("parking-lot"), xps: levelXps(PARKING_LOT_LEVELS) },
+  { game: "Animal Escape", slug: "animal-escape", tier: "standard", bases: gameBasePoints("animal-escape"), xps: levelXps(ANIMAL_ESCAPE_LEVELS) },
+  { game: "Word Search", slug: "word-search", tier: "standard", bases: gameBasePoints("word-search"), xps: [1, 1, 2, 3] },
+  { game: "Number Search", slug: "number-search", tier: "standard", bases: gameBasePoints("number-search"), xps: [1, 1, 2, 3] },
+  { game: "Number Path", slug: "number-path", tier: "standard", bases: gameBasePoints("number-path"), xps: levelXps(NUMBER_PATH_LEVELS) },
+  { game: "Color Connect", slug: "color-connect", tier: "standard", bases: gameBasePoints("color-connect"), xps: levelXps(COLOR_CONNECT_LEVELS) },
+  { game: "Mastermind", slug: "mastermind", tier: "standard", bases: gameBasePoints("mastermind"), xps: levelXps(MASTERMIND_LEVELS) },
+  { game: "Minesweeper", slug: "minesweeper", tier: "standard", bases: gameBasePoints("minesweeper"), xps: [1, 1, 2, 3] },
+  { game: "Mahjong", slug: "mahjong", tier: "long", bases: gameBasePoints("mahjong"), xps: MAHJONG_LEVEL_ORDER.map((l) => MAHJONG_LEVELS[l].xp) },
+  { game: "2048", slug: "game-2048", tier: "long", bases: gameBasePoints("game-2048"), xps: levelXps(GAME_2048_LEVELS) },
+  { game: "Slide Puzzle", slug: "slide-puzzle", tier: "long", bases: gameBasePoints("slide-puzzle"), xps: levelXps(SLIDE_PUZZLE_LEVELS) },
+  { game: "Jigsaw", slug: "jigsaw", tier: "long", bases: gameBasePoints("jigsaw") },
+  ...(RUBIKS_VISIBLE ? [{ game: "Rubik's Cube", slug: "rubiks", tier: "long" as const, bases: gameBasePoints("rubiks"), xps: [1, 2, 3, 4] }] : []),
 ];
 
 const TIER_META = {
@@ -301,30 +303,27 @@ const TIER_META = {
   long: { label: "Long", cls: "text-orange-700" },
 } as const;
 
+function tierPointRange(tier: "quick" | "standard" | "long"): string {
+  const rows = SCORE_TIER_ROWS.filter((row) => row.tier === tier);
+  const easy = rows.map((row) => row.bases[0]);
+  const expert = rows.map((row) => row.bases[3]);
+  return `Easy ${Math.min(...easy)}–${Math.max(...easy)} · Expert ${Math.min(...expert)}–${Math.max(...expert)}`;
+}
+
 const SCORE_FORMULAS: { game: string; formula: string }[] = [
-  { game: "Quiz · Odd Images · Memory Order", formula: "base × (0.5 + 0.5 × accuracy) × (1 + time bonus ≤ +50%)" },
-  { game: "Board puzzles (Box Push · Liquid Tube · Color Loops · Ring Sort · Traffic Jam · Parking Lot · Animal Escape · Bolt Sort)", formula: "base × time factor × move factor · win ×1, give-up ×0.25" },
-  { game: "Pipe Connect · Light Connect", formula: "base × time factor (1.0× under par → 0.5×) × move factor · solved boards only" },
-  { game: "Maze · Ball Roll", formula: "base × (1 + time bonus) × move efficiency · solved boards only" },
-  { game: "Snake", formula: "base × food factor × (1 + time bonus) × move efficiency · endless run" },
-  { game: "Jumble · Maths Operator · Aptitude", formula: "base × accuracy factor × speed factor × attempt factor" },
-  { game: "Word Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
-  { game: "Number Search", formula: "base × (1 + time bonus) × try factor × tip factor" },
-  { game: "Number Path", formula: "base × (1 + time bonus) × reset factor × hint factor" },
-  { game: "Color Connect", formula: "base × (1 + time bonus) × reset factor × hint factor" },
-  { game: "Mastermind", formula: "base × (1 + guess bonus ≤ +35% + time bonus ≤ +35%) × hint factor (floor 0.4) · solved codes only" },
-  { game: "Minesweeper", formula: "base × (1 + time bonus) × mistake factor × hint factor · wins only" },
-  { game: "Pyramid · Tripeaks · Crescent", formula: "base × time and move efficiency; cleared cards and win bonuses vary by game" },
-  { game: "Color Fill · Color Balls · Tens · Shikaku", formula: "base × time factor × move or progress efficiency · solved boards only" },
-  { game: "Crossword", formula: "base × time factor × move efficiency × hint/completion factor" },
-  { game: "Typing Rush", formula: "base + completed prompt/character points + time bonus − mistakes/skips" },
-  { game: "Slide Puzzle", formula: "base × (1 + time bonus) × move factor × hint factor · wins only" },
-  { game: "2048", formula: "base × tile factor (≤1.5×) × (1 + time bonus) × move factor" },
-  { game: "Mahjong", formula: "base × (1 + speed bonus ≤ +50%) × efficiency · full clear only" },
-  { game: "Jigsaw", formula: "base(board size) × (1 + time bonus) × move × tip" },
-  { game: "Memory Match", formula: "base × (1 + speed bonus ≤ +50%) × flip factor" },
-  { game: "Rubik's Cube", formula: "base × (1 + speed bonus ≤ +50%) × move factor (0.6–1.0×)" },
-  { game: "Sudoku", formula: "base(grid) × difficulty mult (Easy ×1 · Med ×1.5 · Hard ×2 · Expert ×3) × (1 + time bonus) × mistake × hint" },
+  { game: "Every game — base", formula: "Base = level anchor (250 / 450 / 750 / 1,200) × game effort (0.85–1.30) × time scale (0.85–1.15 from par time)" },
+  { game: "Completed / won round", formula: "Points = Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speed bonus + 0.10 × move bonus) × penalties" },
+  { game: "Abandoned / incomplete round", formula: "Points = Base × 0.25 × progress or accuracy × penalties; zero progress scores 0" },
+  { game: "Accuracy games (Quiz · Jumble · Aptitude · Maths · Odd Images · Memory Order)", formula: "Efficiency = correct ÷ questions; wrong attempts can add a move/attempt bonus; unfinished rounds use the 0.25 progress rule" },
+  { game: "Time + move board games", formula: "Speed bonus = progress toward par time; move bonus = par moves ÷ your moves; both are capped at +10%" },
+  { game: "Hint / reset / mistake games", formula: "The same base and bonus curve, multiplied by the game's hint, reset, mine, mistake, undo or tip penalty" },
+  { game: "Mastermind", formula: "Fewer guesses supplies the move bonus; hints apply the penalty; failed codes score 0" },
+  { game: "Memory Match", formula: "Board size selects the level anchor and par; extra flips and tips apply penalties" },
+  { game: "Jigsaw", formula: "Grid size selects the anchor/par; extra placements and assists apply penalties" },
+  { game: "Sudoku", formula: "Difficulty selects the anchor; grid size sets par (3×3 → 16×16); mistakes and hints apply penalties" },
+  { game: "2048 · Snake", formula: "Efficiency is the highest tile or food goal reached; progress is not counted twice" },
+  { game: "Typing Rush", formula: "Prompt completion and accuracy set efficiency; saved time adds the speed bonus; hints apply the penalty" },
+  { game: "Card games", formula: "Ranked points use the shared formula. The classic table score (moves, foundations, redeals, +700 win bonus) is stored separately as the in-game score" },
 ];
 
 function PointsGuide() {
@@ -520,21 +519,21 @@ function PointsGuide() {
   }[] = [
     {
       tier: "quick",
-      points: "150 · 250 · 600 · 1300",
-      length: "≤ ~7 min",
+      points: tierPointRange("quick"),
+      length: "short par times",
       examples: "Quizzes, Odd Images, Memory Order, Memory Match",
     },
     {
       tier: "standard",
-      points: "250 · 450 · 800 · 1600",
-      length: "~10 min",
+      points: tierPointRange("standard"),
+      length: "medium par times",
       examples: "Board puzzles, Pipe/Light Connect, Word Search, Minesweeper",
     },
     {
       tier: "long",
-      points: "350 · 600 · 1000 · 2000",
-      length: "15–75 min",
-      examples: "Mahjong, 2048, Slide Puzzle, Jigsaw, Rubik's",
+      points: tierPointRange("long"),
+      length: "long par times",
+      examples: "Mahjong, 2048, Slide Puzzle, Jigsaw, Rubik's, card games",
     },
   ];
 
@@ -570,41 +569,42 @@ function PointsGuide() {
       {open && (
         <div className="border-t border-border bg-muted px-4 py-5 sm:px-6 space-y-5">
           <p className="text-sm text-muted-foreground">
-            Points reward faster, cleaner runs. XP is tracked separately and is
-            awarded for every completed game.
+            Every game now uses one balanced scoring model. The level sets the main point anchor,
+            the game's cognitive effort adjusts it slightly, and its par time makes quick and long
+            games distinct without creating huge gaps. XP is tracked separately.
           </p>
 
           <section className="space-y-3">
             <div>
               <h3 className="text-sm font-semibold">What affects score</h3>
               <p className="text-xs text-muted-foreground">
-                Base points are adjusted by speed, mistakes, and hints.
+                The base reflects level, game effort and time commitment; performance then moves the result within a narrow band.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-background/80 p-4">
-                <p className="text-xs font-semibold text-muted-foreground">Fast finish</p>
-                <p className="mt-1 font-mono text-xl font-bold text-green-600">Up to +50%</p>
-                <p className="mt-1 text-xs text-muted-foreground">Beat par time; faster finishes earn more.</p>
+                <p className="text-xs font-semibold text-muted-foreground">Speed bonus</p>
+                <p className="mt-1 font-mono text-xl font-bold text-green-600">Up to +10%</p>
+                <p className="mt-1 text-xs text-muted-foreground">Finish ahead of the level's par time to earn the full speed bonus.</p>
               </div>
               <div className="rounded-xl border border-border bg-background/80 p-4">
-                <p className="text-xs font-semibold text-muted-foreground">Mistakes</p>
-                <p className="mt-1 font-mono text-xl font-bold text-red-500">−5% each</p>
-                <p className="mt-1 text-xs text-muted-foreground">Applied per mistake where the game tracks them.</p>
+                <p className="text-xs font-semibold text-muted-foreground">Accuracy &amp; moves</p>
+                <p className="mt-1 font-mono text-xl font-bold text-sky-600">0.60–1.20× base</p>
+                <p className="mt-1 text-xs text-muted-foreground">Correct answers, progress, par-move efficiency and guess quality set the performance multiplier.</p>
               </div>
               <div className="rounded-xl border border-border bg-background/80 p-4">
-                <p className="text-xs font-semibold text-muted-foreground">Hints</p>
-                <p className="mt-1 font-mono text-xl font-bold text-orange-500">−10% each</p>
-                <p className="mt-1 text-xs text-muted-foreground">Applied per hint where the game tracks them.</p>
+                <p className="text-xs font-semibold text-muted-foreground">Mistakes &amp; hints</p>
+                <p className="mt-1 font-mono text-xl font-bold text-orange-500">Penalty ×</p>
+                <p className="mt-1 text-xs text-muted-foreground">Game-specific penalties apply to hints, resets, mines, undos, tips and mistakes.</p>
               </div>
             </div>
           </section>
 
           <section className="rounded-xl border border-border bg-background/80 p-4 space-y-3">
             <div>
-              <h3 className="text-sm font-semibold">Base points by effort</h3>
+              <h3 className="text-sm font-semibold">Base points by level, effort and time</h3>
               <p className="text-xs text-muted-foreground">
-                Every game's base points scale with expected effort — quick games pay less, longer games pay more.
+                Easy → Expert anchors are 250 / 450 / 750 / 1,200. Each game has an effort multiplier from 0.85 to 1.30, and par time adds a gentle 0.85–1.15 scale. At the same level, the highest and lowest game bases stay within about 2×.
               </p>
             </div>
             <div className="space-y-2 sm:hidden">
@@ -637,7 +637,7 @@ function PointsGuide() {
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Sudoku keeps its own grid×difficulty scale (its 16×16 Expert is the app's hardest content). Within each tier, faster finishes, fewer mistakes/hints and better efficiency still multiply the base.
+              Sudoku uses the same level anchor and effort multiplier, while grid size sets its par time (3×3 through 16×16). Its 16×16 Expert base is 1,794 before performance bonuses. Card games also keep a separate classic table score for their in-game score readout; the ranked points in challenges and leaderboards use the unified formula above.
             </p>
           </section>
 
@@ -714,7 +714,7 @@ function PointsGuide() {
                   ))}
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">
-                  Every formula ends with a 10-point minimum. Time bonus = up to +50% for finishing under par. Daily &amp; friend challenges use the same formulas with shared seeds.
+                  Any positive score has a 10-point minimum; zero progress scores 0. The speed and move/accuracy bonuses each contribute at most +10%, so a winning round normally lands between 0.60× and 1.20× its level base. Daily &amp; friend challenges use the same formulas with shared seeds.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -1289,6 +1289,7 @@ function TournamentBoard({
 
 function MemoryScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("memory");
   return (
     <div className="rounded-2xl border border-border overflow-hidden">
       <button
@@ -1327,28 +1328,28 @@ function MemoryScoringGuide() {
                 {
                   label: "Easy · 2×4",
                   cls: "text-green-700",
-                  base: "150",
+                  base: bases[0].toLocaleString(),
                   par: "0:25",
                   xp: "1 XP",
                 },
                 {
                   label: "Medium · 4×4",
                   cls: "text-blue-700",
-                  base: "250",
+                  base: bases[1].toLocaleString(),
                   par: "1:00",
                   xp: "1 XP",
                 },
                 {
                   label: "Hard · 8×4",
                   cls: "text-yellow-700",
-                  base: "600",
+                  base: bases[2].toLocaleString(),
                   par: "2:00",
                   xp: "2 XP",
                 },
                 {
                   label: "Expert · 8×8",
                   cls: "text-orange-700",
-                  base: "1,300",
+                  base: bases[3].toLocaleString(),
                   par: "5:00",
                   xp: "3 XP",
                 },
@@ -1375,25 +1376,37 @@ function MemoryScoringGuide() {
               Score modifiers
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-              <span>⚡ Fast finish bonus</span>
+              <span>⚡ Speed bonus (under par)</span>
               <span className="font-mono text-right text-green-600 font-semibold">
-                up to +50%
+                up to +10%
               </span>
-              <span>🔁 Per extra flip penalty</span>
+              <span>🎯 Flip-efficiency bonus</span>
+              <span className="font-mono text-right text-green-600 font-semibold">
+                up to +10%
+              </span>
+              <span>🔁 Per extra flip beyond minimum</span>
               <span className="font-mono text-right text-red-500">
                 −2% each (floor 50%)
               </span>
+              <span>💡 Per tip</span>
+              <span className="font-mono text-right text-red-500">
+                −15% each (floor 60%)
+              </span>
             </div>
             <p className="text-[10px] text-muted-foreground mt-2 italic">
-              Speed bonus applies when you finish under par time. Minimum flips
-              = 2 × number of pairs. Hard always scores more than Medium at
-              every skill level.
+              Speed and flip-efficiency bonuses each reach +10% when you finish
+              under par and near the minimum flip count (2 × number of pairs).
+              A higher level sets a higher base, but a clean lower-level run can
+              still outscore a rough higher-level one. Incomplete boards earn
+              25% × progress; any positive result has a 10-point floor and zero
+              progress scores 0.
             </p>
           </div>
           {/* Formula */}
           <div className="rounded-lg bg-muted/30 px-4 py-3 text-[11px] text-muted-foreground font-mono leading-relaxed">
-            score = base × (1 + time bonus) × flip factor &nbsp;·&nbsp; min 10
-            pts
+            points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 ×
+            speedBonus + 0.10 × moveBonus) × penalties) &nbsp;·&nbsp; win
+            0.60–1.20× Base &nbsp;·&nbsp; floor 10 pts
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             Daily &amp; weekly challenge bonuses award extra XP and gems on top
@@ -1559,6 +1572,7 @@ type JigsawLeaderboardEntry = {
 
 function JigsawScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("jigsaw");
   return (
     <div className="overflow-hidden rounded-2xl border border-amber-200/70 dark:border-amber-900/50">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -1571,7 +1585,7 @@ function JigsawScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ size: 2, base: 350, par: 45, xp: 1, gems: 1 }, { size: 3, base: 600, par: 90, xp: 2, gems: 2 }, { size: 4, base: 1_000, par: 150, xp: 3, gems: 3 }, { size: 5, base: 2_000, par: 240, xp: 4, gems: 3 }].map((item) => (
+            {[{ size: 2, base: bases[0], par: 45, xp: 1, gems: 1 }, { size: 3, base: bases[1], par: 90, xp: 2, gems: 2 }, { size: 4, base: bases[2], par: 150, xp: 3, gems: 3 }, { size: 5, base: bases[3], par: 240, xp: 4, gems: 3 }].map((item) => (
               <div key={item.size} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{JIGSAW_SIZE_NAMES[item.size as keyof typeof JIGSAW_SIZE_NAMES]} · {item.size}×{item.size}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -1582,8 +1596,8 @@ function JigsawScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base(board size) × (1 + time bonus) × move factor × assist factor</p>
-            <p className="mt-1 leading-relaxed">Finish under par for up to +50%. Each move beyond one placement per piece reduces points by 2%, and each clue preview or piece-number tip reduces points by 10%; both penalties stop at a 50% factor. Minimum score: 10 points. XP and gems are awarded by board size: 1–4 XP and 1–3 gems.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base(board size) × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Board size sets the base; a clean solve has efficiency 1, and speed plus placement efficiency each add up to +10%. Each clue preview or piece-number tip/assist costs 10% (penalty floor 50%). A completed board normally scores 0.60–1.20× base; an unfinished board earns 25% × placed-piece progress, any positive result has a 10-point floor, and zero progress scores 0. XP and gems are awarded by board size: 1–4 XP and 1–3 gems.</p>
           </div>
         </div>
       )}
@@ -1652,6 +1666,7 @@ function JigsawBoard({ myProfileId }: { myProfileId?: number }) {
 
 function WordSearchScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("word-search");
   return (
     <div className="overflow-hidden rounded-2xl border border-violet-200/70 dark:border-violet-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -1664,7 +1679,7 @@ function WordSearchScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 6×6", base: 250, par: "2:00", tries: 6, gems: 1 }, { level: "Medium · 8×8", base: 450, par: "4:00", tries: 8, gems: 2 }, { level: "Hard · 12×12", base: 800, par: "7:00", tries: 10, gems: 3 }, { level: "Expert · 14×14", base: 1600, par: "12:00", tries: 12, gems: 4 }].map((item) => (
+            {[{ level: "Easy · 6×6", base: bases[0], par: "2:00", tries: 6, gems: 1 }, { level: "Medium · 8×8", base: bases[1], par: "4:00", tries: 8, gems: 2 }, { level: "Hard · 12×12", base: bases[2], par: "7:00", tries: 10, gems: 3 }, { level: "Expert · 14×14", base: bases[3], par: "12:00", tries: 12, gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -1687,8 +1702,8 @@ function WordSearchScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × try factor × tip factor</p>
-            <p className="mt-1 leading-relaxed">Finish under par time for up to +50%. Each selection try beyond the word count reduces points by 2.5% (floor 45%), and each hint reduces points by 20% (floor 60%). Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Efficiency is the share of hidden words found; speed and selection efficiency each add up to +10%. Each selection try beyond the expected word count costs 2.5% (penalty floor 45%), and each hint costs 20% (floor 60%). A completed board normally scores 0.60–1.20× base; an unfinished board earns 25% × words-found progress, any positive result has a 10-point floor, and zero progress scores 0.</p>
           </div>
         </div>
       )}
@@ -1728,6 +1743,7 @@ function WordSearchBoard({ myProfileId }: { myProfileId?: number }) {
 
 function MinesweeperScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("minesweeper");
   return (
     <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -1740,7 +1756,7 @@ function MinesweeperScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy", base: 250, par: "1:30", board: "6×6 · 5", gems: 1 }, { level: "Medium", base: 450, par: "3:00", board: "8×8 · 12", gems: 2 }, { level: "Hard", base: 800, par: "6:00", board: "12×12 · 24", gems: 3 }, { level: "Expert", base: 1600, par: "10:00", board: "14×14 · 34", gems: 4 }].map((item) => (
+            {[{ level: "Easy", base: bases[0], par: "1:30", board: "6×6 · 5", gems: 1 }, { level: "Medium", base: bases[1], par: "3:00", board: "8×8 · 12", gems: 2 }, { level: "Hard", base: bases[2], par: "6:00", board: "12×12 · 24", gems: 3 }, { level: "Expert", base: bases[3], par: "10:00", board: "14×14 · 34", gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -1763,8 +1779,8 @@ function MinesweeperScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × mistake factor × hint factor</p>
-            <p className="mt-1 leading-relaxed">Finish under par time for up to +50%. Each mine hit reduces points by 15% (floor 40%), and each hint reduces points by 20% (floor 60%). Three mine hits ends the game; only wins award points, XP, and gems. Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A clean clear has efficiency 1; speed and safe-reveal efficiency each add up to +10%. Each mine hit costs 15% (penalty floor 40%), and each hint costs 20% (floor 60%). Three mine hits ends the game and a lost board scores 0; only wins award XP and gems. A winning round normally scores 0.60–1.20× base, and any positive winning score has a 10-point floor.</p>
           </div>
         </div>
       )}
@@ -1804,19 +1820,20 @@ function MinesweeperBoard({ myProfileId }: { myProfileId?: number }) {
 
 function SlidePuzzleScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("slide-puzzle");
   return (
     <div className="overflow-hidden rounded-2xl border border-sky-200/70 dark:border-sky-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
         <div>
           <p className="text-sm font-semibold">How Slide Puzzle points &amp; XP are calculated</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">Board size, speed, move efficiency, and hints all count. Only wins score.</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Board size, speed, move efficiency, and hints all count.</p>
         </div>
         {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
       </button>
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 2×2", base: 350, par: "1:30", moves: 12, gems: 1 }, { level: "Medium · 3×3", base: 600, par: "5:00", moves: 60, gems: 2 }, { level: "Hard · 4×4", base: 1000, par: "20:00", moves: 160, gems: 3 }, { level: "Expert · 5×5", base: 2000, par: "45:00", moves: 320, gems: 4 }].map((item) => (
+            {[{ level: "Easy · 2×2", base: bases[0], par: "1:30", moves: 12, gems: 1 }, { level: "Medium · 3×3", base: bases[1], par: "5:00", moves: 60, gems: 2 }, { level: "Hard · 4×4", base: bases[2], par: "20:00", moves: 160, gems: 3 }, { level: "Expert · 5×5", base: bases[3], par: "45:00", moves: 320, gems: 4 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Base {item.base.toLocaleString()} pts</p>
@@ -1839,8 +1856,8 @@ function SlidePuzzleScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × move factor × hint factor</p>
-            <p className="mt-1 leading-relaxed">Finish under par time for up to +50%. Move factor scales from 60% to 100% as your move count approaches the par count. Each hint reduces points by 15% (floor 70%). Only wins award points, XP, and gems. Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A solved board has efficiency 1; speed and par-move efficiency (par moves ÷ your moves) each add up to +10%. Each hint costs 15% (penalty floor 70%). A completed solve normally scores 0.60–1.20× base; an unsolved board earns 25% × tile progress, any positive result has a 10-point floor, and zero progress scores 0. XP and gems are awarded on completed solves.</p>
           </div>
         </div>
       )}
@@ -1885,6 +1902,7 @@ function QuizBoard({ myProfileId, subjectId }: { myProfileId?: number; subjectId
 function QuizScoringGuide({ subject }: { subject: ReturnType<typeof quizSubject> }) {
   const [open, setOpen] = useState(false);
   const levels = QUIZ_LEVELS.map((level) => ({ level, config: subject.levels[level] }));
+  const bases = gameBasePoints("quiz");
   return (
     <div className={`overflow-hidden rounded-2xl border ${subject.theme.border}`}>
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -1897,11 +1915,11 @@ function QuizScoringGuide({ subject }: { subject: ReturnType<typeof quizSubject>
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {levels.map(({ level, config }) => (
+            {levels.map(({ level, config }, levelIndex) => (
               <div key={level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{config.label}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{config.questions} questions</p>
-                <p className="text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
+                <p className="text-xs text-muted-foreground">Base {bases[levelIndex].toLocaleString()} pts</p>
                 <p className="text-xs text-muted-foreground">Par {Math.round(config.parSeconds / 60)}:{String(config.parSeconds % 60).padStart(2, "0")}</p>
                 <p className="text-xs text-muted-foreground">{config.xp} XP · {config.gems} 💎</p>
               </div>
@@ -1923,8 +1941,8 @@ function QuizScoringGuide({ subject }: { subject: ReturnType<typeof quizSubject>
           </div>
           <div className={`rounded-lg border ${subject.theme.border} ${subject.theme.soft} px-4 py-3 text-[11px] text-muted-foreground`}>
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (0.5 + 0.5 × accuracy) × (1 + time bonus)</p>
-            <p className="mt-1 leading-relaxed">Accuracy is the share of questions answered correctly. Finishing under par time adds up to +50%. Minimum score: 10 points. Points, XP, and gems are only awarded when at least one answer is correct. Daily challenges use the same formula with today's fixed question set.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of questions answered correctly and sets efficiency; speed and clean-attempt efficiency each add up to +10%. A completed quiz normally scores 0.60–1.20× base; an unfinished quiz earns 25% × accuracy, any positive result has a 10-point floor, and a round with no correct answers scores 0. Points, XP, and gems are only awarded when at least one answer is correct. Daily challenges use the same formula with today's fixed question set.</p>
           </div>
         </div>
       )}
@@ -1962,6 +1980,7 @@ function SlidePuzzleBoard({ myProfileId }: { myProfileId?: number }) {
 
 function OddImagesScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("odd-image");
   return (
     <div className="overflow-hidden rounded-2xl border border-teal-200/70 dark:border-teal-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -1974,13 +1993,13 @@ function OddImagesScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {ODD_IMAGE_LEVEL_ORDER.map((level) => {
+            {ODD_IMAGE_LEVEL_ORDER.map((level, levelIndex) => {
               const config = ODD_IMAGE_LEVELS[level];
               const par = `${Math.floor(config.parSeconds / 60)}:${String(config.parSeconds % 60).padStart(2, "0")}`;
               return (
                 <div key={level} className="rounded-xl border border-border bg-background p-3">
                   <p className="font-bold">{config.label} · {config.gridSize}×{config.gridSize}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Base {bases[levelIndex].toLocaleString()} pts</p>
                   <p className="text-xs text-muted-foreground">Par {par} · {config.questions} questions</p>
                   <p className="text-xs text-muted-foreground">{config.gems} 💎</p>
                 </div>
@@ -1999,8 +2018,8 @@ function OddImagesScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (0.5 + 0.5 × accuracy) × (1 + speed bonus)</p>
-            <p className="mt-1 leading-relaxed">Accuracy is the share of grids answered correctly. Finishing under par time adds up to +50%. A round with zero correct answers scores 0 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of grids answered correctly and sets efficiency; speed and clean-attempt efficiency each add up to +10%. A completed round normally scores 0.60–1.20× base; an unfinished round earns 25% × accuracy, any positive result has a 10-point floor, and a round with zero correct answers scores 0 points.</p>
           </div>
         </div>
       )}
@@ -2041,6 +2060,7 @@ function OddImagesBoard({ myProfileId }: { myProfileId?: number }) {
 
 function MemoryOrderScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("memory-order");
   return (
     <div className="overflow-hidden rounded-2xl border border-fuchsia-200/70 dark:border-fuchsia-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -2053,13 +2073,13 @@ function MemoryOrderScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {MEMORY_ORDER_LEVEL_ORDER.map((level) => {
+            {MEMORY_ORDER_LEVEL_ORDER.map((level, levelIndex) => {
               const config = MEMORY_ORDER_LEVELS[level];
               const par = `${Math.floor(config.parSeconds / 60)}:${String(config.parSeconds % 60).padStart(2, "0")}`;
               return (
                 <div key={level} className="rounded-xl border border-border bg-background p-3">
                   <p className="font-bold">{config.label} · {config.sequenceLength} images</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Base {bases[levelIndex].toLocaleString()} pts</p>
                   <p className="text-xs text-muted-foreground">Par {par} · {config.questions} rounds</p>
                   <p className="text-xs text-muted-foreground">{config.viewSeconds}s view · {config.gems} 💎</p>
                 </div>
@@ -2078,8 +2098,8 @@ function MemoryOrderScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (0.5 + 0.5 × accuracy) × (1 + speed bonus)</p>
-            <p className="mt-1 leading-relaxed">Accuracy is the share of sequences recalled in the exact order. Finishing under par time adds up to +50%. A round with zero correct sequences scores 0 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of sequences recalled in the exact order and sets efficiency; speed and clean-attempt efficiency each add up to +10%. A completed round normally scores 0.60–1.20× base; an unfinished round earns 25% × accuracy, any positive result has a 10-point floor, and a round with zero correct sequences scores 0 points.</p>
           </div>
         </div>
       )}
@@ -2121,6 +2141,7 @@ function MemoryOrderBoard({ myProfileId }: { myProfileId?: number }) {
 
 function MahjongScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("mahjong");
   return (
     <div className="overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -2133,13 +2154,13 @@ function MahjongScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {MAHJONG_LEVEL_ORDER.map((level) => {
+            {MAHJONG_LEVEL_ORDER.map((level, levelIndex) => {
               const config = MAHJONG_LEVELS[level];
               const par = `${Math.floor(config.parSeconds / 60)}:${String(config.parSeconds % 60).padStart(2, "0")}`;
               return (
                 <div key={level} className="rounded-xl border border-border bg-background p-3">
                   <p className="font-bold">{config.label} · {config.mode === "baby" ? "Starter" : "Game Master"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Base {config.basePoints.toLocaleString()} pts</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Base {bases[levelIndex].toLocaleString()} pts</p>
                   <p className="text-xs text-muted-foreground">{config.tileCount} tiles · {config.pairCount} pairs</p>
                   <p className="text-xs text-muted-foreground">Par {par} · {config.hints} hints · {config.gems} 💎</p>
                 </div>
@@ -2158,8 +2179,8 @@ function MahjongScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + speed bonus) × efficiency</p>
-            <p className="mt-1 leading-relaxed">Clearing under par time adds up to +50%. Efficiency starts at 1.0 and drops 4% per hint and 1% per undo, floored at 0.6×. Only a fully cleared board scores — minimum 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A fully cleared board has efficiency 1; clearing under par and matching with fewer moves each add up to +10%. Hints cost 4% each and undos cost 1% each, with the combined penalty floored at 0.6. Only a fully cleared board is scored; a clear normally lands at 0.60–1.20× base and any positive score has a 10-point floor.</p>
           </div>
         </div>
       )}
@@ -2226,6 +2247,7 @@ function RubiksBoard({ myProfileId }: { myProfileId?: number }) {
 
 function Game2048ScoringGuide() {
   const [open, setOpen] = useState(false);
+  const bases = gameBasePoints("game-2048");
   return (
     <div className="overflow-hidden rounded-2xl border border-orange-200/70 dark:border-orange-800/40">
       <button onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40">
@@ -2238,7 +2260,7 @@ function Game2048ScoringGuide() {
       {open && (
         <div className="space-y-4 border-t border-border bg-muted px-5 py-4 text-sm">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[{ level: "Easy · 3×3", mode: "Starter", base: 350, par: "10:00", target: 256, gems: 1 }, { level: "Medium · 4×4", mode: "Starter", base: 600, par: "25:00", target: 512, gems: 2 }, { level: "Hard · 5×5", mode: "Game Master", base: 1000, par: "45:00", target: 1024, gems: 3 }, { level: "Expert · 6×6", mode: "Game Master", base: 2000, par: "75:00", target: 2048, gems: 5 }].map((item) => (
+            {[{ level: "Easy · 3×3", mode: "Starter", base: bases[0], par: "10:00", target: 256, gems: 1 }, { level: "Medium · 4×4", mode: "Starter", base: bases[1], par: "25:00", target: 512, gems: 2 }, { level: "Hard · 5×5", mode: "Game Master", base: bases[2], par: "45:00", target: 1024, gems: 3 }, { level: "Expert · 6×6", mode: "Game Master", base: bases[3], par: "75:00", target: 2048, gems: 5 }].map((item) => (
               <div key={item.level} className="rounded-xl border border-border bg-background p-3">
                 <p className="font-bold">{item.level}</p>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.mode} mode</p>
@@ -2264,8 +2286,8 @@ function Game2048ScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × tile factor × (1 + time bonus) × move factor</p>
-            <p className="mt-1 leading-relaxed">The tile factor scales with the highest tile you reach (up to 1.5× at the target). Finishing under par time adds up to +50%. Move factor scales from 70% to 100% as your move count approaches par. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared tile sequence.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × tileRatio) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Efficiency is the ratio of the highest tile you reach to the level&apos;s target tile, so reaching the target gives efficiency 1; the old separate tile multiplier is folded into this curve. Speed and par-move efficiency each add up to +10%. A target run normally scores 0.60–1.20× base; a run that ends early earns 25% × tile-ratio progress, any positive result has a 10-point floor, and no merged progress scores 0. Daily challenges use the same formula with today&apos;s shared tile sequence.</p>
           </div>
         </div>
       )}
@@ -2344,8 +2366,8 @@ function JumbleScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × accuracy factor × speed factor × attempt factor</p>
-            <p className="mt-1 leading-relaxed">Accuracy factor scales with the share of words solved. Finishing under par time adds up to +50%. Fewer wrong attempts keep more of the score (down to 70%). Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared word set.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of words solved and sets efficiency; speed and clean-attempt efficiency each add up to +10%, with fewer wrong attempts improving the attempt bonus. A completed round normally scores 0.60–1.20× base; an unfinished round earns 25% × accuracy, any positive result has a 10-point floor, and zero solved words scores 0. Daily challenges use the same formula with today&apos;s shared word set.</p>
           </div>
         </div>
       )}
@@ -2424,8 +2446,8 @@ function SnakeScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × food factor × (1 + time bonus) × move-efficiency factor</p>
-            <p className="mt-1 leading-relaxed">Runs are endless — the round ends only when you crash. The food factor scales with apples eaten toward the level goal (up to 1.0× at the goal). Finishing under par time adds up to +50%. Move efficiency scales 70–100% with fewer wasted moves. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board seed.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × foodRatio) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Runs are endless — the round ends only when you crash. Efficiency is the share of the level&apos;s food goal eaten, so reaching the goal gives efficiency 1; the old separate food multiplier is folded into this curve. Speed and move efficiency (fewer wasted moves) each add up to +10%. A run normally scores 0.60–1.20× base at the goal; a crashed run earns 25% × food-goal progress, any positive result has a 10-point floor, and no food eaten scores 0. Daily challenges use the same formula with today&apos;s shared board seed.</p>
           </div>
         </div>
       )}
@@ -2504,8 +2526,8 @@ function PipeConnectScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A board only counts once every colored flow reaches its outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per tile on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared pipeline seed.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every colored flow reaches its outlet, giving efficiency 1. Finishing under par and solving near the par move count each add up to +10%; par moves are calibrated at about 1.5 rotations per tile. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × flow progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared pipeline seed.</p>
           </div>
         </div>
       )}
@@ -2583,8 +2605,8 @@ function BallRollScoringGuide() {
       {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
     </button>
     {open && <div className="space-y-3 border-t border-border bg-muted px-5 py-4 text-sm">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.values(BALL_ROLL_LEVELS).map((level) => <div key={level.difficulty} className="rounded-xl border border-border bg-background p-3"><p className="font-bold">{level.label}</p><p className="mt-1 text-xs text-muted-foreground">{level.cols}×{level.rows} maze</p><p className="text-xs text-muted-foreground">{level.basePoints.toLocaleString()} base · {level.xp} XP · {level.gems} 💎</p></div>)}</div>
-      <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground"><p className="font-semibold text-foreground">Score formula</p><p className="mt-1 font-mono">base points × time factor × rotation efficiency</p><p className="mt-1">Connect the top source to the bottom destination to score. Faster solves and fewer turns score more, with a 10-point minimum.</p></div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.values(BALL_ROLL_LEVELS).map((level, levelIndex) => <div key={level.difficulty} className="rounded-xl border border-border bg-background p-3"><p className="font-bold">{level.label}</p><p className="mt-1 text-xs text-muted-foreground">{level.cols}×{level.rows} maze</p><p className="text-xs text-muted-foreground">{gameBasePoints("ball-roll")[levelIndex].toLocaleString()} base · {level.xp} XP · {level.gems} 💎</p></div>)}</div>
+      <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground"><p className="font-semibold text-foreground">Score formula</p><p className="mt-1 font-mono">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p><p className="mt-1">Connect the top source to the bottom destination to score. A completed path has efficiency 1; faster solves and fewer rotations each add up to +10%. A win normally scores 0.60–1.20× base; an incomplete board earns 25% × path progress, any positive result has a 10-point floor, and zero progress scores 0.</p></div>
     </div>}
   </div>;
 }
@@ -2628,8 +2650,8 @@ function MazeScoringGuide() {
       {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
     </button>
     {open && <div className="space-y-3 border-t border-border bg-muted px-5 py-4 text-sm">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.values(MAZE_LEVELS).map((level) => <div key={level.difficulty} className="rounded-xl border border-border bg-background p-3"><p className="font-bold">{level.label}</p><p className="mt-1 text-xs text-muted-foreground">{level.size}×{level.size} maze</p><p className="text-xs text-muted-foreground">{level.basePoints.toLocaleString()} base · {level.xp} XP · {level.gems} 💎</p></div>)}</div>
-      <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground"><p className="font-semibold text-foreground">Score formula</p><p className="mt-1 font-mono">base points × time factor × move efficiency</p><p className="mt-1">Reach the exit to score. Faster solves and fewer moves score more, with a 10-point minimum.</p></div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.values(MAZE_LEVELS).map((level, levelIndex) => <div key={level.difficulty} className="rounded-xl border border-border bg-background p-3"><p className="font-bold">{level.label}</p><p className="mt-1 text-xs text-muted-foreground">{level.size}×{level.size} maze</p><p className="text-xs text-muted-foreground">{gameBasePoints("maze")[levelIndex].toLocaleString()} base · {level.xp} XP · {level.gems} 💎</p></div>)}</div>
+      <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground"><p className="font-semibold text-foreground">Score formula</p><p className="mt-1 font-mono">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p><p className="mt-1">Reach the exit to score. A completed maze has efficiency 1; faster solves and fewer moves each add up to +10%. A win normally scores 0.60–1.20× base; an incomplete maze earns 25% × exploration progress, any positive result has a 10-point floor, and zero progress scores 0.</p></div>
     </div>}
   </div>;
 }
@@ -2674,8 +2696,8 @@ function BoxPushScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A board only counts once water reaches the outlet. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par scales with warehouse size and box count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared warehouse puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every box is on its target, giving efficiency 1. Finishing under par and solving near the par move count each add up to +10%; par moves scale with warehouse size and box count. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × box-placement progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared warehouse puzzle.</p>
           </div>
         </div>
       )}
@@ -2754,8 +2776,8 @@ function LiquidTubeScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with color count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color, giving efficiency 1. Finishing under par and pouring near the par move count each add up to +10%; par moves scale with the color count. A completed sort normally scores 0.60–1.20× base; an incomplete sort earns 25% × sorting progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -2834,8 +2856,8 @@ function BallSortScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with color count, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every tube holds a single color, giving efficiency 1. Finishing under par and pouring near the par move count each add up to +10%; par moves scale with the color count. A completed sort normally scores 0.60–1.20× base; an incomplete sort earns 25% × sorting progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -2914,8 +2936,8 @@ function NumberSumsScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column sum matches its clue and all zero cells are crossed out. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column sum matches its clue and all zero cells are crossed out, giving efficiency 1. Finishing under par and tapping near the par move count each add up to +10%; par moves scale with grid size. A completed grid normally scores 0.60–1.20× base; an incomplete grid earns 25% × cell progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -2994,8 +3016,8 @@ function NonogramScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column clue is matched. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column clue is matched, giving efficiency 1. Finishing under par and filling near the par move count each add up to +10%; par moves scale with grid size. A completed grid normally scores 0.60–1.20× base; an incomplete grid earns 25% × clue progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -3043,8 +3065,8 @@ function FindNumberScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × tap factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every row and column clue is matched. Finishing under par time keeps the full time factor, decaying on slower solves. The tap factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every hidden number is found in order, giving efficiency 1. Finishing under par and tapping near the par move count each add up to +10%; par moves scale with grid size and number count. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × numbers-found progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -3153,9 +3175,12 @@ function SolitaireScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("solitaire").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">Klondike move points + win bonus, clamped at 0</p>
-            <p className="mt-1 leading-relaxed">Waste → tableau pays 5, waste → foundation pays 10, tableau → tableau pays 5, and tableau → foundation pays 10. Recycles cost 20 each and pulling a card back off a foundation costs 15. Winning adds a +700 bonus. Score never drops below zero. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Waste → tableau pays 5, waste → foundation pays 10, tableau → tableau pays 5, and tableau → foundation pays 10. Recycles cost 20 each and pulling a card back off a foundation costs 15. Winning adds a +700 classic win bonus to this table score — it is not a ranked or leaderboard bonus. Classic score never drops below zero. Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3233,9 +3258,12 @@ function SpiderScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("spider").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">Spider move points + run bonuses + win bonus</p>
-            <p className="mt-1 leading-relaxed">Every tableau move earns 5 points and each automatically cleared same-suit King-to-Ace run earns 500 — eight runs clear the board. Winning adds a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Every tableau move earns 5 points and each automatically cleared same-suit King-to-Ace run earns 500 — eight runs clear the board. Winning adds a +700 classic win bonus to this table score — it is not a ranked or leaderboard bonus. Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3313,9 +3341,12 @@ function FreecellScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("freecell").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">FreeCell move points + foundation bonuses + win bonus</p>
-            <p className="mt-1 leading-relaxed">Every move earns 1 point and each card sent to a foundation earns 10 — all 52 cards win the game. Moving a foundation card back to the tableau costs 15 points. Winning adds a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Every move earns 1 point and each card sent to a foundation earns 10 — all 52 cards win the game. Moving a foundation card back to the tableau costs 15 points. Winning adds a +700 classic win bonus to this table score — it is not a ranked or leaderboard bonus. Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3393,9 +3424,12 @@ function PyramidScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("pyramid").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">Pyramid pair points + waste-King bonuses + win bonus</p>
-            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 pyramid cards wins the game, plus a +700 classic win bonus added to this table score (not to ranked leaderboard points). Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3473,9 +3507,12 @@ function TripeaksScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("tripeaks").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">Tripeaks play points + recycle penalty + win bonus</p>
-            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Every pair removed earns 10 points and recycling the stock costs 10 — clearing all 28 tripeaks cards wins the game, plus a +700 classic win bonus added to this table score (not to ranked leaderboard points). Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3553,9 +3590,12 @@ function CrescentScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("crescent").join(" / ")} pts. Speed and move efficiency each add up to +10%; a winning deal normally scores 0.60–1.20× base, an unfinished deal earns 25% × progress, any positive score has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic table score — board &amp; end panel only</p>
             <p className="mt-1 font-mono leading-relaxed">Crescent foundation points + tableau moves + redeal penalty + win bonus</p>
-            <p className="mt-1 leading-relaxed">Every card sent to a foundation earns 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 bonus. Daily challenges use the same seeded deal for everyone.</p>
+            <p className="mt-1 leading-relaxed">Every card sent to a foundation earns 10 points, tableau builds earn 5, and each pile-rotating redeal costs 10 — clearing all 96 tableau cards wins the game, plus a +700 classic win bonus added to this table score (not to ranked leaderboard points). Daily challenges use the same seeded deal for everyone.</p>
           </div>
         </div>
       )}
@@ -3634,8 +3674,8 @@ function ColorLoopsScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A board only counts once every cell is filled. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every cell is filled, giving efficiency 1. Finishing under par and drawing near the par move count each add up to +10%; par moves scale with board size. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × fill progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -3720,8 +3760,8 @@ function ColorFillScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every cell is filled to its exact region size. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every cell is filled to its exact region size, giving efficiency 1. Finishing under par and filling near the par move count each add up to +10%; par moves scale with grid size. A completed puzzle normally scores 0.60–1.20× base; an incomplete puzzle earns 25% × fill progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -3805,9 +3845,12 @@ function ColorBallsScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">Each popped group of n balls scores n × (n − 1); clearing the whole board adds a completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. Partial boards still score. Finishing under par time keeps the full time factor, and the move factor rewards efficient pops. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("color-balls").join(" / ")} pts. Efficiency is board-clear progress (1 for a fully cleared board); speed and efficient pops/moves each add up to +10%. A cleared board normally scores 0.60–1.20× base; a partial board earns 25% × clear progress, any positive result has a 10-point floor, and zero progress scores 0. These ranked points feed leaderboards, challenges, XP and the points reward modal. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic on-board score — board &amp; end panel only</p>
+            <p className="mt-1 font-mono leading-relaxed">group n × (n − 1) + clear completion bonus</p>
+            <p className="mt-1 leading-relaxed">The separate classic score shown on the board and end panel awards n × (n − 1) for each popped group of n balls, plus a clear completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. This is the local game score only — it does not feed ranked leaderboard points.</p>
           </div>
         </div>
       )}
@@ -3891,9 +3934,12 @@ function TensScoringGuide() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">Each cleared chain of n numbers scores n × 10; clearing the whole board adds a completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. Partial boards still score. Finishing under par time keeps the full time factor, and the move factor rewards efficient paths. One shuffle per game is included. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="font-semibold text-foreground">Ranked points — leaderboards, challenges &amp; rewards</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Ranked bases Easy → Expert: {gameBasePoints("tens").join(" / ")} pts. Efficiency is board-clear progress (1 for a fully cleared board); speed and efficient chains/paths each add up to +10%. A cleared board normally scores 0.60–1.20× base; a partial board earns 25% × clear progress, any positive result has a 10-point floor, and zero progress scores 0. One shuffle per game is included. These ranked points feed leaderboards, challenges, XP and the points reward modal. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-2 font-semibold text-foreground">Classic on-board score — board &amp; end panel only</p>
+            <p className="mt-1 font-mono leading-relaxed">chain length n × 10 + clear completion bonus</p>
+            <p className="mt-1 leading-relaxed">The separate classic score shown on the board and end panel awards n × 10 for each cleared chain of n numbers, plus a clear completion bonus of 1,000 / 1,500 / 2,200 / 3,000 by level. This is the local game score only — it does not feed ranked leaderboard points.</p>
           </div>
         </div>
       )}
@@ -3978,8 +4024,8 @@ function CrosswordScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">Fill every numbered square with the correct letters to solve the puzzle. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient entries — par scales with the number of words. Partial puzzles still score, but only full solves award XP, gems, and achievements. A hint reveals one correct letter. Every Standard and Daily game generates a fresh layout from the seed with new words and clues. Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Fill every numbered square with the correct letters to solve the puzzle; a full solve has efficiency 1. Finishing under par and making efficient entries each add up to +10%; par moves scale with the number of words. A full solve normally scores 0.60–1.20× base; a partial puzzle earns 25% × word progress, but only full solves award XP, gems, and achievements. A hint reveals one correct letter. Every Standard and Daily game generates a fresh layout from the seed with new words and clues. Any positive score has a 10-point floor; zero progress scores 0.</p>
           </div>
         </div>
       )}
@@ -4064,8 +4110,8 @@ function NumberSearchScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × try factor × tip factor</p>
-            <p className="mt-1 leading-relaxed">Drag across the 0–9 grid to find every hidden number sequence. Finish under par time for up to +50%. Each selection try beyond the sequence count reduces points by 2.5% (floor 45%), and each hint reduces points by 20% (floor 60%). Easy and Medium hide sequences left-to-right and top-to-bottom; Hard and Expert use all eight directions. Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Drag across the 0–9 grid to find every hidden number sequence. Efficiency is the share of sequences found; speed and selection efficiency each add up to +10%. Each selection try beyond the expected sequence count costs 2.5% (penalty floor 45%), and each hint costs 20% (floor 60%). Easy and Medium hide sequences left-to-right and top-to-bottom; Hard and Expert use all eight directions. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × sequences-found progress, any positive result has a 10-point floor, and zero progress scores 0.</p>
           </div>
         </div>
       )}
@@ -4119,8 +4165,8 @@ function NumberPathScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × reset factor × hint factor</p>
-            <p className="mt-1 leading-relaxed">Draw one continuous path from 1 to the last number that covers every cell of the grid. Finish under par time for up to +50%. Each reset beyond the free allowance costs 5% (floor 45%), and each hint costs 20% (floor 60%). Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Draw one continuous path from 1 to the last number that covers every cell of the grid. A complete path has efficiency 1; speed and path efficiency each add up to +10%. Each reset beyond the free allowance costs 5% (penalty floor 45%), and each hint costs 20% (floor 60%). A completed path normally scores 0.60–1.20× base; an incomplete path earns 25% × cell-coverage progress, any positive result has a 10-point floor, and zero progress scores 0.</p>
           </div>
         </div>
       )}
@@ -4205,8 +4251,8 @@ function ColorConnectScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + time bonus) × reset factor × hint factor</p>
-            <p className="mt-1 leading-relaxed">Connect every pair of matching colored dots with free-style non-crossing lines — dots sit on opposite edges, top/bottom or left/right. Finish under par time for up to +50%. Each reset beyond the free allowance costs 5% (floor 45%), and each hint costs 20% (floor 60%). Minimum score: 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Connect every pair of matching colored dots with free-style non-crossing lines — dots sit on opposite edges, top/bottom or left/right. A completed board has efficiency 1; speed and connection efficiency each add up to +10%. Each reset beyond the free allowance costs 5% (penalty floor 45%), and each hint costs 20% (floor 60%). A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × pairs-connected progress, any positive result has a 10-point floor, and zero progress scores 0.</p>
           </div>
         </div>
       )}
@@ -4286,12 +4332,12 @@ function TypingRushScoringGuide() {
           <div>
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">XP, gems &amp; scoring by level</p>
             <div className="overflow-hidden rounded-xl border border-border text-xs">
-              <div className="grid grid-cols-5 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">Timer</span><span className="text-center">Points / prompt</span><span className="text-center">XP</span><span className="text-center">Gems</span></div>
+              <div className="grid grid-cols-5 bg-muted-foreground/15 px-3 py-2 text-[10px] font-semibold text-muted-foreground"><span>Level</span><span className="text-center">Timer</span><span className="text-center">Base pts</span><span className="text-center">XP</span><span className="text-center">Gems</span></div>
               {TYPING_RUSH_LEVEL_INFO.map((item, index) => (
                 <div key={item.level} className={`grid grid-cols-5 px-3 py-2 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
                   <span className="font-semibold">{item.level} · {item.board}</span>
                   <span className="text-center font-mono">{item.par}</span>
-                  <span className="text-center font-mono">{item.unit}</span>
+                  <span className="text-center font-mono">{gameBasePoints("typing-rush")[index]}</span>
                   <span className="text-center font-semibold text-sky-600">{item.xp} XP</span>
                   <span className="text-center font-mono">{item.gems} 💎</span>
                 </div>
@@ -4300,8 +4346,8 @@ function TypingRushScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">round((prompts × unitPoints + correct chars) × accuracy factor × hint factor + time bonus)</p>
-            <p className="mt-1 leading-relaxed">Each completed prompt earns its level's unit points plus 1 point per correctly typed character. Accuracy scales the result between the level's lenient floor (Easy 92%, Medium 80%, Hard 90%, Expert 75%) and 100%. Finishing every target prompt before the timer runs out adds a time bonus up to the level's base points, and each time hint costs 10% (floor 70%). Completed sessions with at least one prompt score a minimum of 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus) × hintPenalty),&nbsp; efficiency = 0.6 × prompt progress + 0.4 × accuracy</p>
+            <p className="mt-1 leading-relaxed">Prompt completion and typing accuracy set efficiency: 0.6 × (prompts completed ÷ target) + 0.4 × character accuracy. Finishing every target prompt before the timer ends enables the speed bonus, worth up to +10%; each time hint costs 10% (penalty floor 70%). A full clear normally scores 0.60–1.20× base, and partial sessions score through the same efficiency curve. Any positive result has a 10-point floor, while zero completed prompts scores 0. The old additive unit-points-plus-characters formula and its 5,000+ point totals are gone — Typing Rush now uses the same base curve as every other game.</p>
           </div>
         </div>
       )}
@@ -4386,8 +4432,8 @@ function MastermindScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × (1 + guess bonus ≤ +35% + time bonus ≤ +35%) × hint factor (floor 0.4)</p>
-            <p className="mt-1 leading-relaxed">Deduce the hidden ordered code using exact (green) and misplaced (amber) feedback. Every unused guess adds up to 35% bonus, and finishing under par time adds up to another 35%. Each hint costs 20% (floor 40%). Only cracked codes score points; minimum score for a solve is 10 points.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × guessBonus) × hintPenalty)</p>
+            <p className="mt-1 leading-relaxed">Deduce the hidden ordered code using exact (green) and misplaced (amber) feedback. Solving in fewer guesses raises the guess-efficiency bonus and beating par time raises the speed bonus; each can add up to +10%. Each hint costs 20% (penalty floor 40%). Only a cracked code scores — an unsolved code scores 0. A solve normally lands at 0.60–1.20× base, and any positive score has a 10-point floor.</p>
           </div>
         </div>
       )}
@@ -4503,8 +4549,8 @@ function ShikakuScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every rectangle is placed and the whole grid is covered — each rectangle must contain exactly one clue and match its area. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with grid size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every rectangle is placed and the whole grid is covered — each rectangle must contain exactly one clue and match its area — giving efficiency 1. Finishing under par and drawing near the par move count each add up to +10%; par moves scale with grid size. A completed puzzle normally scores 0.60–1.20× base; an incomplete puzzle earns 25% × coverage progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared puzzle.</p>
           </div>
         </div>
       )}
@@ -4583,8 +4629,8 @@ function RingSortScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color, giving efficiency 1. Finishing under par and sorting near the par move count each add up to +10%; par moves scale with board size. A completed sort normally scores 0.60–1.20× base; an incomplete sort earns 25% × sorting progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -4632,8 +4678,8 @@ function BoltSortScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every peg holds a single color, giving efficiency 1. Finishing under par and sorting near the par move count each add up to +10%; par moves scale with board size. A completed sort normally scores 0.60–1.20× base; an incomplete sort earns 25% × sorting progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -4743,8 +4789,8 @@ function ParkingLotScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once your target car has driven out through the exit gate. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par move counts are calibrated per level. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once your target car has driven out through the exit gate, giving efficiency 1. Finishing under par and solving near the calibrated par move count each add up to +10%. A completed puzzle normally scores 0.60–1.20× base; an incomplete puzzle earns 25% × exit progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -4824,8 +4870,8 @@ function TrafficJamScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every car has driven off the board. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every car has driven off the board, giving efficiency 1. Finishing under par and sliding near the par move count each add up to +10%; par moves scale with board size. A completed puzzle normally scores 0.60–1.20× base; an incomplete puzzle earns 25% × cars-cleared progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -4905,8 +4951,8 @@ function AnimalEscapeScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A puzzle only counts once every animal has escaped. Finishing under par time keeps the full time factor, decaying on slower solves. The move factor rewards efficient play — par scales with board size, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared board.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A puzzle only counts once every animal has escaped, giving efficiency 1. Finishing under par and sliding near the par move count each add up to +10%; par moves scale with board size. A completed rescue normally scores 0.60–1.20× base; an incomplete rescue earns 25% × animals-freed progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared board.</p>
           </div>
         </div>
       )}
@@ -4985,8 +5031,8 @@ function MathsOperatorScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × accuracy factor × performance factor</p>
-            <p className="mt-1 leading-relaxed">Accuracy scales from 0.3× to 1.0× based on correct answers out of the round&apos;s questions. The performance factor adds up to a 1.5× speed bonus for finishing under par time and rewards clean rounds with fewer wrong guesses. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared equations.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of the round&apos;s questions answered correctly and sets efficiency; speed and clean-attempt efficiency each add up to +10%, with fewer wrong guesses improving the attempt bonus. A completed round normally scores 0.60–1.20× base; an unfinished round earns 25% × accuracy, any positive result has a 10-point floor, and zero correct answers scores 0. Daily challenges use the same formula with today&apos;s shared equations.</p>
           </div>
         </div>
       )}
@@ -5065,8 +5111,8 @@ function LightConnectScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × time factor × move factor</p>
-            <p className="mt-1 leading-relaxed">A board only counts once every bulb is lit. Finishing under par time keeps the full 1.0× time factor, decaying to 0.5× on slow solves. The move factor rewards efficient play — par is 1.5 rotations per wire on average, clamped to a sane range. Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared wiring seed.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × efficiency) × (1 + 0.10 × speedBonus + 0.10 × moveBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">A board only counts once every bulb is lit, giving efficiency 1. Finishing under par and rotating near the par move count each add up to +10%; par moves are calibrated at about 1.5 rotations per wire. A completed board normally scores 0.60–1.20× base; an incomplete board earns 25% × lit-bulb progress, any positive result has a 10-point floor, and zero progress scores 0. Daily challenges use the same formula with today&apos;s shared wiring seed.</p>
           </div>
         </div>
       )}
@@ -5145,8 +5191,8 @@ function AptitudeScoringGuide() {
           </div>
           <div className="rounded-lg border border-border bg-background px-4 py-3 text-[11px] text-muted-foreground">
             <p className="font-semibold text-foreground">Score formula</p>
-            <p className="mt-1 font-mono leading-relaxed">base × accuracy × time factor × clean bonus</p>
-            <p className="mt-1 leading-relaxed">Accuracy scales with correct answers, and finishing under par time boosts the score — slow runs decay toward half value. A clean run with no wrong guesses earns a 15% bonus (5% with up to two). Minimum score: 10 points. Daily challenges use the same formula with today&apos;s shared question seed.</p>
+            <p className="mt-1 font-mono leading-relaxed">points = round(Base × (0.60 + 0.40 × accuracy) × (1 + 0.10 × speedBonus + 0.10 × attemptBonus) × penalties)</p>
+            <p className="mt-1 leading-relaxed">Accuracy is the share of correct answers and sets efficiency; speed and clean-attempt efficiency each add up to +10%, with fewer wrong guesses improving the attempt bonus. A completed round normally scores 0.60–1.20× base; an unfinished round earns 25% × accuracy, any positive result has a 10-point floor, and zero correct answers scores 0. Daily challenges use the same formula with today&apos;s shared question seed.</p>
           </div>
         </div>
       )}

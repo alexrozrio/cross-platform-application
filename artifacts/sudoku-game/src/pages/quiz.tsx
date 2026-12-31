@@ -423,7 +423,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
               </li>
             ))}
           </ul>
-          <p className="pt-1">Score reflects the level, correct answers, and completion time.</p>
+          <p className="pt-1">Ranked points use the unified level model: the level sets a base scaled by quiz effort and par time, accuracy sets efficiency, and finishing under par adds a speed bonus of at most 10%; wrong answers affect the attempt bonus. An incomplete round scores 25% × accuracy/progress (0 with no correct answers), with a 10-point floor for any positive score.</p>
         </div>
       </DialogContent>
     </Dialog>

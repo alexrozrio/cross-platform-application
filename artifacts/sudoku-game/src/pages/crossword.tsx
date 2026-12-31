@@ -1052,7 +1052,7 @@ export default function CrosswordPage() {
               "Across clues read left-to-right and down clues read top-to-bottom. Hard and Expert also include right-to-left (←) and bottom-to-top (↑) words, marked beside the clue. Type those answers starting from the numbered cell in the direction shown.",
               "Click a clue to jump to its first empty cell, or click any cell to type. Click the active cell again (or press Enter/Space) to switch between crossing clues.",
               "Every game generates a new set of words, clues, and grid layout from its seed — daily and duel puzzles share the same seed for a fair comparison.",
-              "Each letter you enter counts as one move. Points depend on level, time, move efficiency, and how much of the puzzle you complete; solving every word awards full points plus XP and 💎 gems.",
+              "Each letter you enter counts as one move. Ranked points use the unified level model — a level base scaled by puzzle effort and par time, then a 0.60×–1.20× curve where speed and move efficiency each add at most 10% and puzzle completion sets progress; solving every word awards the full result plus XP and 💎 gems. Ending early scores 25% × progress (0 with none), with a 10-point floor for any positive score.",
               "Erase letters with Backspace/Delete, undo any entry, or use a hint to reveal a letter in the active word. End run early to save partial progress.",
             ].map((rule, index) => (
               <li key={rule} className="flex gap-2">

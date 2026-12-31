@@ -5,16 +5,23 @@ import { sql } from "drizzle-orm";
 import { db, profilesTable, wordSearchGamesTable, wordSearchChallengesTable } from "@workspace/db";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus, type CanonicalLevel } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 
 const DIFFICULTIES = ["beginner", "easy", "medium", "hard"] as const;
 const THEMES = ["animals", "food", "ocean", "nature", "space", "sports", "weather", "music", "travel", "school", "icon-shapes", "icon-jungle", "icon-vehicles", "icon-ocean", "icon-space", "icon-adventure", "icon-peppa_pig", "icon-paw_patrol", "icon-sheriff", "icon-doraemon", "icon-chotta_bheem", "icon-shinchan", "icon-bluey", "icon-tom_jerry", "icon-superhero", "icon-princess"] as const;
-const BASE_POINTS = { beginner: 250, easy: 450, medium: 800, hard: 1600 } as const;
 const PAR_SECONDS = { beginner: 120, easy: 240, medium: 420, hard: 720 } as const;
 const MIN_TRIES = { beginner: 6, easy: 8, medium: 10, hard: 12 } as const;
 const XP_REWARDS = { beginner: 1, easy: 1, medium: 2, hard: 3 } as const;
 const GEM_REWARDS = { beginner: 1, easy: 2, medium: 3, hard: 4 } as const;
+// Internal ids predate the canonical display names; map their four tiers to anchors.
+const LEVEL_ANCHOR: Record<(typeof DIFFICULTIES)[number], CanonicalLevel> = {
+  beginner: "easy",
+  easy: "medium",
+  medium: "hard",
+  hard: "expert",
+};
 
 function todayUtc(): string { return new Date().toISOString().slice(0, 10); }
 function getDailyConfig(date: string) {
@@ -212,10 +219,16 @@ router.get("/word-search-daily-challenge/leaderboard", async (req, res): Promise
 
 // Up to +50% for speed; extra tries reduce points by 2.5% each and each hint by 20%.
 function calculatePoints(difficulty: (typeof DIFFICULTIES)[number], elapsedSeconds: number, tries: number, tipsUsed: number): number {
-  const timeBonus = Math.max(0, (PAR_SECONDS[difficulty] - elapsedSeconds) / PAR_SECONDS[difficulty]) * 0.5;
+  const par = PAR_SECONDS[difficulty];
   const tryPenalty = Math.max(0.45, 1 - Math.max(0, tries - MIN_TRIES[difficulty]) * 0.025);
   const tipPenalty = Math.max(0.6, 1 - tipsUsed * 0.2);
-  return Math.max(10, Math.round(BASE_POINTS[difficulty] * (1 + timeBonus) * tryPenalty * tipPenalty));
+  return scoreLevel({
+    game: "word-search",
+    level: LEVEL_ANCHOR[difficulty],
+    parSeconds: par,
+    timeBonus: speedBonus(par, elapsedSeconds),
+    penalty: tryPenalty * tipPenalty,
+  });
 }
 
 router.post("/word-search-games", async (req, res): Promise<void> => {

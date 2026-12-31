@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-zod/memory-order";
 import { expireChallengeIfDue, expireChallengesForProfile, isChallengeRecordHidden, CHALLENGE_INVITATION_TTL_MS, CHALLENGE_ACTIVE_TTL_MS } from "../utils/challenge-lifecycle";
 import { challengeDateFrom } from "../utils/daily-date";
+import { scoreLevel, speedBonus } from "@workspace/api-zod/level-points";
 
 const router: IRouter = Router();
 const LEVELS = MEMORY_ORDER_LEVEL_ORDER;
@@ -46,12 +47,17 @@ function getDailyConfig(date: string) {
   };
 }
 
-function calculatePoints(level: MemoryOrderLevel, elapsedSeconds: number, questions: number, correct: number): number {
-  const config = MEMORY_ORDER_LEVELS[level];
+function calculatePoints(level: MemoryOrderLevel, elapsedSeconds: number, questions: number, correct: number, finished = true): number {
   if (questions <= 0 || correct <= 0) return 0;
-  const accuracy = Math.min(1, correct / questions);
-  const timeBonus = Math.max(0, (config.parSeconds - elapsedSeconds) / config.parSeconds) * 0.5;
-  return Math.max(10, Math.round(config.basePoints * (0.5 + 0.5 * accuracy) * (1 + timeBonus)));
+  const par = MEMORY_ORDER_LEVELS[level].parSeconds;
+  return scoreLevel({
+    game: "memory-order",
+    level,
+    parSeconds: par,
+    efficiency: Math.min(1, correct / questions),
+    timeBonus: speedBonus(par, elapsedSeconds),
+    won: finished,
+  });
 }
 
 async function formatMemoryOrderChallenge(id: number) {
@@ -351,7 +357,7 @@ router.post("/memory-order-games/:id/complete", async (req, res): Promise<void> 
     ? Math.min(1, answers.length / Math.max(1, safeQuestions))
     : clientProgress;
   const finished = progressFactor >= 0.999;
-  const points = Math.round(calculatePoints(level, safeElapsed, safeQuestions, safeCorrect) * progressFactor);
+  const points = calculatePoints(level, safeElapsed, safeQuestions, safeCorrect, finished);
   const xpEarned = finished ? Math.max(1, Math.round(config.xp * progressFactor)) : 0;
   const gemsEarned = finished ? Math.max(1, Math.round(config.gems * progressFactor)) : 0;
   const [best] = existing.profileId

@@ -657,9 +657,13 @@ export default function NumberSearchPage() {
                 <article>
                   <h3 className="font-semibold text-foreground">Understand your score</h3>
                   <p className="mt-1">
-                    Points reflect the level, your completion time, how many
-                    tries it took, and hints used. Finishing earns XP and 💎
-                    gems, and daily challenges give everyone the same puzzle.
+                    Ranked points use the unified level model: the level sets a
+                    base scaled by game effort and par time, then a 0.60×–1.20×
+                    performance curve where speed and selection efficiency each
+                    add at most 10%. Extra selection tries beyond the sequence
+                    count cost 2.5% each (floor 45%), and hints cost 20% each
+                    (floor 60%). Finishing earns XP and 💎 gems, and daily
+                    challenges give everyone the same puzzle.
                   </p>
                 </article>
               </div>
