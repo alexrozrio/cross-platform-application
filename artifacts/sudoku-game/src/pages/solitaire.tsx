@@ -654,12 +654,23 @@ export default function SolitairePage() {
   };
   const fmt = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
 
+  const cfg = game ? SOLITAIRE_LEVELS[game.difficulty] : null;
+  const state = game?.state ?? null;
+  const cardsDown = state ? state.foundations.flat().length : 0;
+  const autoFinishReady = Boolean(state && !state.won && state.stock.length === 0 && state.waste.length === 0 && state.tableauHidden.every((h) => h === 0));
+
+  React.useEffect(() => {
+    if (autoFinishReady && !runFinished && !paused && game) {
+      runAutoFinish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoFinishReady, runFinished, paused, game?.savedAt]);
+
   const finished = Boolean(game && runFinished);
 
   if (finished && game) {
     const cfg = SOLITAIRE_LEVELS[game.difficulty];
     const won = game.state.won;
-    const cardsDown = game.state.foundations.flat().length;
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
@@ -723,18 +734,6 @@ export default function SolitairePage() {
       </section>}
     </main>;
   }
-
-  const cfg = game ? SOLITAIRE_LEVELS[game.difficulty] : null;
-  const state = game?.state ?? null;
-  const cardsDown = state ? state.foundations.flat().length : 0;
-  const autoFinishReady = Boolean(state && !state.won && state.stock.length === 0 && state.waste.length === 0 && state.tableauHidden.every((h) => h === 0));
-
-  React.useEffect(() => {
-    if (autoFinishReady && !runFinished && !paused && game) {
-      runAutoFinish();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoFinishReady, runFinished, paused, game?.savedAt]);
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}

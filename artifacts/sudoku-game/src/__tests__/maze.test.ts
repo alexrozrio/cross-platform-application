@@ -7,6 +7,7 @@ import {
   generateMaze,
   mazeCanMove,
   mazeDailySeed,
+  mazeDirectionToward,
   mazeScore,
   mazeSolutionPath,
   moveMazePlayer,
@@ -226,6 +227,68 @@ describe("maze game", () => {
     expect(state.won).toBe(true);
     expect(state.player).toBe(state.puzzle.exit);
     expect(new Set(state.path).size).toBe(state.path.length);
+  });
+
+  it("always finds a passage when the finger is past a wall or off-axis", () => {
+    // Simulates an Expert-mode trace where a fast swipe leaves the finger
+    // several cells ahead of the player on the far side of a wall. The old
+    // geometric tracer re-anchored at the wall and ignored perpendicular turns.
+    const deltas: Record<MazeDirection, [number, number]> = {
+      north: [0, -3], east: [3, 0], south: [0, 3], west: [-3, 0],
+    };
+    for (const seed of [1, 7, 42, 12345, 99991]) {
+      const game = createMazeGame("expert", seed);
+      const size = game.puzzle.size;
+      for (let cell = 0; cell < size * size; cell++) {
+        for (const direction of DIRECTIONS) {
+          if (mazeCanMove(game.puzzle, cell, direction)) continue;
+          const [dx, dy] = deltas[direction];
+          const col = Math.max(0, Math.min(size - 1, (cell % size) + dx));
+          const row = Math.max(0, Math.min(size - 1, Math.floor(cell / size) + dy));
+          const finger = row * size + col;
+          if (finger === cell) continue; // clamped at the board edge
+          const state: MazeGameState = { ...game, player: cell, path: [cell] };
+          const chosen = mazeDirectionToward(state, finger);
+          expect(chosen).not.toBeNull();
+          expect(mazeCanMove(game.puzzle, cell, chosen!)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("never strands the player at any cell on an Expert maze", () => {
+    const game = createMazeGame("expert", 12345);
+    for (let cell = 0; cell < game.puzzle.walls.length; cell++) {
+      const state: MazeGameState = { ...game, player: cell, path: [cell] };
+      const towardExit = mazeDirectionToward(state, game.puzzle.exit);
+      if (cell !== game.puzzle.exit) {
+        expect(towardExit).not.toBeNull();
+        expect(mazeCanMove(game.puzzle, cell, towardExit!)).toBe(true);
+      } else {
+        expect(towardExit).toBeNull();
+      }
+      expect(mazeDirectionToward(state, cell)).toBeNull();
+    }
+  });
+
+  it("retraces the existing trail when tracing backward toward an earlier cell", () => {
+    const game = createMazeGame("expert", 12345);
+    const route = mazeSolutionPath(game.puzzle).slice(0, 12);
+    let state = game;
+    for (let i = 1; i < route.length; i++) {
+      const direction = directionBetween(state.player, route[i], game.puzzle.size)!;
+      state = stepMazeWithUndo(state, direction).state;
+    }
+    const earlier = route[3];
+    while (state.player !== earlier) {
+      const direction = mazeDirectionToward(state, earlier);
+      expect(direction).not.toBeNull();
+      const step = stepMazeWithUndo(state, direction!);
+      expect(step.moved).toBe(true);
+      state = step.state;
+    }
+    expect(state.path).toEqual(route.slice(0, 4));
+    expect(state.moves).toBe(3);
   });
 
   it("keeps daily seeds stable and scores wins above abandoned runs", () => {

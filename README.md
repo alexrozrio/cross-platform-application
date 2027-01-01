@@ -177,4 +177,4 @@ Without Google credentials the app runs in guest-only mode.
 
 Capacitor config is `artifacts/sudoku-game/capacitor.config.ts` (`appId`: `online.playbraingames.app`). Web build output is `dist/public`. Android App Links live in `artifacts/sudoku-game/public/.well-known/assetlinks.json`.
 
-Native builds use the deployed API at `https://cross-platform-application.onrender.com` by default. Set `VITE_API_BASE_URL` at build time to override it. Rebuild the web assets and run `npx cap sync android` after changing API configuration.
+Native builds (including debug APKs) always use a live HTTPS API: `https://cross-platform-application.onrender.com` by default, or a live HTTPS `VITE_API_BASE_URL` override at build time. `VITE_API_BASE_URL_LOCAL` and localhost/HTTP values are ignored on native so login and API calls never target the WebView's `localhost` origin. Rebuild the web assets and run `npx cap sync android` after changing API configuration.

@@ -25,7 +25,7 @@ import { appShareUrlForPath } from "@/lib/app-links";
 import { shareOrDownloadShareCard } from "@/lib/share-card";
 import { ACHIEVEMENT_COMPLETION_EVENT } from "@/lib/achievement-events";
 import { toast } from "sonner";
-import { createMazeGame, mazeCanMove, mazeDailySeed, mazeScore, mazeSolutionPath, stepMazeWithUndo, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
+import { createMazeGame, mazeCanMove, mazeDailySeed, mazeDirectionToward, mazeScore, mazeSolutionPath, stepMazeWithUndo, undoMazeMove, MAZE_DIFFICULTIES, MAZE_LEVELS, type MazeDirection, type MazeDifficulty, type MazeGameState } from "@/lib/maze";
 import { recordMazeCompletion } from "@/lib/maze-stats";
 import type { MazeChallengeDetail } from "@/lib/challenge-shared";
 import { useImageTheme } from "@/hooks/use-image-theme";
@@ -60,34 +60,6 @@ type MazeReward = { points: number; xpEarned: number; gemsEarned: number; score:
 
 function isDifficulty(value: unknown): value is MazeDifficulty {
   return typeof value === "string" && MAZE_DIFFICULTIES.includes(value as MazeDifficulty);
-}
-
-function cellsAlongTrace(from: number, to: number, size: number): number[] {
-  let col = from % size;
-  let row = Math.floor(from / size);
-  const targetCol = to % size;
-  const targetRow = Math.floor(to / size);
-  const deltaCol = Math.abs(targetCol - col);
-  const deltaRow = Math.abs(targetRow - row);
-  const stepCol = col < targetCol ? 1 : -1;
-  const stepRow = row < targetRow ? 1 : -1;
-  let error = deltaCol - deltaRow;
-  const path: number[] = [];
-
-  while (col !== targetCol || row !== targetRow) {
-    const twiceError = 2 * error;
-    if (twiceError > -deltaRow && col !== targetCol) {
-      error -= deltaRow;
-      col += stepCol;
-      path.push(row * size + col);
-    }
-    if (twiceError < deltaCol && row !== targetRow) {
-      error += deltaCol;
-      row += stepRow;
-      path.push(row * size + col);
-    }
-  }
-  return path;
 }
 
 function loadSaved(): MazeSession | null {
@@ -466,36 +438,28 @@ export default function MazePage() {
     const rect = board.getBoundingClientRect();
     const size = current.state.puzzle.size;
     if (rect.width <= 0 || rect.height <= 0) return;
+    const boardX = (x: number) => ((x - rect.left) / rect.width) * size;
+    const boardY = (y: number) => ((y - rect.top) / rect.height) * size;
     const cellAt = (x: number, y: number) => {
-      const col = Math.max(0, Math.min(size - 1, Math.floor(((x - rect.left) / rect.width) * size)));
-      const row = Math.max(0, Math.min(size - 1, Math.floor(((y - rect.top) / rect.height) * size)));
+      const col = Math.max(0, Math.min(size - 1, Math.floor(boardX(x))));
+      const row = Math.max(0, Math.min(size - 1, Math.floor(boardY(y))));
       return row * size + col;
     };
-    const fromCell = cellAt(drag.lastX, drag.lastY);
     const toCell = cellAt(clientX, clientY);
+    const travel = Math.hypot(boardX(clientX) - boardX(drag.lastX), boardY(clientY) - boardY(drag.lastY));
     drag.lastX = clientX;
     drag.lastY = clientY;
 
-    for (const target of cellsAlongTrace(fromCell, toCell, size)) {
+    // Follow the finger along real maze passages rather than interpolating
+    // between finger positions. On small Expert cells the finger easily gets
+    // ahead of the player or past a wall; BFS from the player's actual cell
+    // keeps turns working immediately and never strands the player.
+    const maxSteps = Math.min(size, Math.max(2, Math.ceil(travel) + 1));
+    for (let i = 0; i < maxSteps; i++) {
       const active = activeSessionRef.current;
       if (!active || active.state.won || finishedRef.current) break;
-      const delta = target - active.state.player;
-      const direction: MazeDirection | null = delta === -size ? "north"
-        : delta === size ? "south"
-          : delta === 1 && Math.floor(target / size) === Math.floor(active.state.player / size) ? "east"
-            : delta === -1 && Math.floor(target / size) === Math.floor(active.state.player / size) ? "west" : null;
-      if (!direction) continue;
-      if (!mazeCanMove(active.state.puzzle, active.state.player, direction)) {
-        // The geometric trace can run ahead of the player when a wall blocks
-        // an interpolated cell. Re-anchor the next touch sample to the actual
-        // player cell so changing direction works immediately.
-        const playerCell = active.state.player;
-        const playerCol = playerCell % size;
-        const playerRow = Math.floor(playerCell / size);
-        drag.lastX = rect.left + ((playerCol + 0.5) / size) * rect.width;
-        drag.lastY = rect.top + ((playerRow + 0.5) / size) * rect.height;
-        break;
-      }
+      const direction = mazeDirectionToward(active.state, toCell);
+      if (!direction) break;
       // stepMazeWithUndo treats a move back onto the previous cell as an undo,
       // so touch, keyboard, and the direction pad share one path invariant.
       move(direction);
@@ -510,10 +474,24 @@ export default function MazePage() {
     const size = current.state.puzzle.size;
     const col = Math.max(0, Math.min(size - 1, Math.floor(((e.clientX - rect.left) / rect.width) * size)));
     const row = Math.max(0, Math.min(size - 1, Math.floor(((e.clientY - rect.top) / rect.height) * size)));
-    if (row * size + col !== current.state.player) return;
+    const pressed = row * size + col;
+    if (pressed !== current.state.player) {
+      // A fingertip on a 16×16 board often lands on a neighboring cell — allow
+      // starting the trace there if it is directly reachable from the player.
+      const playerCol = current.state.player % size;
+      const playerRow = Math.floor(current.state.player / size);
+      if (Math.abs(col - playerCol) > 1 || Math.abs(row - playerRow) > 1 || !mazeDirectionToward(current.state, pressed)) return;
+    }
     tracePointerRef.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { lastX: e.clientX, lastY: e.clientY };
+    const playerCell = current.state.player;
+    const playerCol = playerCell % size;
+    const playerRow = Math.floor(playerCell / size);
+    dragRef.current = {
+      lastX: rect.left + ((playerCol + 0.5) / size) * rect.width,
+      lastY: rect.top + ((playerRow + 0.5) / size) * rect.height,
+    };
+    applyTrace(e.clientX, e.clientY);
   };
   const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (tracePointerRef.current !== e.pointerId) return;

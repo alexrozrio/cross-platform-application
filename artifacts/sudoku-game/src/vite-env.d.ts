@@ -6,10 +6,11 @@ interface ImportMetaEnv {
    * Optional: point the frontend at a different API server instead of the
    * default (same origin, proxied through Vite in dev).
    *
-   * Examples:
+   * Example:
    *   VITE_API_BASE_URL=https://cross-platform-application.onrender.com
-   *   VITE_API_BASE_URL=http://localhost:8080
    *
+   * On native builds only a live HTTPS origin is honored; localhost/HTTP
+   * overrides are ignored so debug APKs always call the live API.
    * When this is set the Vite dev proxy is bypassed — the browser sends
    * requests directly to the configured host. Restart the dev server after
    * changing this value.

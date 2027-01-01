@@ -146,6 +146,36 @@ export function stepMazeWithUndo(state: MazeGameState, direction: MazeDirection)
   return next === state ? { state, moved: false } : { state: next, moved: true };
 }
 
+/**
+ * First step along the real maze passage from the player toward `target`.
+ * Uses BFS over open walls instead of geometric interpolation so a finger
+ * that is ahead of the player (or past a wall, or off-axis on a small cell)
+ * can never strand the player — the maze always has a way forward.
+ */
+export function mazeDirectionToward(state: MazeGameState, target: number): MazeDirection | null {
+  if (state.won || !Number.isInteger(target) || target < 0 || target >= state.puzzle.walls.length) return null;
+  if (target === state.player) return null;
+  const size = state.puzzle.size;
+  const previous = new Int32Array(state.puzzle.walls.length).fill(-1);
+  const firstStep = new Array<MazeDirection | null>(state.puzzle.walls.length).fill(null);
+  previous[state.player] = state.player;
+  const queue = [state.player];
+  for (let head = 0; head < queue.length; head++) {
+    const cell = queue[head];
+    if (cell === target) break;
+    for (const direction of Object.keys(DIRECTIONS) as MazeDirection[]) {
+      if (!mazeCanMove(state.puzzle, cell, direction)) continue;
+      const { dx, dy } = DIRECTIONS[direction];
+      const next = cell + dy * size + dx;
+      if (previous[next] !== -1) continue;
+      previous[next] = cell;
+      firstStep[next] = cell === state.player ? direction : firstStep[cell];
+      queue.push(next);
+    }
+  }
+  return firstStep[target];
+}
+
 export interface MazeDragAnchor {
   anchorX: number;
   anchorY: number;
