@@ -101,15 +101,15 @@ export const TENS_WIN_MAX_REMAINING: Record<TensDifficulty, number> = {
 
 /**
  * Chance each dealt number comes from the small pool (1–4) instead of 5–9.
- * Smaller numbers need longer sum-to-10 paths, which gives more ways to
- * finish a run — easier levels lean harder into them, expert stays mostly
- * large digits.
+ * Small digits create more flexible multi-tile sum-to-10 paths, so every
+ * difficulty keeps a small-digit majority; the gradient preserves a little
+ * more direct pairing on easier boards.
  */
 export const TENS_SMALL_DIGIT_CHANCE: Record<TensDifficulty, number> = {
-  easy: 0.6,
-  medium: 0.5,
-  hard: 0.4,
-  expert: 0.3,
+  easy: 0.8,
+  medium: 0.75,
+  hard: 0.7,
+  expert: 0.65,
 };
 
 // Deterministic PRNG so daily challenges and friend challenges reproduce.
@@ -361,11 +361,10 @@ export function tensHasMoves(board: TensBoard): boolean {
 }
 
 /**
- * Shuffle the remaining tiles. Prefers to only rearrange the existing
- * numbers: when the multiset contains two values summing to 10, one such
- * pair is placed on an adjacent cell pair so a move is guaranteed while
- * every number stays the same. Only when no complementary pair exists are
- * the fewest possible tiles (one adjacent pair) given new values.
+ * Shuffle the remaining tiles without changing any number. When the multiset
+ * contains two values summing to 10, one such pair is placed on an adjacent
+ * cell pair so a move is guaranteed; otherwise the existing values are only
+ * permuted, even if the resulting board is still stuck.
  */
 export function shuffleTensBoard(board: TensBoard, rng: () => number): TensBoard {
   const { cols, rows } = board;
@@ -424,28 +423,26 @@ export function shuffleTensBoard(board: TensBoard, rng: () => number): TensBoard
     }
   }
 
-  const [ci, cj] = pairs[rand(pairs.length)];
-
-  if (pairA >= 0) {
-    // Pure rearrangement: every number is preserved, only positions change.
-    const pool = values.slice();
-    for (const value of [pairA, pairB]) {
-      const k = pool.indexOf(value);
-      if (k >= 0) pool.splice(k, 1);
-    }
-    const fixed = new Map<number, number>([[ci, pairA], [cj, pairB]]);
-    if (rand(2) === 1) {
-      fixed.set(ci, pairB);
-      fixed.set(cj, pairA);
-    }
-    return build(fixed, pool);
+  if (pairA < 0) {
+    // The remaining numbers cannot form a sum-to-10 pair. Shuffle positions
+    // only; never rotate/replace the tile values.
+    return build(new Map(), values);
   }
 
-  // No two remaining numbers can sum to 10 — change the minimum: this one
-  // adjacent pair becomes a valid sum, every other tile keeps its number.
-  const a = 1 + rand(9);
-  const pool = values.filter((_, k) => occupied[k] !== ci && occupied[k] !== cj);
-  return build(new Map([[ci, a], [cj, TENS_TARGET - a]]), pool);
+  const [ci, cj] = pairs[rand(pairs.length)];
+
+  // Pure rearrangement: every number is preserved, only positions change.
+  const pool = values.slice();
+  for (const value of [pairA, pairB]) {
+    const k = pool.indexOf(value);
+    if (k >= 0) pool.splice(k, 1);
+  }
+  const fixed = new Map<number, number>([[ci, pairA], [cj, pairB]]);
+  if (rand(2) === 1) {
+    fixed.set(ci, pairB);
+    fixed.set(cj, pairA);
+  }
+  return build(fixed, pool);
 }
 
 // ─── Points formula (mirrors artifacts/api-server/src/routes/tens-games.ts) ──

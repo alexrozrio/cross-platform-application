@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { BookOpen, Check, Clock3, Flag, Home, Keyboard, LayoutGrid, Move, Pause, Play, RotateCcw, Scroll, Share2, Timer, Trophy, Undo2, X, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -154,7 +155,7 @@ function CardSlot({ children, label, onClick, active = false }: { children?: Rea
 
 export default function SpiderPage() {
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
@@ -213,7 +214,7 @@ export default function SpiderPage() {
       setGame(saved); setElapsed(saved.elapsed); stateRef.current = saved.state;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     stateRef.current = game?.state ?? null;
@@ -747,7 +748,7 @@ export default function SpiderPage() {
     <div className="grid gap-4 sm:gap-5">
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/spider?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Spider</span><span className="block text-xs text-muted-foreground">{SPIDER_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-violet-600">→</span></button> : null; })()}
+          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => requestResume("/spider?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-violet-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-violet-50 dark:border-violet-800/50 dark:hover:bg-violet-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-violet-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-violet-700 dark:text-violet-300">Resume Spider</span><span className="block text-xs text-muted-foreground">{SPIDER_LEVELS[saved.difficulty].label} · {saved.state.moves} moves</span></span><span className="text-lg text-violet-600">→</span></button> : null; })()}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-violet-200/80 bg-gradient-to-br from-white via-violet-50 to-amber-50 p-3 shadow-xl shadow-violet-500/10 dark:border-violet-800/50 dark:from-card dark:via-violet-950/35 dark:to-amber-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-violet-300/25 blur-2xl dark:bg-violet-400/10" />

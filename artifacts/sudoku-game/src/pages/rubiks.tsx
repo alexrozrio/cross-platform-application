@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { customFetch, useGetProfile } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -48,7 +49,7 @@ export default function RubiksPage() {
     path: "/rubiks",
   });
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const { profileId, isSignedIn } = useAuth();
   const { data: profile } = useGetProfile(profileId as number);
@@ -138,7 +139,7 @@ export default function RubiksPage() {
     void boot();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   // timer
   useEffect(() => {
@@ -283,7 +284,7 @@ export default function RubiksPage() {
 
         {activeGame && (
           <button
-            onClick={() => setLocation(`/rubiks?resume=1`)}
+            onClick={() => requestResume(`/rubiks?resume=1`)}
             className="flex w-full items-center gap-3 rounded-xl border-2 border-rose-300/60 bg-card px-3 py-2.5 text-left transition hover:bg-rose-50 dark:border-rose-800/50 dark:hover:bg-rose-950/30 sm:px-4 sm:py-3"
           >
             <RotateCcw className="h-4 w-4 shrink-0 text-rose-600" />

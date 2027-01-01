@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import {
   BookOpen, Check, Clock3, Cloud, Delete, Flag, Hash, Heart, Home, Keyboard,
   LayoutGrid, Leaf, Moon, Palette, Pause, Play, RotateCcw, Scroll, Send, Shapes,
@@ -197,7 +198,7 @@ function FeedbackDots({ exact, misplaced, total }: { exact: number; misplaced: n
 
 export default function MastermindPage() {
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { themeId: imageThemeId, setThemeId } = useImageTheme();
@@ -252,7 +253,7 @@ export default function MastermindPage() {
       setGame(saved); setElapsed(saved.elapsed); stateRef.current = saved.state; setSelectedVariant(saved.variant);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     stateRef.current = game?.state ?? null;
@@ -753,7 +754,7 @@ export default function MastermindPage() {
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/mastermind?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-rose-300/60 bg-card px-3 py-2.5 text-left transition hover:bg-rose-50 dark:border-rose-800/50 dark:hover:bg-rose-950/30 sm:px-4 sm:py-3"><RotateCcw className="h-4 w-4 shrink-0 text-rose-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-rose-700 dark:text-rose-300">Resume Mastermind</span><span className="block text-xs text-muted-foreground">{MASTERMIND_LEVELS[saved.difficulty].label} · {mastermindVariantById(saved.variant)?.label ?? "Numbers"} · {saved.state.guesses.length}/{saved.state.maxGuesses} tries used</span></span><span className="text-lg text-rose-600">→</span></button> : null; })()}
+          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => requestResume("/mastermind?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-rose-300/60 bg-card px-3 py-2.5 text-left transition hover:bg-rose-50 dark:border-rose-800/50 dark:hover:bg-rose-950/30 sm:px-4 sm:py-3"><RotateCcw className="h-4 w-4 shrink-0 text-rose-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-rose-700 dark:text-rose-300">Resume Mastermind</span><span className="block text-xs text-muted-foreground">{MASTERMIND_LEVELS[saved.difficulty].label} · {mastermindVariantById(saved.variant)?.label ?? "Numbers"} · {saved.state.guesses.length}/{saved.state.maxGuesses} tries used</span></span><span className="text-lg text-rose-600">→</span></button> : null; })()}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="relative isolate overflow-hidden rounded-2xl border-2 border-rose-200/80 bg-gradient-to-br from-white via-rose-50 to-amber-50 p-3 shadow-xl shadow-rose-500/10 dark:border-rose-800/50 dark:from-card dark:via-rose-950/35 dark:to-amber-950/30 sm:p-5">
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-rose-300/25 blur-2xl dark:bg-rose-400/10" />

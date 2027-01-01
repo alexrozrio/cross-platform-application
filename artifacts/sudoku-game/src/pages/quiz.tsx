@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { ArrowLeft, BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Target, Timer, Trophy, Users, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -90,7 +91,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
   const subject = quizSubject(params.subject);
   const subjectId = subject.id as QuizSubject;
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
@@ -133,7 +134,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
       setGame(saved); setElapsed(saved.elapsed);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     if (!game || game.status !== "playing") return;
@@ -512,7 +513,7 @@ export default function QuizPage({ params }: { params: { subject?: string } }) {
         />
 
         {hasSavedGame && (
-          <button onClick={() => setLocation(`/quiz/${subjectId}?resume=1`)} className={`flex w-full items-center gap-3 rounded-xl border-2 ${subject.theme.border} bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-muted/50`}>
+          <button onClick={() => requestResume(`/quiz/${subjectId}?resume=1`)} className={`flex w-full items-center gap-3 rounded-xl border-2 ${subject.theme.border} bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-muted/50`}>
             <Clock3 className={`h-4 w-4 shrink-0 ${subject.theme.text}`} />
             <span className="min-w-0 flex-1"><span className={`block text-sm font-semibold ${subject.theme.strong}`}>Resume {subject.shortName} Quiz</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span>
             <span className={`text-lg ${subject.theme.text}`}>→</span>

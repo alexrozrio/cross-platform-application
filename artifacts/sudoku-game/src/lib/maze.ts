@@ -128,13 +128,19 @@ export function undoMazeMove(state: MazeGameState): MazeGameState {
   return { ...state, player: path[path.length - 1], moves: Math.max(0, state.moves - 1), path };
 }
 
-function stepMazeWithUndo(state: MazeGameState, direction: MazeDirection): { state: MazeGameState; moved: boolean } {
-  if (!mazeCanMove(state.puzzle, state.player, direction)) return { state, moved: false };
+/**
+ * Moves one cell, trimming the colored trail whenever the player steps back
+ * onto a cell they have already visited. Keeps touch, keyboard, and pad
+ * movement on the same simple-path invariant so the trail never runs ahead.
+ */
+export function stepMazeWithUndo(state: MazeGameState, direction: MazeDirection): { state: MazeGameState; moved: boolean } {
+  if (state.won || !mazeCanMove(state.puzzle, state.player, direction)) return { state, moved: false };
   const { dx, dy } = DIRECTIONS[direction];
   const target = state.player + dy * state.puzzle.size + dx;
-  if (state.path.length >= 2 && state.path[state.path.length - 2] === target) {
-    const undone = undoMazeMove(state);
-    return undone === state ? { state, moved: false } : { state: undone, moved: true };
+  const visitedAt = state.path.indexOf(target);
+  if (visitedAt >= 0) {
+    const path = state.path.slice(0, visitedAt + 1);
+    return { state: { ...state, player: target, path, moves: path.length - 1, won: false }, moved: true };
   }
   const next = moveMazePlayer(state, direction);
   return next === state ? { state, moved: false } : { state: next, moved: true };

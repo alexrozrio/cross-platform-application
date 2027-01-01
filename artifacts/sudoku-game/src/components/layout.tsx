@@ -148,6 +148,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const footerLinks = [
+    { key: "daily-challenges", label: "Daily Challenges", href: "/daily-challenges" },
+    { key: "about", label: "About", href: buildLegalHref("/about", location) },
+    { key: "guides", label: "Guides", href: "/guides/" },
+    { key: "articles", label: "Articles", href: "/articles/" },
+    { key: "privacy", label: "Privacy Policy", href: buildLegalHref("/privacy", location) },
+    { key: "terms", label: "Terms", href: buildLegalHref("/terms", location) },
+    { key: "contact", label: "Contact", href: buildLegalHref("/contact", location) },
+  ] as const;
+
   return (
     <div className="flex flex-col text-foreground transition-colors duration-200" style={{ minHeight: "100dvh", backgroundColor: effectiveBg ? 'transparent' : 'var(--background)' }}>
       {/* Theme background image layers — fixed behind all content */}
@@ -302,35 +312,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <footer className="w-full border-t bg-card/90 px-4 py-4 backdrop-blur-sm pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-4">
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-2 text-center">
-          <nav aria-label="Site information" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs">
-            <Link href={buildLegalHref("/about", location)} className="text-muted-foreground transition-colors hover:text-foreground">
-              About
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Link href="/guides/" className="text-muted-foreground transition-colors hover:text-foreground">
-              Guides
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Link href="/articles/" className="text-muted-foreground transition-colors hover:text-foreground">
-              Articles
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Link href={buildLegalHref("/privacy", location)} className="text-muted-foreground transition-colors hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Link href={buildLegalHref("/terms", location)} className="text-muted-foreground transition-colors hover:text-foreground">
-              Terms
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Link href={buildLegalHref("/contact", location)} className="text-muted-foreground transition-colors hover:text-foreground">
-              Contact
-            </Link>
-            <span aria-hidden="true" className="text-border">·</span>
+          <nav
+            aria-label="Site information"
+            className="grid w-full grid-cols-4 items-stretch gap-x-2 gap-y-2 text-[10px] leading-tight sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-4 sm:gap-y-1.5 sm:text-xs"
+          >
+            {footerLinks.map((link) => (
+              <Link
+                key={link.key}
+                href={link.href}
+                className="flex min-h-[2rem] items-center justify-center text-center text-muted-foreground transition-colors hover:text-foreground sm:min-h-0"
+              >
+                {link.label}
+              </Link>
+            ))}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="flex min-h-[2rem] items-center justify-center text-center text-muted-foreground transition-colors hover:text-foreground sm:min-h-0"
             >
               Privacy choices
             </button>

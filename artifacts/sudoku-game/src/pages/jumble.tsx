@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { ArrowLeft, BookOpen, Check, Clock3, Eraser, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, SkipForward, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -106,7 +107,7 @@ function loadSaved(): SavedGame | null {
 
 export default function JumblePage() {
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
@@ -149,7 +150,7 @@ export default function JumblePage() {
       setGame(saved); setElapsed(saved.elapsed);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     if (!game || game.index >= game.questions.length) return;
@@ -649,7 +650,7 @@ export default function JumblePage() {
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/jumble?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-cyan-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-50 dark:border-cyan-800/50 dark:hover:bg-cyan-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-cyan-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-cyan-700 dark:text-cyan-300">Resume Jumble Words</span><span className="block text-xs text-muted-foreground">{JUMBLE_LEVELS[saved.difficulty].label} · {saved.correct}/{saved.questions.length} correct</span></span><span className="text-lg text-cyan-600">→</span></button> : null; })()}
+          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => requestResume("/jumble?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-cyan-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-cyan-50 dark:border-cyan-800/50 dark:hover:bg-cyan-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-cyan-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-cyan-700 dark:text-cyan-300">Resume Jumble Words</span><span className="block text-xs text-muted-foreground">{JUMBLE_LEVELS[saved.difficulty].label} · {saved.correct}/{saved.questions.length} correct</span></span><span className="text-lg text-cyan-600">→</span></button> : null; })()}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-cyan-200/80 bg-gradient-to-br from-white via-cyan-50 to-sky-50 p-3 shadow-xl shadow-cyan-500/10 dark:border-cyan-800/50 dark:from-card dark:via-cyan-950/35 dark:to-sky-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-400/10" />

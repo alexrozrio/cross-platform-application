@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { BookOpen, Check, Clock3, Flame, Home, Keyboard, LayoutGrid, RotateCcw, Scroll, Share2, Timer, Trophy, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -77,7 +78,7 @@ function loadSaved(): SavedGame | null {
 
 export default function AptitudePage() {
   const [, setLocation] = useLocation();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
@@ -129,7 +130,7 @@ export default function AptitudePage() {
       setGame(saved); setElapsed(saved.elapsed);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     if (!game || game.index >= APTITUDE_LEVELS[game.difficulty].questions) return;
@@ -509,7 +510,7 @@ export default function AptitudePage() {
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => setLocation("/aptitude?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-indigo-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-indigo-50 dark:border-indigo-800/50 dark:hover:bg-indigo-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-indigo-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-indigo-700 dark:text-indigo-300">Resume Aptitude</span><span className="block text-xs text-muted-foreground">{APTITUDE_LEVELS[saved.difficulty].label} · {saved.correct} correct</span></span><span className="text-lg text-indigo-600">→</span></button> : null; })()}
+          {hasSavedGame && (() => { const saved = loadSaved(); return saved ? <button onClick={() => requestResume("/aptitude?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-indigo-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-indigo-50 dark:border-indigo-800/50 dark:hover:bg-indigo-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-indigo-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-indigo-700 dark:text-indigo-300">Resume Aptitude</span><span className="block text-xs text-muted-foreground">{APTITUDE_LEVELS[saved.difficulty].label} · {saved.correct} correct</span></span><span className="text-lg text-indigo-600">→</span></button> : null; })()}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50 to-violet-50 p-3 shadow-xl shadow-indigo-500/10 dark:border-indigo-800/50 dark:from-card dark:via-indigo-950/35 dark:to-violet-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-violet-300/25 blur-2xl dark:bg-violet-400/10" />

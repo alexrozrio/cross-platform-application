@@ -10,11 +10,50 @@ import {
   mazeScore,
   mazeSolutionPath,
   moveMazePlayer,
+  stepMazeWithUndo,
   undoMazeMove,
   type MazeDirection,
+  type MazeGameState,
 } from "@/lib/maze";
 
 const DIRECTIONS: MazeDirection[] = ["north", "east", "south", "west"];
+
+function directionBetween(from: number, to: number, size: number): MazeDirection | null {
+  const delta = to - from;
+  if (delta === -size) return "north";
+  if (delta === size) return "south";
+  if (delta === 1 && Math.floor(to / size) === Math.floor(from / size)) return "east";
+  if (delta === -1 && Math.floor(to / size) === Math.floor(from / size)) return "west";
+  return null;
+}
+
+function shortestPathBetween(state: MazeGameState, from: number, to: number): MazeDirection[] {
+  const size = state.puzzle.size;
+  const previous = new Map<number, { cell: number; direction: MazeDirection }>();
+  const queue = [from];
+  previous.set(from, { cell: -1, direction: "north" });
+  for (let head = 0; head < queue.length; head++) {
+    const current = queue[head];
+    if (current === to) break;
+    for (const direction of DIRECTIONS) {
+      if (!mazeCanMove(state.puzzle, current, direction)) continue;
+      const { dx, dy } = { north: { dx: 0, dy: -1 }, east: { dx: 1, dy: 0 }, south: { dx: 0, dy: 1 }, west: { dx: -1, dy: 0 } }[direction];
+      const next = current + dy * size + dx;
+      if (previous.has(next)) continue;
+      previous.set(next, { cell: current, direction });
+      queue.push(next);
+    }
+  }
+  if (!previous.has(to)) return [];
+  const directions: MazeDirection[] = [];
+  let cell = to;
+  while (cell !== from) {
+    const step = previous.get(cell)!;
+    directions.push(step.direction);
+    cell = step.cell;
+  }
+  return directions.reverse();
+}
 
 describe("maze game", () => {
   it("generates deterministic, fully connected mazes at every difficulty", () => {
@@ -125,6 +164,68 @@ describe("maze game", () => {
     expect(back.moved).toBe(true);
     expect(back.state.player).toBe(game.player);
     expect(back.state.moves).toBe(0);
+  });
+
+  it("undoes backtracking before a direction change so the trail never runs ahead of the player", () => {
+    const game = createMazeGame("expert", 12345);
+    const size = game.puzzle.size;
+    // Find a junction with a side branch and a distinct onward direction.
+    const junction = Array.from({ length: size * size }, (_, cell) => cell).find((cell) => {
+      const open = DIRECTIONS.filter((direction) => mazeCanMove(game.puzzle, cell, direction));
+      return open.length >= 3;
+    });
+    expect(junction).toBeDefined();
+    const approach = shortestPathBetween(game, game.player, junction!);
+    let state = game;
+    for (const direction of approach) {
+      const step = stepMazeWithUndo(state, direction);
+      expect(step.moved).toBe(true);
+      state = step.state;
+    }
+    expect(state.player).toBe(junction);
+
+    const open = DIRECTIONS.filter((direction) => mazeCanMove(state.puzzle, state.player, direction));
+    const branch = open[0];
+    const turn = open[1];
+    const intoBranch = stepMazeWithUndo(state, branch);
+    expect(intoBranch.moved).toBe(true);
+    state = intoBranch.state;
+
+    // Stepping back onto the previous cell removes the colored branch cell.
+    const reverseBranch = directionBetween(state.player, junction!, size);
+    expect(reverseBranch).toBeDefined();
+    const back = stepMazeWithUndo(state, reverseBranch!);
+    expect(back.moved).toBe(true);
+    expect(back.state.player).toBe(junction);
+    expect(back.state.moves).toBe(state.moves - 1);
+    expect(back.state.path.at(-1)).toBe(junction);
+
+    // Turning immediately after backtracking must move into the new corridor.
+    const turned = stepMazeWithUndo(back.state, turn);
+    expect(turned.moved).toBe(true);
+    expect(turned.state.player).not.toBe(junction);
+    expect(new Set(turned.state.path).size).toBe(turned.state.path.length);
+    expect(turned.state.path.at(-1)).toBe(turned.state.player);
+
+    // A random walk with many reversals must still be able to reach the exit.
+    let rng = 987654321;
+    for (let i = 0; i < 250 && !state.won; i++) {
+      rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+      const step = stepMazeWithUndo(state, DIRECTIONS[rng % 4]);
+      if (!step.moved) continue;
+      state = step.state;
+      expect(state.path.at(-1)).toBe(state.player);
+      expect(state.moves).toBe(state.path.length - 1);
+      expect(new Set(state.path).size).toBe(state.path.length);
+    }
+    const routeHome = shortestPathBetween(state, state.player, state.puzzle.exit);
+    expect(routeHome.length).toBeGreaterThan(0);
+    for (const direction of routeHome) {
+      state = stepMazeWithUndo(state, direction).state;
+    }
+    expect(state.won).toBe(true);
+    expect(state.player).toBe(state.puzzle.exit);
+    expect(new Set(state.path).size).toBe(state.path.length);
   });
 
   it("keeps daily seeds stable and scores wins above abandoned runs", () => {

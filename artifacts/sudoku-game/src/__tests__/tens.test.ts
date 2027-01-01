@@ -202,10 +202,11 @@ describe('clearTensSelection', () => {
 });
 
 describe('shuffle', () => {
-  it('keeps the count of remaining tiles and leaves a playable board', () => {
+  it('keeps every remaining tile value and leaves a playable board when a pair exists', () => {
     const b = board(2, 2, [1, 2, 9, 3]); // 1+9 vertical playable
     const shuffled = shuffleTensBoard(b, tensRng(7));
     expect(tensRemaining(shuffled)).toBe(4);
+    expect([...shuffled.cells].sort((a, z) => a - z)).toEqual([1, 2, 3, 9]);
     for (const value of shuffled.cells) {
       expect(value).toBeGreaterThanOrEqual(1);
       expect(value).toBeLessThanOrEqual(9);
@@ -213,13 +214,14 @@ describe('shuffle', () => {
     expect(tensHasMoves(shuffled)).toBe(true);
   });
 
-  it('re-rolls a stuck board so a summing move exists', () => {
+  it('only permutes a stuck board without rotating in new numbers', () => {
     const stuck = board(2, 2, [1, 1, 1, 1]);
     expect(tensHasMoves(stuck)).toBe(false);
     for (let seed = 1; seed <= 10; seed++) {
       const shuffled = shuffleTensBoard(stuck, tensRng(seed));
       expect(tensRemaining(shuffled)).toBe(4);
-      expect(tensHasMoves(shuffled)).toBe(true);
+      expect(shuffled.cells).toEqual([1, 1, 1, 1]);
+      expect(tensHasMoves(shuffled)).toBe(false);
     }
   });
 

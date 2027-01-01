@@ -1,5 +1,6 @@
 import React from "react";
-import { useLocation, useSearch } from "wouter";
+import { useLocation } from "wouter";
+import { useResumeSearch } from "@/hooks/use-resume-search";
 import { BookOpen, Bomb, Clock3, Flag, Flame, Home, Keyboard, LayoutGrid, Lightbulb, RotateCcw, Scroll, Share2, Skull, Timer, Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSound } from "@/hooks/use-sound";
@@ -85,7 +86,7 @@ export default function MinesweeperPage() {
     showAdForExtraTip,
     isEnabled: canShowRewardedTip,
   } = useRewardedInterstitialTip();
-  const search = useSearch();
+  const { search, resumeNonce, requestResume } = useResumeSearch();
   const query = new URLSearchParams(search);
   const { profileId } = useAuth();
   const { data: profile, isLoading: profileLoading } = useGetProfile(profileId as number);
@@ -128,7 +129,7 @@ export default function MinesweeperPage() {
     }
     // The mount reads the browser's local save once; location state is encoded in the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [search, resumeNonce]);
 
   React.useEffect(() => {
     if (!game || game.status !== "playing") return;
@@ -534,7 +535,7 @@ export default function MinesweeperPage() {
     <div className={`grid gap-4 sm:gap-5 ${game ? "" : "grid-cols-1"}`}>
       <section className="min-w-0 space-y-3 sm:space-y-4">
         {!game ? <>
-          {hasSavedGame && <button onClick={() => setLocation("/minesweeper?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-emerald-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-emerald-50 dark:border-emerald-800/50 dark:hover:bg-emerald-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-emerald-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">Resume Minesweeper</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span><span className="text-lg text-emerald-600">→</span></button>}
+          {hasSavedGame && <button onClick={() => requestResume("/minesweeper?resume=1")} className="flex w-full items-center gap-3 rounded-xl border-2 border-emerald-300/60 bg-card px-3 py-2.5 sm:px-4 sm:py-3 text-left transition hover:bg-emerald-50 dark:border-emerald-800/50 dark:hover:bg-emerald-950/30"><RotateCcw className="h-4 w-4 shrink-0 text-emerald-600"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">Resume Minesweeper</span><span className="block text-xs text-muted-foreground">Pick up where you left off</span></span><span className="text-lg text-emerald-600">→</span></button>}
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative isolate overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50 to-teal-50 p-3 shadow-xl shadow-emerald-500/10 dark:border-emerald-800/50 dark:from-card dark:via-emerald-950/35 dark:to-teal-950/40 sm:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-teal-300/25 blur-2xl dark:bg-teal-400/10" />
