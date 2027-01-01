@@ -24,7 +24,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
 import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GameCover } from "@/components/game-cover";
-import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
 import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { DailyChallengePlayNav } from "@/components/daily-challenge-play-nav";
@@ -635,7 +634,7 @@ export default function MahjongPage() {
     const doneConfig = MAHJONG_LEVELS[game.level];
     return <main className="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-4xl space-y-3 px-3 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-8">
       {showConfetti && <Confetti />}
-      <div className="flex justify-end"><FavoriteButton gameId={"mahjong"} /></div>
+      {header}
       <section className="relative isolate overflow-hidden rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-lg sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-white/20" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-white/15" />

@@ -26,7 +26,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { ArrowRight, BookOpen, CalendarDays, Clock, TriangleAlert as AlertTriangle, Lightbulb, Eraser, PenLine, Hash, Type, Flame, Loader as Loader2, RotateCcw, Undo2, Pause, Play, Share2, Zap, Gem, Trophy, LayoutGrid, BarChart3, Home } from "lucide-react";
 import { useSound } from "@/hooks/use-sound";
 import { Confetti } from "@/components/confetti";
-import { FavoriteButton } from "@/components/favorite-button";
 import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { GameActionBar, GameStatsBar } from "@/components/game-stats-bar";
 import { GamePageHeader } from "@/components/game-page-header";
@@ -1646,7 +1645,15 @@ export default function Game({ id }: { id: string }) {
   if (isGameOver) {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2">
-        <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
+        <GamePageHeader
+          title="Sudoku"
+          subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Fill the grid using logic"}
+          backLabel="Game home"
+          onBack={() => setLocation("/sudoku")}
+          gameId="sudoku"
+          onHelp={() => setShowHelpDialog(true)}
+          className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
+        />
         <div className="rounded-2xl bg-destructive text-destructive-foreground p-6 text-center space-y-3 shadow-lg">
           <div className="text-5xl mb-1">💀</div>
           <h1 className="text-3xl font-serif font-bold">Game Over</h1>
@@ -1777,7 +1784,15 @@ export default function Game({ id }: { id: string }) {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2 sm:pt-3">
         <Confetti />
-        <div className="flex justify-end"><FavoriteButton gameId={"sudoku"} /></div>
+        <GamePageHeader
+          title="Sudoku"
+          subtitle={profile?.username ? `Welcome back, ${profile.username}` : "Fill the grid using logic"}
+          backLabel="Game home"
+          onBack={() => setLocation("/sudoku")}
+          gameId="sudoku"
+          onHelp={() => setShowHelpDialog(true)}
+          className="border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-100 shadow-sky-500/10 dark:border-sky-800/60 dark:from-sky-950/60 dark:via-card dark:to-indigo-950/60"
+        />
 
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">
           <div className="text-3xl sm:text-4xl">{completionMessage.emoji}</div>

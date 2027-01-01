@@ -18,7 +18,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { CircleHelp, ArrowRight, CalendarDays, Flame, Timer, Repeat2, Trophy, Gem, RotateCcw, Zap, Brain, BarChart2, BookOpen, Keyboard, Scroll, Lightbulb, Share2, Home, LayoutGrid } from 'lucide-react';
 import { useSound } from '@/hooks/use-sound';
 import { Confetti } from '@/components/confetti';
-import { FavoriteButton } from '@/components/favorite-button';
 import { GamePageHeader } from '@/components/game-page-header';
 import { GameCover } from '@/components/game-cover';
 import { GameSoundToggle } from '@/components/game-sound-toggle';
@@ -1194,7 +1193,15 @@ export default function MemoryMatchPage({ difficultySlug }: MemoryMatchProps = {
     return (
       <div className="max-w-lg mx-auto w-full space-y-4 animate-in fade-in duration-500 pt-2 sm:pt-3">
         <Confetti />
-        <div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setInfoModal('rules')} aria-label="How to play"><CircleHelp className="h-5 w-5" /></Button><FavoriteButton gameId={"memory"} /></div>
+        <GamePageHeader
+          title="Memory Match"
+          subtitle={profile ? `Welcome back, ${profile.username}` : 'Flip cards to find matching pairs'}
+          backLabel="Home"
+          onBack={() => setPhase('setup')}
+          gameId="memory"
+          onHelp={() => setInfoModal('rules')}
+          className="border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-white to-violet-100 shadow-violet-500/10 dark:border-fuchsia-800/60 dark:from-fuchsia-950/60 dark:via-card dark:to-violet-950/60"
+        />
         <div className="rounded-2xl bg-primary text-primary-foreground p-3.5 sm:p-4 text-center space-y-1.5 sm:space-y-2 shadow-lg">
           <div className="text-3xl sm:text-4xl">{winMessage?.emoji ?? '🎉'}</div>
           <h1 className="text-xl sm:text-2xl leading-tight font-serif font-bold">{winMessage?.headline ?? 'You won!'}</h1>

@@ -25,9 +25,23 @@ import { buildLegalHref } from "@/lib/legal-navigation";
 import { CachedAvatar } from "@/components/cached-avatar";
 import { toast } from "sonner";
 
+const DARK_THEMES = new Set([
+  "dark",
+  "midnight",
+  "neon",
+  "cyberpunk",
+  "deepsea",
+  "obsidian",
+  "batman",
+]);
+
+export function isDarkTheme(theme: string) {
+  return DARK_THEMES.has(theme);
+}
+
 export function applyAppTheme(theme: string) {
   document.documentElement.setAttribute("data-theme", theme);
-  if (theme === "dark" || theme === "midnight") {
+  if (isDarkTheme(theme)) {
     document.documentElement.classList.add("dark");
   } else {
     document.documentElement.classList.remove("dark");

@@ -9,7 +9,6 @@ import { useThemeImageSrc } from "@/components/theme-icons";
 import { MobileContentDisclosure } from "@/components/mobile-content-disclosure";
 import { GameStatsBar } from "@/components/game-stats-bar";
 import { Confetti } from "@/components/confetti";
-import { FavoriteButton } from "@/components/favorite-button";
 import { GamePageHeader } from "@/components/game-page-header";
 import { GameSoundToggle } from "@/components/game-sound-toggle";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -1016,7 +1015,16 @@ export default function JigsawPage() {
     return (
       <main className="mx-auto min-h-0 w-full max-w-lg px-3 pb-6 pt-3 text-foreground animate-in fade-in duration-500 sm:px-5 sm:pt-5">
         <Confetti />
-        <div className="mb-2 flex justify-end"><FavoriteButton gameId={"jigsaw"} /></div>
+        <GamePageHeader
+          title="Jigsaw Puzzle"
+          subtitle={profile ? `Welcome back, ${profile.username}` : `${jigsawSizeLabel(result.gridSize)} · ${result.gridSize * result.gridSize} pieces`}
+          backLabel="Home"
+          onBack={exitToSetup}
+          gameId="jigsaw"
+          backTestId="link-exit-jigsaw"
+          className="border-amber-200/80 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-amber-500/10 dark:border-amber-800/60 dark:from-amber-950/60 dark:via-card dark:to-yellow-950/60"
+          onHelp={() => setInfoModal("rules")}
+        />
         <section className="relative overflow-hidden rounded-2xl bg-primary p-3 text-center text-primary-foreground shadow-lg sm:p-5">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 hidden h-40 w-40 rounded-full border border-white/15 sm:block" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 hidden h-40 w-40 rounded-full border border-white/10 sm:block" />

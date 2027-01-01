@@ -200,6 +200,10 @@ export default function SolitairePage() {
   const winTimerRef = React.useRef<number | null>(null);
   const autoRunRef = React.useRef<number | null>(null);
   const stateRef = React.useRef<SolitaireGameState | null>(null);
+  const pausedRef = React.useRef(paused);
+  pausedRef.current = paused;
+  const runFinishedRef = React.useRef(runFinished);
+  runFinishedRef.current = runFinished;
   const elapsedRef = React.useRef(0);
   elapsedRef.current = elapsed;
   const hintTimerRef = React.useRef<number | null>(null);
@@ -391,13 +395,13 @@ export default function SolitairePage() {
     if (autoRunRef.current !== null) return;
     const step = () => {
       const current = stateRef.current;
-      if (!current || runFinished || paused || current.won) { autoRunRef.current = null; return; }
+      if (!current || runFinishedRef.current || pausedRef.current || current.won) { autoRunRef.current = null; return; }
       const next = autoCompleteSolitaireStep(current);
       if (!next) { autoRunRef.current = null; return; }
       applyMove(next);
       autoRunRef.current = window.setTimeout(step, 260);
     };
-    step();
+    autoRunRef.current = window.setTimeout(step, 350);
   };
 
   const undoMove = () => {
@@ -724,6 +728,13 @@ export default function SolitairePage() {
   const state = game?.state ?? null;
   const cardsDown = state ? state.foundations.flat().length : 0;
   const autoFinishReady = Boolean(state && !state.won && state.stock.length === 0 && state.waste.length === 0 && state.tableauHidden.every((h) => h === 0));
+
+  React.useEffect(() => {
+    if (autoFinishReady && !runFinished && !paused && game) {
+      runAutoFinish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoFinishReady, runFinished, paused, game?.savedAt]);
 
   return <main className={`mx-auto w-full px-3 py-3 sm:px-6 sm:py-8 ${game ? "max-w-3xl" : "max-w-lg md:max-w-2xl lg:max-w-6xl"}`}>
     {showConfetti && <Confetti />}

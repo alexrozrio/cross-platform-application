@@ -167,9 +167,9 @@ export function spiderTableauSizes(tableauCards: number): number[] {
 
 /**
  * Structured deck for winnable deals: each suit contributes `copies`
- * consecutive King→Ace runs (one copy of each rank per run). Suit order and
- * run order are shuffled by seed for variety while preserving the
- * descending-same-suit chunks that make deals finishable.
+ * consecutive King->Ace runs (one copy of each rank per run). Runs are
+ * interleaved in seeded random order so dealt cards look shuffled while
+ * preserving each run's descending order (which keeps deals auto-play friendly).
  */
 export function structuredSpiderDeck(seed: number, suitCount: number): number[] {
   const rand = mulberry32(seed >>> 0);
@@ -191,7 +191,24 @@ export function structuredSpiderDeck(seed: number, suitCount: number): number[] 
     const j = Math.floor(rand() * (i + 1));
     [runs[i], runs[j]] = [runs[j], runs[i]];
   }
-  return runs.flat();
+  // Interleave cards from runs so the deal is not visibly ordered.
+  const deck: number[] = [];
+  const pos = Array.from({ length: runs.length }, () => 0);
+  let remaining = runs.reduce((n, run) => n + run.length, 0);
+  while (remaining > 0) {
+    let pick = Math.floor(rand() * remaining);
+    for (let r = 0; r < runs.length; r++) {
+      const left = runs[r].length - pos[r];
+      if (left <= 0) continue;
+      if (pick < left) {
+        deck.push(runs[r][pos[r]++]);
+        remaining--;
+        break;
+      }
+      pick -= left;
+    }
+  }
+  return deck;
 }
 
 /** Deal a prepared 104-card deck into tableau + stock for a level. */
