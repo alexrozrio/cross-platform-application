@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import passport from "passport";
 import session from "express-session";
@@ -10,21 +10,21 @@ import {
   getAllowedAuthReturnOrigin,
   getSafeAuthReturnUrl,
 } from "../lib/origin-policy";
+import {
+  createNativeOAuthState,
+  pkceChallengeForVerifier,
+  readNativeOAuthState,
+  type NativeOAuthState,
+} from "../lib/native-oauth-state";
 import { getProfileDefaults } from "../utils/profile-defaults";
 
 // Secure cookies when running on Replit or in production
 const isSecure =
   !!process.env.REPLIT_DEV_DOMAIN || process.env.NODE_ENV === "production";
 const NATIVE_AUTH_SCHEME = "online.playbraingames.app";
-const NATIVE_AUTH_TTL_MS = 10 * 60 * 1000;
 const NATIVE_AUTH_HANDOFF_TTL_MS = 5 * 60 * 1000;
 const PKCE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const PKCE_VERIFIER_PATTERN = /^[A-Za-z0-9._~-]{43,128}$/;
-
-interface NativeAuthState {
-  codeChallenge: string;
-  createdAt: number;
-}
 
 interface AuthenticatedUser {
   userId: string;
@@ -33,18 +33,6 @@ interface AuthenticatedUser {
   firstName: string;
   lastName: string;
   photo: string;
-}
-
-function isNativeAuthState(value: unknown): value is NativeAuthState {
-  if (!value || typeof value !== "object") return false;
-  const state = value as Partial<NativeAuthState>;
-  return (
-    typeof state.codeChallenge === "string" &&
-    PKCE_CHALLENGE_PATTERN.test(state.codeChallenge) &&
-    typeof state.createdAt === "number" &&
-    Date.now() - state.createdAt <= NATIVE_AUTH_TTL_MS &&
-    Date.now() >= state.createdAt
-  );
 }
 
 function isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
@@ -112,10 +100,6 @@ async function consumeNativeAuthHandoff(
     | null;
   const user = sess?.nativeAuthHandoff?.user;
   return isAuthenticatedUser(user) ? user : null;
-}
-
-function pkceChallengeForVerifier(verifier: string): string {
-  return createHash("sha256").update(verifier).digest("base64url");
 }
 
 // ─── Session ─────────────────────────────────────────────────────────────────
@@ -207,6 +191,7 @@ function googleCallbackUrl(): string {
   if (process.env.REPLIT_DEV_DOMAIN) {
     return `https://${process.env.REPLIT_DEV_DOMAIN}/api/callback/google`;
   }
+  if (isSecure) return "https://playbraingames.online/api/callback/google";
   // Locally the API should run on 8080 to match Google Cloud Console registration.
   // Override with GOOGLE_CALLBACK_URL in .env if you use a different port.
   return "http://localhost:8080/api/callback/google";
@@ -217,7 +202,62 @@ function frontendUrl(): string {
   if (process.env.REPLIT_DEV_DOMAIN) {
     return `https://${process.env.REPLIT_DEV_DOMAIN}`;
   }
-  return "http://localhost:19093";
+  // Never send a deployed user to a localhost fallback. Local dev only.
+  return isSecure ? "https://playbraingames.online" : "http://localhost:19093";
+}
+
+/**
+ * Completes Google OAuth for native sign-in without depending on a session
+ * cookie surviving the Google redirect (Android Chrome blocks third-party
+ * cookies and partitions storage by top-level site).
+ */
+async function exchangeNativeGoogleCode(
+  code: string,
+  nativeState: NativeOAuthState,
+): Promise<AuthenticatedUser> {
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: process.env.GOOGLE_CLIENT_ID ?? "",
+      client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      redirect_uri: googleCallbackUrl(),
+      grant_type: "authorization_code",
+      code_verifier: nativeState.pkceVerifier,
+    }),
+  });
+  if (!tokenResponse.ok) {
+    throw new Error(`Google token exchange failed (${tokenResponse.status})`);
+  }
+  const tokens = (await tokenResponse.json()) as { access_token?: string };
+  if (!tokens.access_token) throw new Error("Google returned no access token");
+
+  const profileResponse = await fetch(
+    "https://openidconnect.googleapis.com/v1/userinfo",
+    { headers: { Authorization: `Bearer ${tokens.access_token}` } },
+  );
+  if (!profileResponse.ok) {
+    throw new Error(`Google userinfo failed (${profileResponse.status})`);
+  }
+  const google = (await profileResponse.json()) as {
+    sub?: string;
+    email?: string;
+    given_name?: string;
+    family_name?: string;
+    name?: string;
+    picture?: string;
+  };
+  if (!google.sub) throw new Error("Google userinfo had no subject");
+  const email = google.email ?? "";
+  const firstName = google.given_name ?? google.name ?? "Player";
+  const lastName = google.family_name ?? "";
+  const photo = google.picture ?? "";
+  const userId = await upsertGoogleUser(google.sub, email, firstName, lastName, photo);
+  const displayName =
+    [firstName, lastName].filter(Boolean).join(" ") || email.split("@")[0] || "Player";
+  const dbProfile = await syncGoogleProfile(userId, displayName, photo);
+  return { userId, profileId: dbProfile.id, email, firstName, lastName, photo };
 }
 
 // ─── Dev auto-login ───────────────────────────────────────────────────────────
@@ -399,11 +439,13 @@ export async function setupAuth(app: Express) {
   app.get("/api/login", (req: any, res, next) => {
     const from = req.query.from as string | undefined;
     req.session.authReturnOrigin = getAllowedAuthReturnOrigin(from);
-    delete req.session.nativeAuth;
     beginGoogleAuth(req, res, next);
   });
 
-  app.get("/api/native/login", (req: any, res, next) => {
+  // Native sign-in carries its PKCE state in an encrypted `state` parameter
+  // instead of a third-party session cookie, which Android Chrome blocks or
+  // partitions during the Google redirect.
+  app.get("/api/native/login", (req, res) => {
     const codeChallenge = req.query.code_challenge;
     if (
       typeof codeChallenge !== "string" ||
@@ -412,24 +454,66 @@ export async function setupAuth(app: Express) {
       res.status(400).json({ message: "Invalid native sign-in request." });
       return;
     }
-
-    req.session.nativeAuth = { codeChallenge, createdAt: Date.now() };
-    delete req.session.authReturnOrigin;
-    return beginGoogleAuth(req, res, next);
+    let state: string;
+    let pkceVerifier: string;
+    try {
+      ({ state, pkceVerifier } = createNativeOAuthState(
+        codeChallenge,
+        process.env.SESSION_SECRET ?? "",
+      ));
+    } catch {
+      res.status(503).json({ message: "Native sign-in is temporarily unavailable." });
+      return;
+    }
+    const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    authorize.search = new URLSearchParams({
+      response_type: "code",
+      client_id: clientId,
+      redirect_uri: googleCallbackUrl(),
+      scope: "openid email profile",
+      code_challenge: pkceChallengeForVerifier(pkceVerifier),
+      code_challenge_method: "S256",
+      state,
+    }).toString();
+    res.redirect(authorize.toString());
   });
 
   app.get("/api/callback/google", (req: any, res, next) => {
+    const redirectToNative = (result: "cancelled" | "failed") =>
+      `${NATIVE_AUTH_SCHEME}://auth/google?error=${result}`;
+    const nativeState = readNativeOAuthState(
+      typeof req.query.state === "string" ? req.query.state : "",
+      process.env.SESSION_SECRET ?? "",
+    );
+    if (nativeState) {
+      if (req.query.error === "access_denied") {
+        res.redirect(redirectToNative("cancelled"));
+        return;
+      }
+      const code = req.query.code;
+      if (typeof code !== "string" || !code) {
+        res.redirect(redirectToNative("failed"));
+        return;
+      }
+      void exchangeNativeGoogleCode(code, nativeState)
+        .then((user) => createNativeAuthHandoff(user, nativeState.codeChallenge))
+        .then((handoffCode) => {
+          res.redirect(
+            `${NATIVE_AUTH_SCHEME}://auth/google?code=${encodeURIComponent(handoffCode)}`,
+          );
+        })
+        .catch((handoffError) => {
+          console.error("Native Google sign-in failed:", handoffError);
+          res.redirect(redirectToNative("failed"));
+        });
+      return;
+    }
+
     passport.authenticate("google", (authError: Error | null, user: any) => {
-      const nativeState = isNativeAuthState(req.session?.nativeAuth)
-        ? req.session.nativeAuth
-        : null;
       const redirectToWeb =
         getAllowedAuthReturnOrigin(req.session?.authReturnOrigin) ??
         defaultRedirectTo;
-      const redirectToNative = (result: "cancelled" | "failed") =>
-        `${NATIVE_AUTH_SCHEME}://auth/google?error=${result}`;
       const clearPendingFlow = () => {
-        delete req.session.nativeAuth;
         delete req.session.authReturnOrigin;
       };
       const saveAndRedirect = (url: string) => {
@@ -443,32 +527,12 @@ export async function setupAuth(app: Express) {
         if (authError) {
           console.warn("Google OAuth did not complete:", authError.message);
         }
-        const failureUrl = nativeState
-          ? redirectToNative("failed")
-          : redirectToWeb;
         clearPendingFlow();
-        return saveAndRedirect(failureUrl);
+        return saveAndRedirect(redirectToWeb);
       }
 
       req.logIn(user, (loginError: Error | null) => {
         if (loginError) return next(loginError);
-
-        if (nativeState) {
-          void createNativeAuthHandoff(user, nativeState.codeChallenge)
-            .then((code) => {
-              clearPendingFlow();
-              saveAndRedirect(
-                `${NATIVE_AUTH_SCHEME}://auth/google?code=${encodeURIComponent(code)}`,
-              );
-            })
-            .catch((handoffError) => {
-              console.error("Could not create native OAuth handoff:", handoffError);
-              clearPendingFlow();
-              saveAndRedirect(redirectToNative("failed"));
-            });
-          return;
-        }
-
         clearPendingFlow();
         saveAndRedirect(redirectToWeb);
       });
